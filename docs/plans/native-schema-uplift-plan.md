@@ -6,9 +6,16 @@ and REJECT the lossy best-effort mode (xword-spec §10 hatch (a)) as
 unnecessary. This plan supersedes the §10 "deferred escape hatches" paragraph:
 its decisions land in the spec as numbered Dn entries as each phase ships.
 
+Update 2026-08-22: both riders' phase-opening probes have RUN and their
+go/no-go + design calls are recorded in the rider sections below. P1+P2 are
+landed; P3 and P4 are implementation-ready with no open decisions.
+
 Decisions (fixed; the phases implement them):
 - **Uplift**: optional `title` + `author` (anchor, P1+P2); closed-subset cell
-  styling (rider, P3); enumeration separator charset `'` `.` (rider, P4).
+  styling = background shade **+ circle**, carried as additive-optional
+  per-cell fields (rider, P3); enumeration separator charset `'` `.`,
+  widened to include the engine's separator sites — not xword-only
+  (rider, P4).
 - **Permanent fail-strict, no uplift, no lossy fallback**: rectangular grids
   (the engine's whole model is square-N×N arithmetic — a schema wider than
   every engine verb is a lie; ipuz is the rectangular carrier format) and
@@ -100,34 +107,81 @@ tests consume engine export output/goldens).
    engine export — paste the emitted lines; `make unit` once (engine
    untouched in P2).
 
-## P3 — rider: closed-subset cell styling (M; own go/no-go, after P1+P2)
+## P3 — rider: closed-subset cell styling — shade + circle (M; GO 2026-08-22)
 Branch: `feat/layout-cell-styles` (engine) + xword changes — sequence like
-P1→P2 if the engine side lands first, or one branch if small enough; the
-phase OPENS with its own mini plan-commit deciding the schema shape.
+P1→P2 if the engine side lands first, or one branch if small enough. The
+phase-opening plan-commit question is RESOLVED by the probes below; this
+section records the confirmed subset + schema shape.
 
-- Subset rule: carry ONLY what all three formats express. Background shade
-  colour qualifies today (ipuz StyleSpec `color` ↔ exolve-colour — xword
-  already serializes that direction, exolve.py ~:228-234). Circled cells join
-  ONLY if exolve expressibility is verified against xword's own exolve
-  parser/emitter knowledge (no guessing from memory); otherwise shade-only.
-- Schema shape proposal (to be confirmed in the phase's plan-commit): optional
-  top-level `styles: [{row, col, color}, …]` — matches xword's internal
-  (colour,row,col) model; additive-optional.
-- Engine: carry-and-ignore everywhere EXCEPT export, which passes the subset
-  through to both targets (full pass-through, not carry-but-drop — a
-  carry-but-drop export would recreate the engine-vs-xword divergence this
-  campaign exists to close).
-- xword: §10 table styling row ✗→✓ for native (subset-scoped footnote);
+- **Probe result (2026-08-22): circles are three-way expressible** — Exolve:
+  `@` grid decorator, tokenized (`xword/src/xword/formats/exolve.py:28`),
+  parsed (`:86`), emitted (`:263-264`). ipuz: StyleSpec `shapebg: "circle"`,
+  parsed into `Cell.circle` (`formats/ipuz.py:78`), emitted verbatim or
+  flag-synthesized (`:184-192`, `:208-218`). Shade was already closed:
+  ipuz `style.color` ↔ top-level `exolve-colour` directives
+  (`exolve.py:246`, `:273-282`), and xword's `_style_expressible`
+  (`exolve.py:187-202`) already draws exactly the three-way-expressible line:
+  `shapebg:"circle"`, `barred`, `color`. Native today fail-stricts on all of
+  it (`formats/native.py:135` circle, `:140` barred, `:150` style).
+- Subset rule: carry ONLY what all three formats express = **shade + circle**.
+  Bars stay OUT (gated on cryptic-layout-spec per the fixed decision above);
+  every other StyleSpec key stays fail-strict.
+- Confirmed schema shape: **additive-optional fields on the grid cell object**
+  — `"circle": true` (present only when circled) and `"color": "<css colour>"`
+  (present only when shaded), joining `{across, down, letter, number}`
+  (`native.py:165-172`). This SUPERSEDES the original top-level
+  `styles:[{row,col,color}]` sketch: no dangling coordinates to validate,
+  extends the existing cell-object pattern exactly as title/author extended
+  the top level, and maps 1:1 onto xword's `Cell` (flag + style dict).
+- Engine: tolerate the two keys wherever cells are validated/parsed
+  (verify strictness first — widen if load rejects unknown cell keys);
+  carry-and-ignore everywhere EXCEPT export, which passes the subset through
+  to both targets — ipuz: object-form puzzle cell with `style`
+  `color` / `shapebg:"circle"`; exolve: `@` decorator + `exolve-colour`
+  directives (full pass-through, not carry-but-drop — a carry-but-drop export
+  would recreate the engine-vs-xword divergence this campaign exists to
+  close). `arrange` never emits them (fresh grids); `fill` never sees them
+  (mask-schema grids, answer-only seeds). New styled fixture byte-pins
+  pass-through on both targets, mirroring `titled_layout.json`.
+- xword: native parse maps `color` → `Cell.style = {"color": …}` and
+  `circle` → `Cell.circle`; serialize replaces the two fail-stricts with
+  subset-scoped checks (any style key but `color` still fails, naming ipuz;
+  barred unchanged). One merge edge to pin: a shaded AND circled cell emits
+  to ipuz as ONE merged style object — the either/or style-vs-synth branch
+  (`ipuz.py:208`) must merge, not pick. Round-trip identities to assert:
+  exolve(circles)→native→exolve, ipuz(shade)→native→ipuz, plus the combined
+  case. §10 table styling row ✗→✓ for native (subset-scoped footnote);
   exolve→ipuz StyleSpec coarseness note stays (unchanged by this).
 
-## P4 — rider: enumeration separator charset (S; own go/no-go)
-- First check whether `'`/`.` enumerations appear in any real corpus the repo
-  can see (xword test fixtures, docs/reference examples); if none, decide on
-  principle and say so in the commit.
-- Widen the native answer display-form charset to include `'` and `.`
-  (json-output-spec §6.2 display rules; xword's enumeration reconstruction —
-  the §10 bullet: `,`→space, `-`→hyphen, now `'`→`'`, `.`→`.`); anything else
-  stays fail-strict. Tests both sides.
+## P4 — rider: enumeration separator charset (S–M; GO on principle 2026-08-22)
+- Corpus check RUN (2026-08-22): **EMPTY** — no `'`/`.` enumeration exists in
+  any repo corpus (fixtures, docs examples, benchmarks, dicts); the only hits
+  are synthetic: xword's own S5 parser test `(1'4)`
+  (`xword/tests/test_board.py:90`) + its spike writeup (`xword-spikes.md:540`)
+  — which incidentally proves xword's enum parsing already accepts `'`.
+  Decision on principle (restate in the commit): WIDEN — apostrophed answers
+  are routine in publishable grids, xword's parsers already accept both
+  separators, the diff is small, and staying narrow preserves an
+  engine-vs-xword divergence — the thing this campaign exists to close.
+- Scope is ENGINE + xword (not xword-only as first sketched): the engine's
+  separator sets are space/hyphen-only in THREE places, so an apostrophed
+  answer entering via seeds would place a literal `'` grid cell today — the
+  revamp-R1 bug pattern:
+  - `sep_char/2` (export.pl:133-134) — enumeration derivation gains
+    `'`↔`'` and `.`↔`.`; R5's `enum_clean` adjacency/zero-run handling covers
+    the new separators unchanged.
+  - `separator_char/1` placement strips (core.pl:1244-1245 AND metrics.pl:65-66)
+    gain `'` and `.`, so seeded `DON'T` places four letters D,O,N,T.
+- Specs: json-output-spec §6.2 display rules (+ json-input-spec display-form
+  wording if it names the charset) widened to `'`/`.`; anything else stays
+  fail-strict.
+- xword: `_ENUM_SEP_TO_CHAR` (formats/native.py:221) gains `"'": "'"`,
+  `".": "."`; update the module docstring charset sentence; §10 bullet
+  becomes `,`→space, `-`→hyphen, `'`→`'`, `.`→`.`.
+- Tests both sides: engine plunit for `(3'2)`/`(2.3)` derivation + a seeded
+  apostrophe placement regression; xword reconstruction cases for both
+  separators. Goldens should NOT shift (no existing fixture uses either
+  separator) — assert that with `make golden`.
 
 ## Stretch — byte-parity endgame (decision, likely tiny)
 After P1+P2 (+exolve-id drop), the ONLY remaining engine↔xword divergence is
@@ -144,7 +198,11 @@ byte-parity-modulo-whitespace. Either way §14's byte-parity entry closes.
 - An `arrange --title` input flag / json-input-spec changes — title/author
   enter via the layout JSON (hand edit or xword native emit). Revisit only on
   user demand.
-- Engine arrange/fill/lint behavior — export + schema docs only.
+- Engine arrange/fill/lint search/scoring behavior — export + schema docs
+  only. (P4's `separator_char/1` widening is the one recorded exception: it
+  aligns placement/lint letter-derivation with the widened display charset —
+  punctuation answers only, no search-order or metric-semantics change; see
+  its section. P3 stays export+schema-only.)
 
 ## Verification matrix (every phase reports real results)
 | Check | P1 | P2 | P3 | P4 |
@@ -152,6 +210,6 @@ byte-parity-modulo-whitespace. Either way §14's byte-parity entry closes.
 | make unit + make test (engine) | ✓ | once | ✓ | ✓ |
 | make golden (intentional diffs enumerated) | ✓ | — | ✓ | ✓ |
 | uv run pytest (xword, before/after counts) | — | ✓ | ✓ | ✓ |
-| arrange+fill ratchets +0.00% sentinel | ✓ | — | ✓ | — |
+| arrange+fill ratchets +0.00% sentinel | ✓ | — | ✓ | ✓ (P4 touches core.pl placement strips) |
 | CLI end-to-end demo pasted | ✓ | ✓ | ✓ | ✓ |
 | tracker/spec rows same commit | ✓ | ✓ | ✓ | ✓ |
