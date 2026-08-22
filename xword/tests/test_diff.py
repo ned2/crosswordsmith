@@ -232,11 +232,13 @@ def test_cli_malformed_native_schema_and_invalid_utf8_exit_two(tmp_path: Path, f
     invalid_utf8.write_bytes(b"\xff")
     encoding_result = run("diff", str(invalid_utf8), str(native))
     assert encoding_result.returncode == 2
-    assert "cannot read" in encoding_result.stderr
+    assert "unrecognised input" in encoding_result.stderr
+    assert "UTF-8" in encoding_result.stderr
 
     stdin_result = run_bytes("diff", "-", str(native), stdin=b"\xff")
     assert stdin_result.returncode == 2
-    assert b"cannot read stdin" in stdin_result.stderr
+    assert b"unrecognised input" in stdin_result.stderr
+    assert b"UTF-8" in stdin_result.stderr
 
 
 def test_cli_output_error_exits_two_not_difference(tmp_path: Path, fixtures: Path):

@@ -143,8 +143,8 @@ def format_diff_text(report: dict[str, Any]) -> str:
 
 
 def diff_texts(
-    left_text: str,
-    right_text: str,
+    left_text: str | bytes,
+    right_text: str | bytes,
     left_fmt: str | None = None,
     right_fmt: str | None = None,
     *,

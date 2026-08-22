@@ -3,14 +3,23 @@
 from __future__ import annotations
 
 import json
+import re
 
 from . import XwordError
 
 NATIVE = "native"
 IPUZ = "ipuz"
 EXOLVE = "exolve"
+XD = "xd"
+PUZ = "puz"
 
-FORMATS = (NATIVE, IPUZ, EXOLVE)
+FORMATS = (NATIVE, IPUZ, EXOLVE, XD, PUZ)
+PUZ_MAGIC = b"ACROSS&DOWN\0"
+
+_XD_HEADER_RE = re.compile(
+    r"^\s*##\s*(?:\[\s*)?(?:metadata|grid|clues)(?:\s*\])?\s*$",
+    re.IGNORECASE,
+)
 
 
 def _is_ipuz_url(value: object) -> bool:
@@ -33,13 +42,34 @@ def detect(text: str) -> str:
             return IPUZ
         if {"grid", "words", "gridLength"} <= obj.keys():
             return NATIVE
+    lines = text.splitlines()
+    if (lines and lines[0].strip().upper() == "<ACROSS PUZZLE>") or any(
+        _XD_HEADER_RE.match(line) for line in lines
+    ):
+        return XD
     if any(
         stripped.startswith(("exolve-begin", "exolve-width"))
-        for stripped in (line.strip() for line in text.splitlines())
+        for stripped in (line.strip() for line in lines)
     ):
         return EXOLVE
     raise XwordError(
         "unrecognised input: not ipuz (no ipuz.org version/kind), not native "
-        "(no grid+words+gridLength), not Exolve (no exolve-begin/exolve-width "
-        "marker); use --from to name the format explicitly"
+        "(no grid+words+gridLength), not .xd (no <ACROSS PUZZLE> or section "
+        "header), not Exolve (no exolve-begin/exolve-width marker), and not "
+        ".puz (no ACROSS&DOWN magic); use --from to name the format explicitly"
     )
+
+
+def detect_bytes(data: bytes) -> str:
+    """Detect binary ``.puz`` before decoding all other formats as UTF-8."""
+    if data[2 : 2 + len(PUZ_MAGIC)] == PUZ_MAGIC:
+        return PUZ
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise XwordError(
+            "unrecognised input: not .puz (no ACROSS&DOWN magic) and bytes are "
+            "not valid UTF-8 for ipuz, native, .xd, or Exolve; use --from to "
+            "name the format explicitly"
+        ) from exc
+    return detect(text)

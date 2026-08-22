@@ -58,23 +58,25 @@ def _bare() -> None:
     raise SystemExit(2)
 
 
-def _read_input(file: Optional[Path]) -> str:
+def _read_input(file: Optional[Path]) -> bytes:
     if file is not None:
         try:
-            return file.read_text(encoding="utf-8")
-        except (OSError, UnicodeError) as e:
-            detail = e.strerror if isinstance(e, OSError) else str(e)
+            return file.read_bytes()
+        except OSError as e:
+            detail = e.strerror
             raise XwordError(f"cannot read {str(file)!r}: {detail or e}") from e
     if sys.stdin.isatty():
         raise XwordError("no input: pass a FILE argument or pipe a layout to stdin")
     return _read_stdin()
 
 
-def _read_stdin(*, prefix: str = "") -> str:
+def _read_stdin(*, prefix: str = "") -> bytes:
     try:
-        return sys.stdin.read()
-    except (OSError, UnicodeError) as e:
-        detail = e.strerror if isinstance(e, OSError) else str(e)
+        stream = getattr(sys.stdin, "buffer", sys.stdin)
+        data = stream.read()
+        return data.encode("utf-8") if isinstance(data, str) else data
+    except OSError as e:
+        detail = e.strerror
         raise XwordError(f"{prefix}cannot read stdin: {detail or e}") from e
 
 
@@ -91,19 +93,19 @@ def _write_text(text: str, out: Optional[Path]) -> None:
         raise XwordError(f"cannot write {target!r}: {detail or e}") from e
 
 
-def _read_diff_inputs(left: str, right: str) -> tuple[str, str]:
+def _read_diff_inputs(left: str, right: str) -> tuple[bytes, bytes]:
     if left == "-" and right == "-":
         raise XwordError("diff: only one operand may be '-' (stdin)")
 
-    def read(operand: str) -> str:
+    def read(operand: str) -> bytes:
         if operand == "-":
             if sys.stdin.isatty():
                 raise XwordError("diff: stdin operand '-' has no piped input")
             return _read_stdin(prefix="diff: ")
         try:
-            return Path(operand).read_text(encoding="utf-8")
-        except (OSError, UnicodeError) as e:
-            detail = e.strerror if isinstance(e, OSError) else str(e)
+            return Path(operand).read_bytes()
+        except OSError as e:
+            detail = e.strerror
             raise XwordError(f"diff: cannot read {operand!r}: {detail or e}") from e
 
     return read(left), read(right)

@@ -66,7 +66,9 @@ def exolve_title_default(board: Board, to_fmt: str) -> list[str]:
     return []
 
 
-def convert_text(text: str, to_fmt: str, from_fmt: str | None = None) -> tuple[str, list[str]]:
+def convert_text(
+    text: str | bytes, to_fmt: str, from_fmt: str | None = None
+) -> tuple[str, list[str]]:
     """Convert `text` to `to_fmt`, returning (output, warning lines)."""
     board = parse_board(text, from_fmt)
     warnings = metadata_drop_warnings(board, to_fmt) + exolve_title_default(board, to_fmt)

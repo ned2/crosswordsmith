@@ -137,7 +137,9 @@ def format_stats_text(report: dict[str, Any]) -> str:
     ) + "\n"
 
 
-def stats_text(text: str, from_fmt: str | None = None, *, json_output: bool = False) -> str:
+def stats_text(
+    text: str | bytes, from_fmt: str | None = None, *, json_output: bool = False
+) -> str:
     """Parse one layout and return its human or canonical-JSON stats report."""
     report = board_stats(parse_board(text, from_fmt))
     return dump_json(report) if json_output else format_stats_text(report)
