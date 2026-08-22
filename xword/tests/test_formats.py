@@ -294,3 +294,39 @@ class TestXd:
         src = f"## Grid\nCAT\nARE\nTEN\n\n## Clues\n{clue}\n"
         with pytest.raises(XwordError, match=message):
             parse_board(src, "xd")
+
+    @pytest.mark.parametrize(
+        ("fixture", "golden_name"),
+        [
+            ("sample_explicit.xd", "convert_sample_explicit.xd"),
+            ("sample_implicit.xd", "convert_sample_implicit.xd"),
+        ],
+    )
+    def test_canonical_emit_byte_golden(self, fixtures, golden, fixture, golden_name):
+        board = parse_board((fixtures / fixture).read_text(), "xd")
+        assert serialize_board(board, "xd") == (golden / golden_name).read_text()
+
+    def test_canonical_emit_is_idempotent(self, fixtures):
+        board = parse_board((fixtures / "sample_explicit.xd").read_text(), "xd")
+        once = serialize_board(board, "xd")
+        twice = serialize_board(parse_board(once, "xd"), "xd")
+        assert once == twice
+
+    def test_special_flags_emit_circle_then_shaded(self):
+        src = (
+            "## Metadata\nSpecial: shaded circle\n\n## Grid\ncAT\nARE\nTEN\n\n"
+            "## Clues\nA1. Top ~ CAT\nA4. Middle ~ ARE\nA5. Bottom ~ TEN\n\n"
+            "D1. Left ~ CAT\nD2. Middle ~ ARE\nD3. Right ~ TEN\n"
+        )
+        out = serialize_board(parse_board(src, "xd"), "xd")
+        assert "Special: circle shaded\n" in out
+
+    def test_rebus_digits_follow_first_grid_appearance(self):
+        src = (
+            "## Metadata\nRebus: 7=ALPHA 9=ZED\n\n## Grid\n9A7\nARE\nTEN\n\n"
+            "## Clues\nA1. Top ~ ZEDAALPHA\nA4. Middle ~ ARE\nA5. Bottom ~ TEN\n\n"
+            "D1. Left ~ ZEDAT\nD2. Middle ~ ARE\nD3. Right ~ ALPHAEN\n"
+        )
+        out = serialize_board(parse_board(src, "xd"), "xd")
+        assert "Rebus: 1=ZED 2=ALPHA\n" in out
+        assert "\n1A2\n" in out

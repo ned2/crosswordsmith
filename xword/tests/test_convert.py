@@ -150,6 +150,22 @@ class TestStructuralFailures:
         with pytest.raises(XwordError, match="enumeration.*ipuz or exolve"):
             convert_text(src, "native")
 
+    def test_barred_cell_blocks_xd(self):
+        src = mini_exolve("C|AB", "A.U", "BUS")
+        with pytest.raises(XwordError, match="barred.*ipuz or exolve"):
+            convert_text(src, "xd")
+
+    def test_coloured_cell_that_is_not_canonical_shading_blocks_xd(self):
+        src = mini_ipuz(
+            puzzle=[
+                [{"cell": 1, "style": {"color": "pink"}}, 0, 0],
+                [0, "#", 0],
+                [0, 0, 0],
+            ]
+        )
+        with pytest.raises(XwordError, match="binary shading.*ipuz or exolve"):
+            convert_text(src, "xd")
+
 
 class TestStylingToNative:
     """P3 native-schema uplift (json-output-spec §6.6): the closed styling
@@ -455,6 +471,14 @@ class TestRoundTrips:
         src_answers = {(w["number"], w["direction"]): w["answer"] for w in json.loads(src)["words"]}
         back_answers = {(w["number"], w["direction"]): w["answer"] for w in back_obj["words"]}
         assert back_answers == src_answers  # enumeration reconstruction preserved
+
+    def test_xd_native_xd_is_puzzle_lossless(self, fixtures, golden):
+        src = (fixtures / "sample_implicit.xd").read_text()
+        native, warnings = convert_text(src, "native", "xd")
+        assert warnings == []
+        back, warnings = convert_text(native, "xd", "native")
+        assert warnings == []
+        assert back == (golden / "convert_sample_implicit.xd").read_text()
 
     def test_titled_exolve_native(self):
         # A titled/authored exolve source (the engine's own export carries a

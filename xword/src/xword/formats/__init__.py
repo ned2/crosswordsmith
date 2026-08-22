@@ -14,7 +14,12 @@ _PARSERS = {
     PUZ: puz.parse,
     XD: xd.parse,
 }
-_SERIALIZERS = {NATIVE: native.serialize, IPUZ: ipuz.serialize, EXOLVE: exolve.serialize}
+_SERIALIZERS = {
+    NATIVE: native.serialize,
+    IPUZ: ipuz.serialize,
+    EXOLVE: exolve.serialize,
+    XD: xd.serialize,
+}
 
 
 def parse_board(data: str | bytes, fmt: str | None = None) -> Board:

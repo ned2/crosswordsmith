@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import string
+from typing import Any
 
 from .. import XwordError
 from ..board import (
@@ -46,6 +47,180 @@ def parse(text: str) -> Board:
         board.parse_warnings.append(".xd Notes section has no Board home; dropped")
     _parse_clues(sections.get("clues"), board)
     return board
+
+
+def serialize(board: Board) -> str:
+    """Emit the canonical explicit-header `.xd` form (D6 / spec §9.2)."""
+    if len(board.grid) != board.height or any(
+        len(row) != board.width for row in board.grid
+    ):
+        raise XwordError("Board dimensions do not match its grid")
+
+    features: dict[tuple[int, int], tuple[bool, bool]] = {}
+    circle_cells: set[tuple[int, int]] = set()
+    shaded_cells: set[tuple[int, int]] = set()
+    for row, cells in enumerate(board.grid):
+        for col, cell in enumerate(cells):
+            if cell is None:
+                continue
+            circle, shaded = _xd_cell_features(cell)
+            features[(row, col)] = (circle, shaded)
+            if circle:
+                circle_cells.add((row, col))
+            if shaded:
+                shaded_cells.add((row, col))
+
+    if circle_cells and shaded_cells and circle_cells != shaded_cells:
+        raise XwordError(
+            ".xd has one global Special header and cannot preserve different "
+            "circle and shaded cell sets; use ipuz or exolve"
+        )
+
+    rebus_numbers: dict[str, str] = {}
+    grid_lines: list[str] = []
+    for row, cells in enumerate(board.grid):
+        encoded: list[str] = []
+        for col, cell in enumerate(cells):
+            if cell is None:
+                encoded.append("#")
+                continue
+            special = any(features[(row, col)])
+            if cell.letter is None:
+                if special:
+                    raise XwordError(
+                        ".xd cannot mark an unfilled cell as circled/shaded; use "
+                        "ipuz or exolve"
+                    )
+                encoded.append(".")
+                continue
+            letter = cell.letter.upper()
+            if len(letter) == 1 and letter in string.ascii_uppercase:
+                encoded.append(letter.lower() if special else letter)
+                continue
+            if special:
+                raise XwordError(
+                    ".xd canonical digit rebuses cannot also carry Special cell "
+                    "styling; use ipuz or exolve"
+                )
+            if any(ch.isspace() for ch in letter) or "=" in letter:
+                raise XwordError(
+                    f".xd Rebus header cannot encode token {cell.letter!r}; use "
+                    "ipuz or exolve"
+                )
+            if letter not in rebus_numbers:
+                number = len(rebus_numbers) + 1
+                if number > 9:
+                    raise XwordError(
+                        ".xd canonical output supports at most 9 distinct rebus "
+                        "tokens; use ipuz or exolve"
+                    )
+                rebus_numbers[letter] = str(number)
+            encoded.append(rebus_numbers[letter])
+        grid_lines.append("".join(encoded))
+
+    metadata = _serialize_metadata(board.meta, rebus_numbers, circle_cells, shaded_cells)
+    clue_lines = _serialize_clues(board)
+    sections = [
+        "## Metadata\n" + "\n".join(metadata),
+        "## Grid\n" + "\n".join(grid_lines),
+        "## Clues\n" + "\n".join(clue_lines),
+    ]
+    return "\n\n".join(sections) + "\n"
+
+
+def _xd_cell_features(cell: Cell) -> tuple[bool, bool]:
+    style: dict[str, Any] = dict(cell.style or {})
+    barred = style.pop("barred", None)
+    if cell.bar_right or cell.bar_below or barred:
+        raise XwordError(".xd cannot represent barred cells; use ipuz or exolve")
+    if cell.prefilled:
+        raise XwordError(".xd cannot represent prefilled cells; use ipuz or exolve")
+
+    shape = style.pop("shapebg", None)
+    if shape not in (None, "", "circle"):
+        raise XwordError(
+            f".xd cannot represent cell shape {shape!r}; use ipuz or exolve"
+        )
+    circle = cell.circle or shape == "circle"
+
+    color = style.pop("color", None)
+    shaded = color not in (None, "")
+    if shaded and (not isinstance(color, str) or color.casefold() != SHADE_COLOR):
+        raise XwordError(
+            ".xd has binary shading and cannot preserve a non-canonical cell "
+            "color; use ipuz or exolve"
+        )
+    if style:
+        raise XwordError(
+            f".xd cannot represent cell styling keys {', '.join(sorted(style))}; "
+            "use ipuz or exolve"
+        )
+    return circle, shaded
+
+
+def _serialize_metadata(
+    board_meta: dict[str, Any],
+    rebus_numbers: dict[str, str],
+    circle_cells: set[tuple[int, int]],
+    shaded_cells: set[tuple[int, int]],
+) -> list[str]:
+    lines: list[str] = []
+    for key, label in (("title", "Title"), ("author", "Author")):
+        if key in board_meta:
+            value = board_meta[key]
+            if not isinstance(value, str):
+                raise XwordError(f".xd {label} metadata must be text")
+            lines.append(f"{label}: {value}")
+
+    remaining: dict[str, str] = {}
+    for key, value in board_meta.items():
+        if key in {"title", "author"}:
+            continue
+        if not isinstance(value, str):
+            raise XwordError(f".xd metadata key {key!r} must have a text value")
+        remaining[key] = value
+    if rebus_numbers:
+        remaining["Rebus"] = " ".join(
+            f"{number}={token}" for token, number in rebus_numbers.items()
+        )
+    flags = [
+        name
+        for name, cells in (("circle", circle_cells), ("shaded", shaded_cells))
+        if cells
+    ]
+    if flags:
+        remaining["Special"] = " ".join(flags)
+    lines.extend(
+        f"{key}: {remaining[key]}" for key in sorted(remaining, key=str.casefold)
+    )
+    return lines
+
+
+def _serialize_clues(board: Board) -> list[str]:
+    groups: list[list[str]] = []
+    for direction, prefix in ((ACROSS, "A"), (DOWN, "D")):
+        lines: list[str] = []
+        for word in sorted(
+            (word for word in board.words if word.direction == direction),
+            key=lambda word: word.number,
+        ):
+            clue = word.clue or ""
+            if "\\" in clue or "\n" in clue or "\r" in clue or " ~ " in clue:
+                raise XwordError(
+                    f".xd cannot encode clue text for {prefix}{word.number} "
+                    "without changing it; use ipuz or exolve"
+                )
+            answer = word.answer or grid_answer(board, word)
+            if answer is None:
+                raise XwordError(
+                    f".xd requires a full answer for {prefix}{word.number}; use "
+                    "ipuz or exolve"
+                )
+            lines.append(f"{prefix}{word.number}. {clue} ~ {answer}")
+        groups.append(lines)
+    if groups[0] and groups[1]:
+        return groups[0] + [""] + groups[1]
+    return groups[0] + groups[1]
 
 
 def _split_sections(text: str) -> dict[str, list[str]]:
