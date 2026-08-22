@@ -80,8 +80,12 @@ export interface Layout {
   /** gridLength rows x gridLength cells; null = empty cell. */
   grid: (GridCell | null)[][];
   words: PlacedWord[];
-  /** Quality caveats (json-output-spec §6.4). Always present on arrange
-   *  results; a consumer may ignore it wholesale and lose only provenance. */
+  /** Arrange-only quality caveats (json-output-spec §6.4). Absent on fill
+   *  results, whose canonical layout has the same grid/words core. */
+  diagnostics?: { arrange: ArrangeDiagnostics };
+}
+
+export interface ArrangeLayout extends Layout {
   diagnostics: { arrange: ArrangeDiagnostics };
 }
 
@@ -151,9 +155,64 @@ export interface ExolveText {
   body: string;
 }
 
+// --- fill (design-spec §8.4; strategy §6 phase 4) ----------------------------
+
+export interface FillGrid {
+  /** Descriptive only; mask legality is derived, never trusted from a label. */
+  name: string;
+  /** Square grid side. Must equal mask.length and every row length. */
+  size: number;
+  /** `#` = block; every other character is a white cell. */
+  mask: string[];
+  /** Optional descriptive annotation, ignored by the engine. */
+  symmetry?: string;
+}
+
+export interface ThinSeed {
+  answer: string;
+  row: number;
+  col: number;
+  dir: "across" | "down";
+}
+
+export interface CanonicalSeedWord {
+  answer: string;
+  direction: "across" | "down";
+  cells: [number, number][];
+  [key: string]: unknown;
+}
+
+export interface CanonicalSeedFragment {
+  gridLength: number;
+  words: CanonicalSeedWord[];
+  [key: string]: unknown;
+}
+
+export interface FillInput {
+  /** The existing stock-grid JSON object, supplied in-memory. */
+  grid: FillGrid;
+  /** UTF-8 word-list text. Supports the CLI's plain one-word-per-line and
+   *  scored `word;integer-score` forms. Fetch/cache it in the app, then pass
+   *  the text here; the SDK does not invent a browser filesystem path. */
+  dictionary: string;
+  /** Optional hard pins, in either existing §6.6 fragment form. */
+  seeds?: CanonicalSeedFragment | ThinSeed[];
+  /** Hard-prune candidates below this native dictionary score. Default 1. */
+  minScore?: number;
+  /** Search inference budget. Default 800,000,000. */
+  budget?: number;
+  /** Reproducible alternative fill, integer >= 0. Use randomSeed() for a
+   *  fresh alternative; score-band ordering remains primary. */
+  seed?: number;
+}
+
 // --- the response envelope (wasm-sdk-strategy §4) ----------------------------
 
-export type FailureReason = "no_interlock" | "grid_too_small" | "unplaceable_words";
+export type FailureReason =
+  | "no_interlock"
+  | "grid_too_small"
+  | "unplaceable_words"
+  | "no_fill";
 
 export interface FailureDetail {
   reason: FailureReason;
@@ -161,6 +220,9 @@ export interface FailureDetail {
    *  The typical infeasible case (grid too tight for a full interlock) has
    *  no culprit list. */
   words?: string[];
+  /** Present on no_fill when one or more slots already have empty domains;
+   *  1-based start-cell numbers, matching the native failure report. */
+  slots?: number[];
 }
 
 export type CwErrorType =
@@ -184,9 +246,10 @@ export type Envelope<V extends string, R> =
   | { v: 1; id: string | null; verb: V; status: "failure"; detail: FailureDetail }
   | { v: 1; id: string | null; verb: V; status: "error"; error: CwError };
 
-export type ArrangeEnvelope = Envelope<"arrange", Layout>;
+export type ArrangeEnvelope = Envelope<"arrange", ArrangeLayout>;
 export type LintEnvelope = Envelope<"lint", LintReport>;
 export type ExportEnvelope<R = IpuzDocument | ExolveText> = Envelope<"export", R>;
+export type FillEnvelope = Envelope<"fill", Layout>;
 
 export interface Capabilities {
   /** The verbs the LOADED engine answers for (engine-sourced, OQ-4). */
@@ -249,6 +312,10 @@ export interface Crosswordsmith {
   export(input: ExportInput & { to: "exolve" },
          opts?: RequestOptions): Promise<ExportEnvelope<ExolveText>>;
   export(input: ExportInput, opts?: RequestOptions): Promise<ExportEnvelope>;
+  /** Fill a blocked grid from in-memory dictionary text. A complete fill is a
+   *  success layout; infeasibility is a no_fill failure envelope; an exhausted
+   *  inference budget is a budget_exceeded error envelope. */
+  fill(input: FillInput, opts?: RequestOptions): Promise<FillEnvelope>;
   /** Fresh engine round-trip (never a JS constant). */
   capabilities(): Promise<Capabilities>;
   readonly version: { sdk: string; engine: { swipl: string } };

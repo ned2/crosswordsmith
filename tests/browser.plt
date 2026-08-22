@@ -109,6 +109,16 @@ bt_lint(Params, Env) :-
 bt_export(Params, Env) :-
     bt_dispatch(export, _{v: 1, id: "t-e", verb: "export", params: Params}, Env).
 
+bt_fill(Params, Env) :-
+    bt_dispatch(fill, _{v: 1, id: "t-f", verb: "fill", params: Params}, Env).
+
+bt_fill_params(Extra, Params) :-
+    setup_call_cleanup(open('fixtures/fill_grid_3.json', read, S),
+                       json_read_dict(S, Grid, [default_tag(json)]),
+                       close(S)),
+    read_file_to_string('fixtures/wordlist_sample.txt', Dictionary, []),
+    put_dict(Extra, _{grid: Grid, dictionary: Dictionary}, Params).
+
 % --- table-memo census (the C48 bounded-growth lock) --------------------------
 % current_table/2 VARIANT-matches its goal argument, so an open pattern like
 % pair_crossings(_,_,_) silently enumerates NOTHING (probe-verified on
@@ -268,10 +278,8 @@ test(huge_integer_seed_accepted) :-
 
 % --- protocol errors ---------------------------------------------------------
 
-% `fill` is deliberately NOT on the spine yet (strategy §6 phase 4) — it makes
-% the perfect unknown-verb exemplar until it lands.
 test(unknown_verb_typed) :-
-    bt_dispatch(fill, _{v: 1, id: "t-1", verb: "fill", params: _{}}, Env),
+    bt_dispatch(nope, _{v: 1, id: "t-1", verb: "nope", params: _{}}, Env),
     bt_error(Env, "unknown_verb").
 test(unsupported_version_typed) :-
     bt_toy_params(P),
@@ -585,6 +593,71 @@ test(value_parity_toc_demo_max_crop) :-
     bt_golden('tests/golden/arrange_toc_demo_max.json', Golden),
     R == Golden.
 
+% --- the fill verb (strategy §6 phase 4) -------------------------------------
+
+test(fill_value_parity_plain_golden) :-
+    bt_fill_params(_{}, Params),
+    bt_fill(Params, Env),
+    get_dict(verb, Env, "fill"),
+    bt_success_result(Env, R),
+    bt_golden('tests/golden/fill_3.json', Golden),
+    R == Golden.
+
+test(fill_value_parity_seeded_rng_golden) :-
+    bt_fill_params(_{seed: 7}, Params),
+    bt_fill(Params, Env),
+    bt_success_result(Env, R),
+    bt_golden('tests/golden/fill_3_rng_seed7.json', Golden),
+    R == Golden.
+
+test(fill_seed_fragment_in_memory) :-
+    bt_fill_params(_{}, P0),
+    setup_call_cleanup(open('fixtures/fill_seed_3.json', read, S),
+                       json_read_dict(S, Seeds, [default_tag(json)]),
+                       close(S)),
+    put_dict(seeds, P0, Seeds, Params),
+    bt_fill(Params, Env),
+    bt_success_result(Env, R),
+    get_dict(words, R, Words),
+    once(( member(W, Words),
+           get_dict(answer, W, "COW"),
+           get_dict(direction, W, "across"),
+           get_dict(cells, W, [[0,0],[0,1],[0,2]]) )).
+
+test(fill_no_fill_is_failure) :-
+    bt_fill_params(_{dictionary: "TOOL\nLONGER\n"}, Params),
+    bt_fill(Params, Env),
+    bt_failure(Env, "no_fill"),
+    get_dict(detail, Env, D),
+    get_dict(slots, D, Starts),
+    Starts = [_|_].
+
+test(fill_budget_exhaustion_is_typed_error) :-
+    bt_fill_params(_{budget: 1}, Params),
+    bt_fill(Params, Env),
+    bt_error(Env, "budget_exceeded").
+
+test(fill_param_fuzz_typed_validation) :-
+    bt_fill_params(_{}, Good),
+    forall(member(P,
+        [ _{dictionary: Good.dictionary},
+          _{grid: Good.grid},
+          _{grid: "not-an-object", dictionary: Good.dictionary},
+          _{grid: Good.grid, dictionary: 7},
+          _{grid: Good.grid, dictionary: Good.dictionary, minScore: -1},
+          _{grid: Good.grid, dictionary: Good.dictionary, budget: 0},
+          _{grid: Good.grid, dictionary: Good.dictionary, seeds: "bad"}
+        ]),
+        ( bt_fill(P, Env), bt_error(Env, "validation") )).
+
+test(fill_seedless_after_seeded_unchanged) :-
+    bt_fill_params(_{}, Base),
+    bt_fill(Base, Env0), bt_success_result(Env0, R0),
+    put_dict(seed, Base, 7, Seeded),
+    bt_fill(Seeded, _),
+    bt_fill(Base, Env1), bt_success_result(Env1, R1),
+    R0 == R1.
+
 % --- resolver parity vs the CLI binary (strategy §7 / §10) --------------------
 % The slice duplicates the CLI's option resolvers (throwing variants); this
 % matrix locks the duplication: whatever the CLI rejects at the flag layer,
@@ -802,6 +875,7 @@ test(capabilities_engine_sourced) :-
     memberchk("arrange", Verbs),
     memberchk("lint", Verbs),
     memberchk("export", Verbs),
+    memberchk("fill", Verbs),
     get_dict(engine, R, E),
     get_dict(swipl, E, Swipl),
     string(Swipl).
@@ -823,6 +897,11 @@ test(classifier_not_proven_is_budget_exceeded) :-
     crosswordsmith_browser:outcome_envelope(arrange, "t", not_proven, Env),
     Env.status == error,
     Env.error.type == budget_exceeded.
+test(classifier_fill_infeasible_is_failure) :-
+    crosswordsmith_browser:outcome_envelope(fill, "t", fill_infeasible([1, 2]), Env),
+    Env.status == failure,
+    Env.detail.reason == no_fill,
+    Env.detail.slots == [1, 2].
 test(classifier_resource_error_mapped) :-
     crosswordsmith_browser:outcome_envelope(
         arrange, "t", thrown(error(resource_error(stack), _)), Env),
@@ -882,5 +961,13 @@ test(arrange_outcome_nothing_placeable_tag) :-
     arrange_outcome([['ABCDE', _{}]], 3, best_effort, fixed, nothing_placeable).
 test(arrange_outcome_duplicate_throws, [throws(error(duplicate_answer('CAT'), _))]) :-
     arrange_outcome([['CAT', _{}], ['CAT', _{}]], 5, strict, fixed, _).
+
+test(fill_outcome_filled_tag) :-
+    bt_fill_params(_{}, Params),
+    fill_outcome(Params.grid, none, Params.dictionary, [], filled(Dict)),
+    get_dict(gridLength, Dict, 3),
+    get_dict(words, Dict, Words),
+    length(Words, 6),
+    deterministic(Det), Det == true.
 
 :- end_tests(browser).

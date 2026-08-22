@@ -1,8 +1,9 @@
 # Plan: crosswordsmith client-side SDK (Prolog/WASM → JS/TS)
 
-Status: **strategy / pre-implementation** · Drafted 2026-07-06 · **Red-teamed
-2026-07-06** (three adversarial agents — source-grounding, architecture,
-completeness; findings folded in below and ledgered in §10, each marked [RT]).
+Status: **implemented through Phase 4 (all four product verbs)** · Drafted
+2026-07-06 · **Red-teamed 2026-07-06** (three adversarial agents —
+source-grounding, architecture, completeness; findings folded in below and
+ledgered in §10, each marked [RT]). `fill` landed 2026-08-22.
 
 Goal: turn the working WASM browser spike (arrange-only, runs in a Web Worker —
 see [`wasm-browser-deployment.md`](./wasm-browser-deployment.md)) into a
@@ -84,7 +85,7 @@ cancellation, typing), a **phased verb roadmap**, and the concrete
 **arrange-first slice** (§7).
 
 **Non-goals (deferred, tracked elsewhere):** real UI beyond a smoke-test consumer;
-`fill` in the browser (deployment plan §11); build reproducibility / supply-chain
+bundling or remotely hosting a fill dictionary; build reproducibility / supply-chain
 hardening (deployment §10.3 — but its asset-provenance item is the hook in §5.3
 here); the arrange `fragment` / `candidates` / `enumerate` sub-modes (out of the
 slice by decision; the spine takes them as additive params later).
@@ -349,7 +350,7 @@ type Envelope<V extends string, R> =
   | { v: 1; id: string; verb: V; status: "success"; result: R }
   | { v: 1; id: string; verb: V; status: "failure"; detail?: FailureDetail }
   | { v: 1; id: string; verb: V; status: "error";   error: CwError };
-type FailureDetail = { reason: "no_interlock" | "grid_too_small" | "unplaceable_words"; words?: string[] };
+type FailureDetail = { reason: "no_interlock" | "grid_too_small" | "unplaceable_words" | "no_fill"; words?: string[]; slots?: number[] };
 type CwError = { type: "validation" | "budget_exceeded" | "resource_exhausted"
                | "unknown_verb" | "unsupported_version" | "internal";   // NOT "cancelled"
                message: string; detail?: unknown };
@@ -375,7 +376,7 @@ lifetime.
 | **1** | **arrange** on the spine — §7 | low–med | envelope-seam exports + classifier; not the trivially-"reuse `arrange_solve/4`" the first draft implied |
 | **2** | **lint** | **easy** | no engine/seed; export `lint_dict_layout/3`, dict-in adapter over `lint_run/5`, verdict already in the report dict |
 | **3** | **export** | easy logic | in-memory twin of `export_load/2` **+ its shape validation**; ipuz → dict, Exolve → `{format:"text",body}` |
-| **4** | **fill** | **hard** | **[RT] beyond the three named risks** (mask/dict/seeds file seams, `fastrw`-under-wasm → maybe `.qlf`, precomputed bignum masks): also (a) the *same* stdout-emit/fail outcome-channel lift as arrange (§4.2), (b) a real UKACD18 dictionary's memory footprint under the ~300 MB wasm ceiling **and** how the multi-MB dict is *delivered* (a second large fetched asset), (c) re-implementing `stockgrid_load/2`'s mask **shape validation** in-memory, not just `mask_white_cells/3`. |
+| **4** | **fill** | **done 2026-08-22** | In-memory grid + dictionary text + canonical/thin seeds; tagged no-emit `fill_outcome/5`; `minScore`/`budget`/portable `seed`; shared stock-grid/fragment shape gates; native↔WASM golden parity and real-Chrome fill→lint/export. Dictionary bundling and a reusable prebuilt-index carrier remain separate optimisations. |
 
 After arrange, **lint is the cheapest second verb** — a good proof the spine
 generalises before fill.
@@ -383,7 +384,7 @@ generalises before fill.
 *(Phases 2–3 landed 2026-07-06: `lint` and `export` are dispatch clauses on the
 spine — thin resolvers over `lint_dict_layout/3`+`lint_run/5` and
 `export_layout_dict/2`+`layout_to_*/2` — golden-locked native and wasm against
-the committed CLI goldens. `fill` is the only unbrowserified verb.)*
+the committed CLI goldens. Phase 4 landed 2026-08-22 on the same spine.)*
 
 ---
 
@@ -488,7 +489,10 @@ being intact — confirm first.
   the web root). npm packaging deferred; OQ-5/OQ-6 gate the eventual publish.
 - **OQ-2 — decided (2026-07-06):** `seed` lives in `params` (landed with the
   arrange slice).
-- **OQ-3:** fill's `fastrw`-index vs `.qlf` carrier under wasm (measurement, Phase 4).
+- **OQ-3 — resolved for Phase 4 (2026-08-22):** neither carrier is required for
+  the browser contract. `fill` accepts dictionary text supplied/fetched by the
+  app and builds the ordinary text-path index in memory. A reusable artifact
+  carrier remains an optional performance follow-up, not a surface blocker.
 - **OQ-4 [RT] — mostly landed (2026-07-06):** `capabilities()` is engine-sourced (a
   `capabilities` verb on the spine) and `cw.version = {sdk, engine}`; the remaining
   piece — a qlf build-hash in the capabilities reply — lands with OQ-7 at packaging.
@@ -500,8 +504,8 @@ being intact — confirm first.
   library(isub) with a static-link compliance statement), zlib, PCRE2, the
   Emscripten runtime (musl, compiler-rt, dlmalloc, MiniLZ4), and crosswordsmith;
   `stamp-manifest.sh` copies it into `wasm/client/` and `build-manifest.json`'s
-  `licenses` names the sibling file. The UKACD dict obligation stays recorded for
-  the day `fill` browserifies.
+  `licenses` names the sibling file. Browser fill bundles no dictionary; the
+  UKACD/CWL notice obligation stays recorded for any future bundled asset.
 - **OQ-7 [RT]:** stale-qlf param drift mitigation — engine echoes honoured params
   and/or JS↔qlf version assert at init (§4.1).
 - **OQ-8 [RT] — RESOLVED (2026-07-06):** both halves closed. (a) Variety probed:

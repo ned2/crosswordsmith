@@ -32,6 +32,7 @@
             % against /6, so benchmarks must never re-point elsewhere
             arrange_best_layout/6,
             load_fragment/4,
+            fragment_doc/4,
             reconcile_fragment_size/3,
             set_check_target/1,
             % fill's emit_fill(max) delegates its cropped emit here
@@ -647,6 +648,14 @@ fragment_json(Json, SizeCtx, GridLen, Frags) :-
     maplist(fragment_thin_word(GridLen), Json, Frags).
 fragment_json(_Json, _SizeCtx, _, _) :-
     throw(error(fragment_bad_toplevel, _)).
+
+%!  fragment_doc(+Json, +SizeCtx, -GridLen:integer, -Frags:list) is det.
+%
+%   Parse an already-decoded canonical or thin fragment document into the
+%   shared frag/4 representation. This is load_fragment/4 without filesystem
+%   I/O, for in-memory consumers such as the browser/WASM fill adapter.
+fragment_doc(Json, SizeCtx, GridLen, Frags) :-
+    fragment_json(Json, SizeCtx, GridLen, Frags).
 
 % The thin form carries no gridLength, so the consumer's size frame sets N:
 % arrange passes its explicit --size/--max-size value, or `none` when neither

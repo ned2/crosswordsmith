@@ -129,10 +129,11 @@ top of build-wasm.sh step 2, *before* the read-only guards:
 - **OQ-6 seed:** new [`wasm/THIRD_PARTY_NOTICES.md`](../../wasm/THIRD_PARTY_NOTICES.md)
   — the redistribution manifest for what `wasm/client/` actually ships
   (SWI-Prolog BSD-2-Clause, zlib, PCRE2 BSD-3-Clause, Emscripten MIT glue) plus
-  the recorded **future** obligation: UKACD18's verbatim freeware licence must
-  ship the day `fill` browserifies. Marked draft-until-publish; OQ-6 closes at
-  npm packaging by inlining verbatim texts. The manifest gains a `licenses`
-  pointer to it.
+  the recorded dictionary-asset obligation. Browser `fill` landed on
+  2026-08-22 with app-supplied dictionary text and bundles no dictionary, so
+  UKACD/CWL terms apply only if a future package ships one. Marked
+  draft-until-publish; OQ-6 closes at npm packaging by inlining verbatim texts.
+  The manifest gains a `licenses` pointer to it.
 
 ## 5. Verification (what runs, what deliberately does not)
 

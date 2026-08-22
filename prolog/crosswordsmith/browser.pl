@@ -9,7 +9,7 @@
 %
 % Wire contract (strategy §4.1) — every response is one of:
 %   {v:1, id, verb, status:"success", result: {...}}   the verb's result dict
-%       (arrange: a live layout; lint: the report; export: the document;
+%       (arrange/fill: a live layout; lint: the report; export: the document;
 %        capabilities: the registry — §4.1's "live layout dict" wording is
 %        arrange-specific)
 %   {v:1, id, verb, status:"failure", detail: {reason, words?}}
@@ -30,8 +30,9 @@
 % neither can drift from what actually dispatches. `arrange` is the first verb;
 % `capabilities` rides along so the JS facade's capabilities() is
 % engine-sourced, not a JS hardcode that lies after a qlf swap (OQ-4); `lint`
-% and `export` (strategy §6 phases 2–3) prove the spine generalises: both are
-% pure layout transforms — no engine, no seed, success-only happy paths.
+% and `export` (strategy §6 phases 2–3) prove the spine generalises. `fill`
+% completes phase 4 with an in-memory grid/dictionary/fragment adapter over the
+% same scored fill engine the CLI uses.
 
 :- module(crosswordsmith_browser,
           [ browser_dispatch/3
@@ -65,6 +66,9 @@
                 layout_to_ipuz/2,
                 layout_to_exolve/2
               ]).
+:- use_module(crosswordsmith(fill),
+              [ fill_outcome/5
+              ]).
 
 %!  browser_dispatch(+Verb:atom, +Payload, -JsonEnvelope:atom) is det.
 %
@@ -93,7 +97,7 @@ browser_dispatch(Verb, Payload, JsonEnvelope) :-
 % both catches closed, so the never-throw contract was carried there by
 % convention alone (total classifier, term_to_atom flattening) — and JSON
 % serialization CAN throw: a result dict smuggling a non-JSON term or an
-% unbound variable (impossible today — the arrange/lint/export result dicts
+% unbound variable (impossible today — the arrange/fill/lint/export result dicts
 % are golden-locked JSON-clean — but one future verb away) would have escaped
 % browser_dispatch/3 raw, handing worker.js a bare string instead of an
 % envelope. On a serialization failure the fallback envelope is built from
@@ -208,6 +212,7 @@ envelope_verb(Verb, VerbA) :- term_to_atom(Verb, VerbA).
 verb(arrange).
 verb(lint).
 verb(export).
+verb(fill).
 verb(capabilities).
 
 % --- dispatch ----------------------------------------------------------------
@@ -230,6 +235,8 @@ dispatch(lint, Req, lint_report(Report)) :- !,
     lint_browser(Req, Report).
 dispatch(export, Req, exported(Doc)) :- !,
     export_browser(Req, Doc).
+dispatch(fill, Req, Outcome) :- !,
+    fill_browser(Req, Outcome).
 dispatch(capabilities, _Req, capabilities(Caps)) :- !,
     engine_capabilities(Caps).
 dispatch(Verb, _Req, thrown(error(unknown_verb(Verb), _))).
@@ -434,6 +441,69 @@ resolve_export_to(Params, To) :-
     resolve_enum(Params, to, required(missing_to),
                  ["ipuz"-ipuz, "exolve"-exolve], bad_to, To).
 
+% --- the fill verb (strategy §6 phase 4) -------------------------------------
+% Params are deliberately in-memory: grid is the existing stock-grid JSON
+% object; dictionary is the UTF-8 text a CLI --dict file would contain;
+% optional seeds is either §6.6 fragment form. A browser app can fetch/cache a
+% dictionary however it likes, then pass its text without inventing a Prolog
+% filesystem path. minScore/budget/seed mirror the text-dictionary CLI path;
+% a fresh alternative uses the SDK's randomSeed() as seed (no separate shuffle
+% flag is needed on an app surface).
+fill_browser(Req, Outcome) :-
+    request_params(Req, Params),
+    resolve_fill_grid(Params, Grid),
+    resolve_dictionary(Params, Dictionary),
+    resolve_fill_seeds(Params, Seeds),
+    resolve_min_score(Params, MinScore),
+    resolve_fill_budget(Params, Budget),
+    resolve_seed(Params, Seed),
+    apply_seed(Seed),
+    fill_outcome(Grid, Seeds, Dictionary,
+                 [min_score(MinScore), budget(Budget)], Outcome).
+
+resolve_fill_grid(Params, Grid) :-
+    (   get_dict(grid, Params, G)
+    ->  (   is_dict(G)
+        ->  (   get_dict(size, G, Size), integer(Size), Size > 0
+            ->  check_size_cap(Size)
+            ;   true                    % stockgrid_dict/2 owns shape errors
+            ),
+            Grid = G
+        ;   throw(error(bad_grid(G), _))
+        )
+    ;   throw(error(missing_grid, _))
+    ).
+
+resolve_dictionary(Params, Dictionary) :-
+    (   get_dict(dictionary, Params, D)
+    ->  (   string(D)
+        ->  Dictionary = D
+        ;   throw(error(bad_dictionary(D), _))
+        )
+    ;   throw(error(missing_dictionary, _))
+    ).
+
+resolve_fill_seeds(Params, Seeds) :-
+    ( get_dict(seeds, Params, S) -> Seeds = S ; Seeds = none ).
+
+resolve_min_score(Params, MinScore) :-
+    (   get_dict(minScore, Params, M)
+    ->  (   integer(M), M >= 0
+        ->  MinScore = M
+        ;   throw(error(bad_min_score(M), _))
+        )
+    ;   MinScore = 1
+    ).
+
+resolve_fill_budget(Params, Budget) :-
+    (   get_dict(budget, Params, B)
+    ->  (   integer(B), B > 0
+        ->  Budget = B
+        ;   throw(error(bad_budget(B), _))
+        )
+    ;   Budget = -1
+    ).
+
 % --- the capabilities verb -----------------------------------------------------
 % Engine-sourced (OQ-4): the verb list comes from the loaded engine's verb/1
 % registry, so a stale cached qlf answers for itself instead of a JS constant
@@ -461,6 +531,8 @@ outcome_envelope(Verb, Id, lint_report(Dict), Env) :- !,
     success_envelope(Verb, Id, Dict, Env).
 outcome_envelope(Verb, Id, exported(Dict), Env) :- !,
     success_envelope(Verb, Id, Dict, Env).
+outcome_envelope(Verb, Id, filled(Dict), Env) :- !,
+    success_envelope(Verb, Id, Dict, Env).
 % budget_exceeded is synthesised from the not_proven ATOM — the engine already
 % separates budget from infeasible (arrange_best_layout/6); there is no throw.
 outcome_envelope(Verb, Id, not_proven, Env) :- !,
@@ -478,6 +550,12 @@ outcome_envelope(Verb, Id, infeasible(Bad), Env) :- !,
     failure_envelope(Verb, Id, Detail, Env).
 outcome_envelope(Verb, Id, nothing_placeable, Env) :- !,
     failure_envelope(Verb, Id, _{reason: grid_too_small}, Env).
+outcome_envelope(Verb, Id, fill_infeasible(Bad), Env) :- !,
+    (   Bad = [_|_]
+    ->  Detail = _{reason: no_fill, slots: Bad}
+    ;   Detail = _{reason: no_fill}
+    ),
+    failure_envelope(Verb, Id, Detail, Env).
 outcome_envelope(Verb, Id, thrown(Err), Env) :- !,
     thrown_envelope(Verb, Id, Err, Env).
 outcome_envelope(Verb, Id, failed(_), Env) :- !,
@@ -521,6 +599,27 @@ thrown_type(missing_profile,        validation).
 thrown_type(bad_allow_asymmetry(_), validation).
 thrown_type(bad_to(_),              validation).
 thrown_type(missing_to,             validation).
+thrown_type(bad_grid(_),            validation).
+thrown_type(missing_grid,           validation).
+thrown_type(bad_dictionary(_),      validation).
+thrown_type(missing_dictionary,     validation).
+thrown_type(bad_min_score(_),       validation).
+thrown_type(bad_budget(_),          validation).
+thrown_type(stockgrid_invalid(_),   validation).
+thrown_type(fill_seed_duplicate(_), validation).
+thrown_type(fill_seed_clash(_),     validation).
+thrown_type(fill_seed_no_slot(_),   validation).
+thrown_type(fragment_bad_toplevel,          validation).
+thrown_type(fragment_no_grid_length,        validation).
+thrown_type(fragment_no_words_array,        validation).
+thrown_type(fragment_invalid_answer(_),     validation).
+thrown_type(fragment_invalid_direction(_),  validation).
+thrown_type(fragment_no_cells(_),           validation).
+thrown_type(fragment_invalid_cell(_, _),    validation).
+thrown_type(fragment_thin_invalid_dir(_),   validation).
+thrown_type(fragment_thin_invalid_position(_, _), validation).
+thrown_type(fragment_thin_off_grid(_, _, _, _, _), validation).
+thrown_type(fragment_size_mismatch(_, _),   validation).
 % lint's own layout gate (lint.pl, hooks alongside) + export's shape gate
 thrown_type(lint_no_grid_length,        validation).
 thrown_type(lint_no_words_array,        validation).
@@ -604,6 +703,18 @@ prolog:error_message(bad_to(V)) -->
     [ 'unknown format ~q; choose ipuz or exolve'-[V] ].
 prolog:error_message(missing_to) -->
     [ 'requires "to": ipuz or exolve' ].
+prolog:error_message(bad_grid(V)) -->
+    [ 'grid must be a stock-grid JSON object (got ~q)'-[V] ].
+prolog:error_message(missing_grid) -->
+    [ 'fill requires "grid": {name, size, mask}' ].
+prolog:error_message(bad_dictionary(V)) -->
+    [ 'dictionary must be UTF-8 word-list text (got ~q)'-[V] ].
+prolog:error_message(missing_dictionary) -->
+    [ 'fill requires "dictionary": word-list text' ].
+prolog:error_message(bad_min_score(V)) -->
+    [ 'minScore must be a non-negative integer (got ~q)'-[V] ].
+prolog:error_message(bad_budget(V)) -->
+    [ 'budget must be a positive integer (got ~q)'-[V] ].
 prolog:error_message(unknown_verb(V)) -->
     % The supported list is rendered from the verb/1 registry at message time
     % ({}/1), so this diagnostic cannot go stale when a verb lands.

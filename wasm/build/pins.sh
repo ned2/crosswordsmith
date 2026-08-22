@@ -28,13 +28,14 @@ WASM_PACKAGE_LIST="clib;json;http"
 # runtime's true native surface (build-wasm.sh step 2.6 relinks with a
 # static_packages.h generated from THIS list and drops every other plugin
 # archive). Everything else that the packages above compile (sgml2pl,
-# http_stream, sha4pl, hashstream, md54pl, crypt, memfile, files,
+# http_stream, hashstream, md54pl, crypt, memfile, files,
 # prolog_stream) stays in the build tree for node-side swipl.js but never
 # reaches the browser. Keep in sync with the foreign-library needs of
 # preload-profile.txt: uri.pl -> foreign(uri), json.pl -> foreign(json),
 # readutil.pl -> foreign(readutil) (soft; it falls back to Prolog, but the
-# accelerator is 3KB).
-WASM_STATIC_EXTENSIONS="uri readutil json"
+# accelerator is 3KB), sha.pl -> foreign(sha4pl) (fill.pl's index-artifact API
+# is folded into the qlf even though browser fill consumes dictionary text).
+WASM_STATIC_EXTENSIONS="uri readutil sha4pl json"
 
 # The swipl-devel submodules the WASM profile build compiles: the explicit
 # WASM_PACKAGE_LIST above plus sgml (cmake dependency of clib and http).

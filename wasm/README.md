@@ -1,15 +1,16 @@
 # WASM browser client + SDK
 
-Runs crosswordsmith's `arrange` solver in the browser under SWI-Prolog's WASM
-runtime — no server, the solve happens client-side in a Web Worker, consumed
-through a typed JS SDK facade. Strategy and wire contract:
+Runs crosswordsmith's complete four-verb engine in the browser under
+SWI-Prolog's WASM runtime — no server, the work happens client-side in a Web
+Worker, consumed through a typed JS SDK facade. Strategy and wire contract:
 [`docs/plans/wasm-sdk-strategy.md`](../docs/plans/wasm-sdk-strategy.md); the
 build substrate: [`docs/plans/wasm-browser-deployment.md`](../docs/plans/wasm-browser-deployment.md);
 VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi-vm-wasm-performance.md).
 
-> ✅ **Validated end-to-end in headless Chrome (2026-07-05, re-validated on the
-> SDK 2026-07-06):** the solver runs off the main thread and drives the **same
-> arrange engine** the CLI's `arrange` verb calls. Gates cleared: **#2**
+> ✅ **Validated end-to-end in headless Chrome (2026-08-22):** all four product
+> verbs run off the main thread and drive the **same engines** as the CLI,
+> including in-memory `fill` parity against the committed CLI golden. Gates
+> cleared: **#2**
 > inference parity (native↔wasm) and **#1** a real ~38M-inference search
 > completing in-browser with the UI responsive and a prompt `terminate()`
 > cancel. The spike's `Module:Pred` reaches are gone: the Prolog side is the
@@ -29,13 +30,13 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 | File | Role |
 |---|---|
 | `crosswordsmith.mjs` | `createCrosswordsmith()` — spawns + warms the engine Worker (plus a standby spare per the `sparePolicy` option: `eager` default \| `idle` warms after the first response \| `lazy` never pre-warms — payload plan Phase 5; recovery/latency numbers below), id-correlated single-flight queue, `AbortSignal` cancel = `terminate()` + spare promote with generation fencing, engine-sourced `capabilities()`. `randomSeed()` draws the app-side regenerate seed in `[0, 1e9]`. |
-| `crosswordsmith.d.ts` | the envelope + `ArrangeInput`/`Layout` types (DEC-5); locked against the goldens by `test/golden_type_check.mjs` |
+| `crosswordsmith.d.ts` | the envelope + typed inputs/results for all four verbs (DEC-5); arrange/fill layouts and transform results are locked against the goldens by `test/golden_type_check.mjs` |
 
 ### `client/`
 | File | Role |
 |---|---|
 | `worker.js` | the SWI-Prolog WASM instance, off the main thread. Speaks the v1 envelope RPC: `{type:"request", request:{v,id,verb,params}}` → `{type:"response", id, envelope}`; **JSON in, JSON out**, verb/payload as **bound** forEach variables. |
-| `solve_browser.pl` | the qcompile load root — browser-specific (payload plan Phase 1): imports exactly `core`/`metrics`/`arrange`/`lint`/`export`/`browser` (NO `stockgrid`/`fill`), exporting `browser_dispatch/3` into `user` for the Worker's goal. `run_all.sh` gates the qlf's folded closure against fill-only leakage (sha/fastrw/stockgrid). |
+| `solve_browser.pl` | the qcompile load root — browser-specific and explicit: imports the shared core plus all four product engines (`arrange`/`lint`/`export`/`stockgrid`/`fill`) and `browser`, exporting `browser_dispatch/3` into `user`. `run_all.sh` gates that fill + stockgrid are actually folded into the qlf. |
 | `harness.html` | minimal SDK consumer + test host (`?noauto` for the raw-worker probes) |
 | `probe.html` | diagnostic page (library resolution / json autoload); use if the browser path breaks |
 | `swipl-web.{js,wasm,data}`, `crosswordsmith.qlf` | **build outputs — gitignored**, produced by `build/build-wasm.sh` |
@@ -55,8 +56,8 @@ are a discriminated envelope (strategy §4):
            | "unknown_verb" | "unsupported_version" | "internal", "message": "…" } }
 ```
 
-Verbs on the spine: **arrange**, **lint**, **export**, **capabilities**
-(`fill` is deliberately not browserified yet — strategy §6 phase 4).
+Verbs on the spine: **arrange**, **lint**, **export**, **fill**,
+**capabilities**.
 
 - **arrange** params (DEC-6): `size` (default 15), `mode` (`"fixed"` | `"max"`
   tight crop), `bestEffort`, `seed` (integer ≥ 0; not combinable with
@@ -68,6 +69,14 @@ Verbs on the spine: **arrange**, **lint**, **export**, **capabilities**
   shell convention).
 - **export** params: `layout` + `to` (`"ipuz"` → the ipuz v2 JSON document
   itself; `"exolve"` → `{format:"text", body}`).
+- **fill** params: `grid` (the existing `{name,size,mask}` stock-grid object),
+  `dictionary` (UTF-8 word-list text; plain or `word;integer-score`), optional
+  `seeds` (canonical or thin §6.6 fragment), `minScore` (default 1), `budget`
+  (default 800,000,000), and reproducible `seed`. The app owns fetching and
+  caching dictionary text; a fresh alternative passes `randomSeed()` as
+  `seed`. Success is the canonical fill layout, infeasibility is
+  `failure/detail.reason:"no_fill"`, and an exhausted budget is the existing
+  `budget_exceeded` error.
 
 "Cancelled" is a JS-side `CancelledError` rejection, never an envelope — a
 terminated worker posts nothing.
@@ -97,18 +106,18 @@ NOT SWI's default full-library, 13-package image.
   `library_qlf` can compile core `library/dom.pl`; its code never ships.
 - *Foreign extensions (Phase 3):* step 2.6 compiles a variant `pl-load.c.o`
   from a `static_packages.h` generated off pins.sh `$WASM_STATIC_EXTENSIONS`
-  (uri, readutil, json — the only plugins the preloaded library actually
+  (uri, readutil, sha4pl, json — the only plugins the preloaded library actually
   loads), lists it ahead of `libswipl.a` in the replayed link (so the full
-  registry member is never pulled), and drops the other nine plugin archives
-  (sgml2pl, http_stream, sha4pl, hashstream, md54pl, crypt, memfile, files,
+  registry member is never pulled), and drops the other eight plugin archives
+  (sgml2pl, http_stream, hashstream, md54pl, crypt, memfile, files,
   prolog_stream) from the link — `swipl-web.wasm` drops from ~2.2 MB to
-  ~1.38 MB raw (~440 KB brotli). The node-side `swipl.js` keeps every plugin
+  ~1.40 MB raw (~445 KB brotli). The node-side `swipl.js` keeps every plugin
   (library qlfmake + value goldens need them).
 - *Preload (Phase 2):* the same step assembles the tracked keep-list
-  `wasm/build/preload-profile.txt` (22 files, ~248 KB raw: boot + the exact
+  `wasm/build/preload-profile.txt` (24 files, ~250 KB raw: boot + the exact
   library closure the browser qlf and `library(wasm)` reach) into a clean
   staging dir for the replayed link — `swipl-web.data` drops from ~1.8 MB to
-  ~195 KB raw.
+  ~197 KB raw.
 
 The pinned SWI tree is never patched and its own `wasm-preload/` staging is
 never touched (its files are ninja outputs — in-place pruning would be
@@ -224,7 +233,7 @@ node wasm/test/golden_type_check.mjs
 **Headless browser (SDK end-to-end)** — drives `client/harness.html` through
 the real facade: smoke render, envelope echo + typed validation, seed
 determinism, overlapping-call concurrency (id routing), queued + in-flight
-cancel (CancelledError + warm-spare recovery), the arrange → lint → export
+cancel (CancelledError + warm-spare recovery), arrange/fill → lint → export
 composition, engine-sourced capabilities. Needs the server above running:
 
 ```bash
@@ -334,9 +343,10 @@ atom_concat comment in `solve_browser.pl`).
 
 ## Scope / open items (strategy §8)
 
-- `fill` is the one unbrowserified verb (strategy §6 phase 4 — hard: dict
-  delivery, memory ceiling, fastrw-under-wasm). `lint` and `export` landed
-  2026-07-06 as additive dispatch clauses, proving the spine generalises.
+- The four-verb surface is complete. Browser `fill` deliberately consumes
+  dictionary text supplied by the app; bundling a lexicon or adding a reusable
+  prebuilt-index carrier remains a separate payload/product decision, not a
+  missing engine verb.
 - npm packaging (asset-copy step, dual exports map) is deferred: the SDK is
   consumed in-repo (OQ-1 decision 2026-07-06). The OQ-5 publish blockers are
   now in place (provenance manifest + hashed names, cold-runner build,

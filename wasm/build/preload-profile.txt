@@ -7,8 +7,9 @@
 # staging tree is never modified, so the general wasm build stays SWI-default.
 #
 # Derivation (2026-07-14, post-Phase-1 qlf): strace of the full browser
-# dispatch workload (all four verbs, every lint profile, both exports, the
-# validation/unknown-verb/failure/resource error taxonomy) under the wasm node
+# dispatch workload (all four product verbs plus capabilities, every lint
+# profile, both exports, in-memory fill, and the validation/unknown-verb/
+# failure/resource error taxonomy) under the wasm node
 # VM, plus the library(wasm) closure prolog.js loads at engine init. Regenerate
 # after any change to the browser load root's dependency closure: re-run the
 # workload under `strace -f -e trace=openat node build.wasm/src/swipl.js ...`,
@@ -34,6 +35,7 @@ library/apply.qlf
 library/assoc.qlf
 library/debug.qlf
 library/error.qlf
+library/fastrw.qlf
 library/lists.qlf
 library/option.qlf
 library/ordsets.qlf
@@ -47,6 +49,7 @@ library/wasm.qlf
 
 # JSON both ways (the wire contract) + URI support library(wasm) requires
 library/ext/clib/INDEX.pl
+library/ext/clib/sha.qlf
 library/ext/clib/uri.qlf
 library/ext/json/INDEX.pl
 library/ext/json/json.qlf

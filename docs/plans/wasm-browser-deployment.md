@@ -740,7 +740,8 @@ for anything touching the wasm build, ahead of bringing this branch into main.
   `use_module(library(sha))` + `library(fastrw)` (F-L2 artifact I/O), and the
   browser qlf folds `fill.pl` via `load.pl` + `include(user)`. Both libraries were
   verified to load under the `swipl-web` build, so the qlf rebuild survives the
-  merge. (The browser never *calls* fill; this is only about the qlf compiling.)
+  merge. (At the time the browser never called fill; Phase 4 later superseded
+  this arrange-spike boundary.)
 - **The F-H2 wasm-bignum gate probe corroborates our cost model.** Run on this
   spike's own wasm build, it independently confirmed inference portability
   native↔wasm (a second workload class), the ~2× post-setjmp-fix load penalty, and
@@ -748,16 +749,20 @@ for anything touching the wasm build, ahead of bringing this branch into main.
   `swi-vm-wasm-performance.md`: LibBF's penalty is not rational-only — integer
   bignum also pays ~3-14× vs GMP (limb-linear); still irrelevant to arrange (no
   bignum), material only if fill's masks come to the browser.
-- **Forward items — when *fill* is browserified (NOT needed for the arrange spike):**
+- **Fill-browserification resolution (landed 2026-08-22):**
   1. **Index-artifact carrier:** F-L2 ships a `fastrw` index artifact whose binary
      format is SWI-version-bound and unverified end-to-end under swipl-wasm. The
      campaign already names **`.qlf` as the WASM-aligned fallback** (schema
      unchanged) — matches our qlf approach. Verify `fastrw`-under-wasm round-trips,
-     or emit `.qlf`.
+     or emit `.qlf`. Phase 4 instead accepts app-supplied dictionary text and
+     builds the existing text-path index in memory, so no binary carrier is a
+     correctness dependency; an artifact remains optional performance work.
   2. **Bignum masks (F-H2 `--masks`):** the bitset kernel is ≥9× even under LibBF,
      so masks-on is the recommended browser default — BUT never build masks at load
      (~36% of wasm `load_wall`); ship them precomputed in the artifact. General
      lesson: heavy load-time construction is disproportionately costly under wasm.
+     Phase 4 keeps the ordinary ordset kernel for the text path; a precomputed
+     masks carrier remains optional rather than blocking the shipped verb.
 
 ---
 

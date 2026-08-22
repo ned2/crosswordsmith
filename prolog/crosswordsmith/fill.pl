@@ -11,8 +11,9 @@
 % (the shared variable), and dead-ends backtrack. MRV ordering (fewest matching
 % candidates first) + a node/inference budget make it deterministic and bounded.
 %
-% Exports: fill_solve/4 (the CLI seam), the prebuilt-index seams
-% (fill_solve_index/5, fill_save_index/2,3), and the five benchmark
+% Exports: fill_solve/4 (the CLI seam), fill_outcome/5 (the browser/WASM
+% in-memory seam), the prebuilt-index seams (fill_solve_index/5,
+% fill_save_index/2,3), and the five benchmark
 % measurement seams (load_dict/3, fill_grid/4, fill_attempt/8, apply_seeds/4,
 % seeded_slot/2) the fill product bench times directly — see the export list
 % below. Every other predicate is internal (tests reach them as
@@ -26,6 +27,7 @@
             fill_solve_index/6,
             fill_save_index/2,
             fill_save_index/3,
+            fill_outcome/5,
             % the benchmark measurement seams (benchmarks/fill_subjects.pl,
             % run_fill.pl): the dict_load/grid/search buckets time load_dict,
             % fill_grid and fill_attempt directly, and the search sampler
@@ -74,7 +76,8 @@
 
 % Slot derivation from a stock-grid mask.
 :- use_module(crosswordsmith(stockgrid),
-              [stockgrid_load/2, mask_white_cells/3, grid_run/4]).
+              [stockgrid_load/2, stockgrid_dict/2, mask_white_cells/3,
+               grid_run/4]).
 
 % word_letters/3: the separator-stripped placement footprint of a seed answer.
 :- use_module(crosswordsmith(metrics), [word_letters/3]).
@@ -84,7 +87,8 @@
 % (the SizeCtx apply_seeds passes), so thin seeds land on exactly the grid
 % they pin. emit_arrange/4: emit_fill's `max` mode delegates the cropped
 % emit to arrange.
-:- use_module(crosswordsmith(arrange), [load_fragment/4, emit_arrange/4]).
+:- use_module(crosswordsmith(arrange),
+              [load_fragment/4, fragment_doc/4, emit_arrange/4]).
 
 % Numbering + the canonical JSON emit for the filled layout, plus the placed-word
 % record (pw/8) accessor fill uses to recover each answer for the emit metadata.
@@ -93,6 +97,7 @@
 % itself.
 :- use_module(crosswordsmith(core),
               [ assign_clue_numbers/2, check_unique_answers/1, emit_json/3,
+                build_grid_rows/3, build_words/4,
                 verbose_report/2, pw_answer/2,
                 % §8.4b (DP-6) seed perturbation: fill reads the SAME
                 % module-owned PRNG as arrange's §7.6 knobs (wasm parity).
@@ -117,7 +122,10 @@ fill_budget(800_000_000).   % inference budget (determinism via INV-2, bounded)
 %   `grid` bucket (grid_inf) times exactly this goal, and its search sampler
 %   rebuilds fresh slots through it outside the timed window.
 fill_grid(GridFile, Size, Slots, CellVar) :-
-    stockgrid_load(GridFile, grid(_Name, Size, Mask)),
+    stockgrid_load(GridFile, Grid),
+    fill_grid_term(Grid, Size, Slots, CellVar).
+
+fill_grid_term(grid(_Name, Size, Mask), Size, Slots, CellVar) :-
     mask_white_cells(Mask, Size, WhiteSet),
     init_cell_vars(WhiteSet, CellVar),
     % findall COPIES its template, which would rename the shared cell variables
@@ -171,6 +179,9 @@ cell_var(CellVar, Cell, Var) :- get_assoc(Cell, CellVar, Var).
 %   rebuild (benchmarks/fill_subjects.pl build_search_slots/3).
 apply_seeds(SeedFile, Size, Slots, SeededKeys) :-
     load_fragment(SeedFile, Size, _FragGridLen, Frags),
+    apply_seed_frags(Frags, Slots, SeededKeys).
+
+apply_seed_frags(Frags, Slots, SeededKeys) :-
     check_unique_seed_answers(Frags),
     foldl(apply_seed(Slots), Frags, [], SeededKeys).
 
@@ -257,11 +268,20 @@ load_dict(File, DictByLen, Index) :-
 load_dict(File, Options, DictByLen, Index, Scores) :-
     option(min_score(MinScore), Options, 1),
     read_file_lines(File, Lines, Str),
+    load_dict_lines(Lines, Str, File, MinScore, DictByLen, Index, Scores).
+
+load_dict_text(Str, Options, DictByLen, Index, Scores) :-
+    option(min_score(MinScore), Options, 1),
+    dictionary_lines(Str, Lines),
+    load_dict_lines(Lines, Str, '<browser dictionary>', MinScore,
+                    DictByLen, Index, Scores).
+
+load_dict_lines(Lines, Str, Source, MinScore, DictByLen, Index, Scores) :-
     (   MinScore =< 1,
         \+ sub_string(Str, _, _, _, ";")
-    ->  plain_dict_words(Lines, File, Words),
+    ->  plain_dict_words(Lines, Source, Words),
         Scores = uniform
-    ;   scored_dict_words(Lines, File, MinScore, Words, ScoreAssoc),
+    ;   scored_dict_words(Lines, Source, MinScore, Words, ScoreAssoc),
         Scores = scores(ScoreAssoc)
     ),
     index_words(Words, DictByLen, Index).
@@ -352,6 +372,9 @@ read_file_lines(File, Lines) :-
     read_file_lines(File, Lines, _Str).
 read_file_lines(File, Lines, Str) :-
     read_file_to_string(File, Str, [encoding(utf8)]),
+    dictionary_lines(Str, Lines).
+
+dictionary_lines(Str, Lines) :-
     split_string(Str, "\n", "\r \t", Parts),
     exclude(==(""), Parts, Lines).
 
@@ -1723,6 +1746,53 @@ fill_attempt_masked(SearchSlots, AllSlots, DictByLen, Index, Budget, Masks,
     ->  Outcome = filled, slots_to_layout(AllSlots, Numbered, InputWords)
     ;   Outcome = infeasible, Numbered = [], InputWords = []
     ).
+
+%!  fill_outcome(+GridDict:dict, +SeedDocOrNone, +DictionaryText:string,
+%!               +Options:list, -Outcome) is det.
+%
+%   Browser/WASM in-memory fill seam. GridDict is the decoded stock-grid mask
+%   object, SeedDocOrNone is `none` or either fragment form, and DictionaryText
+%   is the same UTF-8 text accepted by the CLI's --dict file. Options supports
+%   min_score(N) and budget(N). Returns exactly one tagged outcome without
+%   writing: filled(Layout), fill_infeasible(EmptyStarts), or not_proven.
+%   Throws the same stock-grid, fragment, seed, dictionary, and capacity errors
+%   as the file-backed path so browser.pl can classify them into envelopes.
+fill_outcome(GridDict, SeedDocOrNone, DictionaryText, Options, Outcome) :-
+    stockgrid_dict(GridDict, Grid),
+    Grid = grid(_Name, Size, _Mask),
+    fill_grid_term(Grid, Size, Slots, _CellVar),
+    fill_prepare_seed_doc(SeedDocOrNone, Size, Slots, SearchSlots),
+    option(min_score(MinScore), Options, 1),
+    fill_effective_budget(Options, Budget),
+    load_dict_text(DictionaryText, [min_score(MinScore)],
+                   DictByLen, Index, _Scores),
+    fill_attempt(SearchSlots, Slots, DictByLen, Index, Budget, Attempt,
+                 Numbered, InputWords),
+    fill_outcome_result(Attempt, Numbered, InputWords, Size, SearchSlots,
+                        DictByLen, Index, Outcome),
+    !.
+
+fill_prepare_seed_doc(none, _Size, Slots, Slots) :- !.
+fill_prepare_seed_doc(SeedDoc, Size, Slots, SearchSlots) :-
+    fragment_doc(SeedDoc, Size, FragSize, Frags),
+    (   FragSize =:= Size
+    ->  true
+    ;   throw(error(fragment_size_mismatch(FragSize, Size), _))
+    ),
+    apply_seed_frags(Frags, Slots, SeededKeys),
+    exclude(seeded_slot(SeededKeys), Slots, SearchSlots).
+
+fill_outcome_result(filled, Numbered, InputWords, Size, _Slots, _D, _I,
+                    filled(Layout)) :-
+    check_unique_answers(InputWords),
+    build_grid_rows(Numbered, Size, Rows),
+    build_words(Numbered, InputWords, Size, WordObjs),
+    Layout = _{gridLength: Size, grid: Rows, words: WordObjs}.
+fill_outcome_result(not_proven, _Numbered, _InputWords, _Size, _Slots, _D, _I,
+                    not_proven).
+fill_outcome_result(infeasible, _Numbered, _InputWords, _Size, Slots, D, I,
+                    fill_infeasible(Bad)) :-
+    empty_slots(Slots, D, I, Bad).
 
 %!  fill_solve(+GridFile:atom, +SeedFileOrNone, +DictFile:atom,
 %!             +SizeMode:oneof([fixed,max])) is semidet.

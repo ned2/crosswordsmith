@@ -37,6 +37,13 @@ Decision: KEEP `LZ4=1`; re-visit only if the preload grows) — all 2026-07-14.
 Remaining: Phase 4 items 2–3 (deferred on non-local network timings) and §13
 item 8's consumer re-copy (ned.sh, after publishing this verified bundle).
 
+**2026-08-22 fill addendum.** Browser-fill Phase 4 intentionally supersedes
+the arrange-era Phase-1 exclusion of `fill`/`stockgrid`: the explicit load root
+now folds both, the profile carries `fastrw` + `sha4pl`, and the qlf inventory
+gates their presence. The re-recorded shipped set is 682,852 bytes Brotli
+(+19,653 / +3.0% from 663,199), still well within the Phase-3 targets; real
+Chrome and all value/cancellation/error gates pass.
+
 Goal: make the crosswordsmith browser engine substantially cheaper to fetch,
 compile, and initialise without changing solver semantics, native behaviour, or
 the SDK's default cancellation guarantees. The immediate consumer is ned.sh;
@@ -60,7 +67,7 @@ Target outcomes:
 - at least **50% less Brotli transfer** for a correct cold load;
 - at least **15% faster median cold engine readiness** on the reference desktop
   benchmark, with no regression on a representative lower-powered device;
-- the same `arrange`, `lint`, `export`, and `capabilities` envelopes and values;
+- the same `arrange`, `lint`, `fill`, `export`, and `capabilities` envelopes and values;
 - the existing cancellation, recovery, provenance, and notice guarantees;
 - a deterministic build whose manifest describes the reduced package surface.
 
@@ -210,6 +217,10 @@ Acceptance:
 The QLF itself is only about 72 KB raw, so direct savings are modest. This
 phase matters because it defines the dependency closure for the larger preload
 and package reductions.
+
+This was the correct arrange-era closure. The 2026-08-22 fill addendum above
+widens it deliberately and replaces the final inventory acceptance bullet;
+the browser-specific-root principle remains unchanged.
 
 ## 6. Phase 2 — deterministic minimal preload image
 

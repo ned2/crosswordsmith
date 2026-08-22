@@ -40,8 +40,8 @@ The Python `xword` companion views, converts, renders, describes, and
 semantically compares native/ipuz/Exolve layouts; see
 [`docs/xword-spec.md`](docs/xword-spec.md). The same engine also runs
 **client-side in the browser** (SWI-Prolog compiled
-to WASM, in a Web Worker) behind a typed JS SDK — `arrange`, `lint`, and
-`export` today, value-locked against the CLI's output. See
+to WASM, in a Web Worker) behind a typed JS SDK — all four verbs (`arrange`,
+`lint`, `fill`, and `export`), value-locked against the CLI's output. See
 [`wasm/README.md`](wasm/README.md). The measured plan to reduce its browser
 payload and startup cost is
 [`docs/plans/wasm-payload-performance.md`](docs/plans/wasm-payload-performance.md).

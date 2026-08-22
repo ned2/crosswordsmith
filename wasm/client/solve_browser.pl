@@ -13,17 +13,12 @@
 % (Verb + Payload ride as BOUND variables, never string-concatenated) resolves
 % here without any Module:Pred reach — the spike's internals leak is gone.
 %
-% This root deliberately does NOT go through the general load.pl: that file
-% owns the FULL product load order (CLI, tests, benchmarks) including
-% `stockgrid` and `fill`, but the browser contract exposes only arrange, lint,
-% export, and capabilities (fill is unbrowserified — strategy §6 phase 4). A
-% browser-specific root keeps fill-only baggage (library(sha), library(fastrw),
-% dictionary/stock-grid handling) OUT of the qlf, and — more importantly — it
-% DEFINES the dependency closure the reduced preload/package profiles are
-% derived from (docs/plans/wasm-payload-performance.md Phase 1: this list is
-% the input to Phases 2-3). Widening the browser surface = adding the module
-% here + its dispatch clause in browser.pl; load.pl stays the record for
-% everything else.
+% This root deliberately does NOT go through the general load.pl: it names the
+% browser product surface explicitly and therefore DEFINES the dependency
+% closure the reduced preload/package profiles are derived from
+% (docs/plans/wasm-payload-performance.md Phase 1). Phase 4 now includes
+% stockgrid + fill so all four CLI verbs are browserified; load.pl remains the
+% record for the full CLI/test/benchmark load order.
 %
 % JSON IN, JSON OUT is mandatory for THIS app - learned the hard way in the
 % browser. The tempting "query binding" round-trip (pass a JS object straight
@@ -60,14 +55,15 @@
    ;   assertz(user:file_search_path(crosswordsmith, LibDir))
    ).
 
-% Exactly the browser surface (payload plan §5): the shared substrate, the
-% metric predicates, the three browserified verbs' engines, and the dispatch
-% spine. NO stockgrid, NO fill.
+% Exactly the browser surface: the shared substrate, metrics, all four product
+% verbs' engines, and the dispatch spine.
 :- use_module(crosswordsmith(core)).
 :- use_module(crosswordsmith(metrics)).
 :- use_module(crosswordsmith(arrange)).
 :- use_module(crosswordsmith(lint)).
 :- use_module(crosswordsmith(export)).
+:- use_module(crosswordsmith(stockgrid)).
+:- use_module(crosswordsmith(fill)).
 :- use_module(crosswordsmith(browser)).
 
 % --- self-test (native swipl): proves the file-free dispatch round-trip ------

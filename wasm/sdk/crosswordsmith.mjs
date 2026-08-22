@@ -30,7 +30,7 @@
 //   capabilities round-trip at init, so it resolves only when the engine is
 //   actually ready and cw.version can report engine provenance.
 
-const SDK_VERSION = "0.1.0";
+const SDK_VERSION = "0.2.0";
 
 // Default engine-asset location: the in-repo layout, where sdk/ and client/
 // are siblings. Routed through a const — NOT written literally inside
@@ -303,6 +303,12 @@ export async function createCrosswordsmith(options = {}) {
     // (result = {format:"text", body}).
     export(input, opts = {}) {
       return request("export", input, opts);
+    },
+
+    // Fill an in-memory stock-grid mask from UTF-8 dictionary text. Optional
+    // seeds use the same canonical/thin fragment shapes as the CLI.
+    fill(input, opts = {}) {
+      return request("fill", input, opts);
     },
 
     // Engine-sourced, fresh each call (OQ-4): the verb list the loaded qlf

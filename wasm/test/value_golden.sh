@@ -9,7 +9,7 @@
 #   reference : the real `crosswordsmith` CLI (its load_clues + flag resolvers)
 #   browser   : a v1 request envelope through browser_dispatch/3 under wasm
 # and the envelope's `result` must deep-equal the CLI's JSON. Cases cover
-# seedless, seed:42, the max crop, strict and best-effort. All bundled-17
+# seedless, seed:42, the max crop, strict, best-effort, and in-memory fill. All
 # requests run through ONE wasm Prolog instance, interleaved, so the
 # per-request state reset is proven where it matters (a reused Worker
 # instance) — the same-instance determinism debt from the deployment plan §10.4.
@@ -68,6 +68,9 @@ def req(name, verb, params):
 req("lint_toc", "lint",   {"layout": layout, "profile": "toc"})
 req("exp_ipuz", "export", {"layout": layout, "to": "ipuz"})
 req("exp_exolve", "export", {"layout": layout, "to": "exolve"})
+grid = json.load(open("fixtures/fill_grid_3.json"))
+dictionary = open("fixtures/wordlist_sample.txt").read()
+req("fill_3", "fill", {"grid": grid, "dictionary": dictionary})
 PY
 
 echo "== building CLI references (native) =="
@@ -89,6 +92,7 @@ node "$WASM_SWIPL" -q wasm/test/value_golden.pl -- dispatch \
   "$TMP/req_b17.json" "$TMP/req_b17_seed.json" \
   "$TMP/req_toy_strict.json" "$TMP/req_toy_be.json" "$TMP/req_toc_max.json" \
   "$TMP/req_lint_toc.json" "$TMP/req_exp_ipuz.json" "$TMP/req_exp_exolve.json" \
+  "$TMP/req_fill_3.json" \
   > "$TMP/envelopes.jsonl" 2>"$TMP/wasm.err" || {
     echo "value-golden FAILED: wasm dispatch errored" >&2
     cat "$TMP/wasm.err" >&2
@@ -101,7 +105,7 @@ import json, sys
 tmp = sys.argv[1]
 
 envs = [json.loads(l) for l in open(f"{tmp}/envelopes.jsonl") if l.strip()]
-assert len(envs) == 10, f"expected 10 envelopes, got {len(envs)}"
+assert len(envs) == 11, f"expected 11 envelopes, got {len(envs)}"
 
 def ref(name):
     return json.load(open(f"{tmp}/ref_{name}.json"))
@@ -116,7 +120,7 @@ for e in envs:
           f"envelope well-formed ({e.get('verb')}: {e.get('status')})")
 
 (b17, b17_seed, b17_again, b17_seed_again,
- toy_strict, toy_be, toc_max, lint_toc, exp_ipuz, exp_exolve) = envs
+ toy_strict, toy_be, toc_max, lint_toc, exp_ipuz, exp_exolve, fill_3) = envs
 
 check(b17["result"] == ref("b17"),               "wasm result == CLI (bundled-17, seedless)")
 check(toc_max["result"] == ref("toc_max"),       "wasm result == CLI (toc-demo, max crop)")
@@ -150,6 +154,8 @@ check(exp_ipuz["result"] == json.load(open("tests/golden/export_bundled_17.ipuz"
 check(exp_exolve["result"]["format"] == "text"
       and exp_exolve["result"]["body"] == open("tests/golden/export_bundled_17.exolve").read(),
       "wasm export body == committed exolve golden (byte-equal text)")
+check(fill_3["result"] == json.load(open("tests/golden/fill_3.json")),
+      "wasm fill result == committed CLI golden (in-memory 3x3)")
 
 sys.exit(1 if fails else 0)
 PY

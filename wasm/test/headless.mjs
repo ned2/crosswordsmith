@@ -14,6 +14,8 @@
 //   cancel       abort an in-flight heavy solve → prompt CancelledError +
 //                the promoted warm spare serves the next request; abort a
 //                QUEUED request → only it rejects, the in-flight one lands
+//   fill         in-memory grid + dictionary text -> canonical layout, then
+//                lint/export composition
 //   capabilities engine-sourced verb list
 //
 // Prereq: a server for the wasm/ tree on $URL's origin (sdk/ and client/ are
@@ -67,6 +69,10 @@ const r = await page.evaluate(async ({ HEAVY }) => {
     size: 5, ...extra,
   });
   const heavy = { clues: HEAVY.map(a => ({ answer: a })), size: 15 };
+  const fillInput = {
+    grid: { name: 'fill-3', size: 3, mask: ['...', '...', '...'] },
+    dictionary: 'CAT\nCOW\nORE\nARE\nWED\nTED\nDOG\nEAR\nEAT\nTEA\nATE\nTOE\nOWE\nOWL\nROW\nRAW\nWAR\nART\nRAT\nTAR\nERA\nORB\nSUN\nRUN\nICE\nACE\nAGE\nEGG\nELF\nEVE\nEYE\n',
+  };
   const cw = await window.harness.boot();
   const out = {};
 
@@ -117,6 +123,22 @@ const r = await page.evaluate(async ({ HEAVY }) => {
     };
   }
 
+  // fill completes the four-verb constructor spine. Its result is the same
+  // canonical layout core, so it feeds lint/export verbatim.
+  {
+    const fill = await cw.fill(fillInput);
+    const lint = await cw.lint({ layout: fill.result, profile: 'american' });
+    const ipuz = await cw.export({ layout: fill.result, to: 'ipuz' });
+    const bad = await cw.fill({ ...fillInput, budget: 0 });
+    out.fill = {
+      ok: fill.status === 'success' && fill.result.gridLength === 3
+        && fill.result.words.length === 6,
+      verbEcho: fill.verb === 'fill',
+      composes: lint.status === 'success' && ipuz.status === 'success',
+      badBudgetTyped: bad.status === 'error' && bad.error.type === 'validation',
+    };
+  }
+
   // cancel IN-FLIGHT: heavy solve aborted mid-search → prompt rejection +
   // the promoted spare serves the follow-up
   {
@@ -161,6 +183,7 @@ const r = await page.evaluate(async ({ HEAVY }) => {
     hasArrange: caps.verbs.includes('arrange'),
     hasLint: caps.verbs.includes('lint'),
     hasExport: caps.verbs.includes('export'),
+    hasFill: caps.verbs.includes('fill'),
     swipl: caps.engine.swipl,
   };
 
@@ -200,8 +223,14 @@ check(r.lintExport.ipuzOk, 'export to ipuz (v2 document)');
 check(r.lintExport.exolveOk, 'export to exolve ({format:"text", body})');
 check(r.lintExport.badProfileTyped, 'bad profile -> typed validation');
 
+console.log('\nfill (the four-verb spine):');
+check(r.fill.ok && r.fill.verbEcho, 'in-memory fill -> canonical layout', JSON.stringify(r.fill));
+check(r.fill.composes, 'fill -> lint/export composition');
+check(r.fill.badBudgetTyped, 'bad fill budget -> typed validation');
+
 console.log('\ncapabilities:');
-check(r.capabilities.hasArrange && r.capabilities.hasLint && r.capabilities.hasExport,
+check(r.capabilities.hasArrange && r.capabilities.hasLint && r.capabilities.hasExport
+      && r.capabilities.hasFill,
       'engine-sourced verb list', JSON.stringify(r.capabilities));
 
 console.log('\nseed hygiene:');

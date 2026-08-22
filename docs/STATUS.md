@@ -81,8 +81,12 @@ Reachability calibration (`--check-target`, ε, τ) is a **required pre-weightin
 ## At a glance
 
 - **All specified engine surfaces are built:** shared substrate + canonical JSON, `arrange`, `lint`, `export`, stock grids, and the scored MAC/dom-wdeg `fill` engine. The CLI exposes all four verbs.
+- **The WASM SDK now exposes the same four product verbs** (2026-08-22):
+  browser `fill` takes an in-memory stock-grid object + dictionary text +
+  optional canonical/thin seeds, and is CLI-golden-locked under the real WASM
+  VM and composed through lint/export in headless Chrome.
 - **No engine implementation is in progress, blocked, or deferred.** OD-8 is the only open decision: each §8.5 backlog feature needs a decision pass + spec + plan before implementation.
-- **Current native verification (2026-08-22, P4):** `make test` passes 553 plunit assertions, 21 golden comparisons, 9 exit-code checks, 2 clean-failure checks, and 10 stdout/stderr contract checks.
+- **Current native verification (2026-08-22, browser fill):** `make test` passes 562 plunit assertions, 21 golden comparisons, 9 exit-code checks, 2 clean-failure checks, and 10 stdout/stderr contract checks.
 - **Manual release check:** real kotwords/Exet ingestion remains human-in-the-loop; use [`exet-verification.md`](./exet-verification.md).
 - **Dropped (by the gate):** `arrange` B&B search loop, admissible bound, incremental delta, LNS polish.
 - **Audited + remediated (2026-06-30): done.** A full multi-agent code review found 16 findings; **all 16 are resolved** and all four coverage gaps are closed. See *Audit & remediation* below and [`revamp-audit-findings.md`](./revamp-audit-findings.md).

@@ -560,11 +560,12 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ````
 
-## 6. Recorded future obligation — UKACD18
+## 6. Recorded future obligation — bundled dictionaries
 
-The browser bundle deliberately does **not** include the `fill` verb or any
-dictionary today. The day `fill` browserifies with the UKACD18 word list, that
-dictionary's **verbatim freeware licence must ship with the bundle** (the repo
-README already carries this rule for native use: "redistributable freeware —
-ship its license verbatim"). Add it to the summary table and to the packaged
-assets in the same change that bundles the dictionary.
+The browser exposes `fill` but deliberately bundles **no dictionary**: the app
+supplies UTF-8 dictionary text at request time. If a deploy later ships
+UKACD18, that dictionary's **verbatim freeware licence must ship with the
+bundle** (the repo README already carries this rule for native use:
+"redistributable freeware — ship its license verbatim"). Likewise, bundling
+`dicts/cwl50.dict` would require shipping its existing MIT notice. Add the
+chosen dictionary to the summary table and packaged assets in the same change.

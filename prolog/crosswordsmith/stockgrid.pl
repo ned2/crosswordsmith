@@ -15,12 +15,13 @@
 % template validators). This is a library (loader + validator); stock grids
 % feed `lint` profiles and `fill`. There is no CLI verb.
 %
-% Exports: fill uses stockgrid_load/2, mask_white_cells/3 and grid_run/4; the
-% validate/report trio is deliberate library API. Internals are reached by
-% tests as crosswordsmith_stockgrid:Pred(...).
+% Exports: fill uses stockgrid_load/2, stockgrid_dict/2, mask_white_cells/3 and
+% grid_run/4; the validate/report trio is deliberate library API. Internals
+% are reached by tests as crosswordsmith_stockgrid:Pred(...).
 
 :- module(crosswordsmith_stockgrid,
           [ stockgrid_load/2,
+            stockgrid_dict/2,
             mask_white_cells/3,
             grid_run/4,
             stockgrid_validate/3,
@@ -58,13 +59,25 @@
 %   the actual symmetry from the mask).
 stockgrid_load(File, grid(Name, Size, Mask)) :-
     setup_call_cleanup(open(File, read, S), json_read_dict(S, Dict), close(S)),
+    stockgrid_dict(Dict, File, grid(Name, Size, Mask)).
+
+%!  stockgrid_dict(+Dict:dict, -Grid) is det.
+%
+%   Validate an already-decoded stock-grid JSON object and return
+%   grid(Name, Size, Mask), using the same shape gate as stockgrid_load/2.
+%   This is the browser/WASM in-memory seam: browser clients supply the mask
+%   object directly rather than manufacturing a filesystem path.
+stockgrid_dict(Dict, Grid) :-
+    stockgrid_dict(Dict, '<browser grid>', Grid).
+
+stockgrid_dict(Dict, Source, grid(Name, Size, Mask)) :-
     (   is_dict(Dict),
         get_dict(name, Dict, RawName), atom_string(Name, RawName),
         get_dict(size, Dict, Size), integer(Size), Size > 0,
         get_dict(mask, Dict, Rows), is_list(Rows), length(Rows, Size),
         forall(member(R, Rows), ( string(R), string_length(R, Size) ))
     ->  maplist(row_chars, Rows, Mask)          % each row -> list of chars
-    ;   throw(error(stockgrid_invalid(File), _))
+    ;   throw(error(stockgrid_invalid(Source), _))
     ).
 
 row_chars(RowStr, Chars) :- string_chars(RowStr, Chars).
