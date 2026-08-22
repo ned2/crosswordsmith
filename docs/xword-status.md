@@ -133,7 +133,7 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 |---|---|---|
 | — | Print/PDF rendering breadth; `.puz` *read* via a puzpy extra; `.xd` interchange | backlog — needs spec + plan (rendering + the two format gaps that matter; same plan) |
 | 4 | Interactive **Textual** renderer over the same `Board` (S2 confirmed the seam) | deferred |
-| — | **Native-model uplift** (D9) — additive-optional, lossless-only: `title`/`author` **landed** (P1 engine + P2 xword, 2026-07-07); closed-subset cell styling **landed** (P3 engine + xword, 2026-08-22 — per-cell `circle`/`color`, json-output-spec §6.6, ipuz merge edge fixed); the `'`/`.` enumeration separators (P4) remain | in progress (P4 remains) |
+| — | **Native-model uplift** (D9) — additive-optional, lossless-only: `title`/`author` **landed** (P1 engine + P2 xword, 2026-07-07); closed-subset cell styling **landed** (P3 engine + xword, 2026-08-22 — per-cell `circle`/`color`, json-output-spec §6.6, ipuz merge edge fixed); the `'`/`.` enumeration separators **landed** (P4 engine + xword, 2026-08-22 — charset now space/hyphen/apostrophe/period on both sides) | **done — uplift complete** |
 | — | Best-effort **structural** conversion (crop/flatten + warnings) | **rejected (D9)** — yields a different/invalid puzzle |
 | Stretch | Byte-parity endgame | **done, best-effort (2026-07-07)** — Exolve header reordered to lead with title/setter, so Exolve output currently matches the engine byte-for-byte. ipuz probed to within 7/697 lines (engine `[step(2),tab(80),width(1)]` + `separators=(",",":")`); residual is SWI's type-dependent colon-spacing, closable only via a bespoke xword encoder that abandons its clean-JSON rule. **No byte-compatibility claim made either way; structural parity is the guarantee** (§14). Not chased absent a consuming workflow |
 
@@ -182,9 +182,14 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
   (json-output-spec §6.6) — losslessly across all three formats; the engine's
   export passes it through (ipuz StyleSpec / Exolve `@` + `exolve-colour`), and
   xword's ipuz serializer merges decoration flags with verbatim styles instead
-  of picking one. Bars stay gated on cryptic-layout-spec. Suite: **161 passed,
-  3 optional raster skips**. Next rider under the same lossless-only rule: the
-  `'`/`.` enumeration separators (P4), with its own go/no-go.
+  of picking one. Bars stay gated on cryptic-layout-spec.
+- **Native-schema uplift (D9): enumeration separators landed (P4,
+  2026-08-22).** The separator charset is space/hyphen/apostrophe/period on
+  both sides: the engine derives enumerations and strips placements for all
+  four (`DON'T` → `(3'1)`), and xword reconstructs display answers through the
+  widened `_ENUM_SEP_TO_CHAR` with derivation in lockstep via
+  `enumeration_from_answer`. Suite: **164 passed, 3 optional raster skips**.
+  **The D9 uplift is complete.**
 - **Byte-parity endgame (Stretch): done as best-effort (2026-07-07).** Exolve
   header aligned to the engine's order, so Exolve output currently matches
   byte-for-byte; ipuz probed to 7/697 lines off (SWI's type-dependent
@@ -194,8 +199,8 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
   [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verbs.md): fixed human
   reports + canonical JSON, cross-format normalisation, and diff-style 0/1/2
   exits. Full suite: **155 passed, 3 optional raster skips**.
-- **Nothing blocked; the native-model uplift is the one thing in progress**
-  (title/author + cell styling done, the P4 enum-separator rider pending). §14
+- **Nothing blocked.** The native-model uplift (D9) is **complete** — all
+  riders landed (title/author, cell styling, enumeration separators). §14
   open questions resolved so far: Q1 (grid geometry), Q2 (HTML styling), Q3
   (SVG glyphs), Q4 (rectangular native — permanent hard-error, uplift
   rejected), Q5 (engine title: Exolve-only at the convert boundary, plus

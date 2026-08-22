@@ -111,9 +111,14 @@ clues([
 
 Rules:
 
-- **Answer** — required. Spaces are allowed for multi-word answers and are
-  stripped before letters are placed on the grid (unchanged behaviour). The
-  answer retains its spaces as a display form in the output.
+- **Answer** — required. Separators are allowed for multi-word / punctuated
+  answers — **space, hyphen, apostrophe, period** (the enumeration-separator
+  charset, P4) — and are stripped before letters are placed on the grid
+  (unchanged behaviour; a seeded `DON'T` places D,O,N,T, never a literal
+  `'` cell). The answer retains its separators as the display form in the
+  output, and the printed enumeration derives from them (`"OMEGA POINT"` →
+  `(5,5)`, `"WELL-BEING"` → `(4-5)`, `"DON'T"` → `(3'1)`, `"DR.NO"` →
+  `(2.2)`); adjacent/leading/trailing separators emit no empty segment.
 - **Metadata** — optional dict. It is treated as opaque and copied verbatim
   into the corresponding word's output entry, under a `meta` key (§6.2).
   `clue` and `link` are conventions, not requirements; a word with no metadata
@@ -207,7 +212,7 @@ One entry per placed word:
 |-------------|---------|--------|---------|
 | `number`    | integer | solver | clue number |
 | `direction` | string  | solver | `"across"` or `"down"` |
-| `answer`    | string  | input  | the answer, spaces preserved (display form) |
+| `answer`    | string  | input  | the answer, separators (space/hyphen/apostrophe/period) preserved (display form) |
 | `cells`     | array   | solver | ordered `[row,col]` pairs the word occupies |
 | `meta`      | object  | input  | the input `Metadata` dict, copied verbatim (e.g. `clue`, `link`); `{}` if none |
 
@@ -218,9 +223,9 @@ arbitrary passthrough keys can never collide with the structural fields
 for highlighting; `cell.across` / `cell.down` give it cell → word for click
 handling.
 
-`answer` is a display label only. For a multi-word answer its spaces are not
-placed on the grid, so `cells` has one entry per *letter* and is shorter than
-`answer` (e.g. `"OMEGA POINT"` → 10 cells). A UI must therefore not map
+`answer` is a display label only. For a multi-word answer its separators are
+not placed on the grid, so `cells` has one entry per *letter* and is shorter
+than `answer` (e.g. `"OMEGA POINT"` → 10 cells). A UI must therefore not map
 `answer` characters to `cells` positionally; the authoritative per-cell letter
 is `grid[row][col].letter`.
 

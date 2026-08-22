@@ -60,10 +60,15 @@ word_letters([Word|_], Letters, WLen) :-
     exclude(separator_char, L0, Letters),
     length(Letters, WLen).
 
-% Word-separator characters: enumeration markers, not grid cells. (delete/3,
-% the previous strip, is deprecated in SWI 10 and took two passes.)
+% Word-separator characters: enumeration markers, not grid cells. Widened by
+% the P4 native-schema rider alongside core.pl's placement strip: apostrophes
+% and periods join space/hyphen so lint's per-word letter derivation agrees
+% with placement on punctuation answers. (delete/3, the previous strip, is
+% deprecated in SWI 10 and took two passes.)
 separator_char(' ').
 separator_char('-').
+separator_char('''').
+separator_char('.').
 
 %!  word_cells(+Start:integer, +Dir:oneof([across,down]), +Len:nonneg,
 %!             +GridLen:integer, -Cells:list(integer)) is det.

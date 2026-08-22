@@ -190,6 +190,23 @@ test(hyphenated_answer_strips_separator, [nondet]) :-
     pw_cells(W, Cells), length(Cells, 9),
     pw_letters(W, Ls), \+ memberchk('-', Ls), \+ memberchk(' ', Ls).
 
+% P4 native-schema rider: apostrophes and periods are separators too, so a
+% seeded display answer can never place a literal punctuation cell. DON'T is
+% a 4-cell run placing D,O,N,T; DR.NO places D,R,N,O.
+test(apostrophe_answer_strips_separator, [nondet]) :-
+    crosswordsmith_arrange:arrange_best_layout([['DON''T'], ['NEON']], 15, Numbered, _R, placed),
+    member(W, Numbered), pw_answer(W, 'DON''T'), !,
+    pw_len(W, Len), Len =:= 4,
+    pw_cells(W, Cells), length(Cells, 4),
+    pw_letters(W, Ls), \+ memberchk('''', Ls).
+
+test(period_answer_strips_separator, [nondet]) :-
+    crosswordsmith_arrange:arrange_best_layout([['DR.NO'], ['NOSE']], 15, Numbered, _R, placed),
+    member(W, Numbered), pw_answer(W, 'DR.NO'), !,
+    pw_len(W, Len), Len =:= 4,
+    pw_cells(W, Cells), length(Cells, 4),
+    pw_letters(W, Ls), \+ memberchk('.', Ls).
+
 % --- Phase 3: emit framing ---------------------------------------------------
 
 % fixed: exactly N x N, all words present, valid JSON.

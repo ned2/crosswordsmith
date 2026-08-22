@@ -64,6 +64,16 @@ test(enum_leading_space)   :- answer_enumeration(' AB', '(2)').
 test(enum_double_space)    :- answer_enumeration('ROCK  ROLL', '(4,4)').
 test(enum_trailing_hyphen) :- answer_enumeration('RE-', '(2)').
 
+% P4 native-schema rider: apostrophes and periods join space/hyphen as
+% separators (the enumeration spelling passes them through verbatim).
+test(enum_apostrophe)      :- answer_enumeration("DON'T", '(3''1)').
+test(enum_midword_apostrophe) :- answer_enumeration("O'NEIL", '(1''4)').
+test(enum_period)          :- answer_enumeration("DR.NO", '(2.2)').
+% Adjacent separators still collapse per R5: the period before a space emits
+% nothing (zero-length run between them), only the comma survives.
+test(enum_adjacent_separators_collapse) :- answer_enumeration("MR. HYDE", '(2,4)').
+
+
 % --- ipuz v2 (AC-EXP-1 structure) --------------------------------------------
 
 % version / kind / dimensions are the ipuz v2 crossword identifiers.

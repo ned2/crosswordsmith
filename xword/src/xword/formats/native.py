@@ -10,7 +10,7 @@ cell styling — raises an XwordError naming the property and a capable target.
 The optional top-level title/author anchors (json-output-spec §6.5) and the
 closed-subset cell styling `circle` / `color` (§6.6, P3 uplift) are the
 exceptions: native now carries them. Native's enumeration lives in the
-answer's spaces/hyphens,
+answer's separators (space/hyphen/apostrophe/period, P4),
 so an answer-less word (ipuz/Exolve source) is reconstructed from the grid
 letters split per its enumeration; on enum/grid mismatch the grid wins
 (same principle as the Exolve enum disambiguator, spec §5.1).
@@ -245,9 +245,9 @@ def _foreign_style(cell: Cell) -> dict[str, Any] | None:
 
 
 # native encodes the enumeration in the answer's display form: "," (word
-# break) as a space, "-" as a hyphen. Other enum separators (. ' and space)
-# have no native encoding and are a structural failure.
-_ENUM_SEP_TO_CHAR = {",": " ", "-": "-"}
+# break) as a space, "-" as a hyphen, "'" and "." verbatim. Anything else is
+# a structural failure.
+_ENUM_SEP_TO_CHAR = {",": " ", "-": "-", "'": "'", ".": "."}
 
 
 def _answer_from_enumeration(letters: str, word: Word) -> str:
@@ -273,7 +273,8 @@ def _answer_from_enumeration(letters: str, word: Word) -> str:
                 raise XwordError(
                     f"native cannot hold the enumeration {word.enumeration!r} of word "
                     f"{word.number} {word.direction}: its answers encode only word "
-                    "breaks (,) and hyphens (-) — target ipuz or exolve instead"
+                    "breaks (,), hyphens (-), apostrophes (') and periods (.) — "
+                    "target ipuz or exolve instead"
                 )
             out.append(sep)
     return "".join(out)

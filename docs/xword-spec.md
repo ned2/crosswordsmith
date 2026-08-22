@@ -119,8 +119,8 @@ layout.
   So there are no `--force`/`--best-effort` fidelity flags in v1, only a
   `-q/--quiet` to silence the drop warnings. The two former "deferred escape
   hatches" are now decided (D9): **uplifting native's model** is adopted on
-  lossless-only terms (title/author landed P1+P2, styling landed P3;
-  enumeration separators follow), while **best-effort *structural* conversion**
+  lossless-only terms (title/author landed P1+P2, styling landed P3,
+  enumeration separators landed P4), while **best-effort *structural* conversion**
   (crop/flatten with warnings) is **rejected** — it would produce a different
   or invalid puzzle.
 - **D8. CLI built with [`cyclopts`](https://github.com/BrianPugh/cyclopts).**
@@ -135,9 +135,10 @@ layout.
   The native schema is extended where the engine can *compute-or-carry*, every
   conversion stays lossless, and the lossy best-effort escape hatch (§10 (a)) is
   **rejected**, not deferred. **Landed:** optional top-level `title`/`author`
-  (P1 engine + P2 xword) and closed-subset cell styling (P3, 2026-08-22:
-  per-cell `circle`/`color`, json-output-spec §6.6). **Coming under the same
-  rule:** the `'`/`.` enumeration separators (P4). Every addition is
+  (P1 engine + P2 xword), closed-subset cell styling (P3, 2026-08-22:
+  per-cell `circle`/`color`, json-output-spec §6.6) and the `'`/`.`
+  enumeration separators (P4, 2026-08-22 — the separator charset is now
+  space/hyphen/apostrophe/period on both sides). Every addition is
   **additive-optional** — an absent field means today's semantics, old layouts
   stay valid, and nothing new is ever required; since neither the native payload
   nor json-output-spec carries a `version` field, additive-optional *is* the
@@ -204,7 +205,8 @@ there) is computed by `xword` when a source omits it — so a bare block templat
 still renders correct labels.
 
 **Enumeration** (`(5,5)`, `(4-5)`) is normalised from the source: derived from
-the answer's spaces/hyphens for native (as the engine's `export` does), taken
+the answer's separators (space/hyphen/apostrophe/period, P4) for native (as
+the engine's `export` does), taken
 from the field for ipuz, parsed from the clue for Exolve. "Invent nothing": a
 word with no clue carries an empty clue, never a fabricated one.
 
@@ -485,10 +487,12 @@ Consequences of the table:
 - **Enumeration survives `→ native` by answer reconstruction.** Native encodes
   the enumeration in the answer's display form, so an answer-less source word
   (ipuz/Exolve) has its answer rebuilt from the grid letters split per the
-  enumeration (`,` → space, `-` → hyphen) — `(5,5)` over `OMEGAPOINT` regains
-  `"OMEGA POINT"`. On enum/grid mismatch the grid wins (the enum re-derives as
-  `(n)`, same principle as the Exolve disambiguator, §5.1); separators native
-  answers cannot encode (`.`, `'`, space) are a **structural failure**.
+  enumeration (`,` → space, `-` → hyphen, `'` → `'`, `.` → `.` — the P4
+  separator charset, matching the engine's derivation) — `(5,5)` over
+  `OMEGAPOINT` regains `"OMEGA POINT"`; `(3'1)` over `DONT` regains `"DON'T"`.
+  On enum/grid mismatch the grid wins (the enum re-derives as
+  `(n)`, same principle as the Exolve disambiguator, §5.1); separators outside
+  that charset are a **structural failure**.
 - **Round-trips are *puzzle*-lossless, not *payload*-lossless.**
   native→ipuz→native preserves the whole puzzle but drops `link`/`meta` at the
   ipuz hop; native→Exolve→native likewise. Payload-lossless round-trips need a
@@ -519,8 +523,9 @@ puzzle, which the D7 strict rule exists to prevent; (b) **native-model uplift**
 is **adopted on lossless-only terms** — the schema grows where the engine can
 compute-or-carry, additive-optionally. Landed: `title`/`author` (P1 engine + P2
 xword) and **closed-subset cell styling (P3, 2026-08-22 — both sides; `circle`
-+ `color` per-cell fields, now ✓ for native above)**. Still coming under the
-same rule: the `'`/`.` enumeration separators (P4). Staying **permanent**
++ `color` per-cell fields, now ✓ for native above)**; the **`'`/`.`
+enumeration separators landed too (P4, 2026-08-22 — both sides)**. The uplift
+is complete. Staying **permanent**
 fail-strict: rectangular grids and rebus (uplift would break native's
 square-N×N single-letter model — ipuz is their carrier). Bars stay **gated** on
 [`cryptic-layout-spec.md`](cryptic-layout-spec.md). Engine byte-parity: P1
@@ -631,7 +636,7 @@ the guaranteed contract is *structural* agreement (§11, §14).
 | **3** | `render` to SVG + HTML; PNG/PDF behind `xword[raster]`. |
 | **3A** | Deterministic analysis: descriptive `stats` + cross-format semantic `diff`. |
 | **4** | Interactive **Textual** renderer over the same `Board`. |
-| **later** | **Native-model uplift** (D9) — additive-optional riders: title/author landed (P1+P2), cell styling landed (P3, 2026-08-22); enumeration separators P4 remains. Best-effort *structural* conversion is **rejected** (D9). Engine byte-parity is best-effort (§14), not a phase deliverable. |
+| **later** | **Native-model uplift** (D9) — **complete**: title/author landed (P1+P2), cell styling landed (P3, 2026-08-22), enumeration separators landed (P4, 2026-08-22). Best-effort *structural* conversion is **rejected** (D9). Engine byte-parity is best-effort (§14), not a phase deliverable. |
 
 A `STATUS`-style tracker — [`xword-status.md`](xword-status.md) — is the system
 of record for build progress (Phases 0-3A done as of 2026-07-19). This spec's

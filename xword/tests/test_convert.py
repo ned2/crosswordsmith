@@ -128,8 +128,11 @@ class TestStructuralFailures:
                 convert_text(src, target)
 
     def test_unencodable_enumeration_blocks_native(self):
+        # NB the P4 separator charset is space/hyphen/apostrophe/period, so
+        # "(1.1.1)" became encodable (→ "C.A.B"-style answers); a colon stays
+        # outside it and still fail-stricts.
         src = mini_ipuz(
-            clues={"Across": [{"number": 1, "clue": "Taxi", "enumeration": "1.1.1"}], "Down": []}
+            clues={"Across": [{"number": 1, "clue": "Taxi", "enumeration": "1:1:1"}], "Down": []}
         )
         with pytest.raises(XwordError, match="enumeration.*ipuz or exolve"):
             convert_text(src, "native")
@@ -230,6 +233,50 @@ class TestStylingToNative:
         )
         with pytest.raises(XwordError, match="styling"):
             convert_text(src, "native")
+
+
+class TestEnumSeparators:
+    """P4: the native separator charset is space/hyphen/apostrophe/period.
+    An answer-less source word reconstructs its display answer through all
+    four separators, and derivation matches the engine's answer_enumeration."""
+
+    @staticmethod
+    def _row_ipuz(letters: str, enumeration: str) -> str:
+        # one across run on an otherwise-blocked N×N board (native is
+        # square-only, so the source must be too)
+        n = len(letters)
+        obj = {
+            "version": "http://ipuz.org/v2",
+            "kind": ["http://ipuz.org/crossword#1"],
+            "dimensions": {"width": n, "height": n},
+            "empty": 0,
+            "puzzle": [[1] + [0] * (n - 1)] + [["#"] * n for _ in range(n - 1)],
+            "solution": [list(letters)] + [["#"] * n for _ in range(n - 1)],
+            "clues": {"Across": [{"number": 1, "clue": "Clue", "enumeration": enumeration}], "Down": []},
+        }
+        return json.dumps(obj)
+
+    def test_apostrophe_enum_reconstructs_answer(self):
+        out, _ = convert_text(self._row_ipuz("DONT", "(3'1)"), "native")
+        across = next(w for w in json.loads(out)["words"] if w["direction"] == "across")
+        assert across["answer"] == "DON'T"
+        # and the way out re-derives the same enumeration from the display form
+        back, _ = convert_text(out, "ipuz")
+        assert json.loads(back)["clues"]["Across"][0]["enumeration"] == "(3'1)"
+
+    def test_period_enum_reconstructs_answer(self):
+        out, _ = convert_text(self._row_ipuz("DRNO", "(2.2)"), "native")
+        across = next(w for w in json.loads(out)["words"] if w["direction"] == "across")
+        assert across["answer"] == "DR.NO"
+
+    def test_derivation_matches_engine(self):
+        from xword.board import enumeration_from_answer
+
+        assert enumeration_from_answer("OMEGA POINT") == "(5,5)"
+        assert enumeration_from_answer("WELL-BEING") == "(4-5)"
+        assert enumeration_from_answer("DON'T") == "(3'1)"
+        assert enumeration_from_answer("DR.NO") == "(2.2)"
+        assert enumeration_from_answer("MR. HYDE") == "(2,4)"  # adjacency collapse
 
 
 class TestPrefilledToIpuz:

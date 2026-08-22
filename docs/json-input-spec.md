@@ -99,7 +99,8 @@ solver-computed fields (`number`, `direction`, `cells`).
 - **Top level** — an object with a `clues` array. A wrapper object (rather than
   a bare top-level array) leaves room for future keys such as `version` or a
   puzzle-default `gridLength` without another breaking change.
-- **`answer`** — required string. Spaces allowed (multi-word); stripped before
+- **`answer`** — required string. Separators allowed (space / hyphen /
+  apostrophe / period — multi-word and punctuated answers); stripped before
   placement, preserved as the display form in output (unchanged behaviour).
 - **`meta`** — optional object, default `{}`. Opaque passthrough, copied
   verbatim to the output entry's `meta`. By convention `clue` and `link`, but

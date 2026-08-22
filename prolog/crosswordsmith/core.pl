@@ -1239,10 +1239,15 @@ answer_letters(Word, Letters) :-
     atom_chars(Word, L0),
     exclude(separator_char, L0, Letters).
 
-% Word-separator characters: enumeration markers, not grid cells. (delete/3,
-% the previous strip, is deprecated in SWI 10 and took two passes.)
+% Word-separator characters: enumeration markers, not grid cells. Widened by
+% the P4 native-schema rider: apostrophes and periods join space/hyphen
+% (DON'T places D,O,N,T; ST. MORITZ places ST,MORITZ), so a seeded display
+% answer can never place a literal punctuation cell (the revamp-R1 pattern).
+% (delete/3, the previous strip, is deprecated in SWI 10 and took two passes.)
 separator_char(' ').
 separator_char('-').
+separator_char('''').
+separator_char('.').
 
 %!  shares_letter(+Letters:list, +OtherLetters:list) is semidet.
 %

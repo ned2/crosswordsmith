@@ -127,10 +127,11 @@ def grid_answer(board: Board, word: Word) -> str | None:
 
 # --- Enumeration -------------------------------------------------------------
 # Derivation from the answer's display form mirrors the engine's export
-# (space -> ",", hyphen -> "-"; zero-length runs and their separators are
-# dropped; an all-separator answer collapses to "(0)").
+# (space -> ",", hyphen -> "-", apostrophe/period -> verbatim; zero-length
+# runs and their separators are dropped; an all-separator answer collapses to
+# "(0)"). The separator set is P4-widened in lockstep with export.pl sep_char/2.
 
-_SEPARATORS = {" ": ",", "-": "-"}
+_SEPARATORS = {" ": ",", "-": "-", "'": "'", ".": "."}
 
 
 def enumeration_from_answer(answer: str) -> str:

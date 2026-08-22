@@ -162,8 +162,9 @@ answer_enumeration(Answer, Enum) :-
     atomic_list_concat(['(', Body, ')'], Enum).
 
 % Tokenize into letter-run lengths and the separators between them (',' for a
-% space, '-' for a hyphen): the result is R0, S0, R1, S1, ..., Rk - always
-% run-delimited (runs may be 0 for adjacent/leading/trailing separators).
+% space, '-' for a hyphen, ''' for an apostrophe, '.' for a period): the
+% result is R0, S0, R1, S1, ..., Rk - always run-delimited (runs may be 0 for
+% adjacent/leading/trailing separators).
 enum_tokens([], N, [N]).
 enum_tokens([C|Cs], N, Toks) :-
     ( sep_char(C, S) -> Toks = [N, S | Rest], enum_tokens(Cs, 0, Rest)
@@ -172,6 +173,8 @@ enum_tokens([C|Cs], N, Toks) :-
 
 sep_char(' ', ',').
 sep_char('-', '-').
+sep_char('''', '''').
+sep_char('.', '.').
 
 % Keep only positive runs; a separator is emitted ONLY between two kept runs
 % (the one immediately preceding the later run). Leading/trailing/adjacent
