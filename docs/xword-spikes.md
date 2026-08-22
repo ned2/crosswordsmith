@@ -46,7 +46,7 @@ log; it is the **system of record** for Phase 0.
 | S4 | ipuz archaeology + round-trip | P1 | **done** |
 | S5 | Exolve archaeology + round-trip | P1 | **done** |
 | S6 | SVG→raster backend (recon) | P3 | **done** |
-| S8 | `.puz` read probe (pypuz) | P3B | pending |
+| S8 | `.puz` read probe (pypuz) | P3B | **done** |
 
 `native` gets no spike: it is our own well-specified format (`json-output-spec.md`)
 and is exercised as a fixture inside S2–S5. `.xd` gets none either: the v3.0
@@ -673,3 +673,58 @@ seam, validated inside S2; the number stays retired.)
   path — done).
 - **New spikes filed:** none. (One optional Phase-3 sub-task, not a Phase-0
   gate: decide `<text>` vs `<path>` glyphs for the SVG→PDF path — noted in §14.)
+
+### S8 — `.puz` read probe (pypuz)   [status: done]
+- **Question(s):** Does the pinned pypuz read leg map plain, circled,
+  rectangular, and rebus `.puz` inputs onto `Board` without fighting its grid,
+  clue, or metadata model? Which exact release and byte-loading seam should the
+  adapter use?
+- **Tried:** Queried PyPI on 2026-08-23 (current release
+  `pypuz==2026.3.7`), then generated four small CC0/self-made fixtures
+  (`s8_{plain,circled,rectangular,rebus}.puz`) and read them through that exact
+  version. Prototyped the real `Board` mapping and exercised every fixture
+  through `.puz → Board → ipuz`; the square single-letter fixtures also passed
+  `.puz → native → ipuz`. The rectangular/rebus fixtures correctly cannot take
+  the native hop under D7 — that is target fidelity, not a pypuz gap.
+- **Findings:** The read leg fits `Board` cleanly. `width`/`height`, row-major
+  solution and blocks, rebus expansions, circles, title/author, and
+  number/direction/clue text all have direct homes. Use the standard Board
+  derivation for geometry/numbering, then join pypuz's clue numbering by
+  `(number, direction)`; clue cells reported by pypuz are `[x,y]`, the reverse
+  of Board's `(row,col)`. Copyright and notes have no Board home and become two
+  parse-warning lines. Pin `pypuz==2026.3.7` exactly.
+- **Gotchas:** `Puzzle().fromPuz(...)` accepts a filename, not bytes. The pinned
+  package exposes its byte reader as `pypuz.file_types.puz.load(data)`, which
+  avoids a temporary-file round trip and retains raw extension access. Its
+  high-level `fromPuz` mapper treats every nonzero `GEXT` markup byte as a
+  circle; the adapter must instead test
+  `markup_byte & GridMarkup.Circled`, or revealed/incorrect flags can become
+  false circles. Although the `.puz` implementation is Python, the published
+  pypuz distribution eagerly imports and declares `lxml>=5.4.0` (plus
+  `Unidecode>=1.4.0`) for its wider multi-format package. Wheels made the probe
+  install cleanly; the product still has one actionable `ImportError` form for
+  a missing/broken `[puz]` extra, but the dependency graph is not literally
+  pure Python. Locked solutions were not added to the model: the adapter should
+  reject `is_solution_locked()` cleanly rather than expose scrambled letters.
+- **Pro-tips:** Derive Board words before attaching clue payloads; read rebus
+  tokens from `Rebus.get_rebus_solution(index)`; preserve only non-empty
+  title/author anchors; test circles through the semantic circle flag rather
+  than ipuz's residual `style` dict, which is normalised on an ipuz round-trip.
+- **Snippet:**
+  ```python
+  try:
+      from pypuz.file_types import puz
+  except ImportError as exc:
+      raise XwordError(".puz input requires: pip install 'xword[puz]'") from exc
+
+  source = puz.load(data)  # bytes, unlike Puzzle.fromPuz(path)
+  rebus = source.rebus() if source.has_rebus() else None
+  markup = source.markup().markup if source.has_markup() else []
+  token = (rebus.get_rebus_solution(i)
+           if rebus and rebus.is_rebus_square(i) else source.solution[i])
+  circled = bool(i < len(markup) and markup[i] & puz.GridMarkup.Circled)
+  ```
+- **Spec changes:** none — D13/§9.1 and the implementation plan stand. The
+  eager lxml dependency corrects the prose assumption behind the single-error
+  rationale but does not change the locked one-error CLI contract.
+- **New spikes filed:** none.
