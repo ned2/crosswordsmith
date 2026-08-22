@@ -152,12 +152,7 @@ def serialize(board: Board) -> str:
                     f"native cannot hold a prefilled cell (at [{r},{c}]) — "
                     "target exolve instead"
                 )
-            residual = _foreign_style(cell)
-            if residual:
-                raise XwordError(
-                    f"native cannot hold cell styling ({residual!r} at [{r},{c}]) — "
-                    "target ipuz instead"
-                )
+            style_fields = _native_style_fields(cell, r, c)
             if cell.letter is None:
                 raise XwordError(
                     f"native cannot hold an unfilled cell (at [{r},{c}]); native "
@@ -177,11 +172,7 @@ def serialize(board: Board) -> str:
                 "letter": cell.letter,
                 "number": cell.number,
             }
-            if cell.circle or (cell.style or {}).get("shapebg") == "circle":
-                entry["circle"] = True
-            colour = (cell.style or {}).get("color")
-            if isinstance(colour, str) and colour:
-                entry["color"] = colour
+            entry.update(style_fields)
             row_out.append(entry)
         grid_out.append(row_out)
 
@@ -228,20 +219,33 @@ def serialize(board: Board) -> str:
     return dump_json(payload)
 
 
-def _foreign_style(cell: Cell) -> dict[str, Any] | None:
-    """Style keys OUTSIDE the closed subset (json-output-spec §6.6): anything
-    but a background `color` (any spelling rides; emptiness = absent) and
-    `shapebg: "circle"` (which rides the circle flag). Non-empty residual
-    means the ipuz-sourced StyleSpec cannot round-trip through native."""
-    if not cell.style:
-        return None
+def _native_style_fields(cell: Cell, r: int, c: int) -> dict[str, Any]:
+    """Validate and encode native's closed styling subset for one light cell.
+
+    Background `color` strings ride through (emptiness = absent), while
+    `shapebg: "circle"` joins the Cell's circle flag. Any residual StyleSpec
+    key/value cannot round-trip through native and fails at this seam.
+    """
+    style = cell.style or {}
     residual = {
         k: v
-        for k, v in cell.style.items()
+        for k, v in style.items()
         if not (k == "color" and isinstance(v, str))
         and not (k == "shapebg" and v == "circle")
     }
-    return residual or None
+    if residual:
+        raise XwordError(
+            f"native cannot hold cell styling ({residual!r} at [{r},{c}]) — "
+            "target ipuz instead"
+        )
+
+    fields: dict[str, Any] = {}
+    if cell.circle or style.get("shapebg") == "circle":
+        fields["circle"] = True
+    colour = style.get("color")
+    if isinstance(colour, str) and colour:
+        fields["color"] = colour
+    return fields
 
 
 # native encodes the enumeration in the answer's display form: "," (word
@@ -259,6 +263,14 @@ def _answer_from_enumeration(letters: str, word: Word) -> str:
     if word.enumeration is None:
         return letters
     parts = re.findall(r"[0-9]+|[^0-9]", word.enumeration.strip().strip("()"))
+    for part in parts:
+        if not part.isdigit() and part not in _ENUM_SEP_TO_CHAR:
+            raise XwordError(
+                f"native cannot hold the enumeration {word.enumeration!r} of word "
+                f"{word.number} {word.direction}: its answers encode only word "
+                "breaks (,), hyphens (-), apostrophes (') and periods (.) — "
+                "target ipuz or exolve instead"
+            )
     if sum(int(p) for p in parts if p.isdigit()) != len(letters):
         return letters
     out: list[str] = []
@@ -268,13 +280,5 @@ def _answer_from_enumeration(letters: str, word: Word) -> str:
             out.append(letters[i : i + int(p)])
             i += int(p)
         else:
-            sep = _ENUM_SEP_TO_CHAR.get(p)
-            if sep is None:
-                raise XwordError(
-                    f"native cannot hold the enumeration {word.enumeration!r} of word "
-                    f"{word.number} {word.direction}: its answers encode only word "
-                    "breaks (,), hyphens (-), apostrophes (') and periods (.) — "
-                    "target ipuz or exolve instead"
-                )
-            out.append(sep)
+            out.append(_ENUM_SEP_TO_CHAR[p])
     return "".join(out)

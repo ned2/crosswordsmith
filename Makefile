@@ -122,6 +122,8 @@ update-golden:
 	./crosswordsmith export --to exolve tests/golden/arrange_bundled_17_fixed.json 2>/dev/null > tests/golden/export_bundled_17.exolve
 	./crosswordsmith export --to ipuz fixtures/titled_layout.json 2>/dev/null > tests/golden/export_titled.ipuz
 	./crosswordsmith export --to exolve fixtures/titled_layout.json 2>/dev/null > tests/golden/export_titled.exolve
+	./crosswordsmith export --to ipuz fixtures/styled_layout.json 2>/dev/null > tests/golden/export_styled.ipuz
+	./crosswordsmith export --to exolve fixtures/styled_layout.json 2>/dev/null > tests/golden/export_styled.exolve
 	./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt 2>/dev/null > tests/golden/fill_3.json
 	./crosswordsmith fill --grid fixtures/fill_grid_split3.json --seeds fixtures/fill_seed_cow_top.json --dict fixtures/dict_cow_pig.txt 2>/dev/null > tests/golden/fill_3_seeded.json
 	./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt --seed 7 2>/dev/null > tests/golden/fill_3_rng_seed7.json
@@ -129,7 +131,7 @@ update-golden:
 	./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/dict_scored_sample.txt --min-score 50 --report-json tests/golden/fill_scored_min50_report.json 2>/dev/null > tests/golden/fill_scored_min50.json
 	./crosswordsmith fill --grid fixtures/fill_grid_15a.json --dict fixtures/dict/enable1.txt 2>/dev/null > tests/golden/fill_15_bench.json
 	./crosswordsmith fill --grid grids/amer11.json --dict dicts/cwl50.dict 2>/dev/null > tests/golden/fill_cwl_amer11.json
-	@echo "Regenerated golden files (arrange fixed/max/fragment/candidates + lint toc + export ipuz/exolve + export titled ipuz/exolve + fill plain/seeded/scored/15-bench/cwl-amer11)"
+	@echo "Regenerated golden files (arrange fixed/max/fragment/candidates + lint toc + export ipuz/exolve + export titled/styled ipuz/exolve + fill plain/seeded/scored/15-bench/cwl-amer11)"
 
 # Product benchmark for `arrange`: end-to-end command latency, the in-process
 # search alone, and the CLI-wrapper overhead between them (rest = command -

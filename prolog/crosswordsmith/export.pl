@@ -6,8 +6,9 @@
 %                 .puz/.jpz/PDF via off-the-shelf kotwords, §3).
 %   --to exolve : Exolve plain text (git-diffable; round-trips to Exet).
 %
-% Enumerations are derived from the answer's spaces/hyphens (§6.3); clue text
-% rides in meta.clue. Nothing is invented (AC-EXP-3): a missing clue is empty.
+% Enumerations are derived from the answer's space/hyphen/apostrophe/period
+% separators (§6.2); clue text rides in meta.clue. Nothing is invented
+% (AC-EXP-3): a missing clue is empty.
 % Zero project dependencies (it only needs JSON + list/pairs utilities).
 %
 % Exports: export_solve/2 is the CLI seam; export_layout_dict/2 is the
@@ -146,14 +147,15 @@ ipuz_cell_style(Cell, _{color:Colour}) :-
     cell_color(Cell, Colour).
 
 
-% --- enumeration: derive "(5,5)" / "(4-5)" from spaces/hyphens (§6.3) ---------
+% --- enumeration: derive display runs from the four separators (§6.2) --------
 
 %!  answer_enumeration(+Answer, -Enum:atom) is det.
 %
-%   Derive the printed enumeration - "(5,5)" for a space, "(4-5)" for a
-%   hyphen - from the answer's separators (§6.3). Answer may be an atom or a
-%   string. Authoring typos (leading/trailing/adjacent separators) produce no
-%   empty segment (R5); an all-separator answer collapses to "(0)".
+%   Derive the printed enumeration from the answer's space, hyphen,
+%   apostrophe, and period separators (§6.2): e.g. "(5,5)", "(4-5)",
+%   "(3'1)", or "(2.2)". Answer may be an atom or a string. Authoring typos
+%   (leading/trailing/adjacent separators) produce no empty segment (R5); an
+%   all-separator answer collapses to "(0)".
 answer_enumeration(Answer, Enum) :-
     ( atom(Answer) -> atom_chars(Answer, Chars) ; string_chars(Answer, Chars) ),
     enum_tokens(Chars, 0, Tokens),

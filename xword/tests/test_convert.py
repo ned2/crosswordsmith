@@ -137,6 +137,19 @@ class TestStructuralFailures:
         with pytest.raises(XwordError, match="enumeration.*ipuz or exolve"):
             convert_text(src, "native")
 
+    def test_unencodable_enumeration_blocks_native_on_count_mismatch(self):
+        # Fail-strict applies before the grid-wins fallback: even though the
+        # four enumerated letters do not match CAB's three cells, native must
+        # not silently discard the unsupported colon and return bare "CAB".
+        src = mini_ipuz(
+            clues={
+                "Across": [{"number": 1, "clue": "Taxi", "enumeration": "2:2"}],
+                "Down": [],
+            }
+        )
+        with pytest.raises(XwordError, match="enumeration.*ipuz or exolve"):
+            convert_text(src, "native")
+
 
 class TestStylingToNative:
     """P3 native-schema uplift (json-output-spec §6.6): the closed styling

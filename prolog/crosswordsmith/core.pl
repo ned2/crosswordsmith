@@ -1227,11 +1227,12 @@ inc_count(PrevMap, LastLetters, PlacedWords, GridLen, Start, Dir, GIn, Entry, AI
 entry_letters([Word|_], Letters) :-
     answer_letters(Word, Letters).
 
-% answer_letters(+Word, -Letters): the placement footprint (letters with space
-% and hyphen separators dropped) of a single answer atom. Word is ground, so
-% this is a pure function of the atom and is tabled: the mrv_inc counting path
-% (mrv_count/select_inc/inc_count) re-derives a word's letters per node, and the
-% atom_chars + separator strip are memoized to one lookup after the first.
+% answer_letters(+Word, -Letters): the placement footprint (letters with space,
+% hyphen, apostrophe, and period separators dropped) of a single answer atom.
+% Word is ground, so this is a pure function of the atom and is tabled: the
+% mrv_inc counting path (mrv_count/select_inc/inc_count) re-derives a word's
+% letters per node, and the atom_chars + separator strip are memoized to one
+% lookup after the first.
 % Reset alongside pair_crossings/3 by reset_search_memos/0 at every top-level
 % search entry, so inference counts stay self-contained per entry.
 :- table answer_letters/2.

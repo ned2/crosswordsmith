@@ -51,10 +51,10 @@
 %!  word_letters(+Entry:list, -Letters:list, -WLen:integer) is det.
 %
 %   The "placement footprint" of an input word entry [Answer|_]: its letters
-%   with word separators (spaces AND hyphens) removed - those are enumeration
-%   markers, not grid cells - and its placed length. The original answer atom
-%   is carried to emit (placed_to_word/4) so export still derives the
-%   enumeration; only the placed run/length drops the separators.
+%   with the space, hyphen, apostrophe, and period separators removed - those
+%   are enumeration markers, not grid cells - and its placed length. The
+%   original answer atom is carried to emit (placed_to_word/4) so export still
+%   derives the enumeration; only the placed run/length drops the separators.
 word_letters([Word|_], Letters, WLen) :-
     atom_chars(Word, L0),
     exclude(separator_char, L0, Letters),

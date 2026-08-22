@@ -187,11 +187,12 @@ a transformation, not a new emitter):
 | `--out <file>` | write to `<file>` instead of stdout. |
 | `--help` / `-h` | print the export options. |
 
-Enumerations (e.g. `(5,5)`, `(4-5)`) are derived from the spaces and hyphens in
-each answer; clue text rides through from each word's `meta.clue`. Nothing is
-invented — a word with no clue exports an empty clue. (Spec-valid ingestion by a
-third party — kotwords for ipuz, Exet for Exolve — is the intended consumer; that
-round-trip is a manual verification step.)
+Enumerations are derived from the space, hyphen, apostrophe, and period
+separators in each answer (e.g. `(5,5)`, `(4-5)`, `(3'1)`, `(2.2)`); clue text
+rides through from each word's `meta.clue`. Nothing is invented — a word with no
+clue exports an empty clue. (Spec-valid ingestion by a third party — kotwords
+for ipuz, Exet for Exolve — is the intended consumer; that round-trip is a
+manual verification step.)
 
 ### `fill` — grid-first auto-fill
 
@@ -458,10 +459,11 @@ emits object keys in sorted order, so on the wire they appear as `grid`,
     to follow.
 
 - **`words`** — one object per placed word: `number`, `direction`
-  (`"across"`/`"down"`), `answer` (spaces preserved), `cells` (the ordered
-  `[row, col]` pairs it occupies), and `meta` (the verbatim metadata dict
-  from the input clue set, `{}` if none). To follow a link from a cell, match
-  the cell's `across`/`down` number **and** direction against `words`.
+  (`"across"`/`"down"`), `answer` (space/hyphen/apostrophe/period separators
+  preserved), `cells` (the ordered `[row, col]` pairs it occupies), and `meta`
+  (the verbatim metadata dict from the input clue set, `{}` if none). To follow
+  a link from a cell, match the cell's `across`/`down` number **and** direction
+  against `words`.
 
 - **`diagnostics`** *(optional; `arrange` output only)* — quality caveats
   about how the layout was produced, under a per-producer key:

@@ -2,9 +2,10 @@
 
 Numbering is *derived* by row-major scan, never trusted from the source
 (ipuz numbers are advisory; Exolve stores none). Enumeration is *normalised*:
-derived from the answer's spaces/hyphens (native), taken from the field
-(ipuz), or parsed back from the clue text with a cell-count cross-check
-(Exolve). "Invent nothing": a word with no clue carries no clue.
+derived from the answer's space/hyphen/apostrophe/period separators (native),
+taken from the field (ipuz), or parsed back from the clue text with a
+cell-count cross-check (Exolve). "Invent nothing": a word with no clue carries
+no clue.
 """
 
 from __future__ import annotations
@@ -45,7 +46,7 @@ class Word:
     number: int
     direction: str  # ACROSS | DOWN
     cells: list[Coord]
-    answer: str | None = None  # display form; spaces/hyphens preserved
+    answer: str | None = None  # display form; the four separators are preserved
     enumeration: str | None = None  # normalised, e.g. "(5,5)" / "(4-5)"
     clue: str | None = None  # None = source carried no clue
     meta: Meta = field(default_factory=dict)  # native passthrough (clue, link, …)
