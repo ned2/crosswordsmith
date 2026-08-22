@@ -40,12 +40,16 @@ Three user capabilities, deliberately incremental:
    (INV-4 posture).
 
 3. **A personal, namespaced, accumulating collection.** The user owns a
-   collection that grows over time — adding clues, refining status
-   (rough → ready), recording dates/sources — through real CRUD operations,
-   not just bulk re-import. Their personal namespace stays **separate** from
-   every imported collection: imports refresh without clobbering personal
-   entries, and every surfaced clue remains attributable to the namespace it
-   came from.
+   collection that grows over time — and the toolchain's entire write surface
+   for it is **append a new clue entry**. Nothing more sits on top: no
+   curation commands, no status-lifecycle management, no retract/edit verbs.
+   Accumulation beyond adding (fixing a typo, promoting rough → ready,
+   removing a dud) happens by editing the collection file directly — it is
+   deliberately plain, sorted-keys JSON so hand edits are exactly as natural
+   as any verb. Their personal namespace stays **separate** from every
+   imported collection: imports refresh without clobbering personal entries,
+   and every surfaced clue remains attributable to the namespace it came
+   from.
 
 Cross-cutting: whatever subset is built, a placed word can surface its
 accumulated clue candidates deterministically, and the whole corpus stays
@@ -76,8 +80,11 @@ they are committed here so incremental phases don't paint us into a corner.
   common external shapes (spreadsheet-style TSV/CSV rows of
   answer/clue/status/date being the obvious lingua franca for Anax-class
   sheets).
-- **CRUD on the personal namespace** at grain finer than the file: add a
-  clue, update status/date, retract one — while imports stay immutable.
+- **An add-only write surface for the personal namespace**: tooling appends
+  new entries (with their status/date/provenance supplied at add time); it
+  never rewrites, reorganizes, or curates existing ones. The schema still
+  *represents* updates — any field may be changed by editing the file, which
+  is the sanctioned path for everything beyond adding.
 - **Scale posture**: personal collections are thousands of entries; hydrated
   public ones may reach tens of thousands. Sorted flat JSON suffices; if it
   ever doesn't, that's a new decision, not a schema guess today.
@@ -104,9 +111,10 @@ plan; none commits later ones.
 - **B — Read-only join.** Engine surfaces stockpile candidates at emit
   (`--stockpile` class flag(s), deterministic precedence rule, conflict/
   skip reporting); defaults off, goldens untouched when absent.
-- **C — CRUD on the personal namespace.** Add/update/retract operations with
-  namespace isolation guarantees (likely xword-side verbs; engine CLI stays
-  minimal — decision for the phase's own plan).
+- **C — Add-path for the personal namespace.** An append-entry operation
+  with namespace isolation guarantees (likely xword-side; engine CLI stays
+  minimal — decision for the phase's own plan). No other write verbs: edits
+  and removals are direct file edits, by design.
 - **D — Hydration recipes.** Converters + verified recipes for named public
   sources, each added only with a clean-license check recorded.
 
@@ -123,8 +131,8 @@ plan; none commits later ones.
    a `meta.stockpile` echo, or both?).
 4. CLI surface: flag names, missing/malformed-collection behavior, where
    counts/conflicts report (diagnostics sub-object vs verbose stderr).
-5. Which verb surface owns CRUD (xword vs engine) and the export/import
-   bridges' exact formats.
+5. Which verb surface owns the add-entry operation (xword vs engine), and
+   the export/import bridges' exact formats.
 6. Status vocabulary: freeze `rough|ready` or allow open tags?
 
 None of these block phase A's direction; all must be closed by the DP entry
