@@ -13,7 +13,9 @@ from ..board import (
     Board,
     Cell,
     derive_words,
+    enumeration_cell_count,
     enumeration_from_answer,
+    enumeration_from_cells,
     grid_answer,
     validate_grid,
 )
@@ -76,7 +78,18 @@ def serialize(board: Board) -> str:
             "circle and shaded cell sets; use ipuz or exolve"
         )
 
-    rebus_numbers: dict[str, str] = {}
+    reserved_special_letters = {
+        cell.letter.lower()
+        for row, cells in enumerate(board.grid)
+        for col, cell in enumerate(cells)
+        if cell is not None
+        and any(features[(row, col)])
+        and cell.letter is not None
+        and len(cell.letter) == 1
+        and cell.letter.upper() in string.ascii_uppercase
+    }
+    rebus_symbols: dict[tuple[str, bool], str] = {}
+    rebus_entries: dict[str, str] = {}
     grid_lines: list[str] = []
     for row, cells in enumerate(board.grid):
         encoded: list[str] = []
@@ -97,28 +110,40 @@ def serialize(board: Board) -> str:
             if len(letter) == 1 and letter in string.ascii_uppercase:
                 encoded.append(letter.lower() if special else letter)
                 continue
-            if special:
-                raise XwordError(
-                    ".xd canonical digit rebuses cannot also carry Special cell "
-                    "styling; use ipuz or exolve"
-                )
             if any(ch.isspace() for ch in letter) or "=" in letter:
                 raise XwordError(
                     f".xd Rebus header cannot encode token {cell.letter!r}; use "
                     "ipuz or exolve"
                 )
-            if letter not in rebus_numbers:
-                number = len(rebus_numbers) + 1
-                if number > 9:
-                    raise XwordError(
-                        ".xd canonical output supports at most 9 distinct rebus "
-                        "tokens; use ipuz or exolve"
+            rebus_key = (letter, special)
+            if rebus_key not in rebus_symbols:
+                if special:
+                    available = (
+                        token
+                        for token in string.ascii_lowercase
+                        if token not in reserved_special_letters
+                        and token not in rebus_entries
                     )
-                rebus_numbers[letter] = str(number)
-            encoded.append(rebus_numbers[letter])
+                    symbol = next(available, "")
+                    if not symbol:
+                        raise XwordError(
+                            ".xd has no unambiguous lowercase token left for a "
+                            "Special rebus; use ipuz or exolve"
+                        )
+                else:
+                    number = 1 + sum(token.isdigit() for token in rebus_entries)
+                    if number > 9:
+                        raise XwordError(
+                            ".xd canonical output supports at most 9 distinct "
+                            "ordinary rebus tokens; use ipuz or exolve"
+                        )
+                    symbol = str(number)
+                rebus_symbols[rebus_key] = symbol
+                rebus_entries[symbol] = letter
+            encoded.append(rebus_symbols[rebus_key])
         grid_lines.append("".join(encoded))
 
-    metadata = _serialize_metadata(board.meta, rebus_numbers, circle_cells, shaded_cells)
+    metadata = _serialize_metadata(board.meta, rebus_entries, circle_cells, shaded_cells)
     clue_lines = _serialize_clues(board)
     sections = [
         "## Metadata\n" + "\n".join(metadata),
@@ -160,7 +185,7 @@ def _xd_cell_features(cell: Cell) -> tuple[bool, bool]:
 
 def _serialize_metadata(
     board_meta: dict[str, Any],
-    rebus_numbers: dict[str, str],
+    rebus_entries: dict[str, str],
     circle_cells: set[tuple[int, int]],
     shaded_cells: set[tuple[int, int]],
 ) -> list[str]:
@@ -179,9 +204,15 @@ def _serialize_metadata(
         if not isinstance(value, str):
             raise XwordError(f".xd metadata key {key!r} must have a text value")
         remaining[key] = value
-    if rebus_numbers:
+    if rebus_entries:
         remaining["Rebus"] = " ".join(
-            f"{number}={token}" for token, number in rebus_numbers.items()
+            f"{symbol}={rebus_entries[symbol]}"
+            for symbol in sorted(
+                rebus_entries,
+                key=lambda token: (0, int(token))
+                if token.isdigit()
+                else (1, token),
+            )
         )
     flags = [
         name
@@ -456,7 +487,12 @@ def _parse_clues(lines: list[str] | None, board: Board) -> None:
             )
         word.clue = clue
         word.answer = answer
-        word.enumeration = enumeration_from_answer(answer)
+        enumeration = enumeration_from_answer(answer)
+        word.enumeration = (
+            enumeration
+            if enumeration_cell_count(enumeration) == len(word.cells)
+            else enumeration_from_cells(word.cells)
+        )
 
     missing = sorted(set(by_key) - seen, key=lambda item: (item[0], item[1]))
     if missing:

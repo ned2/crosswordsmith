@@ -226,7 +226,7 @@ class TestXd:
         assert (a1.clue, a1.answer, a1.enumeration) == (
             "First line continued",
             "CAHEART",
-            "(7)",
+            "(3)",
         )
         assert board.parse_warnings == [
             ".xd metadata key 'Editor' has no Board home; dropped",
@@ -330,3 +330,14 @@ class TestXd:
         out = serialize_board(parse_board(src, "xd"), "xd")
         assert "Rebus: 1=ZED 2=ALPHA\n" in out
         assert "\n1A2\n" in out
+
+    def test_special_rebus_uses_lowercase_mapping_and_is_idempotent(self):
+        src = (
+            "## Metadata\nRebus: q=HEART\nSpecial: circle\n\n## Grid\nqAT\nARE\nTEN\n\n"
+            "## Clues\nA1. Top ~ HEARTAT\nA4. Middle ~ ARE\nA5. Bottom ~ TEN\n\n"
+            "D1. Left ~ HEARTAT\nD2. Middle ~ ARE\nD3. Right ~ TEN\n"
+        )
+        once = serialize_board(parse_board(src, "xd"), "xd")
+        assert "Rebus: a=HEART\n" in once
+        assert "\naAT\n" in once
+        assert serialize_board(parse_board(once, "xd"), "xd") == once

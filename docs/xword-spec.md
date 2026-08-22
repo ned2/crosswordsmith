@@ -184,8 +184,10 @@ layout.
   **S8** must map real-world `.puz` files (plain, circled, rebus) before the
   parser locks (best-effort stop condition like S1–S6). Shipped lazy-import
   behind an **`xword[puz]`** extra mirroring `[raster]`; tests `importorskip`
-  so the base suite runs without it; exactly one failure form (extra missing —
-  pure Python, no system-library prerequisite). **Read-only**: pypuz's own
+  so the base suite runs without it; exactly one domain failure form (an
+  `ImportError` anywhere in the optional dependency stack maps to the install
+  hint; S8 found pypuz eagerly declares/imports lxml and Unidecode, but there is
+  no separately mapped `OSError` form). **Read-only**: pypuz's own
   README marks its `.puz` write lossy, so the outbound binary/print write
   boundary stands unchanged (kotwords handoff; never a hand-rolled CRC-16
   writer) and there is deliberately no `--to puz` (§9.1).
@@ -505,8 +507,10 @@ the same `Board` hub (D2), so every verb gains them at once; the v1 formats
 - **Dependency:** [`pypuz`](https://github.com/crosswordnexus/pypuz), pinned,
   lazy-imported behind the optional **`xword[puz]`** extra mirroring
   `[raster]` (§12): `importorskip` tests keep the base suite green without it;
-  exactly one failure form — the extra missing (pure Python, no system-library
-  prerequisite, unlike raster's libcairo dlopen).
+  exactly one domain failure form — an `ImportError` anywhere in the optional
+  dependency stack maps to the extra-install hint. Unlike raster, there is no
+  separately mapped system-library `OSError` form (S8 dependency gotcha: the
+  wider pypuz distribution does eagerly declare/import lxml and Unidecode).
 - **Gating spike S8:** before the parser locks, load real-world `.puz` files
   covering plain / circled / rectangular / rebus and verify the Board mapping;
   findings fold into [`xword-spikes.md`](xword-spikes.md). Best-effort stop
@@ -530,6 +534,8 @@ the same `Board` hub (D2), so every verb gains them at once; the v1 formats
   unfilled cells); lowercase `a–z` special cells whose letter survives
   case-insensitively plus the flag the `Special:` header declares (`circle`,
   `shaded`) — a lowercase cell with no `Special:` header is a parse error;
+  binary `shaded` normalises to Board's canonical `color: "gray"` (other hues
+  fail-strict on write because `.xd` cannot preserve them);
   digits/symbols are rebus tokens translated by the `Rebus:` header
   (`Rebus: 1=HEART`). Rectangular grids parse fine here (the Board carries
   both dims); only `→ native` fail-stricts on them, unchanged (D7).
@@ -550,9 +556,10 @@ the same `Board` hub (D2), so every verb gains them at once; the v1 formats
   headers; fixed key order (Title, Author, then remaining keys sorted); grid
   rows from Board state — blocks `#`, unfilled `.`, specials lowercase under
   one `Special:` header (flags in circle-then-shaded order); rebus tokens
-  assigned digits by first appearance scanning top-left→bottom-right,
-  recorded in a sorted `Rebus:` header; Across group then Down, each
-  number-sorted; ` ~ ` separator; plain clue text; no Notes section (notes
+  assigned digits by first appearance scanning top-left→bottom-right, except a
+  rebus that is also Special uses the first unambiguous lowercase key as v3.0
+  requires; mappings are recorded in a sorted `Rebus:` header; Across group
+  then Down, each number-sorted; ` ~ ` separator; plain clue text; no Notes section (notes
   don't survive the Board). Output is byte-golden stable and idempotent
   (`dump == redump`).
 - **Round-trip target:** `.xd → native → .xd` is puzzle-lossless minus the
@@ -757,9 +764,10 @@ the guaranteed contract is *structural* agreement (§11, §14).
   CI/containers. **Textual** joins later for the TUI.
 - **`xword[puz]` extra** = **[`pypuz`](https://github.com/crosswordnexus/pypuz)**,
   version-pinned (D13, §9): lazy import mirroring `[raster]`, `importorskip`
-  tests, and exactly one failure form — the extra missing — since pypuz is
-  pure Python with no system-library prerequisite (unlike cairosvg's two-form
-  case above).
+  tests, and exactly one domain failure form — dependency-stack `ImportError`
+  maps to the extra-install hint. S8 found that pypuz eagerly declares/imports
+  lxml and Unidecode; unlike cairosvg, xword exposes no second system-library
+  `OSError` form.
 - **Repo layout:** a self-contained Python package under **`xword/`** at the
   repo root (own `pyproject.toml`, `tests/`), isolating the Python toolchain
   from the Prolog tree. Use **src-layout** (`xword/src/xword/…`, hatchling with

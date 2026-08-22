@@ -564,6 +564,15 @@ Its read-only analysis verbs accept every supported format:
     $ uv run xword stats --json ../layout.json
     $ uv run xword diff ../layout.json ../puzzle.ipuz
 
+The data plane reads native JSON, ipuz, Exolve, `.xd`, and binary `.puz`;
+`.xd` is writable interchange, while `.puz` is deliberately read-only (use
+kotwords for binary writes). `.puz` support is an optional exact-pinned extra:
+
+    $ cd xword
+    $ uv sync --extra puz
+    $ uv run xword convert --to native puzzle.puz > layout.json
+    $ uv run xword convert --to xd layout.json > puzzle.xd
+
 `diff` exits 0 when semantically equal, 1 after reporting differences, and 2 on
 an operational input/read/parse/write failure. `stats` is descriptive only;
 engine quality policy stays in `crosswordsmith lint`.

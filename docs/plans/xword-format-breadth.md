@@ -1,6 +1,6 @@
 # xword format breadth implementation plan — `.puz` read + `.xd` interchange
 
-**Status:** NOT STARTED. Implements xword-spec **D13/D14**, §7 (ladder), §9
+**Status:** DONE (2026-08-23). Implements xword-spec **D13/D14**, §7 (ladder), §9
 (both formats), and the §10/§11 additions of 2026-08-22. Strategic rationale:
 [`xword-breadth-expansion.md`](xword-breadth-expansion.md) #3/#5; landscape
 leverage: [`../research/setter-tool-landscape-2026.md`](../research/setter-tool-landscape-2026.md)
@@ -43,8 +43,10 @@ bar-aware anything, Textual.
 - **`formats/puz.py`** — wraps pinned pypuz exactly like
   `render/raster.py::_cairosvg()`: lazy import inside a function, ImportError
   mapped to the single missing-extra message (`pip install 'xword[puz]'`);
-  no OSError form (pure Python). Maps width×height/solution/blocks/circles/
-  rebus/title/author/clues onto `Board` per §9.1; source fields without a
+  no separately mapped OSError form (S8 found the wider package eagerly brings
+  lxml/Unidecode, but the locked CLI contract remains one error). Maps
+  width×height/solution/blocks/circles/rebus/title/author/clues onto `Board` per
+  §9.1; source fields without a
   Board home (copyright etc.) land on `Board.parse_warnings`.
 - **`formats/xd.py`** — parser per §9.2 grid charset (`#`/`_` block, `.`
   unfilled, lowercase specials requiring a `Special:` header else parse
@@ -52,7 +54,8 @@ bar-aware anything, Textual.
   strip + aggregate warning, `^Key:` drops), fail-stricts (non-A/D groups,
   uniclues); serializer emits the canonical form (explicit `##` headers,
   Title→Author→sorted keys, circle-then-shaded Special header,
-  first-appearance rebus digits in a sorted `Rebus:` header, Across then Down
+  first-appearance ordinary-rebus digits (lowercase keys for Special rebuses,
+  as required by v3.0) in a sorted `Rebus:` header, Across then Down
   number-sorted, no Notes). Byte-stable and idempotent (`dump == redump`).
 - **Parse-drop channel** — `Board` gains an optional `parse_warnings:
   list[str]` (default empty; native/ipuz/exolve never populate it). Only
@@ -65,29 +68,29 @@ bar-aware anything, Textual.
 
 ## Work items
 
-1. [ ] **S8 spike (gates everything)** — probe pinned pypuz's read leg on a
+1. [x] **S8 spike (gates everything)** — probe pinned pypuz's read leg on a
    self-made sample set (plain, circled, rectangular, rebus); prototype the
    Board mapping; record the pin version and gotchas in
    [`../xword-spikes.md`](../xword-spikes.md). Best-effort STOP condition
    (spec §9.1): if the read leg fights the model, document the gap and stop —
    that closes the `.puz` half as scoped-out, leaving `.xd` unaffected.
-2. [ ] **T1 — bytes plumbing + detection** — bytes-first reads, magic slot,
+2. [x] **T1 — bytes plumbing + detection** — bytes-first reads, magic slot,
    XD markers, five-format error message; unit coverage in `test_detect.py`.
-3. [ ] **T2 — `.puz` read** — pyproject `puz` extra (exact pin from S8),
+3. [x] **T2 — `.puz` read** — pyproject `puz` extra (exact pin from S8),
    `formats/puz.py`, registry wiring, CLI enum/read plumbing;
    `TestPuz` in `test_formats.py` over S8 fixtures; missing-extra CLI error
    test; `--to puz` remedy test.
-4. [ ] **T3 — `.xd` read** — `formats/xd.py` parser + `parse_warnings`
+4. [x] **T3 — `.xd` read** — `formats/xd.py` parser + `parse_warnings`
    channel + last-resort detection; charset/clue/fail-strict units in
    `TestXd`; drop-warning assertions through `convert`.
-5. [ ] **T4 — `.xd` write** — canonical serializer, byte-goldens
+5. [x] **T4 — `.xd` write** — canonical serializer, byte-goldens
    (`tests/golden/*.xd`), idempotence assert, `.xd → native → .xd`
    puzzle-lossless round-trip fixture, bars-fail-strict-toward-xd case.
-6. [ ] **T5 — composition & regression** — cross-format compositions
+6. [x] **T5 — composition & regression** — cross-format compositions
    (`.puz → native → ipuz`, `.xd ↔ ipuz/exolve`), full
    `make test-xword`, `make xword-parity` (expect unchanged baseline),
    `make test` (engine untouched; suite must stay green).
-7. [ ] **T6 — bookkeeping in the same change** — move the
+7. [x] **T6 — bookkeeping in the same change** — move the
    [`../xword-status.md`](../xword-status.md) Later-work row to done, flip
    this plan's Status line, tick the checklist; no engine goldens change.
 
@@ -119,5 +122,5 @@ T2–T4 can land as separate commits after T1; T1 alone ships nothing user-visib
 |---|---|
 | pypuz API drift or read-leg gaps | exact version pin; S8 gate before any code lands; STOP condition documented |
 | implicit-header `.xd` false positives on arbitrary text | last-resort ordering after all markers; strict section grammar; explicit negative tests |
-| rebus digit assignment ambiguity | first-appearance top-left scan is total and deterministic; sorted `Rebus:` header pins emit |
+| rebus token assignment ambiguity | first-appearance top-left scan is total and deterministic; ordinary rebuses use digits, Special rebuses use the first collision-free lowercase key; sorted `Rebus:` header pins emit |
 | lowercase specials without `Special:` header | hard parse error (spec §9.2), not a guess |

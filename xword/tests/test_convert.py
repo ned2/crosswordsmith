@@ -19,6 +19,7 @@ import pytest
 
 from xword import XwordError
 from xword.convert import convert_text
+from xword.diff import diff_boards
 from xword.formats import parse_board
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -513,6 +514,38 @@ class TestRoundTrips:
         assert '"barred"' in via  # synthesized StyleSpec, not a silent drop
         back, _ = convert_text(via, "exolve")
         assert parse_board(back, "exolve") == parse_board(src, "exolve")
+
+
+class TestBreadthCompositions:
+    def test_puz_native_ipuz_matches_direct_puz_ipuz(self, fixtures):
+        pytest.importorskip("pypuz")
+        source = (fixtures / "s8_circled.puz").read_bytes()
+        native, parse_warnings = convert_text(source, "native", "puz")
+        assert len(parse_warnings) == 2
+        via_ipuz, warnings = convert_text(native, "ipuz", "native")
+        assert warnings == []
+        direct_ipuz, direct_warnings = convert_text(source, "ipuz", "puz")
+        assert direct_warnings == parse_warnings
+        report = diff_boards(
+            parse_board(via_ipuz, "ipuz"), parse_board(direct_ipuz, "ipuz")
+        )
+        assert report["equal"], report["differences"]
+
+    def test_xd_ipuz_xd_returns_canonical_form(self, fixtures, golden):
+        source = (fixtures / "sample_explicit.xd").read_text()
+        ipuz, warnings = convert_text(source, "ipuz", "xd")
+        assert len(warnings) == 4
+        back, warnings = convert_text(ipuz, "xd", "ipuz")
+        assert warnings == []
+        assert back == (golden / "convert_sample_explicit.xd").read_text()
+
+    def test_xd_exolve_xd_returns_canonical_form(self, fixtures, golden):
+        source = (fixtures / "sample_explicit.xd").read_text()
+        exolve, warnings = convert_text(source, "exolve", "xd")
+        assert len(warnings) == 4
+        back, warnings = convert_text(exolve, "xd", "exolve")
+        assert warnings == []
+        assert back == (golden / "convert_sample_explicit.xd").read_text()
 
 
 class TestEngineCrossCheck:

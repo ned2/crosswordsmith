@@ -724,7 +724,8 @@ seam, validated inside S2; the number stays retired.)
            if rebus and rebus.is_rebus_square(i) else source.solution[i])
   circled = bool(i < len(markup) and markup[i] & puz.GridMarkup.Circled)
   ```
-- **Spec changes:** none — D13/§9.1 and the implementation plan stand. The
-  eager lxml dependency corrects the prose assumption behind the single-error
-  rationale but does not change the locked one-error CLI contract.
+- **Spec changes:** D13/§9.1/§12 and the implementation plan now distinguish
+  the one locked CLI error from the distribution's eager lxml/Unidecode
+  dependencies; the behavior is unchanged, while the literal pure-Python
+  rationale is corrected.
 - **New spikes filed:** none.

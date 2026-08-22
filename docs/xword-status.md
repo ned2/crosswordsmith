@@ -28,11 +28,11 @@ it here. `xword-spec.md` has no formal `AC-*` codes (unlike the engine spec); th
 
 ---
 
-## Phase 0 — spikes (spec §13) — **done (2026-07-03)**
+## Phase 0 — spikes (spec §13) — **done (S1–S6 2026-07-03; S8 2026-08-23)**
 
-All six seed spikes complete and gating cleared; findings + working snippets in
-[`xword-spikes.md`](./xword-spikes.md), spec corrections folded into
-`xword-spec.md`. **No new gating spikes were filed**, so Phase 1 is unblocked.
+All six seed spikes and the later format-breadth gate S8 are complete; findings
+and working snippets live in [`xword-spikes.md`](./xword-spikes.md), with spec
+corrections folded into `xword-spec.md`.
 
 | Spike | Outcome (one line) | Gates |
 |---|---|---|
@@ -42,6 +42,7 @@ All six seed spikes complete and gating cleared; findings + working snippets in
 | S4 ipuz | §10 table holds; full native↔ipuz mapping; structural parity with engine `export --to ipuz` | P1 · done |
 | S5 exolve | §10 holds; normative enumeration parse-back rule (end-anchored regex + cell-count check); decorator suffixes | P1 · done |
 | S6 raster | **`cairosvg`** chosen (PNG+PDF, deterministic); one prereq = system cairo | P3 · done |
+| S8 `.puz` read | `pypuz==2026.3.7`; byte reader + raw GEXT circle-bit mapping fit `Board`; self-made plain/circle/rectangular/rebus fixtures | P3B · done |
 
 ---
 
@@ -131,7 +132,7 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| — | Print/PDF rendering breadth; `.puz` *read* + `.xd` interchange — **spec'd + planned (2026-08-22)**: D13/D14, [xword-spec.md](xword-spec.md) §§7/9/10; plan [`plans/xword-format-breadth.md`](plans/xword-format-breadth.md) (pypuz behind `xword[puz]`, read-only; `.xd` hand-rolled both ways) | format half: **plan done — S8 gates T1–T6** · rendering half: unspec'd |
+| — | Print/PDF rendering breadth; `.puz` *read* + `.xd` interchange — D13/D14, [xword-spec.md](xword-spec.md) §§7/9/10; plan [`plans/xword-format-breadth.md`](plans/xword-format-breadth.md) (`pypuz==2026.3.7` behind `xword[puz]`, read-only; `.xd` hand-rolled both ways) | format half: **done (2026-08-23)** · rendering half: unspec'd |
 | 4 | Interactive **Textual** renderer over the same `Board` (S2 confirmed the seam) | deferred |
 | — | **Native-model uplift** (D9) — additive-optional, lossless-only: `title`/`author` **landed** (P1 engine + P2 xword, 2026-07-07); closed-subset cell styling **landed** (P3 engine + xword, 2026-08-22 — per-cell `circle`/`color`, json-output-spec §6.6, ipuz merge edge fixed); the `'`/`.` enumeration separators **landed** (P4 engine + xword, 2026-08-22 — charset now space/hyphen/apostrophe/period on both sides) | **done — uplift complete** |
 | — | Best-effort **structural** conversion (crop/flatten + warnings) | **rejected (D9)** — yields a different/invalid puzzle |
@@ -154,8 +155,9 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 
 ## At a glance
 
-- **Phase 0 (spikes): done (2026-07-03)** — all S1–S6 findings folded into
-  `xword-spikes.md`, spec corrections applied, no new gating spikes.
+- **Phase 0 (spikes): done (S1–S6 2026-07-03; S8 2026-08-23)** — all findings
+  folded into `xword-spikes.md`; the later `.puz` read gate passed on four
+  self-made fixtures with exact pin `pypuz==2026.3.7`.
 - **Phase 1 (MVP): done (2026-07-03)** — all 9 components built under `xword/`
   (src-layout package, `uv sync` / `uv run xword` / `uv run pytest`); 57 tests
   green. Notable outcome: `xword`'s ipuz serialization is *structurally
@@ -199,6 +201,12 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
   [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verbs.md): fixed human
   reports + canonical JSON, cross-format normalisation, and diff-style 0/1/2
   exits. Full suite: **155 passed, 3 optional raster skips**.
+- **Format breadth is done (2026-08-23).** Bytes-first detection now covers
+  native/ipuz/Exolve/`.xd`/`.puz`; `.puz` is optional-extra, read-only ingestion
+  and `.xd` is canonical bidirectional interchange with source-drop warnings,
+  two byte goldens, idempotence, and cross-format compositions. Full suite with
+  `[puz]`: **213 passed, 3 optional raster skips**. Native suite: **562 passed**;
+  parity baseline unchanged (Exolve byte-identical, ipuz formatting-only diff).
 - **Nothing blocked.** The native-model uplift (D9) is **complete** — all
   riders landed (title/author, cell styling, enumeration separators). §14
   open questions resolved so far: Q1 (grid geometry), Q2 (HTML styling), Q3
