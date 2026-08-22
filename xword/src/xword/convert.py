@@ -71,5 +71,9 @@ def convert_text(
 ) -> tuple[str, list[str]]:
     """Convert `text` to `to_fmt`, returning (output, warning lines)."""
     board = parse_board(text, from_fmt)
-    warnings = metadata_drop_warnings(board, to_fmt) + exolve_title_default(board, to_fmt)
+    warnings = (
+        list(board.parse_warnings)
+        + metadata_drop_warnings(board, to_fmt)
+        + exolve_title_default(board, to_fmt)
+    )
     return serialize_board(board, to_fmt), warnings

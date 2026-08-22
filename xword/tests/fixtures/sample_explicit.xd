@@ -1,0 +1,22 @@
+## Metadata
+Title: Self-made XD Explicit
+Author: Crosswordsmith T3
+Editor: Example Editor
+Rebus: 1=HEART
+Special: circle
+
+## Grid
+cA1
+A#A
+TEN
+
+## Clues
+A1. {/First/} line\continued ~ CAHEART
+A1 ^Refs: D2
+A3. Number after the block ~ TEN
+
+D1. Feline ~ CAT
+D2. Rebus column ~ HEARTAN
+
+## Notes
+Self-made parser fixture notes.

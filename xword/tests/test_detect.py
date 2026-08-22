@@ -75,6 +75,11 @@ def test_invalid_utf8_is_clean_unrecognised_input():
     assert "UTF-8" in str(e.value)
 
 
+def test_implicit_xd_probe_does_not_make_detect_impure(fixtures):
+    with pytest.raises(XwordError):
+        detect((fixtures / "sample_implicit.xd").read_text())
+
+
 def test_garbage_names_the_ladder():
     with pytest.raises(XwordError) as e:
         detect("hello world")

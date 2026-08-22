@@ -402,6 +402,28 @@ class TestMetadataDrops:
         assert got == json.loads(ARRANGE.read_text())  # payload-lossless, diagnostics kept
         assert "diagnostics" in got
 
+    def test_xd_parse_warnings_precede_target_warnings(self):
+        src = (
+            "## Metadata\nEditor: Somebody\n\n## Grid\nCAT\nARE\nTEN\n\n"
+            "## Clues\nA1. Top ~ CAT\nA4. Middle ~ ARE\nA5. Bottom ~ TEN\n\n"
+            "D1. Left ~ CAT\nD2. Middle ~ ARE\nD3. Right ~ TEN\n"
+        )
+        _, warnings = convert_text(src, "exolve", "xd")
+        assert warnings == [
+            ".xd metadata key 'Editor' has no Board home; dropped",
+            "exolve requires a title (Exet's Save crashes without one); "
+            "emitted default 'Untitled'",
+        ]
+
+    def test_xd_cli_warnings_are_quietable_without_touching_stdout(self, fixtures):
+        source = fixtures / "sample_explicit.xd"
+        noisy = run("convert", "--from", "xd", "--to", "ipuz", str(source))
+        quiet = run("convert", "--from", "xd", "--to", "ipuz", "-q", str(source))
+        assert noisy.returncode == quiet.returncode == 0
+        assert noisy.stdout == quiet.stdout
+        assert noisy.stderr.count("xword: warning:") == 4
+        assert quiet.stderr == ""
+
 
 class TestRoundTrips:
     """§10: puzzle-lossless round-trips; the only loss is native's metadata."""

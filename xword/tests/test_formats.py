@@ -207,3 +207,90 @@ class TestPuz:
         pytest.importorskip("pypuz")
         with pytest.raises(XwordError, match=r"invalid \.puz input"):
             parse_board(b"\0\0ACROSS&DOWN\0truncated", "puz")
+
+
+class TestXd:
+    def test_explicit_sections_and_board_mapping(self, fixtures):
+        board = parse_board((fixtures / "sample_explicit.xd").read_text(), "xd")
+        assert (board.height, board.width) == (3, 3)
+        assert board.meta == {
+            "title": "Self-made XD Explicit",
+            "author": "Crosswordsmith T3",
+        }
+        assert board.grid[0][0].letter == "C" and board.grid[0][0].circle
+        assert board.grid[0][2].letter == "HEART"
+        assert board.grid[1][1] is None
+        a1 = next(
+            word for word in board.words if word.number == 1 and word.direction == ACROSS
+        )
+        assert (a1.clue, a1.answer, a1.enumeration) == (
+            "First line continued",
+            "CAHEART",
+            "(7)",
+        )
+        assert board.parse_warnings == [
+            ".xd metadata key 'Editor' has no Board home; dropped",
+            ".xd Notes section has no Board home; dropped",
+            ".xd clue A1 metadata key 'Refs' has no Board home; dropped",
+            ".xd clue markup stripped from 1 clue",
+        ]
+
+    def test_implicit_sections_are_last_resort_detection(self, fixtures):
+        board = parse_board((fixtures / "sample_implicit.xd").read_text())
+        assert board.meta["title"] == "Self-made XD Implicit"
+        assert len(board.words) == 6
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "hello world",
+            "Title: metadata but no grid or clues",
+            "CAT\nARE\nTEN",
+        ],
+    )
+    def test_implicit_probe_rejects_arbitrary_text(self, text):
+        with pytest.raises(XwordError, match="unrecognised input"):
+            parse_board(text)
+
+    def test_explicit_from_xd_always_wins(self, fixtures):
+        board = parse_board((fixtures / "sample_implicit.xd").read_text(), "xd")
+        assert board.meta["author"] == "Crosswordsmith T3"
+
+    def test_grid_charset_unfilled_underscore_and_shading(self):
+        src = (
+            "## Metadata\nSpecial: shaded\n\n## Grid\nc._\nA#A\nTEN\n\n"
+            "## Clues\nA1. Partial ~ CA\nA3. Bottom ~ TEN\n\n"
+            "D1. Left ~ CAT\nD2. Right ~ AN\n"
+        )
+        board = parse_board(src, "xd")
+        assert board.grid[0][0].style == {"color": "gray"}
+        assert board.grid[0][1].letter is None
+        assert board.grid[0][2] is None and board.grid[1][1] is None
+
+    def test_lowercase_without_special_header_fails(self):
+        src = "## Grid\ncat\nARE\nTEN\n\n## Clues\n"
+        with pytest.raises(XwordError, match="lowercase.*Special"):
+            parse_board(src, "xd")
+
+    def test_rebus_symbol_without_mapping_fails(self):
+        src = "## Grid\nC1T\nARE\nTEN\n\n## Clues\n"
+        with pytest.raises(XwordError, match="rebus.*Rebus"):
+            parse_board(src, "xd")
+
+    def test_unknown_explicit_section_is_ignored(self, fixtures):
+        src = (fixtures / "sample_explicit.xd").read_text()
+        src = src.replace("## Grid", "## Future\nignored extension data\n\n## Grid")
+        board = parse_board(src, "xd")
+        assert board.meta["title"] == "Self-made XD Explicit"
+
+    @pytest.mark.parametrize(
+        ("clue", "message"),
+        [
+            ("X1. Unsupported group ~ CAT", "clue group 'X'"),
+            ("1. Uniclue ~ CAT", "uniclue"),
+        ],
+    )
+    def test_unsupported_clue_structures_fail(self, clue, message):
+        src = f"## Grid\nCAT\nARE\nTEN\n\n## Clues\n{clue}\n"
+        with pytest.raises(XwordError, match=message):
+            parse_board(src, "xd")
