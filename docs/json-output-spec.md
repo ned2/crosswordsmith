@@ -185,6 +185,9 @@ Coordinates are 0-indexed `[row, col]`. Each entry is either:
   | `across`  | integer \| null | clue number of the across word passing through this cell, or `null` if none |
   | `down`    | integer \| null | clue number of the down word passing through this cell, or `null` if none |
 
+A cell object MAY additionally carry the optional decoration fields
+`circle` / `color` (§6.6); engine verbs never emit them.
+
 `across` / `down` replace the old `x` sentinel with `null`. To follow a link
 from a cell, the UI reads `cell.across` (or `cell.down`) and looks up the word
 whose `number` **and** `direction` match — number alone is ambiguous, since an
@@ -300,6 +303,46 @@ semantics, no previously-valid payload is invalidated by adding it, and a
 consumer that does not recognise a field ignores it (exactly as with
 `diagnostics`, §6.4). `title` / `author` are the first fields added under this
 rule.
+
+### 6.6 Cell styling (`circle`, `color`)
+
+Two **optional** decoration fields on a grid cell object (§6.1), the closed
+subset of styling that *all three* interchange formats express (native, ipuz,
+Exolve — the P3 rider of the native-schema uplift):
+
+| Field    | Type               | Meaning |
+|----------|--------------------|---------|
+| `circle` | `true` \| absent   | the cell is circled |
+| `color`  | string \| absent   | the cell's background shade, a non-empty CSS colour string |
+
+Both are **absent by default**, and neither engine verb ever emits them —
+`arrange` authors fresh grids and `fill` works from mask-schema grids, so
+neither has a source for decorations (same philosophy as §6.5). They exist so
+downstream tools that *do* have this data (hand edits, the `xword` native
+emitter) can carry it on the canonical layout, and so `export` can pass it
+through:
+
+- **ipuz**: a styled white cell switches to ipuz's object-form puzzle cell,
+  carrying a StyleSpec — `shapebg: "circle"` and/or `color`. Unstyled cells
+  keep the bare-number form.
+- **Exolve**: a circled cell gains the `@` grid decorator; shades emit one
+  `exolve-colour:` directive per distinct colour between the grid and the clue
+  sections, cells grouped and sorted by (colour, row, col) with 1-indexed
+  `rNcM` references. No shades → no directives.
+
+Rules, mirroring §6.5's read discipline:
+
+- "Present" means bound to a usable value: `circle` counts only when exactly
+  JSON `true`; `color` counts only when a **non-empty** string (an empty
+  string reads as absent). A present `color` that is not a non-empty string
+  makes both export transforms fail with no partial output (malformed content).
+- Unknown cell keys stay ignored — an old (or forward-edited) layout remains
+  valid, per the additive-optional rule.
+- Bars are deliberately **outside** this subset: the engine has no bar
+  representation; they enter the schema when the barred-layout spec lands.
+- Anything beyond the subset that only some formats express (e.g. ipuz
+  `colortext`) has no native encoding and stays a structural failure at the
+  conversion boundary.
 
 ## 7. Mapping from the current format
 

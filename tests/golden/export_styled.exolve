@@ -1,0 +1,16 @@
+exolve-begin
+  exolve-title: Untitled
+  exolve-width: 4
+  exolve-height: 4
+  exolve-grid:
+    S@CAR
+    C...
+    A@...
+    B...
+  exolve-colour: #b3e5fc r3c1
+  exolve-colour: #ffe082 r1c3 r1c4
+  exolve-across:
+    1 Flaw from an angry cat? (4)
+  exolve-down:
+    1  (4)
+exolve-end

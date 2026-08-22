@@ -107,6 +107,15 @@ check_golden "export ipuz (titled+authored)" \
 check_golden "export exolve (titled+authored)" \
     tests/golden/export_titled.exolve \
     ./crosswordsmith export --to exolve fixtures/titled_layout.json
+# Styled layout: byte-pins the closed-subset cell-styling pass-through added
+# in P3 (ipuz object-form puzzle cells with StyleSpec; Exolve '@' decorators
+# + exolve-colour directives).
+check_golden "export ipuz (styled)" \
+    tests/golden/export_styled.ipuz \
+    ./crosswordsmith export --to ipuz fixtures/styled_layout.json
+check_golden "export exolve (styled)" \
+    tests/golden/export_styled.exolve \
+    ./crosswordsmith export --to exolve fixtures/styled_layout.json
 check_golden "fill 3x3" \
     tests/golden/fill_3.json \
     ./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt

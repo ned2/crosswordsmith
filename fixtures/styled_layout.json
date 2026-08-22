@@ -1,0 +1,45 @@
+{
+  "gridLength": 4,
+  "grid": [
+    [
+      {"across": 1, "down": 1, "letter": "S", "number": 1, "circle": true},
+      {"across": 1, "down": null, "letter": "C", "number": null},
+      {"across": 1, "down": null, "letter": "A", "number": null, "color": "#ffe082"},
+      {"across": 1, "down": null, "letter": "R", "number": null, "color": "#ffe082"}
+    ],
+    [
+      {"across": null, "down": 1, "letter": "C", "number": null},
+      null,
+      null,
+      null
+    ],
+    [
+      {"across": null, "down": 1, "letter": "A", "number": null, "circle": true, "color": "#b3e5fc"},
+      null,
+      null,
+      null
+    ],
+    [
+      {"across": null, "down": 1, "letter": "B", "number": null},
+      null,
+      null,
+      null
+    ]
+  ],
+  "words": [
+    {
+      "number": 1,
+      "direction": "across",
+      "answer": "SCAR",
+      "cells": [[0, 0], [0, 1], [0, 2], [0, 3]],
+      "meta": {"clue": "Flaw from an angry cat?"}
+    },
+    {
+      "number": 1,
+      "direction": "down",
+      "answer": "SCAB",
+      "cells": [[0, 0], [1, 0], [2, 0], [3, 0]],
+      "meta": {}
+    }
+  ]
+}

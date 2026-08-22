@@ -81,6 +81,12 @@ golden:
 	@diff -u tests/golden/export_titled.exolve \
 		<(./crosswordsmith export --to exolve fixtures/titled_layout.json 2>/dev/null) \
 		&& echo "golden (export exolve, titled+authored): OK"
+	@diff -u tests/golden/export_styled.ipuz \
+		<(./crosswordsmith export --to ipuz fixtures/styled_layout.json 2>/dev/null) \
+		&& echo "golden (export ipuz, styled): OK"
+	@diff -u tests/golden/export_styled.exolve \
+		<(./crosswordsmith export --to exolve fixtures/styled_layout.json 2>/dev/null) \
+		&& echo "golden (export exolve, styled): OK"
 	@diff -u tests/golden/fill_3.json \
 		<(./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt 2>/dev/null) \
 		&& echo "golden (fill 3x3): OK"

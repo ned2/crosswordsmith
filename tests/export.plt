@@ -32,6 +32,21 @@ mini_titled(D) :-
     mini_canonical(D0),
     put_dict(_{title:"Sample Puzzle", author:"A. Setter"}, D0, D).
 
+% The same layout with closed-subset cell styling (P3 uplift, json-output-spec
+% §6.6): (0,0) circled, (0,1) shaded, (1,0) both - one of each decoration
+% combination on white cells; blocks stay unstyled.
+mini_styled(D) :-
+    mini_canonical(D0),
+    get_dict(grid, D0, [R0, R1, R2]),
+    R0 = [C00, C01, C02],
+    R1 = [C10, B11, B12],
+    R2 = [C20, B21, B22],
+    put_dict(circle, C00, true,      S00),
+    put_dict(color,  C01, "#fff9c4", S01),
+    put_dict(circle, C10, true,      T10),
+    put_dict(color,  T10, "#c8e6c9", S10),
+    put_dict(grid,   D0, [[S00, S01, C02], [S10, B11, B12], [C20, B21, B22]], D).
+
 
 :- begin_tests(export).
 
@@ -121,6 +136,70 @@ test(exolve_carries_title_setter_when_present) :-
     memberchk('  exolve-title: Sample Puzzle', Lines),
     memberchk('  exolve-setter: A. Setter', Lines),
     \+ memberchk('  exolve-title: Untitled', Lines).   % title present -> no default
+
+% --- closed-subset cell styling (P3 native-schema uplift) --------------------
+
+% ipuz: styled white cells switch to the object form carrying a StyleSpec;
+% unstyled cells (and blocks) keep the bare pre-uplift encodings. Structural
+% assertions throughout - two _{...} literals never satisfy == (fresh tags).
+test(ipuz_styled_cells_object_form) :-
+    mini_styled(D), layout_to_ipuz(D, I),
+    get_dict(puzzle, I, P),
+    P = [[C00, C01, 0], [C10, '#', '#'], [0, '#', '#']],
+    get_dict(cell, C00, 1),
+    get_dict(style, C00, S00),
+    get_dict(shapebg, S00, "circle"),
+    \+ get_dict(color, S00, _),                 % circle-only
+    get_dict(cell, C01, 0),
+    get_dict(style, C01, S01),
+    get_dict(color, S01, "#fff9c4"),
+    \+ get_dict(shapebg, S01, _),               % shade-only
+    get_dict(cell, C10, 0),
+    get_dict(style, C10, S10),
+    get_dict(color, S10, "#c8e6c9"),
+    get_dict(shapebg, S10, "circle").           % both
+
+% Exolve: circled cells gain the '@' decorator; shades emit one directive per
+% distinct colour between the grid and the across section, cells grouped and
+% sorted by (colour, row, col).
+test(exolve_circle_decorator_and_colour_lines) :-
+    mini_styled(D), layout_to_exolve(D, Text),
+    atomic_list_concat(Lines, '\n', Text),
+    memberchk('    C@AT', Lines),
+    memberchk('    W..', Lines),
+    append(_, [ '    W..',
+                '  exolve-colour: #c8e6c9 r2c1',
+                '  exolve-colour: #fff9c4 r1c2',
+                '  exolve-across:' | _ ],
+           Lines).
+
+% A PRESENT `color` that is not a non-empty string is gate-passing malformed
+% content: both transforms FAIL by design with no partial output (P17).
+test(malformed_color_fails_transforms) :-
+    Bad = _{ gridLength:1,
+             grid:[[_{letter:"X", number:1, across:1, down:null, color:5}]],
+             words:[_{number:1, direction:"across", answer:"X", cells:[[0,0]]}] },
+    \+ layout_to_ipuz(Bad, _),
+    \+ layout_to_exolve(Bad, _).
+
+% An empty-string `color` reads as ABSENT (consumer-matched): bare forms.
+test(empty_color_reads_as_absent) :-
+    D = _{ gridLength:1,
+           grid:[[_{letter:"X", number:1, across:1, down:null, color:""}]],
+           words:[_{number:1, direction:"across", answer:"X", cells:[[0,0]]}] },
+    layout_to_ipuz(D, I),
+    get_dict(puzzle, I, [[1]]),
+    layout_to_exolve(D, Text),
+    \+ sub_atom(Text, _, _, _, 'exolve-colour').
+
+% Unknown cell keys stay ignored exactly as before the uplift - an old (or
+% forward-edited) layout remains valid and exports unchanged.
+test(unknown_cell_keys_ignored) :-
+    D = _{ gridLength:1,
+           grid:[[_{letter:"X", number:1, across:1, down:null, colortext:"red"}]],
+           words:[_{number:1, direction:"across", answer:"X", cells:[[0,0]]}] },
+    layout_to_ipuz(D, I),
+    get_dict(puzzle, I, [[1]]).
 
 % --- validation --------------------------------------------------------------
 % export_load/2 is module-internal (not exported); white-box tests reach it

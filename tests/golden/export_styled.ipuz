@@ -1,0 +1,38 @@
+{
+  "clues": {
+    "Across": [
+      {
+	"clue":"Flaw from an angry cat?",
+	"enumeration":"(4)",
+	"number":1
+      }
+    ],
+    "Down": [ {"clue":"","enumeration":"(4)","number":1} ]
+  },
+  "dimensions": {"height":4,"width":4},
+  "empty":0,
+  "kind": ["http://ipuz.org/crossword#1" ],
+  "puzzle": [
+    [
+      {"cell":1,"style": {"shapebg":"circle"}},
+      0,
+      {"cell":0,"style": {"color":"#ffe082"}},
+      {"cell":0,"style": {"color":"#ffe082"}}
+    ],
+    [0, "#", "#", "#" ],
+    [
+      {"cell":0,"style": {"color":"#b3e5fc","shapebg":"circle"}},
+      "#",
+      "#",
+      "#"
+    ],
+    [0, "#", "#", "#" ]
+  ],
+  "solution": [
+    ["S", "C", "A", "R" ],
+    ["C", "#", "#", "#" ],
+    ["A", "#", "#", "#" ],
+    ["B", "#", "#", "#" ]
+  ],
+  "version":"http://ipuz.org/v2"
+}

@@ -29,8 +29,8 @@
 % resolve in the WASM image (C6).
 :- use_module(library(json), [json_read_dict/2, json_write_dict/2]).
 :- use_module(library(apply), [maplist/2, maplist/3]).
-:- use_module(library(lists), [append/2, member/2]).
-:- use_module(library(pairs), [pairs_values/2]).
+:- use_module(library(lists), [append/2, member/2, nth0/3]).
+:- use_module(library(pairs), [group_pairs_by_key/2, pairs_values/2]).
 % must_be/2: export_solve/2's unknown-format guard (C17b).
 :- use_module(library(error), [must_be/2]).
 
@@ -106,6 +106,46 @@ layout_string_field(Dict, Key, Value) :-
     string(Value).
 
 
+% --- closed-subset cell styling (P3 native-schema uplift) --------------------
+
+% A canonical white cell MAY carry two optional decoration fields
+% (json-output-spec §6.6, additive-optional): `circle: true` and `color`
+% (a non-empty CSS colour string). Absent means today's semantics; the
+% transforms below are their only readers, and unknown cell keys stay
+% ignored exactly as before the uplift - an old layout remains valid.
+
+% Circled iff the `circle` key carries JSON true: json_read_dict decodes
+% true/false to the atoms true/false, so any other spelling counts as absent.
+cell_circled(Cell) :- get_dict(circle, Cell, true).
+
+% The cell's background shade, iff its `color` key carries a non-empty string.
+% An empty string reads as ABSENT (matching the consumer-side shade read), so
+% nothing degenerate reaches the emitted formats.
+cell_color(Cell, Colour) :-
+    get_dict(color, Cell, Colour),
+    string(Colour),
+    string_length(Colour, L),
+    L > 0.
+
+% Guard, called on every white cell BEFORE its decorations are read: a
+% PRESENT `color` key must at least carry a string. This makes a malformed
+% color fail the transform outright (P17 - no partial output) instead of
+% being silently skipped by a decoration collector downstream; emptiness is
+% absence (cell_color/2), not malformedness.
+cell_styling_valid(Cell) :-
+    ( get_dict(color, Cell, Raw) -> string(Raw) ; true ).
+
+% The cell's ipuz StyleSpec, iff it carries at least one decoration; failure
+% means "unstyled", the caller's cue to emit the bare number form (keeping
+% pre-uplift layouts byte-stable).
+ipuz_cell_style(Cell, _{color:Colour, shapebg:"circle"}) :-
+    cell_circled(Cell), cell_color(Cell, Colour), !.
+ipuz_cell_style(Cell, _{shapebg:"circle"}) :-
+    cell_circled(Cell), !.
+ipuz_cell_style(Cell, _{color:Colour}) :-
+    cell_color(Cell, Colour).
+
+
 % --- enumeration: derive "(5,5)" / "(4-5)" from spaces/hyphens (§6.3) ---------
 
 %!  answer_enumeration(+Answer, -Enum:atom) is det.
@@ -159,7 +199,10 @@ enum_clean_pairs([S, R | Rest], Emitted, Out) :-
 %   parallel puzzle/solution arrays, group words by direction into a clues
 %   dict, add version/kind/dimensions. `title`/`author` ride through ONLY
 %   when the layout carries them (both optional in ipuz, so kotwords is
-%   unaffected either way) - nothing is invented (AC-EXP-3). The Exet-crash
+%   unaffected either way) - nothing is invented (AC-EXP-3). Styled cells
+%   (P3 subset: `circle`/`color`) switch to ipuz's object-form puzzle cell
+%   carrying a StyleSpec; unstyled cells keep the plain-number form. The
+%   Exet-crash
 %   rationale that once forced a default here now lives on the Exolve side
 %   (exolve_title_line/2), where the ecosystem requirement actually is.
 %   ipuz carries no symmetry field - symmetry stays a crosswordsmith lint
@@ -190,8 +233,13 @@ layout_to_ipuz(Dict, Ipuz) :-
 ipuz_puzzle_row(Row, Out) :- maplist(ipuz_puzzle_cell, Row, Out).
 ipuz_puzzle_cell(Cell, Out) :-
     ( white_cell(Cell)
-    -> ( get_dict(number, Cell, Num), integer(Num) -> Out = Num ; Out = 0 )
+    -> cell_styling_valid(Cell),
+       ipuz_cell_number(Cell, N),
+       ( ipuz_cell_style(Cell, Style) -> Out = _{cell:N, style:Style} ; Out = N )
     ;  Out = '#' ).
+
+ipuz_cell_number(Cell, N) :-
+    ( get_dict(number, Cell, Num), integer(Num) -> N = Num ; N = 0 ).
 
 % Invariant: a white cell always carries `letter` and each word carries `answer`
 % (the canonical layout contract, structure-checked by export_load/2 up front).
@@ -230,13 +278,16 @@ ipuz_clue(W, Num, _{number:Num, clue:Text, enumeration:Enum}) :-
 %   Exolve plain text: a grid of letters (white) and '.' (block), then the
 %   across/down clue lines (number, clue, enumeration). Exolve numbers the
 %   grid itself; our standard numbering matches, so the clue-line numbers
-%   align. On gate-passing malformed CONTENT it FAILS by design with no
-%   partial output (P17), like layout_to_ipuz/2.
+%   align. Styled cells (P3 subset): circled cells gain the '@' grid
+%   decorator and shades emit `exolve-colour` directives between the grid
+%   and the clues. On gate-passing malformed CONTENT it FAILS by design with
+%   no partial output (P17), like layout_to_ipuz/2.
 layout_to_exolve(Dict, Text) :-
     get_dict(gridLength, Dict, N),
     get_dict(grid, Dict, Rows),
     get_dict(words, Dict, Words),
     maplist(exolve_grid_row, Rows, GridLines),
+    exolve_colour_lines(Dict, ColourLines),
     exolve_clue_lines(Words, across, AcrossLines),
     exolve_clue_lines(Words, down, DownLines),
     format(atom(WLine), "  exolve-width: ~w", [N]),
@@ -251,6 +302,7 @@ layout_to_exolve(Dict, Text) :-
     append([ ['exolve-begin', TitleLine | SetterLines],
              [WLine, HLine, '  exolve-grid:'],
              GridLines,
+             ColourLines,
              ['  exolve-across:'], AcrossLines,
              ['  exolve-down:'],   DownLines,
              ['exolve-end'] ],
@@ -278,12 +330,51 @@ exolve_setter_lines(Dict, Lines) :-
     ;   Lines = []
     ).
 
+% One grid row: letters ('.' for blocks), with '@' decorating circled cells
+% (the Exolve circle decorator, matching xword's emitter).
 exolve_grid_row(Row, Line) :-
-    maplist(exolve_cell_char, Row, Chars),
-    atomic_list_concat(Chars, Body),
+    maplist(exolve_cell_token, Row, Tokens),
+    atomic_list_concat(Tokens, Body),
     atom_concat('    ', Body, Line).
-exolve_cell_char(Cell, Ch) :-
-    ( white_cell(Cell) -> get_dict(letter, Cell, L), atom_string(Ch, L) ; Ch = '.' ).
+exolve_cell_token(Cell, '.') :-
+    \+ white_cell(Cell), !.
+exolve_cell_token(Cell, Token) :-
+    white_cell(Cell),
+    cell_styling_valid(Cell),
+    get_dict(letter, Cell, L),
+    atom_string(L, Letter),
+    ( cell_circled(Cell) -> atom_concat(Letter, '@', Token) ; Token = Letter ).
+
+% Background shades become one `exolve-colour:` directive per distinct
+% colour, placed between the grid and the clue sections: cells grouped,
+% deterministically sorted by (colour, row, col), 1-indexed rNcM specs -
+% byte-compatible with xword's Exolve emitter. No shades -> no directives,
+% so pre-uplift layouts stay byte-stable. The token pass above has already
+% validated any present `color` key (P17) before this pass reads shades.
+exolve_colour_lines(Dict, Lines) :-
+    get_dict(grid, Dict, Rows),
+    findall(Colour-(R-C),
+            ( nth0(R, Rows, Row),
+              nth0(C, Row, Cell),
+              white_cell(Cell),
+              cell_color(Cell, Colour) ),
+            Shades),
+    keysort(Shades, Sorted),
+    ( Sorted == [] -> Lines = []
+    ; group_pairs_by_key(Sorted, Grouped),
+      maplist(exolve_colour_line, Grouped, Lines)
+    ).
+
+exolve_colour_line(Colour-RCs, Line) :-
+    maplist(exolve_cell_spec, RCs, Specs),
+    atomic_list_concat(Specs, ' ', SpecBody),
+    format(atom(Line), "  exolve-colour: ~w ~w", [Colour, SpecBody]).
+
+% A 0-based grid index pair -> Exolve's 1-indexed rNcM cell reference.
+exolve_cell_spec(R-C, Spec) :-
+    R1 is R + 1,
+    C1 is C + 1,
+    format(atom(Spec), "r~dc~d", [R1, C1]).
 
 exolve_clue_lines(Words, Dir, Lines) :- collect_by_number(Words, Dir, exolve_clue_line, Lines).
 exolve_clue_line(W, Num, Line) :-
