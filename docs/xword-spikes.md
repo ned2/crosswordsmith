@@ -46,9 +46,13 @@ log; it is the **system of record** for Phase 0.
 | S4 | ipuz archaeology + round-trip | P1 | **done** |
 | S5 | Exolve archaeology + round-trip | P1 | **done** |
 | S6 | SVG→raster backend (recon) | P3 | **done** |
+| S8 | `.puz` read probe (pypuz) | P3B | pending |
 
 `native` gets no spike: it is our own well-specified format (`json-output-spec.md`)
-and is exercised as a fixture inside S2–S5.
+and is exercised as a fixture inside S2–S5. `.xd` gets none either: the v3.0
+text format is fully specified upstream and hand-rolled per D14 — S8 covers the
+one genuinely unknown leg, pypuz's binary `.puz` read. (S7 was the Rich↔Textual
+seam, validated inside S2; the number stays retired.)
 
 ## Spike definitions
 
@@ -115,6 +119,21 @@ and is exercised as a fixture inside S2–S5.
   check deterministic bytes.
 - **Fold back:** backend recommendation + the `[raster]` install story; any SVG
   design constraints for Phase 3.
+
+### S8 — `.puz` read probe (pypuz)  ·  gates: P3B
+- **Questions:** does pinned `pypuz`'s read leg map real-world `.puz` files
+  onto `Board` cleanly — plain, circled, rectangular, rebus — covering blocks,
+  numbering, clues by number/direction, title/author, circle flags, and rebus
+  tokens? Any encoding traps (checksummed headers, malformed real-world files,
+  locked/gridless variants) that fight the model?
+- **Try:** load a small self-made/permission-clean sample set through pypuz;
+  prototype the Board mapping; attempt `.puz → native → ipuz` compositions.
+- **Fold back:** the field-level `.puz`↔Board mapping, gotchas, detection
+  snippet (magic bytes), sample fixtures (self-made only — corpus data is not
+  license-cleared, D14's provenance guard). Best-effort stop condition like
+  S1–S6: if the read leg fights the Board, document the gap and stop.
+- **Scope guard:** read only (D13) — no writer probing; outbound `.puz`
+  stays a kotwords offload.
 
 ## Findings
 

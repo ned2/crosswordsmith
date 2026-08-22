@@ -131,7 +131,7 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| — | Print/PDF rendering breadth; `.puz` *read* via a puzpy extra; `.xd` interchange | backlog — needs spec + plan (rendering + the two format gaps that matter; same plan) |
+| — | Print/PDF rendering breadth; `.puz` *read* + `.xd` interchange — **spec'd + planned (2026-08-22)**: D13/D14, [xword-spec.md](xword-spec.md) §§7/9/10; plan [`plans/xword-format-breadth.md`](plans/xword-format-breadth.md) (pypuz behind `xword[puz]`, read-only; `.xd` hand-rolled both ways) | format half: **plan done — S8 gates T1–T6** · rendering half: unspec'd |
 | 4 | Interactive **Textual** renderer over the same `Board` (S2 confirmed the seam) | deferred |
 | — | **Native-model uplift** (D9) — additive-optional, lossless-only: `title`/`author` **landed** (P1 engine + P2 xword, 2026-07-07); closed-subset cell styling **landed** (P3 engine + xword, 2026-08-22 — per-cell `circle`/`color`, json-output-spec §6.6, ipuz merge edge fixed); the `'`/`.` enumeration separators **landed** (P4 engine + xword, 2026-08-22 — charset now space/hyphen/apostrophe/period on both sides) | **done — uplift complete** |
 | — | Best-effort **structural** conversion (crop/flatten + warnings) | **rejected (D9)** — yields a different/invalid puzzle |

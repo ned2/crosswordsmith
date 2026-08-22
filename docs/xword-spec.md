@@ -78,6 +78,8 @@ layout.
 - Adds **no** dependency to the Prolog core.
 - v1 does not read/write binary/print formats directly (`.puz`, `.jpz`, PDF as
   *input*); those stay a later parser or an offload to kotwords (§9).
+  *(Amended 2026-08-22: `.puz` **read** and `.xd` interchange are now specified —
+  D13/D14, §9; the outbound binary/print *write* boundary stands.)*
 - Does not assign quality scores, lint verdicts, or dictionary-based fill
   scores. `stats` is descriptive; policy remains in the engine.
 
@@ -100,7 +102,8 @@ layout.
   `xword[raster]` extra — one geometry/layout implementation feeds terminal,
   HTML, SVG, and thence PNG/PDF.
 - **D5. v1 input/output formats: native canonical JSON, ipuz v2, Exolve.**
-  `.puz` and friends are deferred (§9).
+  `.puz` and friends are deferred (§9). *(Amended 2026-08-22: `.puz` read and
+  `.xd` interchange are now spec'd — D13/D14, §9.)*
 - **D6. Deterministic output everywhere.** No timestamps, no random ids, stable
   key/element ordering — so `convert`/`render` output is git-diffable and
   golden-testable, mirroring the engine's contract.
@@ -170,13 +173,46 @@ layout.
   source formatting/order, and advisory source numbering. Exit 0 means equal,
   1 means differences found, and 2 means an operational failure (input,
   read/decode, parse, or output write).
+- **D13. `.puz` is READ-only, via `pypuz` behind an optional extra
+  (2026-08-22).** Inbound `.puz → Board` closes the one real ingestion gap —
+  [`xword-dl`](https://github.com/thisisparker/xword-dl) emits `.puz`-only, so
+  reads unlock `xword-dl → xword convert --to native` pipelines and give every
+  verb the most-distributed real-world format. Library:
+  [`pypuz`](https://github.com/crosswordnexus/pypuz) (MIT, actively released
+  through 2026) over `puzpy` (the deeper `.puz`-specific round-trip pedigree) —
+  only pypuz's read leg is used, its version is pinned, and gating spike
+  **S8** must map real-world `.puz` files (plain, circled, rebus) before the
+  parser locks (best-effort stop condition like S1–S6). Shipped lazy-import
+  behind an **`xword[puz]`** extra mirroring `[raster]`; tests `importorskip`
+  so the base suite runs without it; exactly one failure form (extra missing —
+  pure Python, no system-library prerequisite). **Read-only**: pypuz's own
+  README marks its `.puz` write lossy, so the outbound binary/print write
+  boundary stands unchanged (kotwords handoff; never a hand-rolled CRC-16
+  writer) and there is deliberately no `--to puz` (§9.1).
+- **D14. `.xd` is full interchange, hand-rolled stdlib-only (2026-08-22).**
+  Both directions (`Board ⇄ xd`) over the v3.0 text format
+  ([century-arcade/xd](https://github.com/century-arcade/xd)): all three
+  existing parsers are in-repo pure Python, a plain-text format warrants no
+  dependency, and owning the serializer is what makes D6 canonical emit
+  possible (fixed section headers/key order/clue order, deterministic
+  rebus-digit assignment — §9.2). The official `xdformat` package was
+  considered and rejected on the same grounds. Scope guards: clue markup is
+  stripped-with-warning on read, never emitted; per-clue `^Key:` metadata,
+  the Notes section, and unknown metadata keys drop-and-warn (metadata class,
+  D7); non-A/D clue groups and uniclues fail-strict (the Board is Across/Down
+  only); Schrödinger/quantum rebus conventions are out of scope
+  (unformalized extensions — STOP condition if they fight the Board model,
+  per [`plans/xword-breadth-expansion.md`](plans/xword-breadth-expansion.md)).
+  Provenance guard (INV-4): format/tooling are MIT-clean but the gxd corpus
+  data is NOT cleared ([clue-data-models-2026](research/clue-data-models-2026.md))
+  — fixtures self-made, never corpus-derived.
 
 ## 5. Architecture
 
 ```
-                          ┌── serialize → native / ipuz / exolve   →  convert   (data plane)
+                          ┌── serialize → native / ipuz / exolve / xd →  convert   (data plane)
   any input ── parse ───► │ Board │── analyse ────────────────────→  stats     (analysis plane)
-  native/ipuz/exolve      │       │
+  any §9 format           │       │
                           └── present ──► terminal (Rich)          →  view      (presentation
                                      ├──► svg / html / png / pdf   →  render     plane)
                                      └──► interactive (Textual)    →  (future)
@@ -197,7 +233,7 @@ template has blocks and numbers but no letters or clues).
 | `height`, `width` | grid dimensions. Native is square (`gridLength`); ipuz/Exolve may be rectangular, so the model carries both dims. |
 | `grid[r][c]` | a **block** or a **cell** `{letter?, number?, across_num?, down_num?}`. Row-major, `[row,col]`, 0-indexed — matching the native `grid`. |
 | `words[]` | `{number, direction, cells[], answer?, enumeration, clue?, meta?}`. |
-| `meta` | puzzle-level: `title?`, `author?` — **all three formats carry these** (native as optional top-level anchors since the D9 uplift; ipuz/Exolve natively). |
+| `meta` | puzzle-level: `title?`, `author?` — carried by every supported format (native as optional top-level anchors since the D9 uplift; ipuz/Exolve natively; `.xd` natively; `.puz` read-side, D13/D14). |
 
 **Numbering is derivable, not required from input.** Standard crossword
 numbering (scan row-major; a cell is numbered iff an across or down word starts
@@ -285,10 +321,14 @@ Common CLI conventions (§8) apply to all five.
 
     xword convert --to exolve < layout.json > puzzle.exolve
     xword convert --from ipuz --to native puzzle.ipuz --out layout.json
+    xword convert --from puz --to xd fetched.puz --out puzzle.xd   # needs [puz] (D13)
 
-- `--to native|ipuz|exolve` **required**; `--from` optional (else detect).
-- *Any → any* among the three (the reverse/cross directions the engine's
-  one-way `export` cannot do are the point).
+- `--to native|ipuz|exolve|xd` **required**; `--from
+  native|ipuz|exolve|xd|puz` optional (else detect). There is deliberately **no
+  `--to puz`** — `.puz` is read-only (D13); requesting it fails with a message
+  naming the kotwords offload for binary writes.
+- *Any → any* among the supported writable formats (the reverse/cross
+  directions the engine's one-way `export` cannot do are the point).
 - **Strict on structure, drop-and-warn on metadata (D7, §10)** — a conversion
   *fails* if the target cannot hold a **structural** property; native's
   **metadata annotations** (`link`, arbitrary `meta`) are *dropped* with a
@@ -398,13 +438,22 @@ Common CLI conventions (§8) apply to all five.
 
 An explicit ladder; `--from` always overrides.
 
-1. **Binary magic** — reserved for future `.puz` (`ACROSS&DOWN`); absent in v1.
+1. **Binary magic `ACROSS&DOWN\0`** → **`.puz`** (D13, §9). Requires the
+   `xword[puz]` extra; when missing, the error is the distinct missing-extra
+   form (§12) — never a parse failure.
 2. **JSON parses?** → check **ipuz first** (S4): the signal is a `version` or
    `kind` **value that contains the `ipuz.org` host** (`kind` is a list of such
    URLs) — not the mere presence of a `version` key. Else **native**
    (`grid` + `words` + `gridLength`).
-3. **Otherwise text** → **Exolve** markers (`exolve-begin` / `exolve-width`).
-4. No match → a clear error naming the tried formats and suggesting `--from`.
+3. **Otherwise text** → **`.xd` markers** first (D14, §9): a leading
+   `<ACROSS PUZZLE>` line or explicit `## Metadata` / `## Grid` / `## Clues`
+   section headers.
+4. **Exolve** markers (`exolve-begin` / `exolve-width`).
+5. **Implicit-header `.xd`** (legacy form: bare `Key:` metadata block + grid
+   rows, neither marker above) is tried last, before giving up — the `.xd`
+   grammar's strict section shape keeps this false-positive-free against
+   arbitrary text.
+6. No match → a clear error naming the tried formats and suggesting `--from`.
 
 ## 8. CLI conventions (all verbs)
 
@@ -435,29 +484,104 @@ An explicit ladder; `--from` always overrides.
   cairo library missing** (`cairocffi` `OSError` on `libcairo.so.2`) — the
   latter points the user at `apt install libcairo2` / distro equivalent.
 
-## 9. Input-format scope & the `.puz` boundary
+## 9. Format breadth — `.puz` (read) & `.xd` (interchange)
 
-v1 parses/serializes **native, ipuz v2, Exolve** (§5.1). `.puz`/`.jpz`/PDF are
-**deferred**: the engine already reaches them *outbound* via kotwords, so
-`xword` gains most by first covering the three text/JSON formats it can handle
-purely. When added, `.puz` is one more parser/serializer (via `puzpy` or a
-kotwords offload) behind the same `Board`.
+Spec'd 2026-08-22 (D13/D14) from the landscape finding that these are "the two
+format gaps that matter"
+([`research/setter-tool-landscape-2026.md`](research/setter-tool-landscape-2026.md)
+#10, [`plans/xword-breadth-expansion.md`](plans/xword-breadth-expansion.md)).
+Implementation follows [`plans/xword-format-breadth.md`](plans/xword-format-breadth.md)
+(gated by spike S8); the tracker records status. Both additions ride
+the same `Board` hub (D2), so every verb gains them at once; the v1 formats
+(native/ipuz/Exolve) are unchanged.
+
+### 9.1 `.puz` — inbound read via `xword[puz]` / `pypuz` (D13)
+
+- **Read-only boundary:** outbound binary/print writes stay delegated exactly
+  as before (kotwords offload; never a hand-rolled CRC-16 `.puz` writer), and
+  pypuz's own README calls its `.puz` serialisation lossy — which settles the
+  direction. There is no `--to puz`; requesting it fails with the remedy named.
+  `.jpz` stays out of scope entirely.
+- **Dependency:** [`pypuz`](https://github.com/crosswordnexus/pypuz), pinned,
+  lazy-imported behind the optional **`xword[puz]`** extra mirroring
+  `[raster]` (§12): `importorskip` tests keep the base suite green without it;
+  exactly one failure form — the extra missing (pure Python, no system-library
+  prerequisite, unlike raster's libcairo dlopen).
+- **Gating spike S8:** before the parser locks, load real-world `.puz` files
+  covering plain / circled / rectangular / rebus and verify the Board mapping;
+  findings fold into [`xword-spikes.md`](xword-spikes.md). Best-effort stop
+  condition like S1–S6: if pypuz's read leg fights the model, document the gap
+  and stop.
+- **Mapping:** width×height (rectangular ✓), solution grid, blocks, circle
+  flags, rebus tokens, title/author → `meta`; clues by number/direction. What
+  `.puz` lacks simply isn't there (shading, bars); source fields beyond the
+  Board (copyright, etc.) drop-and-warn (metadata class, D7).
+
+### 9.2 `.xd` — full interchange, hand-rolled stdlib parser (D14)
+
+- **Grammar basis:** the v3.0 text format
+  ([century-arcade/xd](https://github.com/century-arcade/xd),
+  [`doc/xd-format.md`](https://github.com/century-arcade/xd/blob/master/doc/xd-format.md)):
+  sections Metadata (`Key: value` lines) / Grid / Clues / Notes, separated
+  implicitly (blank-line runs) or explicitly headed (`## [Metadata]` …);
+  detection per §7.
+- **Grid charset:** uppercase `A–Z` solution letters; `#` block; `_` block
+  (edge/non-existing); `.` unfilled light cell (the Board already carries
+  unfilled cells); lowercase `a–z` special cells whose letter survives
+  case-insensitively plus the flag the `Special:` header declares (`circle`,
+  `shaded`) — a lowercase cell with no `Special:` header is a parse error;
+  digits/symbols are rebus tokens translated by the `Rebus:` header
+  (`Rebus: 1=HEART`). Rectangular grids parse fine here (the Board carries
+  both dims); only `→ native` fail-stricts on them, unchanged (D7).
+- **Clues:** `A51. clue ~ ANSWER` — split on ` ~ `; group letter `A`/`D`
+  maps to across/down; the answer supplies the display answer directly (the
+  role ipuz's answer plays). Multi-line clues (`\` separator) join with a
+  space. Clue markup (`{/i/}`, `{*b*}`, `{_u_}`, `{-s-}`) is stripped on read
+  with one aggregate warning and is never emitted (Board clue text is plain).
+- **Drop-and-warn (metadata class):** per-clue `^Key:` metadata lines, the
+  Notes section, and non-carried metadata keys (`Editor`, `Copyright`,
+  `Date`, …) each warn individually, `-q`-silenceable — same policy as §6.2.
+- **Fail-strict (structure):** non-A/D clue-group letters and uniclues have
+  no Board home — fail naming the property. Schrödinger/quantum rebus
+  conventions are unformalized extensions, out of scope; STOP condition if
+  they fight the Board model
+  ([`plans/xword-breadth-expansion.md`](plans/xword-breadth-expansion.md)).
+- **Canonical emit (D6):** explicit `## Metadata` / `## Grid` / `## Clues`
+  headers; fixed key order (Title, Author, then remaining keys sorted); grid
+  rows from Board state — blocks `#`, unfilled `.`, specials lowercase under
+  one `Special:` header (flags in circle-then-shaded order); rebus tokens
+  assigned digits by first appearance scanning top-left→bottom-right,
+  recorded in a sorted `Rebus:` header; Across group then Down, each
+  number-sorted; ` ~ ` separator; plain clue text; no Notes section (notes
+  don't survive the Board). Output is byte-golden stable and idempotent
+  (`dump == redump`).
+- **Round-trip target:** `.xd → native → .xd` is puzzle-lossless minus the
+  warned drops (markup/metadata/notes), matching §10's round-trip semantics.
+- **Provenance guard (INV-4):** the format and its tooling are MIT-clean, but
+  the gxd corpus data has no cleared licence
+  ([`research/clue-data-models-2026.md`](research/clue-data-models-2026.md)) —
+  support the format; fixtures self-made, never corpus-derived.
 
 ## 10. Conversion fidelity
 
 Loss is not random per-format quirks — it follows from the formats having
 different **expressive power**, with native the narrowest box:
 
-| Property | Class | native | ipuz v2 | Exolve |
-|---|---|---|---|---|
-| Rectangular grid | structure | ✗ (square N×N) | ✓ | ✓ |
-| Multi-letter (rebus) cells | structure | ✗ | ✓ | ✓ |
-| Circled / shaded cells | structure | ✓ (closed subset, P3/D9) | ✓ | ✓ (shade serialize-only) |
-| **Bars** | structure | ✗ (gated on cryptic-layout-spec) | ✓ | ✓ |
-| Puzzle title / author | structure | ✓ (D9) | ✓ | ✓ |
-| Blocks, numbering, clues, enumeration, single letters | structure | ✓ | ✓ | ✓ |
-| Per-word `link` + arbitrary `meta` | **metadata** | ✓ (only native) | ✗ | ✗ |
-| Top-level `diagnostics` (engine quality caveats, json-output-spec §6.4) | **metadata** | ✓ (only native) | ✗ | ✗ |
+| Property | Class | native | ipuz v2 | Exolve | .puz (read-only) | .xd |
+|---|---|---|---|---|---|---|
+| Rectangular grid | structure | ✗ (square N×N) | ✓ | ✓ | ✓ | ✓ |
+| Multi-letter (rebus) cells | structure | ✗ | ✓ | ✓ | ✓ | ✓ (`Rebus:` header) |
+| Circled / shaded cells | structure | ✓ (closed subset, P3/D9) | ✓ | ✓ (shade serialize-only) | circles only | ✓ (`Special:` header) |
+| **Bars** | structure | ✗ (gated on cryptic-layout-spec) | ✓ | ✓ | ✗ | ✗ (absent from v3 spec) |
+| Puzzle title / author | structure | ✓ (D9) | ✓ | ✓ | ✓ (read side) | ✓ |
+| Blocks, numbering, clues, enumeration, single letters | structure | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Per-word `link` + arbitrary `meta` | **metadata** | ✓ (only native) | ✗ | ✗ | ✗ | ✗ |
+| Top-level `diagnostics` (engine quality caveats, json-output-spec §6.4) | **metadata** | ✓ (only native) | ✗ | ✗ | ✗ | ✗ |
+
+The `.puz` column governs reads only — no writer exists (D13). Source-side
+extras without a Board home (`.puz` copyright; `.xd` `Editor`/`Copyright`/
+`Date` keys, notes, clue markup, `^Key:` clue metadata) are metadata-class
+drops with warnings (D7), never failures.
 
 **The rule (D7)** splits on the *Class* column:
 
@@ -515,6 +639,13 @@ Consequences of the table:
     A shade is *structure* not metadata, so it never warns: the serializer maps
     the `color` shade or fails-strict on an unmappable style key (text/border
     colour, `imagebg`, `mark`, boolean `highlight`, … — a narrow, not a removal).
+- **The format-breadth columns (§9, D13/D14) follow the rule unchanged.**
+  Bars are the one structural ✗ shared by `.puz` and `.xd`: a barred board
+  fail-stricts toward both, naming ipuz/Exolve as carriers. `.xd` shading maps
+  through its Special header; `.puz`'s read side carries circles but has no
+  shade concept at all. Round-trip target: `.xd → native → .xd` is
+  puzzle-lossless minus the warned drops (markup/metadata/notes), matching
+  the semantics above.
 
 **Escape hatches — resolved (D9, 2026-07-07).** The two former deferred hatches
 are decided: (a) **best-effort *structural* conversion** (crop/flatten with
@@ -597,8 +728,21 @@ the guaranteed contract is *structural* agreement (§11, §14).
   display-answer, arbitrary metadata, and diagnostics differences. Every D12
   structural field has a focused difference case; ordering and the 0/1/2 result
   exits are pinned, including report-before-exit-1 and no output on parse error.
+- **Format breadth (§9)** — `.puz`: detection units (magic bytes; the distinct
+  missing-extra error form), Board-mapping units over S8's sample set
+  (`importorskip pypuz`, so the base suite runs without the extra), and
+  convert-through compositions (`.puz → native → ipuz`). `.xd`: parser units
+  across the grid charset (block/`_`/`.`/special/rebus), clue syntax (markup
+  strip + aggregate warning, `^Key:` drop warnings, multi-line join),
+  fail-strict cases (non-A/D groups, uniclues, lowercase without `Special:`),
+  detection units (explicit markers, implicit-form last-resort, `--from xd`
+  override), and a **byte-golden canonical-emit** suite (D6) including
+  idempotence (`dump == redump`) and a `.xd → native → .xd`
+  puzzle-lossless round-trip fixture.
 - Fixtures reuse the engine's (`bundled_17`, a stock-grid mask, an ipuz and an
-  Exolve sample). `pytest`.
+  Exolve sample); once §9 lands it adds self-made `.puz` samples (from S8) and
+  hand-written `.xd` files in both header forms — never corpus-derived (D14
+  provenance guard). `pytest`.
 
 ## 12. Dependencies, layout & distribution
 
@@ -611,6 +755,11 @@ the guaranteed contract is *structural* agreement (§11, §14).
   (`cairocffi` dlopens `libcairo.so.2` at import) — `apt install libcairo2` or
   the distro equivalent; present on most dev machines, an extra line on minimal
   CI/containers. **Textual** joins later for the TUI.
+- **`xword[puz]` extra** = **[`pypuz`](https://github.com/crosswordnexus/pypuz)**,
+  version-pinned (D13, §9): lazy import mirroring `[raster]`, `importorskip`
+  tests, and exactly one failure form — the extra missing — since pypuz is
+  pure Python with no system-library prerequisite (unlike cairosvg's two-form
+  case above).
 - **Repo layout:** a self-contained Python package under **`xword/`** at the
   repo root (own `pyproject.toml`, `tests/`), isolating the Python toolchain
   from the Prolog tree. Use **src-layout** (`xword/src/xword/…`, hatchling with
@@ -635,6 +784,7 @@ the guaranteed contract is *structural* agreement (§11, §14).
 | **2** | `convert` any→any (D7): structural failures block; metadata drops warn on stderr (`-q`); structural engine cross-check. |
 | **3** | `render` to SVG + HTML; PNG/PDF behind `xword[raster]`. |
 | **3A** | Deterministic analysis: descriptive `stats` + cross-format semantic `diff`. |
+| **3B** | Format breadth (D13/D14): `.puz` read via `xword[puz]` (gated by spike S8) + `.xd` interchange, over the same `Board` hub. |
 | **4** | Interactive **Textual** renderer over the same `Board`. |
 | **later** | **Native-model uplift** (D9) — **complete**: title/author landed (P1+P2), cell styling landed (P3, 2026-08-22), enumeration separators landed (P4, 2026-08-22). Best-effort *structural* conversion is **rejected** (D9). Engine byte-parity is best-effort (§14), not a phase deliverable. |
 
