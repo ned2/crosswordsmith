@@ -5,11 +5,11 @@ Numbering/word geometry are re-derived from the block pattern; the source's
 
 The serializer is the structural-fidelity authority for the native target
 (D7, spec §10): native is the narrowest box, so anything it cannot represent
-— rectangular grids, circled/barred/prefilled/styled cells, rebus, unfilled
-cells — raises an XwordError naming the property and a capable target. The
-optional top-level title/author anchors (json-output-spec §6.5) are the
-exception: native now carries them (parsed into / emitted from board.meta),
-so title/author no longer fail-strict. Native's enumeration lives in the
+— rectangular grids, barred/prefilled cells, rebus, unfilled cells, foreign
+cell styling — raises an XwordError naming the property and a capable target.
+The optional top-level title/author anchors (json-output-spec §6.5) and the
+closed-subset cell styling `circle` / `color` (§6.6, P3 uplift) are the
+exceptions: native now carries them. Native's enumeration lives in the
 answer's spaces/hyphens,
 so an answer-less word (ipuz/Exolve source) is reconstructed from the grid
 letters split per its enumeration; on enum/grid mismatch the grid wins
@@ -60,7 +60,17 @@ def parse(text: str) -> Board:
             if entry is None:
                 cells.append(None)
             elif isinstance(entry, dict) and isinstance(entry.get("letter"), str):
-                cells.append(Cell(letter=entry["letter"]))
+                # Closed-subset cell styling (§6.6): `circle` counts only when
+                # exactly JSON true; a non-empty-string `color` becomes the
+                # shade style. Anything else on the cell dict is ignored
+                # (additive-optional: absent fields mean today's semantics).
+                colour = entry.get("color")
+                style: Meta | None = (
+                    {"color": colour} if isinstance(colour, str) and colour else None
+                )
+                cells.append(
+                    Cell(letter=entry["letter"], circle=entry.get("circle") is True, style=style)
+                )
             else:
                 raise XwordError(f"native: bad cell at [{r},{c}]: {entry!r}")
         grid.append(cells)
@@ -132,11 +142,6 @@ def serialize(board: Board) -> str:
             if cell is None:
                 row_out.append(None)
                 continue
-            if cell.circle:
-                raise XwordError(
-                    f"native cannot hold a circled cell (at [{r},{c}]) — "
-                    "target ipuz or exolve instead"
-                )
             if cell.bar_right or cell.bar_below:
                 raise XwordError(
                     f"native cannot hold a barred cell (at [{r},{c}]) — "
@@ -147,9 +152,10 @@ def serialize(board: Board) -> str:
                     f"native cannot hold a prefilled cell (at [{r},{c}]) — "
                     "target exolve instead"
                 )
-            if cell.style:
+            residual = _foreign_style(cell)
+            if residual:
                 raise XwordError(
-                    f"native cannot hold cell styling ({cell.style!r} at [{r},{c}]) — "
+                    f"native cannot hold cell styling ({residual!r} at [{r},{c}]) — "
                     "target ipuz instead"
                 )
             if cell.letter is None:
@@ -162,14 +168,21 @@ def serialize(board: Board) -> str:
                     f"native cannot hold a rebus cell ({cell.letter!r} at [{r},{c}]) — "
                     "target ipuz instead"
                 )
-            row_out.append(
-                {
-                    "across": cell.across_num,
-                    "down": cell.down_num,
-                    "letter": cell.letter,
-                    "number": cell.number,
-                }
-            )
+            # Closed-subset styling rides additive-optionally (§6.6): present
+            # only when decorated. `shapebg:"circle"` in a verbatim StyleSpec
+            # rides the circle flag; the shade re-materializes as `color`.
+            entry: dict[str, Any] = {
+                "across": cell.across_num,
+                "down": cell.down_num,
+                "letter": cell.letter,
+                "number": cell.number,
+            }
+            if cell.circle or (cell.style or {}).get("shapebg") == "circle":
+                entry["circle"] = True
+            colour = (cell.style or {}).get("color")
+            if isinstance(colour, str) and colour:
+                entry["color"] = colour
+            row_out.append(entry)
         grid_out.append(row_out)
 
     words_out: list[dict[str, Any]] = []
@@ -213,6 +226,22 @@ def serialize(board: Board) -> str:
         # drop-when-homeless rule never triggers (spec §10)
         payload["diagnostics"] = board.diagnostics
     return dump_json(payload)
+
+
+def _foreign_style(cell: Cell) -> dict[str, Any] | None:
+    """Style keys OUTSIDE the closed subset (json-output-spec §6.6): anything
+    but a background `color` (any spelling rides; emptiness = absent) and
+    `shapebg: "circle"` (which rides the circle flag). Non-empty residual
+    means the ipuz-sourced StyleSpec cannot round-trip through native."""
+    if not cell.style:
+        return None
+    residual = {
+        k: v
+        for k, v in cell.style.items()
+        if not (k == "color" and isinstance(v, str))
+        and not (k == "shapebg" and v == "circle")
+    }
+    return residual or None
 
 
 # native encodes the enumeration in the answer's display form: "," (word

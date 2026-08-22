@@ -205,7 +205,12 @@ def serialize(board: Board) -> str:
                 srow.append("#")
                 continue
             label: Any = cell.number if cell.number is not None else 0
-            style = cell.style if cell.style is not None else _synth_style(cell)
+            # Merge, don't pick: a cell can carry BOTH a verbatim style dict
+            # and decoration flags (e.g. a shade via style + a circle via flag
+            # after a native round-trip). The emitted StyleSpec must keep both
+            # — an either/or pick here silently dropped one decoration.
+            merged_style = {**(_synth_style(cell) or {}), **(cell.style or {})}
+            style = merged_style or None
             # A prefilled (given) cell shows its letter in the puzzle grid: ipuz
             # carries it as `value` on the puzzle cell object, alongside the
             # solution letter (dump_json sorts keys, so the object stays canonical).

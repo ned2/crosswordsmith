@@ -81,7 +81,7 @@ on stderr (`-q` silences, stdout untouched); structural engine cross-check.
 | # | Component | Spec | Status | Verified by |
 |---|---|---|---|---|
 | 1 | **`convert` verb wiring** — parse → fidelity → serialize; `--to` required, `--from` optional (detect), stdin/stdout + `--out` on success, `-q` | §6.2, §8 | done | `tests/test_convert.py::TestCli` |
-| 2 | **D7 strict structure** — `→ native` fails on rectangular / circled / barred / prefilled / styled / unfilled / rebus / unencodable enum, each naming a capable target; the three former v1 serializer gaps are now closed — rebus→exolve (whole-grid `rebus-cells` mode, round-trip), prefill→ipuz (puzzle `value`, round-trip), styling→exolve (background `color` as `exolve-colour`, serialize-only). **title/author dropped off the fail list** — the native-schema uplift (D9, 2026-07-07) made them optional top-level anchors native parses+serializes | §10, D7, D9 | done | `tests/test_convert.py::TestStructuralFailures` + `TestPrefilledToIpuz` + `TestShadedToExolve` + `TestRebusToExolve` |
+| 2 | **D7 strict structure** — `→ native` fails on rectangular / barred / prefilled / unfilled / rebus / unencodable enum, each naming a capable target; the three former v1 serializer gaps are now closed — rebus→exolve (whole-grid `rebus-cells` mode, round-trip), prefill→ipuz (puzzle `value`, round-trip), styling→exolve (background `color` as `exolve-colour`, serialize-only). **title/author dropped off the fail list** — the native-schema uplift (D9, 2026-07-07) made them optional top-level anchors native parses+serializes; **circles/styling dropped off too** (P3, 2026-08-22): native now carries the closed subset (`circle`/`color`, §6.6) and fail-stricts only on styles outside it | §10, D7, D9 | done | `tests/test_convert.py::TestStructuralFailures` + `TestStylingToNative` + `TestPrefilledToIpuz` + `TestShadedToExolve` + `TestRebusToExolve` |
 | 3 | **D7 metadata drop-and-warn** — per-word `link`/`meta` keys + top-level `diagnostics` dropped on `→ ipuz/exolve` with one stderr warning each; `-q` silences, stdout byte-identical; native target drops nothing | §6.2, §10 | done | `tests/test_convert.py::TestMetadataDrops` + `TestCli` |
 | 4 | **`diagnostics` passthrough** — carried on `Board`, native→native re-emits verbatim (payload-lossless identity, json-output-spec §6.4) | §6.2, §10 | done | fixture `arrange_bundled_17_fixed.json` (engine golden verbatim) in `TestMetadataDrops`/`TestCli` |
 | 5 | **Puzzle-lossless round-trips** — native→ipuz→native and native→exolve→native = source minus `link`; display answers reconstructed from enumeration (`(5,5)` → `"OMEGA POINT"`), grid wins on enum mismatch; exolve→ipuz→exolve keeps bars/circles/unfilled (barred StyleSpec synthesized) + prefill (`!`↔`value`) + rebus (multi-char↔`rebus-cells`). Since D9 **title/author survive the round-trip** too: a title-less exolve source that gained the Q5 `Untitled` default carries it back through native rather than fail-stricting the way home | §10, D9 | done | `tests/test_convert.py::TestRoundTrips` + `test_native_exolve_native` + `test_titled_exolve_native` + `TestPrefilledToIpuz` + `TestRebusToExolve` |
@@ -133,7 +133,7 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 |---|---|---|
 | — | Print/PDF rendering breadth; `.puz` *read* via a puzpy extra; `.xd` interchange | backlog — needs spec + plan (rendering + the two format gaps that matter; same plan) |
 | 4 | Interactive **Textual** renderer over the same `Board` (S2 confirmed the seam) | deferred |
-| — | **Native-model uplift** (D9) — additive-optional, lossless-only: `title`/`author` **landed** (P1 engine + P2 xword, 2026-07-07); closed-subset cell styling (P3) + `'`/`.` enumeration separators (P4) are the next riders, each with its own go/no-go | in progress (title/author done) |
+| — | **Native-model uplift** (D9) — additive-optional, lossless-only: `title`/`author` **landed** (P1 engine + P2 xword, 2026-07-07); closed-subset cell styling **landed** (P3 engine + xword, 2026-08-22 — per-cell `circle`/`color`, json-output-spec §6.6, ipuz merge edge fixed); the `'`/`.` enumeration separators (P4) remain | in progress (P4 remains) |
 | — | Best-effort **structural** conversion (crop/flatten + warnings) | **rejected (D9)** — yields a different/invalid puzzle |
 | Stretch | Byte-parity endgame | **done, best-effort (2026-07-07)** — Exolve header reordered to lead with title/setter, so Exolve output currently matches the engine byte-for-byte. ipuz probed to within 7/697 lines (engine `[step(2),tab(80),width(1)]` + `separators=(",",":")`); residual is SWI's type-dependent colon-spacing, closable only via a bespoke xword encoder that abandons its clean-JSON rule. **No byte-compatibility claim made either way; structural parity is the guarantee** (§14). Not chased absent a consuming workflow |
 
@@ -176,9 +176,15 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 - **Native-schema uplift (D9): title/author landed (P1+P2, 2026-07-07).** Both
   the engine and `xword` now carry optional top-level `title`/`author`
   losslessly across native/ipuz/exolve; the invented ipuz title and the constant
-  `exolve-id` are retired. `xword` suite green (114 tests). Next riders under the
-  same lossless-only rule: closed-subset cell styling (P3) and `'`/`.`
-  enumeration separators (P4), each with its own go/no-go.
+  `exolve-id` are retired.
+- **Native-schema uplift (D9): cell styling landed (P3, 2026-08-22).** Native
+  now carries the closed styling subset — per-cell `circle` + `color`
+  (json-output-spec §6.6) — losslessly across all three formats; the engine's
+  export passes it through (ipuz StyleSpec / Exolve `@` + `exolve-colour`), and
+  xword's ipuz serializer merges decoration flags with verbatim styles instead
+  of picking one. Bars stay gated on cryptic-layout-spec. Suite: **161 passed,
+  3 optional raster skips**. Next rider under the same lossless-only rule: the
+  `'`/`.` enumeration separators (P4), with its own go/no-go.
 - **Byte-parity endgame (Stretch): done as best-effort (2026-07-07).** Exolve
   header aligned to the engine's order, so Exolve output currently matches
   byte-for-byte; ipuz probed to 7/697 lines off (SWI's type-dependent
@@ -189,8 +195,8 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
   reports + canonical JSON, cross-format normalisation, and diff-style 0/1/2
   exits. Full suite: **155 passed, 3 optional raster skips**.
 - **Nothing blocked; the native-model uplift is the one thing in progress**
-  (title/author done, styling/enum riders pending). §14 open questions resolved
-  so far: Q1 (grid geometry), Q2 (HTML styling), Q3 (SVG glyphs), Q4 (rectangular
-  native — permanent hard-error, uplift rejected), Q5 (engine title: Exolve-only
-  at the convert boundary, plus P1/P2 retiring the ipuz title & `exolve-id`).
-  Q6 gates Phase 4.
+  (title/author + cell styling done, the P4 enum-separator rider pending). §14
+  open questions resolved so far: Q1 (grid geometry), Q2 (HTML styling), Q3
+  (SVG glyphs), Q4 (rectangular native — permanent hard-error, uplift
+  rejected), Q5 (engine title: Exolve-only at the convert boundary, plus
+  P1/P2 retiring the ipuz title & `exolve-id`). Q6 gates Phase 4.

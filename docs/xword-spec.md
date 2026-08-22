@@ -119,8 +119,8 @@ layout.
   So there are no `--force`/`--best-effort` fidelity flags in v1, only a
   `-q/--quiet` to silence the drop warnings. The two former "deferred escape
   hatches" are now decided (D9): **uplifting native's model** is adopted on
-  lossless-only terms (title/author landed P1+P2; styling + enumeration
-  separators follow), while **best-effort *structural* conversion**
+  lossless-only terms (title/author landed P1+P2, styling landed P3;
+  enumeration separators follow), while **best-effort *structural* conversion**
   (crop/flatten with warnings) is **rejected** — it would produce a different
   or invalid puzzle.
 - **D8. CLI built with [`cyclopts`](https://github.com/BrianPugh/cyclopts).**
@@ -135,8 +135,9 @@ layout.
   The native schema is extended where the engine can *compute-or-carry*, every
   conversion stays lossless, and the lossy best-effort escape hatch (§10 (a)) is
   **rejected**, not deferred. **Landed:** optional top-level `title`/`author`
-  (P1 engine + P2 xword). **Coming under the same rule:** closed-subset cell
-  styling (P3) and the `'`/`.` enumeration separators (P4). Every addition is
+  (P1 engine + P2 xword) and closed-subset cell styling (P3, 2026-08-22:
+  per-cell `circle`/`color`, json-output-spec §6.6). **Coming under the same
+  rule:** the `'`/`.` enumeration separators (P4). Every addition is
   **additive-optional** — an absent field means today's semantics, old layouts
   stay valid, and nothing new is ever required; since neither the native payload
   nor json-output-spec carries a `version` field, additive-optional *is* the
@@ -449,7 +450,8 @@ different **expressive power**, with native the narrowest box:
 |---|---|---|---|---|
 | Rectangular grid | structure | ✗ (square N×N) | ✓ | ✓ |
 | Multi-letter (rebus) cells | structure | ✗ | ✓ | ✓ |
-| Circled / shaded cells, **bars** | structure | ✗ | ✓ | ✓ |
+| Circled / shaded cells | structure | ✓ (closed subset, P3/D9) | ✓ | ✓ (shade serialize-only) |
+| **Bars** | structure | ✗ (gated on cryptic-layout-spec) | ✓ | ✓ |
 | Puzzle title / author | structure | ✓ (D9) | ✓ | ✓ |
 | Blocks, numbering, clues, enumeration, single letters | structure | ✓ | ✓ | ✓ |
 | Per-word `link` + arbitrary `meta` | **metadata** | ✓ (only native) | ✗ | ✗ |
@@ -474,9 +476,10 @@ Consequences of the table:
   nothing** — the target holds it all (§6.2), so the identity conversion is
   payload-lossless and silent.
 - **Structural loss is the blocking direction, mostly `→ native`** (native can't
-  hold rectangular grids, rebus, styling, bars) — the native-schema uplift (D9)
+  hold rectangular grids, rebus, bars) — the native-schema uplift (D9)
   splits that list: rectangular and rebus are **permanent** fail-strict, bars
-  wait on cryptic-layout-spec, cell styling gets a lossless closed-subset in P3,
+  wait on cryptic-layout-spec, cell styling landed as a lossless closed-subset
+  in P3 (2026-08-22 — `circle`/`color` per-cell fields, json-output-spec §6.6),
   and puzzle **title/author** already landed (P1+P2, 2026-07-07) — optional
   top-level anchors that convert into native losslessly.
 - **Enumeration survives `→ native` by answer reconstruction.** Native encodes
@@ -515,8 +518,9 @@ warnings) is **rejected** — dropping structure yields a different or invalid
 puzzle, which the D7 strict rule exists to prevent; (b) **native-model uplift**
 is **adopted on lossless-only terms** — the schema grows where the engine can
 compute-or-carry, additive-optionally. Landed: `title`/`author` (P1 engine + P2
-xword — now ✓ for native above). Coming under the same rule: closed-subset cell
-styling (P3), the `'`/`.` enumeration separators (P4). Staying **permanent**
+xword) and **closed-subset cell styling (P3, 2026-08-22 — both sides; `circle`
++ `color` per-cell fields, now ✓ for native above)**. Still coming under the
+same rule: the `'`/`.` enumeration separators (P4). Staying **permanent**
 fail-strict: rectangular grids and rebus (uplift would break native's
 square-N×N single-letter model — ipuz is their carrier). Bars stay **gated** on
 [`cryptic-layout-spec.md`](cryptic-layout-spec.md). Engine byte-parity: P1
@@ -627,7 +631,7 @@ the guaranteed contract is *structural* agreement (§11, §14).
 | **3** | `render` to SVG + HTML; PNG/PDF behind `xword[raster]`. |
 | **3A** | Deterministic analysis: descriptive `stats` + cross-format semantic `diff`. |
 | **4** | Interactive **Textual** renderer over the same `Board`. |
-| **later** | **Native-model uplift** (D9) — additive-optional riders (cell styling P3, enumeration separators P4) after title/author (P1+P2). Best-effort *structural* conversion is **rejected** (D9). Engine byte-parity is best-effort (§14), not a phase deliverable. |
+| **later** | **Native-model uplift** (D9) — additive-optional riders: title/author landed (P1+P2), cell styling landed (P3, 2026-08-22); enumeration separators P4 remains. Best-effort *structural* conversion is **rejected** (D9). Engine byte-parity is best-effort (§14), not a phase deliverable. |
 
 A `STATUS`-style tracker — [`xword-status.md`](xword-status.md) — is the system
 of record for build progress (Phases 0-3A done as of 2026-07-19). This spec's

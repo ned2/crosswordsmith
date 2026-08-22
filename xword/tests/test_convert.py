@@ -97,10 +97,9 @@ class TestStructuralFailures:
     # failures for native (P2 uplift). Their round-trip is pinned in
     # TestRoundTrips.test_titled_exolve_native and test_native_exolve_native.
 
-    def test_circled_cell_blocks_native(self):
-        src = mini_exolve("CAB@", "A.U", "BUS")
-        with pytest.raises(XwordError, match="circled.*ipuz or exolve"):
-            convert_text(src, "native")
+    # NB no test_circled_cell_blocks_native: circles are no longer a
+    # structural failure for native (P3 uplift — the closed styling subset,
+    # §6.6). Their round-trip is pinned in TestStylingToNative.
 
     def test_barred_cell_blocks_native(self):
         src = mini_exolve("C|AB", "A.U", "BUS")
@@ -133,6 +132,103 @@ class TestStructuralFailures:
             clues={"Across": [{"number": 1, "clue": "Taxi", "enumeration": "1.1.1"}], "Down": []}
         )
         with pytest.raises(XwordError, match="enumeration.*ipuz or exolve"):
+            convert_text(src, "native")
+
+
+class TestStylingToNative:
+    """P3 native-schema uplift (json-output-spec §6.6): the closed styling
+    subset — background shade + circle — rides through native losslessly.
+    Anything outside the subset stays fail-strict (TestStructuralFailures)."""
+
+    def test_circled_exolve_carries_through_native(self):
+        src = mini_exolve("CAB@", "A.U", "BUS")
+        out, warnings = convert_text(src, "native")
+        assert warnings == []
+        obj = json.loads(out)
+        assert obj["grid"][0][2]["circle"] is True
+        assert "circle" not in obj["grid"][0][0]  # additive-optional: absent when plain
+        back = parse_board(out, "native")
+        assert back.grid[0][2].circle
+        assert not back.grid[0][0].circle
+
+    def test_circled_exolve_native_exolve_identity(self):
+        src = mini_exolve("C@AB", "A.U", "BUS")
+        native, _ = convert_text(src, "native")
+        back, _ = convert_text(native, "exolve")
+        back_board = parse_board(back, "exolve")
+        back_board.meta.pop("title", None)  # the Q5 default rides the exolve hop
+        assert back_board == parse_board(src, "exolve")
+
+    def test_shade_rides_native_and_back_to_ipuz(self):
+        src = mini_ipuz(
+            puzzle=[[{"cell": 1, "style": {"color": "pink"}}, 0, 0], [0, "#", 0], [0, 0, 0]]
+        )
+        out, _ = convert_text(src, "native")
+        obj = json.loads(out)
+        assert obj["grid"][0][0]["color"] == "pink"
+        board = parse_board(out, "native")
+        assert board.grid[0][0].style == {"color": "pink"}
+        # the way home: ipuz re-emits the StyleSpec verbatim
+        back, _ = convert_text(out, "ipuz")
+        assert json.loads(back)["puzzle"][0][0] == {"cell": 1, "style": {"color": "pink"}}
+
+    def test_circle_plus_shade_merges_to_one_stylespec(self):
+        # The merge edge: after a native hop the board carries the circle as
+        # a flag and the shade as its (partial) style dict; re-emitting to
+        # ipuz must produce ONE merged StyleSpec — an either/or pick would
+        # drop the circle. (Exolve shades stay serialize-only — no reverse
+        # colour reader — so the combined source enters via ipuz.)
+        src = mini_ipuz(
+            puzzle=[
+                [{"cell": 1, "style": {"shapebg": "circle", "color": "pink"}}, 0, 0],
+                [0, "#", 0],
+                [0, 0, 0],
+            ]
+        )
+        native, _ = convert_text(src, "native")
+        obj = json.loads(native)
+        assert obj["grid"][0][0]["circle"] is True
+        assert obj["grid"][0][0]["color"] == "pink"
+        via_ipuz, _ = convert_text(native, "ipuz")
+        assert json.loads(via_ipuz)["puzzle"][0][0] == {
+            "cell": 1,
+            "style": {"color": "pink", "shapebg": "circle"},
+        }
+        via_exolve, _ = convert_text(native, "exolve")
+        assert "    C@AB" in via_exolve
+        assert "  exolve-colour: pink r1c1" in via_exolve
+
+    def test_styled_native_is_payload_lossless(self):
+        # decorate two real light cells (0,0) OMEGA…'s O and (7,13) BIAS's B;
+        # blocks stay null — payload-lossless identity through native→native
+        styled = json.loads(NATIVE.read_text())
+        styled["grid"][0][0]["circle"] = True
+        styled["grid"][7][13]["color"] = "#b3e5fc"
+        out, warnings = convert_text(json.dumps(styled), "native")
+        assert warnings == []
+        assert json.loads(out) == styled
+
+    def test_empty_color_reads_as_absent(self):
+        # engine-matched read discipline: an empty-string shade IS absent
+        src = mini_ipuz(
+            puzzle=[
+                [{"cell": 1, "style": {"color": ""}}, 0, 0],
+                [0, "#", 0],
+                [0, 0, 0],
+            ]
+        )
+        out, _ = convert_text(src, "native")
+        assert "color" not in json.loads(out)["grid"][0][0]
+
+    def test_nonstring_color_fails_native_like_engine_p17(self):
+        src = mini_ipuz(
+            puzzle=[
+                [{"cell": 1, "style": {"color": 7}}, 0, 0],
+                [0, "#", 0],
+                [0, 0, 0],
+            ]
+        )
+        with pytest.raises(XwordError, match="styling"):
             convert_text(src, "native")
 
 
