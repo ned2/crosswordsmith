@@ -41,6 +41,8 @@ class DataFormat(Enum):
     native = "native"
     ipuz = "ipuz"
     exolve = "exolve"
+    xd = "xd"
+    puz = "puz"
 
 
 class RenderFormat(Enum):
@@ -145,7 +147,10 @@ def convert(
         Optional[ExistingFile], Parameter(help="Layout file; omit to read stdin.")
     ] = None,
     *,
-    to: Annotated[DataFormat, Parameter(name="--to", help="Target format (required).")],
+    to: Annotated[
+        DataFormat,
+        Parameter(name="--to", help="Target format (required; .puz is read-only)."),
+    ],
     from_: Annotated[
         Optional[DataFormat], Parameter(help="Input format; overrides detection.")
     ] = None,

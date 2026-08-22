@@ -148,3 +148,62 @@ class TestExolve:
         assert "  exolve-option: rebus-cells" in out
         b2 = parse_board(out, "exolve")
         assert b1 == b2
+
+
+class TestPuz:
+    def test_plain_board_mapping(self, fixtures):
+        pytest.importorskip("pypuz")
+        board = parse_board((fixtures / "s8_plain.puz").read_bytes(), "puz")
+        assert (board.height, board.width) == (3, 3)
+        assert board.meta == {"title": "S8 Plain", "author": "Crosswordsmith S8"}
+        assert board.grid[1][1] is None
+        across = [word for word in board.words if word.direction == ACROSS]
+        assert [(word.number, word.answer, word.clue) for word in across] == [
+            (1, "CAT", "Self-made clue 1"),
+            (3, "TEN", "Self-made clue 4"),
+        ]
+
+    def test_binary_magic_autodetects(self, fixtures):
+        pytest.importorskip("pypuz")
+        board = parse_board((fixtures / "s8_plain.puz").read_bytes())
+        assert board.meta["title"] == "S8 Plain"
+
+    def test_circle_flags(self, fixtures):
+        pytest.importorskip("pypuz")
+        board = parse_board((fixtures / "s8_circled.puz").read_bytes(), "puz")
+        circles = [
+            (row, col)
+            for row, cells in enumerate(board.grid)
+            for col, cell in enumerate(cells)
+            if cell is not None and cell.circle
+        ]
+        assert circles == [(0, 0), (2, 2)]
+
+    def test_rectangular_grid(self, fixtures):
+        pytest.importorskip("pypuz")
+        board = parse_board((fixtures / "s8_rectangular.puz").read_bytes(), "puz")
+        assert (board.height, board.width) == (3, 4)
+        assert len([word for word in board.words if word.direction == DOWN]) == 4
+
+    def test_rebus_token_and_cell_count_enumeration(self, fixtures):
+        pytest.importorskip("pypuz")
+        board = parse_board((fixtures / "s8_rebus.puz").read_bytes(), "puz")
+        assert board.grid[0][0].letter == "HEART"
+        across = next(
+            word for word in board.words if word.number == 1 and word.direction == ACROSS
+        )
+        assert across.answer == "HEARTAT"
+        assert across.enumeration == "(3)"
+
+    def test_source_metadata_drop_warnings(self, fixtures):
+        pytest.importorskip("pypuz")
+        board = parse_board((fixtures / "s8_plain.puz").read_bytes(), "puz")
+        assert board.parse_warnings == [
+            ".puz source field 'copyright' has no Board home; dropped",
+            ".puz source field 'notes' has no Board home; dropped",
+        ]
+
+    def test_malformed_payload_is_a_domain_error(self):
+        pytest.importorskip("pypuz")
+        with pytest.raises(XwordError, match=r"invalid \.puz input"):
+            parse_board(b"\0\0ACROSS&DOWN\0truncated", "puz")

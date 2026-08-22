@@ -3,6 +3,7 @@ raises SystemExit even on success (S1)."""
 
 import subprocess
 import sys
+import builtins
 from pathlib import Path
 
 import pytest
@@ -60,6 +61,50 @@ def test_bad_format_value_is_a_parse_error():
     result = run("view", "--from", "sudoku", str(NATIVE))
     assert result.returncode != 0
     assert result.stdout == ""
+
+
+def test_puz_input_format_is_available(fixtures):
+    pytest.importorskip("pypuz")
+    result = run("view", "--from", "puz", str(fixtures / "s8_plain.puz"))
+    assert result.returncode == 0
+    assert result.stdout.startswith("S8 Plain\n")
+    assert "Self-made clue 1" in result.stdout
+
+
+def test_missing_puz_extra_is_one_actionable_cli_error(monkeypatch, capsys, fixtures):
+    from xword import cli
+
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name == "pypuz" or name.startswith("pypuz."):
+            raise ImportError("No module named 'pypuz'")
+        return real_import(name, *args, **kwargs)
+
+    for name in list(sys.modules):
+        if name == "pypuz" or name.startswith("pypuz."):
+            monkeypatch.delitem(sys.modules, name)
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["xword", "view", "--from", "puz", str(fixtures / "s8_plain.puz")],
+    )
+    with pytest.warns(UserWarning, match="Cyclopts application invoked"):
+        with pytest.raises(SystemExit) as excinfo:
+            cli.main()
+    assert excinfo.value.code == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "pip install 'xword[puz]'" in captured.err
+
+
+def test_to_puz_is_read_only_and_names_kotwords():
+    result = run("convert", "--to", "puz", str(NATIVE))
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert "read-only" in result.stderr
+    assert "kotwords" in result.stderr
 
 
 def test_unrecognised_input_suggests_from():

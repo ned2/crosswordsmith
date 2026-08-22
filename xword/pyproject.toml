@@ -7,6 +7,7 @@ dependencies = ["cyclopts>=4.20", "rich>=13"]
 
 [project.optional-dependencies]
 raster = ["cairosvg>=2.9"]  # Phase 3; runtime prereq: system cairo (apt install libcairo2)
+puz = ["pypuz==2026.3.7"]
 
 [project.scripts]
 xword = "xword.cli:main"

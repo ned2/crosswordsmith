@@ -60,6 +60,7 @@ class Board:
     words: list[Word] = field(default_factory=list)
     meta: Meta = field(default_factory=dict)  # puzzle-level: title?, author?
     diagnostics: Meta | None = None  # native passthrough (json-output-spec §6.4)
+    parse_warnings: list[str] = field(default_factory=list)  # source-side metadata drops
 
 
 def derive_words(grid: Grid) -> list[Word]:
