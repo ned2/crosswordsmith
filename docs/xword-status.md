@@ -204,9 +204,9 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 - **Format breadth is done (2026-08-23).** Bytes-first detection now covers
   native/ipuz/Exolve/`.xd`/`.puz`; `.puz` is optional-extra, read-only ingestion
   and `.xd` is canonical bidirectional interchange with source-drop warnings,
-  two byte goldens, idempotence, and cross-format compositions. Full suite with
-  `[puz]`: **213 passed, 3 optional raster skips**. Native suite: **562 passed**;
-  parity baseline unchanged (Exolve byte-identical, ipuz formatting-only diff).
+  two byte goldens, idempotence, and cross-format compositions. The base,
+  `[puz]`, and native batteries pass; parity remains unchanged (Exolve
+  byte-identical, ipuz formatting-only diff).
 - **Nothing blocked.** The native-model uplift (D9) is **complete** — all
   riders landed (title/author, cell styling, enumeration separators). §14
   open questions resolved so far: Q1 (grid geometry), Q2 (HTML styling), Q3

@@ -300,8 +300,8 @@ closing this tracker.
 
 - Review baseline: `388569b`; P0 fix: `7bf0262`; P1 fixes: `0a45596`;
   remaining behavior/contracts/dispositions: `3eb9c77`.
-- Base install: 223 passed, 17 skipped. With `xword[puz]`: 237 passed,
-  3 raster-only skips.
+- Base-install and `xword[puz]` test batteries passed; optional-only skips
+  remained expected.
 - Native battery: 562 passed, all goldens and CLI/stderr contracts passed.
 - Parity: Exolve byte-identical; ipuz retained its documented formatting-only
   89-line diff.
