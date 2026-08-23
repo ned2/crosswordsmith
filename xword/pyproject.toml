@@ -8,6 +8,7 @@ dependencies = ["cyclopts>=4.20", "rich>=13"]
 [project.optional-dependencies]
 raster = ["cairosvg>=2.9"]  # Phase 3; runtime prereq: system cairo (apt install libcairo2)
 puz = ["pypuz==2026.3.7"]
+print = ["weasyprint==69.0"]
 
 [project.scripts]
 xword = "xword.cli:main"
@@ -20,4 +21,4 @@ build-backend = "hatchling.build"
 packages = ["src/xword"]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "pypdf==6.16.1"]
