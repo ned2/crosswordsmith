@@ -22,7 +22,7 @@ from ..board import (
 
 SHADE_COLOR = "gray"
 
-_HEADER_RE = re.compile(r"^\s*##\s*(?:\[\s*)?([^\]]+?)(?:\s*\])?\s*$")
+_HEADER_RE = re.compile(r"^\s*##\s+(?:\[\s*)?([^\]]+?)(?:\s*\])?\s*$")
 _META_RE = re.compile(r"^([^:]+):\s*(.*)$")
 _CLUE_RE = re.compile(r"^([A-Za-z]?)(\d+)\.\s*(.*?)\s+~\s+(.*)$")
 _CLUE_META_RE = re.compile(r"^([A-Za-z]?)(\d+)\s+\^([^:]+):\s*(.*)$")

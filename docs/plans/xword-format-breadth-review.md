@@ -33,7 +33,7 @@ current coverage.
 
 | ID | Axis | Validation | Priority | Summary | Status |
 |---|---|---|---:|---|---|
-| XR-01 | Runtime | Confirmed | P0 | `.xd` grid rows beginning `##` are parsed as headers | [ ] Open |
+| XR-01 | Runtime | Confirmed | P0 | `.xd` grid rows beginning `##` are parsed as headers | [x] Fixed |
 | XR-02 | Spec | Confirmed | P2 | Uppercase rebus keys redefine ordinary A-Z cells | [ ] Open |
 | XR-03 | Runtime | Confirmed | P2 | Literal XD-style clue text is corrupted on round-trip | [ ] Open |
 | XR-04 | Runtime | Confirmed | P1 | Multiline title/author emits invalid `.xd` | [ ] Open |
@@ -71,6 +71,10 @@ those rows disappear.
 - `bundled_17` survives `Board -> xd -> Board` semantically.
 
 Add focused section-splitting tests plus the `bundled_17` round-trip regression.
+
+**Disposition (2026-08-23): fixed.** Explicit headers require whitespace after
+`##`, so leading-block grid rows remain data. Explicit, implicit, unknown-section,
+and `bundled_17` semantic round-trip regressions cover the boundary.
 
 ### XR-03 — literal clue markup is lossy
 

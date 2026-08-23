@@ -6,6 +6,7 @@ import pytest
 
 from xword import XwordError
 from xword.board import ACROSS, DOWN
+from xword.diff import diff_boards
 from xword.formats import parse_board, serialize_board
 
 
@@ -282,6 +283,29 @@ class TestXd:
         src = src.replace("## Grid", "## Future\nignored extension data\n\n## Grid")
         board = parse_board(src, "xd")
         assert board.meta["title"] == "Self-made XD Explicit"
+
+    def test_grid_row_beginning_with_two_blocks_is_not_a_section_header(self):
+        src = (
+            "## Metadata\nTitle: Leading blocks\n\n## Grid\n##A\nB#C\nDEF\n\n"
+            "## Clues\nA3. Bottom ~ DEF\n\nD1. Right ~ ACF\nD2. Left ~ BD\n"
+        )
+        board = parse_board(src, "xd")
+        assert board.grid[0][0] is None and board.grid[0][1] is None
+        assert board.grid[0][2].letter == "A"
+
+    def test_implicit_grid_row_beginning_with_two_blocks_is_not_a_header(self):
+        src = (
+            "Title: Leading blocks\n\n\n##A\nB#C\nDEF\n\n\n"
+            "A3. Bottom ~ DEF\n\nD1. Right ~ ACF\nD2. Left ~ BD\n"
+        )
+        board = parse_board(src)
+        assert board.grid[0][0] is None and board.grid[0][1] is None
+        assert board.grid[0][2].letter == "A"
+
+    def test_native_board_with_leading_blocks_round_trips_through_xd(self, fixtures):
+        native = parse_board((fixtures / "bundled_17.native.json").read_text(), "native")
+        reparsed = parse_board(serialize_board(native, "xd"), "xd")
+        assert diff_boards(native, reparsed)["equal"]
 
     @pytest.mark.parametrize(
         ("clue", "message"),
