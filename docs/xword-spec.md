@@ -1,6 +1,7 @@
 # Spec: `xword` — a terminal viewer & format multitool for crossword layouts
 
-Status: **building** — Phases 0–3B done, see [`xword-status.md`](xword-status.md).
+Status: **building** — Phases 0–3B done; Phase 4 (`print`) specified and planned,
+see [`xword-status.md`](xword-status.md).
 This file is the single source of truth; it absorbed the original standalone
 decision record (2026-07-03).
 
@@ -49,8 +50,8 @@ tool eats, and produce a shareable image — none of which belongs inside a
 deterministic Prolog engine whose job is to *feed* tools, not *be* one.
 
 `xword` is that tool: pipe a layout in, and view it, convert it, render it,
-inspect its descriptive structure, or compare it semantically with another
-layout.
+inspect its descriptive structure, compare it semantically with another
+layout, or compose it as a physical-page PDF.
 
 ## 2. Goals
 
@@ -70,6 +71,9 @@ layout.
   blocked-layout input without duplicating the engine's lint or quality policy.
 - **G8.** Compare two supported inputs by normalised puzzle **semantics**, not
   source bytes, so format conversions can be checked directly.
+- **G9.** Compose a polished, deterministic, physical-page **PDF worksheet**
+  (and optional answer key) without changing the bounded `render --to pdf`
+  artefact path.
 
 ## 3. Non-goals
 
@@ -77,24 +81,25 @@ layout.
   engine's boundary).
 - Does **not** modify the Prolog engine or its output formats.
 - Adds **no** dependency to the Prolog core.
-- v1 does not read/write binary/print formats directly (`.puz`, `.jpz`, PDF as
-  *input*); those stay a later parser or an offload to kotwords (§9).
-  *(Amended 2026-08-22: `.puz` **read** and `.xd` interchange are now specified —
-  D13/D14, §9; the outbound binary/print *write* boundary stands.)*
+- Does not read PDF/`.jpz` or write `.puz`/`.jpz`; read-only `.puz` is D13/§9,
+  and binary crossword interchange writes remain an offload to kotwords. Phase
+  4 adds PDF *composition* as an output only (D15, §6.6).
 - Does not assign quality scores, lint verdicts, or dictionary-based fill
   scores. `stats` is descriptive; policy remains in the engine.
 
 ## 4. Decisions taken
 
-- **D1. Five verbs: `view`, `convert`, `render`, `stats`, `diff`.** Deliberately avoids the
+- **D1. Six verbs: `view`, `convert`, `render`, `stats`, `diff`, `print`.**
+  Deliberately avoids the
   engine's `export` (which means *data* export). `view` presents to the
   terminal; `render` presents to a visual file; `convert` is data interchange;
   `stats` describes one normalised board; `diff` compares two.
   `view` and `render` are the **same operation, different backend** (§5.2).
+  `print` is different: it composes physical pages and may paginate clues.
 - **D2. One `Board` model is the spine.** Every command is
-  `parse → Board → {serialize | present | analyse}`. Data plane = `convert`;
-  presentation plane = `view`/`render`/(future Textual); analysis plane =
-  `stats`/`diff`. See §5.
+  `parse → Board → {serialize | present | analyse | compose}`. Data plane =
+  `convert`; presentation plane = `view`/`render`/(future Textual); analysis
+  plane = `stats`/`diff`; document plane = `print`. See §5.
 - **D3. `view` defaults to the *solved* grid**, with `--blank` for the empty
   reader's view. (A setter most often wants to see the fill; the blank preview
   is a toggle, not the default.)
@@ -128,7 +133,7 @@ layout.
   (crop/flatten with warnings) is **rejected** — it would produce a different
   or invalid puzzle.
 - **D8. CLI built with [`cyclopts`](https://github.com/BrianPugh/cyclopts).**
-  Python-native subcommand dispatch for all five verbs with typed
+  Python-native subcommand dispatch for all six verbs with typed
   params, enum `--from`/`--to`, and per-verb help. Its idioms and the resulting
   app skeleton (package layout, `xword` console entry point, stdin-as-default,
   exit codes) are pinned down by spike **S1** before Phase 1 (§13,
@@ -189,9 +194,9 @@ layout.
   `ImportError` anywhere in the optional dependency stack maps to the install
   hint; S8 found pypuz eagerly declares/imports lxml and Unidecode, but there is
   no separately mapped `OSError` form). **Read-only**: pypuz's own
-  README marks its `.puz` write lossy, so the outbound binary/print write
-  boundary stands unchanged (kotwords handoff; never a hand-rolled CRC-16
-  writer) and there is deliberately no `--to puz` (§9.1).
+  README marks its `.puz` write lossy, so the outbound `.puz` write boundary
+  stands unchanged (kotwords handoff; never a hand-rolled CRC-16 writer) and
+  there is deliberately no `--to puz` (§9.1).
 - **D14. `.xd` is full interchange, hand-rolled stdlib-only (2026-08-22).**
   Both directions (`Board ⇄ xd`) over the v3.0 text format
   ([century-arcade/xd](https://github.com/century-arcade/xd)): all three
@@ -209,6 +214,17 @@ layout.
   Provenance guard (INV-4): format/tooling are MIT-clean but the gxd corpus
   data is NOT cleared ([clue-data-models-2026](research/clue-data-models-2026.md))
   — fixtures self-made, never corpus-derived.
+- **D15. `print` is deterministic PDF composition through exact-pinned
+  WeasyPrint, initially on Linux x86-64 (2026-08-23).** G1 passed every backend,
+  font, pagination, PDF-structure, determinism, and installation criterion on
+  the Ubuntu host and a clean Ubuntu 24.04 LTS x86-64 environment
+  ([research record](research/xword-print-design-2026.md#7-gating-spikes)). The
+  command owns paper, margins, document sections, grid sizing, clue flow,
+  bundled typography, and PDF metadata behind the `xword[print]` extra. It does
+  **not** replace or alter `render --to pdf`: that remains SVG conversion under
+  `xword[raster]`. Linux x86-64 is the only enabled and supported platform in
+  Phase 4; macOS, Windows, other architectures, and broader distro
+  certification require later verification and a deliberate spec amendment.
 
 ## 5. Architecture
 
@@ -216,9 +232,10 @@ layout.
                           ┌── serialize → native / ipuz / exolve / xd →  convert   (data plane)
   any input ── parse ───► │ Board │── analyse ────────────────────→  stats     (analysis plane)
   any §9 format           │       │
-                          └── present ──► terminal (Rich)          →  view      (presentation
-                                     ├──► svg / html / png / pdf   →  render     plane)
-                                     └──► interactive (Textual)    →  xword tui (possible future)
+                          ├── present ──► terminal (Rich)          →  view      (presentation
+                          │          ├──► svg / html / png / pdf   →  render     plane)
+                          │          └──► interactive (Textual)    →  xword tui (possible future)
+                          └── compose physical pages ─────────────→  print     (document plane)
 
   any input ── parse ───► Board ─┐
                                   ├── semantic comparison ────────→  diff      (analysis plane)
@@ -227,7 +244,7 @@ layout.
 
 ### 5.1 The `Board` model
 
-One normalised structure all three planes consume. It is the *union superset* of
+One normalised structure all four planes consume. It is the *union superset* of
 what the supported formats carry, tolerant of missing pieces (a stock-grid
 template has blocks and numbers but no letters or clues).
 
@@ -291,10 +308,16 @@ via `exolve-option: rebus-cells`), so grid rows must be **tokenised**
   `Board × Board → report` (`diff`) operations. Human output has a fixed plain
   text order; machine output uses the same canonical JSON helper as the data
   plane. No terminal width, colour, clock, or source filename enters a report.
+- **Document plane** — `Board + PrintSpec → PDF bytes` (`print`). It reuses the
+  existing grid SVG drawing pass but owns print-only semantic projection,
+  trusted HTML/CSS, physical units, pagination, bundled typography, metadata,
+  resource confinement, and backend error mapping. These details stay behind
+  one internal module interface; there is no public page tree and no speculative
+  backend adapter.
 
 ## 6. Commands
 
-Common CLI conventions (§8) apply to all five.
+Common CLI conventions (§8) apply to all six.
 
 ### 6.1 `view` — see it in the terminal
 
@@ -438,6 +461,186 @@ Common CLI conventions (§8) apply to all five.
   is valid output: it is written to stdout/`--out` before exit 1. Operational
   failure exits 2; read/parse failures occur before `--out` is opened.
 
+### 6.6 `print` — page-oriented PDF composition
+
+```console
+xword print puzzle.ipuz --out worksheet.pdf
+xword print puzzle.ipuz --paper letter --orientation landscape \
+  --section worksheet --section answer-key --out pack.pdf
+```
+
+`print` consumes the same detected/`--from`-overridden `Board` as every other
+verb, but writes one physical-page PDF rather than a visual canvas. It never
+discovers printers, opens a print dialog, or spools a job. There is no `--to`.
+The existing `render --to pdf` interface and output remain unchanged.
+
+#### 6.6.1 Command interface and defaults
+
+```text
+xword print [FILE]
+  [--from native|ipuz|exolve|xd|puz]
+  [--paper a4|letter]
+  [--orientation portrait|landscape]
+  [--margin MILLIMETRES]
+  [--section worksheet|answer-key]...
+  [--out FILE]
+```
+
+- Defaults are `a4`, `portrait`, `12` mm, and one `worksheet` section. Paper is
+  fixed by the option/default, never inferred from locale, printer, environment,
+  or input metadata.
+- `--margin` is one symmetric decimal millimetre value for all four sides,
+  inclusive range `8`–`25`, with at most three fractional digits. Four-sided
+  margins and non-millimetre units are out of scope.
+- Repeated `--section` values define document order. Each of `worksheet` and
+  `answer-key` may occur at most once; duplicates and an empty section list are
+  errors. Every section begins on a new physical page.
+- PDF is binary: terminal stdout is rejected before importing WeasyPrint or
+  rendering. Redirected stdout and `--out` are supported. Input parsing,
+  validation, composition, and PDF generation complete before `--out` is
+  opened, following §8's non-transactional write rule.
+- Execution is enabled only when `sys.platform == "linux"` and the normalised
+  machine is `x86_64`/`amd64`. Other platforms fail early with
+  `xword print currently supports Linux x86-64 only`; help/version and every
+  other verb remain available there.
+- A `.puz` input continues to require `xword[puz]` as well as `xword[print]`;
+  its existing lazy missing-extra behavior is unchanged.
+
+#### 6.6.2 Internal module interface
+
+The document-plane module is `xword.printing`. Its one interface, used by the
+CLI and tests, is:
+
+```python
+@dataclass(frozen=True)
+class PrintSpec:
+    paper: Paper = Paper.a4
+    orientation: Orientation = Orientation.portrait
+    margin_mm: Decimal = Decimal("12")
+    sections: tuple[PrintSection, ...] = (PrintSection.worksheet,)
+
+def print_pdf(board: Board, spec: PrintSpec = PrintSpec()) -> bytes: ...
+```
+
+The Python package does not promise this as a third-party public-library
+interface; it is the internal module seam and test surface. `Paper`,
+`Orientation`, and `PrintSection` are application enums, never backend strings.
+HTML/CSS, physical page objects, column placement, font configuration, resource
+loading, metadata mutation, WeasyPrint imports, and PDF inspection are
+implementation details. There is one backend, so no backend adapter or public
+`PrintDocument(Page...)` model is introduced.
+
+#### 6.6.3 Section semantics
+
+Both templates carry the Board title and author when present. The visible
+author line is `By {author}`. Missing title/author fields are omitted and their
+space reclaimed; `Untitled`, a filename, and other placeholders are never
+invented. Copyright, preamble, notes, and clues-with-answers need a separate
+Board/spec uplift and are not inferred from arbitrary metadata.
+
+**`worksheet`** is the solver handout:
+
+- It prints a blank grid followed by Across then Down clues. Ordinary solution
+  letters are removed; cells marked `prefilled` retain their letters, including
+  a prefilled rebus. A blank, partial, or solved input is therefore valid.
+- Each entry is number + clue text (when present) + effective enumeration.
+  Missing clue text emits no placeholder; a missing enumeration derives from
+  the entry's cell count, as elsewhere in the Board model.
+- Portrait uses two clue columns; landscape uses three. Reading order is top to
+  bottom, then left to right on each page, then page order. Across flows first;
+  Down begins immediately after it. Each direction heading occurs exactly once,
+  stays with its first clue, and is omitted only when that direction is empty.
+  Non-final pages fill sequentially; the final clue page balances columns while
+  preserving order.
+- A clue item uses keep-together pagination. It may split only when the complete
+  formatted item is taller than an otherwise empty column; that continuation
+  remains visibly indented and must not clip. Long unbroken tokens wrap within
+  the column rather than overflow it.
+
+**`answer-key`** is a solved grid, not a clues-with-answers review:
+
+- Every light cell must contain a letter/rebus. A blank or partial Board fails
+  with `answer-key requires a solved board` before any output is written.
+- The section prints the deterministic label `Answer key`, optional
+  title/byline, and one solved grid. It contains no clue list and fits on one
+  physical page or fails the legibility check.
+
+#### 6.6.4 Physical layout and classic theme
+
+- A4 is exactly `210 × 297 mm`; Letter is exactly `8.5 × 11 in`. Landscape
+  transposes the dimensions. Every page MediaBox must match within `0.001 pt`.
+- Grid aspect follows Board rows/columns. Cell size is at most `9 mm` and never
+  below `5.5 mm`. A worksheet first tries a grid-plus-clues first page while
+  reserving at least 45% of printable height for clues. If that would breach the
+  cell floor, page 1 becomes grid-only and clues start on page 2. If the grid
+  still cannot fit the printable rectangle at the floor, composition fails and
+  suggests the other orientation/paper. An answer key uses the grid-only rule.
+- Fixed minimum type sizes are 9 pt clues, 12 pt direction/section headings,
+  5.5 pt cell numbers, and 10 pt ordinary solution letters. Rebus text may
+  shrink to 6 pt; if it still cannot fit, composition fails rather than clips.
+  Title and byline are 18 pt and 10 pt respectively.
+- Phase 4 has one built-in `classic` theme and no `--theme` option: black text,
+  grid, circles, and bars on white; black blocks; source-shaded cells at 20%
+  black regardless of source hue; `0.25 mm` ordinary grid/circle strokes and
+  `0.6 mm` bars. Screen blue never leaks into print. Ink-saver and colour themes
+  are deferred until a second real theme justifies an interface.
+- The existing `grid_svg()` drawing pass is embedded inline to retain vector
+  grid content. Print-owned deterministic styling/projection may override it,
+  but default SVG/HTML/PNG/PDF render output and goldens must not change.
+
+#### 6.6.5 Typography, PDF, security, and determinism
+
+- `DejaVuSans.ttf` 2.37 is a bundled package resource under the upstream DejaVu
+  licence, accompanied by its licence text. Required font-file SHA-256 is
+  `b4c632e3cdf9acc7f28758fb5a323c8524d7fc6660d46904d9b6cbe2809c419c`.
+  Trusted CSS loads those bytes through `@font-face`; host-family lookup is not
+  a fallback. The PDF must embed a subset and all clue text must remain
+  selectable.
+- Supported text is printable ASCII, Latin-1 Supplement, Latin Extended-A/B,
+  Combining Diacritical Marks, General Punctuation, Currency Symbols,
+  Letterlike Symbols, Mathematical Operators, and Dingbats, provided each
+  scalar exists in the bundled font. Tabs/newlines are normalised to spaces for
+  layout. Bidi controls, strong right-to-left text, unsupported scalars, and
+  missing glyphs fail before rendering and name the offending `U+XXXX` values.
+  This is a Latin-script baseline, not a bidi/RTL or universal-script claim.
+- The Info dictionary contains only present Board `Title`/`Author` values and
+  deterministic Producer `xword (WeasyPrint 69.0)`. There are no creation or
+  modification dates, trailer IDs, XMP timestamps, generated UUIDs, external
+  references, launch actions, or locale-derived fields.
+- HTML, CSS, inline SVG, and the bundled font are application-generated trusted
+  resources. The backend fetcher accepts only the exact bundled `data:` font
+  resource and rejects `file:`, network schemes, arbitrary `data:` resources,
+  and redirects. User CSS/HTML, remote images/fonts, and arbitrary local files
+  are outside the interface.
+- Canonical semantic HTML/CSS is byte-deterministic. Page count and semantic
+  layout signature must repeat on the supported reference stack. PDF bytes
+  repeat for an identical Python/native dependency stack, but are not promised
+  across different Pango/HarfBuzz/Fontconfig versions; content/order, page
+  boxes, resources, and absence of volatile metadata remain guaranteed.
+- Output is an ordinary untagged PDF with selectable text. Tagged PDF, PDF/UA,
+  PDF/A, PDF/X, CMYK, bleed/crop marks, forms, encryption, signatures, and
+  direct printer control are explicitly outside Phase 4.
+
+#### 6.6.6 Acceptance criteria
+
+| ID | Observable contract |
+|---|---|
+| **AC-PRINT-1** | Defaults and every option/validation rule in §6.6.1 are exact; CLI stdin/file/stdout/`--out` behavior follows §8 and binary TTY rejection precedes backend import. |
+| **AC-PRINT-2** | A4/Letter portrait/landscape pages have MediaBoxes within `0.001 pt`; margins and the `5.5–9 mm` cell limits hold or composition fails clearly. |
+| **AC-PRINT-3** | Worksheet projection strips ordinary letters, retains prefilled letters/decorations, and emits each heading/clue/enumeration exactly once in defined reading order without clipping or an unacceptable split. |
+| **AC-PRINT-4** | Answer-key projection requires a solved Board, starts a new page, contains one solved grid and no clue list, and preserves circles/bars/rebus/shading. |
+| **AC-PRINT-5** | The exact bundled font is loaded without host lookup, embedded/subset, covers the declared corpus, and PDF clue text is selectable while the grid stays vector. |
+| **AC-PRINT-6** | Title/byline and PDF metadata follow §6.6.3/§6.6.5 exactly; no time, random ID, external reference, or unsupported resource fetch enters output. |
+| **AC-PRINT-7** | Canonical source, page count, semantic signature, and same-stack PDF bytes repeat in-process and across fresh processes in the Ubuntu 24.04 LTS x86-64 reference environment. |
+| **AC-PRINT-8** | Base installs and all existing verbs remain backend-free; missing extra/native libraries and unsupported platforms produce the specified actionable errors. |
+| **AC-PRINT-9** | The self-made fixture matrix covers 15/17/21 and rectangular grids; blank/partial/solved/prefilled states; missing/short/long clues; both section types; circles/bars/rebus/shading; every supported text block; both papers/orientations/column counts. |
+| **AC-PRINT-10** | `render --to pdf` behavior, dependencies, tests, and goldens are byte-unchanged; full xword, parity, and engine regression suites pass. |
+
+Implementation follows
+[`plans/xword-print.md`](plans/xword-print.md); G1 evidence and rejected
+alternatives remain in
+[`research/xword-print-design-2026.md`](research/xword-print-design-2026.md).
+
 ## 7. Format detection
 
 An explicit ladder; `--from` always overrides.
@@ -501,8 +704,8 @@ the same `Board` hub (D2), so every verb gains them at once; the v1 formats
 
 ### 9.1 `.puz` — inbound read via `xword[puz]` / `pypuz` (D13)
 
-- **Read-only boundary:** outbound binary/print writes stay delegated exactly
-  as before (kotwords offload; never a hand-rolled CRC-16 `.puz` writer), and
+- **Read-only boundary:** outbound `.puz` writes stay delegated exactly as
+  before (kotwords offload; never a hand-rolled CRC-16 `.puz` writer), and
   pypuz's own README calls its `.puz` serialisation lossy — which settles the
   direction. There is no `--to puz`; requesting it fails with the remedy named.
   `.jpz` stays out of scope entirely.
@@ -735,6 +938,15 @@ the guaranteed contract is *structural* agreement (§11, §14).
   (S6), so raster bytes are deterministic per-machine but not guaranteed
   cross-machine. A future cross-machine byte-golden would need text-as-`<path>`
   or a bundled/pinned font (§14).
+- **`print`** — test through `xword.printing.print_pdf`: `PrintSpec`
+  defaults/validation, semantic worksheet/answer-key projection, byte-golden
+  trusted HTML/CSS, exact page boxes, ordered anchors, vector operators,
+  selectable text, font subset/resource confinement, deterministic metadata,
+  and repeat signatures. Subprocess coverage owns the Linux/platform gate,
+  lazy optional-extra/native-library errors, binary TTY refusal, streams, and
+  no-output-on-processing-failure. A small raster snapshot set catches visual
+  clipping/legibility regressions; PDF bytes are same-stack assertions, not
+  cross-native-stack goldens (D15, §6.6).
 - **`stats`** — exact metric units cover blank/partial/solved, rebus cell counts,
   checked/unchecked/orphan partitioning, connectivity, symmetry deficit, and
   stable histograms. Equivalent native/ipuz/Exolve blocked boards produce the
@@ -777,6 +989,18 @@ the guaranteed contract is *structural* agreement (§11, §14).
   maps to the extra-install hint. S8 found that pypuz eagerly declares/imports
   lxml and Unidecode; unlike cairosvg, xword exposes no second system-library
   `OSError` form.
+- **`xword[print]` extra** = exact `weasyprint==69.0` (D15, G1). It is imported
+  only inside the document-plane backend; the base CLI and other verbs never
+  import it. Linux requires Pango ≥1.44 plus Fontconfig and HarfBuzz (including
+  the subset library); Debian/Ubuntu package guidance is
+  `libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fontconfig`. The wheel
+  and lock carry Python dependencies; the OS libraries remain an explicit
+  install prerequisite. `pypdf==6.16.1` is an exact inspection/test dependency,
+  not a runtime print dependency. The bundled DejaVu Sans file/licence is a
+  package resource pinned by §6.6.5's digest. Any WeasyPrint or font upgrade
+  requires rerunning G1, the full AC-PRINT-9 matrix, structural/visual review,
+  and a deliberate pin/digest/spec update; it is never an unconstrained
+  dependency bump.
 - **Repo layout:** a self-contained Python package under **`xword/`** at the
   repo root (own `pyproject.toml`, `tests/`), isolating the Python toolchain
   from the Prolog tree. Use **src-layout** (`xword/src/xword/…`, hatchling with
@@ -790,7 +1014,8 @@ the guaranteed contract is *structural* agreement (§11, §14).
   editable dev, `uv run xword …`, `uvx --from . xword …` for ephemeral,
   `uv tool install .` / `pipx install .` for a PATH command — all confirmed in
   S1). (The decision-record's single-file PEP 723 idea suits an initial spike
-  only; a five-verb tool with parsers/renderers/analysis ships as a package.)
+  only; a six-verb tool with parsers/renderers/analysis/document composition
+  ships as a package.)
 
 ## 13. Phasing
 
@@ -802,12 +1027,15 @@ the guaranteed contract is *structural* agreement (§11, §14).
 | **3** | `render` to SVG + HTML; PNG/PDF behind `xword[raster]`. |
 | **3A** | Deterministic analysis: descriptive `stats` + cross-format semantic `diff`. |
 | **3B** | Format breadth (D13/D14): `.puz` read via `xword[puz]` (gated by spike S8) + `.xd` interchange, over the same `Board` hub. |
+| **4** | Page-oriented PDF composition (D15): Linux x86-64 `xword print`, worksheet/answer-key sections, bundled font, trusted paged HTML/CSS, and exact-pinned `xword[print]`; delivery plan [`plans/xword-print.md`](plans/xword-print.md). |
 | **future** | Possible interactive **`xword tui`** application over the same `Board`, distinct from the implemented one-shot `view`; scope it in a separate plan if commissioned. |
 | **later** | **Native-model uplift** (D9) — **complete**: title/author landed (P1+P2), cell styling landed (P3, 2026-08-22), enumeration separators landed (P4, 2026-08-22). Best-effort *structural* conversion is **rejected** (D9). Engine byte-parity is best-effort (§14), not a phase deliverable. |
 
 A `STATUS`-style tracker — [`xword-status.md`](xword-status.md) — is the system
-of record for build progress (Phases 0-3B done as of 2026-08-23). This spec's
-phasing is the plan; the tracker says where we are.
+of record for build progress (Phases 0-3B done; Phase 4 specified/planned as of
+2026-08-23). This table is the high-level phasing; the Phase-4 delivery sequence
+is [`plans/xword-print.md`](plans/xword-print.md), and the tracker says where we
+are.
 
 ## 14. Resolved questions and decisions
 

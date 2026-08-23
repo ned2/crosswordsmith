@@ -5,9 +5,11 @@
 backend, font, PDF structure, and CSS-column matrix passed on the development
 host and in a clean Ubuntu 24.04 LTS environment. macOS, Windows, and other
 architectures are explicitly outside the initial guarantee and may be enabled
-after separate verification. This is an evidence base for a future
-specification and delivery plan, not an approved implementation plan. It covers
-PDF composition only: `xword print` would create a print-ready PDF file or byte
+after separate verification. The resulting normative contract is
+[`../xword-spec.md`](../xword-spec.md) §6.6 and the ready delivery sequence is
+[`../plans/xword-print.md`](../plans/xword-print.md). This research remains the
+evidence/rationale, not the implementation plan. It covers PDF composition only:
+`xword print` would create a print-ready PDF file or byte
 stream; it would **not** discover printers, open a print dialog, or spool a job.
 
 **Method:** local source/spec/history inspection; independent UX, pagination,
@@ -577,12 +579,12 @@ coordinates
 Anchors are useful test evidence but should not become a product layout
 interface.
 
-**Recommendation:** proceed to a normative specification and delivery plan for
-an initially Linux x86-64 `xword print`, using exact-pinned WeasyPrint 69.0 as
-the backend candidate. Resolve the remaining product decisions there. Do not
-run G2 unless later implementation evidence invalidates G1 or a supported font,
-pagination, or PDF-structure requirement cannot be met. Treat macOS, Windows,
-and other architectures as separate future verification/enablement work.
+**Recommendation (actioned 2026-08-23):** the normative specification and
+ready delivery plan now define an initially Linux x86-64 `xword print`, using
+exact-pinned WeasyPrint 69.0. Do not run G2 unless later implementation evidence
+invalidates G1 or a supported font, pagination, or PDF-structure requirement
+cannot be met. Treat macOS, Windows, and other architectures as separate future
+verification/enablement work.
 
 ### G2 — deterministic page-SVG fallback gate
 
@@ -634,44 +636,41 @@ Tests should concentrate at the print module's interface. Backend-specific
 checks belong behind internal seams and should not make the CLI aware of page
 engines or PDF assemblers.
 
-## 9. Remaining product decisions
+## 9. Product decisions resolved by the normative spec (2026-08-23)
 
-These are genuine specification choices, not backend questions. The platform
-portion of decision 12 is now bounded by the Linux-only support decision:
+The full contracts and edge cases are normative in
+[`../xword-spec.md`](../xword-spec.md) §6.6; this list records how the twelve
+research forks closed:
 
-1. **Default paper:** require `--paper`, choose a fixed A4 default, or choose a
-   fixed Letter default. Never infer from locale if deterministic output matters.
-2. **Orientation:** fixed portrait default, explicit-only, or deterministic
-   template/grid-driven `auto`.
-3. **Margins:** one symmetric physical value in v1, or four-sided values; fixed
-   safe default and allowed range.
-4. **Document syntax:** repeated `--section`, named whole-document presets, or a
-   simple `--answer-key` addition to the default worksheet.
-5. **Template set:** whether `grid`, `clues`, and `review` ship in v1 or follow
-   after `worksheet` and `answer-key` are stable.
-6. **Prefilled and partial boards:** the exact letter policy for each template.
-7. **Clue flow:** two versus three columns, balancing rules, and the
-   Across-to-Down transition.
-8. **Legibility limits:** minimum cell, number, clue, and header sizes for each
-   paper/orientation.
-9. **Theme:** exact monochrome decoration and whether ink-saver ships initially.
-10. **Metadata:** title-less header behavior and whether copyright/preamble merit
-    a separate Board-model uplift.
-11. **Supported text:** glyph/script baseline and behavior for unsupported bidi
-    or missing glyphs.
-12. **Dependency packaging:** the support boundary is now Linux x86-64, with
-    Ubuntu 24.04 LTS as the clean reference and documented native libraries
-    required. The exact `[print]` extra and upgrade review policy remain open.
-    macOS, Windows, other architectures, and broader distro certification are
-    deferred enablement work.
+1. **Default paper:** fixed A4; Letter is explicit; locale is never consulted.
+2. **Orientation:** portrait default; landscape explicit; no `auto`.
+3. **Margins:** one symmetric decimal millimetre value, default 12, range 8–25.
+4. **Document syntax:** ordered repeated `--section`; worksheet default;
+   duplicates rejected.
+5. **Template set:** worksheet and answer key only.
+6. **Prefilled and partial boards:** worksheets preserve only prefilled letters;
+   answer keys require every light cell solved.
+7. **Clue flow:** two columns portrait, three landscape; Across then Down,
+   deterministic reading order and final-page balancing.
+8. **Legibility limits:** 5.5–9 mm cells and explicit clue/header/number/letter
+   floors, with grid-only fallback then a clear failure.
+9. **Theme:** one classic monochrome theme; ink-saver/colour themes deferred.
+10. **Metadata:** present title/byline only; no title placeholder or inferred
+    copyright/preamble.
+11. **Supported text:** an explicit bundled-font Latin-script/symbol block
+    baseline; missing glyphs and bidi/RTL fail clearly.
+12. **Dependency packaging:** exact `weasyprint==69.0` in `xword[print]`, bundled
+    DejaVu Sans digest/licence, deliberate upgrade-gate rerun, and Linux x86-64
+    only; other platforms/architectures are deferred enablement work.
 
 ## 10. Recommended next step
 
-G1 is complete with a **PASS for Linux x86-64** verdict. Proceed next to the
-normative specification and tranche plan before creating implementation
-tickets. The specification must preserve the explicit platform boundary and
-must not imply macOS, Windows, or other-architecture support. The likely polished
-first cut remains:
+G1 is complete with a **PASS for Linux x86-64** verdict, and the normative
+specification plus tranche plan are complete. Proceed through
+[`../plans/xword-print.md`](../plans/xword-print.md), beginning with its pinned
+dependency/platform/font foundation. The implementation must preserve the
+explicit platform boundary and must not imply macOS, Windows, or
+other-architecture support. The polished first cut is:
 
 - separate `xword print`, explicitly PDF composition rather than printer I/O;
 - blank worksheet by default, optional explicit answer-key section;
