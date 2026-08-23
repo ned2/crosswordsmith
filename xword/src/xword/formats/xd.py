@@ -241,6 +241,11 @@ def _serialize_clues(board: Board) -> list[str]:
             key=lambda word: word.number,
         ):
             clue = word.clue or ""
+            if _MARKUP_RE.search(clue):
+                raise XwordError(
+                    f".xd cannot encode literal clue markup for {prefix}{word.number} "
+                    "without changing it; use ipuz or exolve"
+                )
             if "\\" in clue or "\n" in clue or "\r" in clue or " ~ " in clue:
                 raise XwordError(
                     f".xd cannot encode clue text for {prefix}{word.number} "
@@ -376,6 +381,8 @@ def _parse_rebus(value: str) -> dict[str, str]:
         token, expansion = item.split("=", 1)
         if len(token) != 1 or not expansion:
             raise XwordError(f"invalid .xd Rebus mapping {item!r}")
+        if token in string.ascii_uppercase or token in "#_.":
+            raise XwordError(f"reserved .xd rebus grid token {token!r}")
         if token in rebus:
             raise XwordError(f"duplicate .xd Rebus token {token!r}")
         rebus[token] = expansion.upper()

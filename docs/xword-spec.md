@@ -1,6 +1,6 @@
 # Spec: `xword` — a terminal viewer & format multitool for crossword layouts
 
-Status: **building** — Phases 0–3A done, see [`xword-status.md`](xword-status.md).
+Status: **building** — Phases 0–3B done, see [`xword-status.md`](xword-status.md).
 This file is the single source of truth; it absorbed the original standalone
 decision record (2026-07-03).
 
@@ -519,7 +519,8 @@ the same `Board` hub (D2), so every verb gains them at once; the v1 formats
 - **Mapping:** width×height (rectangular ✓), solution grid, blocks, circle
   flags, rebus tokens, title/author → `meta`; clues by number/direction. What
   `.puz` lacks simply isn't there (shading, bars); source fields beyond the
-  Board (copyright, etc.) drop-and-warn (metadata class, D7).
+  Board (copyright, notes, and transient GEXT incorrect/revealed state) each
+  drop-and-warn (metadata class, D7). GEXT circle bits still map structurally.
 
 ### 9.2 `.xd` — full interchange, hand-rolled stdlib parser (D14)
 
@@ -537,13 +538,17 @@ the same `Board` hub (D2), so every verb gains them at once; the v1 formats
   binary `shaded` normalises to Board's canonical `color: "gray"` (other hues
   fail-strict on write because `.xd` cannot preserve them);
   digits/symbols are rebus tokens translated by the `Rebus:` header
-  (`Rebus: 1=HEART`). Rectangular grids parse fine here (the Board carries
-  both dims); only `→ native` fail-stricts on them, unchanged (D7).
+  (`Rebus: 1=HEART`); uppercase `A–Z` and the reserved block/unfilled tokens
+  `#`/`_`/`.` cannot be rebus keys. Rectangular grids parse fine here (the
+  Board carries both dims); only `→ native` fail-stricts on them, unchanged
+  (D7).
 - **Clues:** `A51. clue ~ ANSWER` — split on ` ~ `; group letter `A`/`D`
   maps to across/down; the answer supplies the display answer directly (the
   role ipuz's answer plays). Multi-line clues (`\` separator) join with a
   space. Clue markup (`{/i/}`, `{*b*}`, `{_u_}`, `{-s-}`) is stripped on read
-  with one aggregate warning and is never emitted (Board clue text is plain).
+  with one aggregate warning and is never emitted (Board clue text is plain);
+  a plain Board clue containing the same literal delimiter syntax fail-stricts
+  on write because XD has no escape that could preserve it.
 - **Drop-and-warn (metadata class):** per-clue `^Key:` metadata lines, the
   Notes section, and non-carried metadata keys (`Editor`, `Copyright`,
   `Date`, …) each warn individually, `-q`-silenceable — same policy as §6.2.
@@ -556,11 +561,13 @@ the same `Board` hub (D2), so every verb gains them at once; the v1 formats
   headers; fixed key order (Title, Author, then remaining keys sorted); grid
   rows from Board state — blocks `#`, unfilled `.`, specials lowercase under
   one `Special:` header (flags in circle-then-shaded order); rebus tokens
-  assigned digits by first appearance scanning top-left→bottom-right, except a
-  rebus that is also Special uses the first unambiguous lowercase key as v3.0
-  requires; mappings are recorded in a sorted `Rebus:` header; Across group
-  then Down, each number-sorted; ` ~ ` separator; plain clue text; no Notes section (notes
-  don't survive the Board). Output is byte-golden stable and idempotent
+  assigned digits `1`–`9` by first appearance scanning
+  top-left→bottom-right (more than nine distinct ordinary expansions
+  fail-stricts toward ipuz/Exolve), except a rebus that is also Special uses
+  the first unambiguous lowercase key as v3.0 requires; mappings are recorded
+  in a sorted `Rebus:` header; Across group then Down, each number-sorted;
+  ` ~ ` separator; plain clue text; single-line Title/Author; no Notes section
+  (notes don't survive the Board). Output is byte-golden stable and idempotent
   (`dump == redump`).
 - **Round-trip target:** `.xd → native → .xd` is puzzle-lossless minus the
   warned drops (markup/metadata/notes), matching §10's round-trip semantics.
@@ -577,18 +584,18 @@ different **expressive power**, with native the narrowest box:
 | Property | Class | native | ipuz v2 | Exolve | .puz (read-only) | .xd |
 |---|---|---|---|---|---|---|
 | Rectangular grid | structure | ✗ (square N×N) | ✓ | ✓ | ✓ | ✓ |
-| Multi-letter (rebus) cells | structure | ✗ | ✓ | ✓ | ✓ | ✓ (`Rebus:` header) |
+| Multi-letter (rebus) cells | structure | ✗ | ✓ | ✓ | ✓ | ✓ (`Rebus:` header; canonical emit ≤9 ordinary expansions) |
 | Circled / shaded cells | structure | ✓ (closed subset, P3/D9) | ✓ | ✓ (shade serialize-only) | circles only | ✓ (`Special:` header) |
 | **Bars** | structure | ✗ (gated on cryptic-layout-spec) | ✓ | ✓ | ✗ | ✗ (absent from v3 spec) |
-| Puzzle title / author | structure | ✓ (D9) | ✓ | ✓ | ✓ (read side) | ✓ |
+| Puzzle title / author | structure | ✓ (D9) | ✓ | ✓ | ✓ (read side) | ✓ (single-line emit) |
 | Blocks, numbering, clues, enumeration, single letters | structure | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Per-word `link` + arbitrary `meta` | **metadata** | ✓ (only native) | ✗ | ✗ | ✗ | ✗ |
 | Top-level `diagnostics` (engine quality caveats, json-output-spec §6.4) | **metadata** | ✓ (only native) | ✗ | ✗ | ✗ | ✗ |
 
 The `.puz` column governs reads only — no writer exists (D13). Source-side
-extras without a Board home (`.puz` copyright; `.xd` `Editor`/`Copyright`/
-`Date` keys, notes, clue markup, `^Key:` clue metadata) are metadata-class
-drops with warnings (D7), never failures.
+extras without a Board home (`.puz` copyright/notes/transient GEXT state; `.xd`
+`Editor`/`Copyright`/`Date` keys, notes, clue markup, `^Key:` clue metadata) are
+metadata-class drops with warnings (D7), never failures.
 
 **The rule (D7)** splits on the *Class* column:
 
@@ -797,7 +804,7 @@ the guaranteed contract is *structural* agreement (§11, §14).
 | **later** | **Native-model uplift** (D9) — **complete**: title/author landed (P1+P2), cell styling landed (P3, 2026-08-22), enumeration separators landed (P4, 2026-08-22). Best-effort *structural* conversion is **rejected** (D9). Engine byte-parity is best-effort (§14), not a phase deliverable. |
 
 A `STATUS`-style tracker — [`xword-status.md`](xword-status.md) — is the system
-of record for build progress (Phases 0-3A done as of 2026-07-19). This spec's
+of record for build progress (Phases 0-3B done as of 2026-08-23). This spec's
 phasing is the plan; the tracker says where we are.
 
 ## 14. Open questions

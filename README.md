@@ -37,7 +37,8 @@ The implementation lives under `prolog/crosswordsmith/`, driven by the
 `crosswordsmith` CLI.
 
 The Python `xword` companion views, converts, renders, describes, and
-semantically compares native/ipuz/Exolve layouts; see
+semantically compares native/ipuz/Exolve/`.xd` layouts and read-only binary
+`.puz` inputs; see
 [`docs/xword-spec.md`](docs/xword-spec.md). The same engine also runs
 **client-side in the browser** (SWI-Prolog compiled
 to WASM, in a Web Worker) behind a typed JS SDK — all four verbs (`arrange`,

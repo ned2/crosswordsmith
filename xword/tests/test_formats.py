@@ -5,7 +5,7 @@ import json
 import pytest
 
 from xword import XwordError
-from xword.board import ACROSS, DOWN
+from xword.board import ACROSS, DOWN, Board, Cell
 from xword.diff import diff_boards
 from xword.formats import parse_board, serialize_board
 
@@ -229,6 +229,37 @@ class TestPuz:
         with pytest.raises(XwordError, match=r"invalid \.puz input"):
             parse_board(source.tobytes(), "puz")
 
+    def test_load_time_import_error_uses_missing_extra_message(
+        self, monkeypatch, fixtures
+    ):
+        pytest.importorskip("pypuz")
+        from pypuz.file_types import puz
+
+        def missing_dependency(_data):
+            raise ImportError("synthetic nested dependency")
+
+        monkeypatch.setattr(puz, "load", missing_dependency)
+        with pytest.raises(XwordError, match=r"pip install 'xword\[puz\]'"):
+            parse_board((fixtures / "s8_plain.puz").read_bytes(), "puz")
+
+    def test_unsupported_gext_flags_warn_without_losing_circles(self, fixtures):
+        pytest.importorskip("pypuz")
+        from pypuz.file_types import puz
+
+        source = puz.load((fixtures / "s8_circled.puz").read_bytes())
+        markup = source.markup()
+        markup.markup[0] |= puz.GridMarkup.Incorrect | puz.GridMarkup.Revealed
+        markup.save()
+
+        board = parse_board(source.tobytes(), "puz")
+
+        assert board.grid[0][0].circle
+        assert board.grid[2][2].circle
+        assert board.parse_warnings[-2:] == [
+            ".puz GEXT flag 'incorrect' has no Board home; dropped from 1 cell",
+            ".puz GEXT flag 'revealed' has no Board home; dropped from 1 cell",
+        ]
+
 
 class TestXd:
     def test_explicit_sections_and_board_mapping(self, fixtures):
@@ -298,6 +329,16 @@ class TestXd:
         with pytest.raises(XwordError, match="rebus.*Rebus"):
             parse_board(src, "xd")
 
+    @pytest.mark.parametrize("token", ["A", "#", "_", "."])
+    def test_reserved_grid_characters_cannot_be_rebus_keys(self, token):
+        src = (
+            f"## Metadata\nRebus: {token}=HEART\n\n## Grid\nCAT\nARE\nTEN\n\n"
+            "## Clues\nA1. Top ~ CAT\nA4. Middle ~ ARE\nA5. Bottom ~ TEN\n\n"
+            "D1. Left ~ CAT\nD2. Middle ~ ARE\nD3. Right ~ TEN\n"
+        )
+        with pytest.raises(XwordError, match="reserved.*rebus grid token"):
+            parse_board(src, "xd")
+
     def test_unknown_explicit_section_is_ignored(self, fixtures):
         src = (fixtures / "sample_explicit.xd").read_text()
         src = src.replace("## Grid", "## Future\nignored extension data\n\n## Grid")
@@ -364,6 +405,15 @@ class TestXd:
         with pytest.raises(XwordError, match=rf"\.xd {key.title()}.*line break"):
             serialize_board(board, "xd")
 
+    @pytest.mark.parametrize("delimiter", ["/", "*", "_", "-"])
+    def test_literal_xd_markup_in_plain_clue_fails_before_emit(
+        self, fixtures, delimiter
+    ):
+        board = parse_board((fixtures / "sample_explicit.xd").read_text(), "xd")
+        board.words[0].clue = f"Use {{{delimiter}literal{delimiter}}} syntax"
+        with pytest.raises(XwordError, match=r"\.xd cannot encode.*clue markup"):
+            serialize_board(board, "xd")
+
     def test_special_flags_emit_circle_then_shaded(self):
         src = (
             "## Metadata\nSpecial: shaded circle\n\n## Grid\ncAT\nARE\nTEN\n\n"
@@ -382,6 +432,21 @@ class TestXd:
         out = serialize_board(parse_board(src, "xd"), "xd")
         assert "Rebus: 1=ZED 2=ALPHA\n" in out
         assert "\n1A2\n" in out
+
+    @pytest.mark.parametrize(("count", "supported"), [(8, True), (9, True), (10, False)])
+    def test_ordinary_rebus_emit_capacity_is_explicit(self, count, supported):
+        board = Board(
+            height=1,
+            width=count,
+            grid=[[Cell(letter=f"R{index}") for index in range(count)]],
+            words=[],
+        )
+        if supported:
+            output = serialize_board(board, "xd")
+            assert output.count("=") == count
+        else:
+            with pytest.raises(XwordError, match="at most 9 distinct ordinary rebus"):
+                serialize_board(board, "xd")
 
     def test_special_rebus_uses_lowercase_mapping_and_is_idempotent(self):
         src = (

@@ -38,6 +38,8 @@ def parse(data: bytes) -> Board:
     puz = _pypuz()
     try:
         return _parse_puzzle(data, puz)
+    except ImportError as exc:
+        raise XwordError(_MISSING_EXTRA) from exc
     except XwordError:
         raise
     except Exception as exc:
@@ -93,6 +95,17 @@ def _parse_puzzle(data: bytes, puz: Any) -> Board:
         for key in ("copyright", "notes")
         if getattr(source, key, "")
     ]
+    for name, flag in (
+        ("previously incorrect", puz.GridMarkup.PreviouslyIncorrect),
+        ("incorrect", puz.GridMarkup.Incorrect),
+        ("revealed", puz.GridMarkup.Revealed),
+    ):
+        count = sum(bool(value & flag) for value in markup)
+        if count:
+            warnings.append(
+                f".puz GEXT flag {name!r} has no Board home; dropped from "
+                f"{count} cell{'s' if count != 1 else ''}"
+            )
     board = Board(
         height=source.height,
         width=source.width,

@@ -57,8 +57,8 @@ bar-aware anything, Textual.
   strip + aggregate warning, `^Key:` drops), fail-stricts (non-A/D groups,
   uniclues); serializer emits the canonical form (explicit `##` headers,
   Title→Author→sorted keys, circle-then-shaded Special header,
-  first-appearance ordinary-rebus digits (lowercase keys for Special rebuses,
-  as required by v3.0) in a sorted `Rebus:` header, Across then Down
+  first-appearance ordinary-rebus digits `1`–`9` (lowercase keys for Special
+  rebuses, as required by v3.0) in a sorted `Rebus:` header, Across then Down
   number-sorted, no Notes). Byte-stable and idempotent (`dump == redump`).
 - **Parse-drop channel** — `Board` gains an optional `parse_warnings:
   list[str]` (default empty; native/ipuz/exolve never populate it). Only
@@ -113,8 +113,9 @@ T2–T4 can land as separate commits after T1; T1 alone ships nothing user-visib
   `--to puz` fails with the kotwords remedy named.
 - `.xd` output is byte-reproducible across runs and machines (D6), idempotent,
   and round-trips puzzle-losslessly through native minus warned drops.
-- Bars fail-strict toward both new formats, naming ipuz/Exolve as carriers;
-  every drop warns individually on stderr with stdout untouched.
+- Bars fail-strict toward `.xd`, naming ipuz/Exolve as carriers; `.puz` has no
+  target-side fidelity path because every write request takes the read-only
+  kotwords offload. Every drop warns individually on stderr with stdout untouched.
 - Detection never mis-files JSON/Exolve/plain-text as `.xd`; `--from` always wins.
 - Base install (no extras) keeps working: raster skips unchanged, pypuz absent
   yields the one distinct missing-extra error.
@@ -125,5 +126,14 @@ T2–T4 can land as separate commits after T1; T1 alone ships nothing user-visib
 |---|---|
 | pypuz API drift or read-leg gaps | exact version pin; S8 gate before any code lands; STOP condition documented |
 | implicit-header `.xd` false positives on arbitrary text | last-resort ordering after all markers; strict section grammar; explicit negative tests |
-| rebus token assignment ambiguity | first-appearance top-left scan is total and deterministic; ordinary rebuses use digits, Special rebuses use the first collision-free lowercase key; sorted `Rebus:` header pins emit |
+| rebus token assignment ambiguity | first-appearance top-left scan is total and deterministic; ordinary rebuses use digits `1`–`9` then fail strict, Special rebuses use the first collision-free lowercase key; sorted `Rebus:` header pins emit |
 | lowercase specials without `Special:` header | hard parse error (spec §9.2), not a guess |
+
+## Post-implementation mapping decisions (2026-08-23)
+
+- XD `Special: shaded` is binary and carries no hue, so read normalises it to
+  Board's canonical `color: "gray"`; a different Board hue fails strict on
+  write rather than being silently recoloured.
+- Upstream v3 requires a lowercase grid key when one cell is both Special and
+  rebus. Canonical emit therefore allocates the first collision-free lowercase
+  key for that case while retaining first-appearance digits for ordinary rebuses.

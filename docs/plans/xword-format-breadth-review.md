@@ -34,17 +34,17 @@ current coverage.
 | ID | Axis | Validation | Priority | Summary | Status |
 |---|---|---|---:|---|---|
 | XR-01 | Runtime | Confirmed | P0 | `.xd` grid rows beginning `##` are parsed as headers | [x] Fixed |
-| XR-02 | Spec | Confirmed | P2 | Uppercase rebus keys redefine ordinary A-Z cells | [ ] Open |
-| XR-03 | Runtime | Confirmed | P2 | Literal XD-style clue text is corrupted on round-trip | [ ] Open |
+| XR-02 | Spec | Confirmed | P2 | Uppercase rebus keys redefine ordinary A-Z cells | [x] Fixed |
+| XR-03 | Runtime | Confirmed | P2 | Literal XD-style clue text is corrupted on round-trip | [x] Fixed |
 | XR-04 | Runtime | Confirmed | P1 | Multiline title/author emits invalid `.xd` | [x] Fixed |
 | XR-05 | Runtime | Confirmed | P1 | Malformed loadable `.puz` extensions leak raw exceptions | [x] Fixed |
-| XR-06 | Spec | Confirmed | P2 | Dependency-stack `ImportError` mapping is incomplete | [ ] Open |
-| XR-07 | Spec | Confirmed | P2 | `.xd` writer has an undocumented nine-rebus ceiling | [ ] Open |
-| XR-08 | Spec | Confirmed | P3 | Barred `--to puz` acceptance language conflicts with read-only policy | [ ] Open |
-| XR-09 | Runtime | Partial | P2 | Non-circle GEXT bits drop without warning | [ ] Decision needed |
-| XR-10 | Standards | Confirmed | P2 | README overview still lists only three data formats | [ ] Open |
-| XR-11 | Spec | Confirmed | P3 | Canonical spec phase status is stale | [ ] Open |
-| XR-12 | Spec | Partial | P3 | T6 changed locked XD rules without a recorded conflict disposition | [ ] Open |
+| XR-06 | Spec | Confirmed | P2 | Dependency-stack `ImportError` mapping is incomplete | [x] Fixed |
+| XR-07 | Spec | Confirmed | P2 | `.xd` writer has an undocumented nine-rebus ceiling | [x] Limit specified |
+| XR-08 | Spec | Confirmed | P3 | Barred `--to puz` acceptance language conflicts with read-only policy | [x] Clarified |
+| XR-09 | Runtime | Partial | P2 | Non-circle GEXT bits drop without warning | [x] Warning adopted |
+| XR-10 | Standards | Confirmed | P2 | README overview still lists only three data formats | [x] Fixed |
+| XR-11 | Spec | Confirmed | P3 | Canonical spec phase status is stale | [x] Fixed |
+| XR-12 | Spec | Partial | P3 | T6 changed locked XD rules without a recorded conflict disposition | [x] Recorded |
 | XR-13 | Standards | Rejected | P3 | Path byte-reading/error translation is duplicated | [x] No change |
 
 ## Runtime findings
@@ -88,6 +88,10 @@ table, so silent change is not permitted.
 under a documented encoding or fails strict with an actionable ipuz/Exolve
 remedy. Add one case for every supported markup delimiter and an idempotence
 assertion.
+
+**Disposition (2026-08-23): fixed.** XD has no literal-markup escape, so the
+serializer fail-stricts with the ipuz/Exolve remedy. All four v3 delimiters are
+covered; ordinary canonical idempotence remains covered separately.
 
 ### XR-04 — multiline metadata emits an invalid artifact
 
@@ -133,6 +137,11 @@ channel.
 deduplicated parse warning ahead of target-side warnings; `-q` silences it.
 Add mixed circle/unsupported-bit coverage so the circle still maps correctly.
 
+**Disposition (2026-08-23): warning adopted.** Incorrect/revealed GEXT bits are
+transient source annotations with no Board home, so they use the existing D7
+parse-warning channel. Warnings aggregate deterministically by flag while circle
+bits remain structural.
+
 ## Spec findings
 
 ### XR-02 — uppercase rebus keys override ordinary cells
@@ -148,6 +157,10 @@ clear domain error, while digits/supported symbols and lowercase Special rebus
 keys retain coverage. Include `A`, `#`, `_`, and `.` in the reserved-token test
 matrix.
 
+**Disposition (2026-08-23): fixed.** Uppercase solution letters plus
+block/unfilled tokens `#`, `_`, and `.` are rejected during Rebus-header parse;
+ordinary digit and lowercase Special mappings retain their round-trip tests.
+
 ### XR-06 — incomplete dependency-stack `ImportError` contract
 
 **Problem.** D13 says an `ImportError` anywhere in the optional dependency stack
@@ -159,6 +172,10 @@ the wrong error.
 use produce the single pinned install-hint form, while malformed bytes still
 produce the invalid-input form. Test the branches independently without
 requiring packages to be uninstalled.
+
+**Disposition (2026-08-23): fixed.** `ImportError` from the full pypuz mapping
+boundary now uses the optional-extra hint; independent adapter-import,
+load-time-import, and malformed-input tests pin the three paths.
 
 ### XR-07 — ordinary rebus capacity is unspecified and partial
 
@@ -177,6 +194,11 @@ sequence.
 
 The fidelity table, §9.2 canonical rules, implementation, and tests must agree.
 
+**Disposition (2026-08-23): limit accepted and specified.** Canonical ordinary
+rebuses remain the deterministic digits `1`–`9`; a tenth distinct expansion
+fails strict toward ipuz/Exolve. The §9.2 rule and fidelity table now state the
+limit, with below/at/above boundary tests.
+
 ### XR-08 — barred `--to puz` wording conflict
 
 **Problem.** The implementation plan's acceptance list says bars fail strict
@@ -188,6 +210,9 @@ correctly takes the read-only branch before inspecting Board features.
 only to `.xd`, explicitly exempting `.puz` because it has no write path. Keep
 the existing kotwords test and barred-to-XD test.
 
+**Disposition (2026-08-23): clarified.** The acceptance text now scopes barred
+target fidelity to XD and keeps every PUZ write on the kotwords read-only path.
+
 ### XR-11 — phase status is stale
 
 **Problem.** [`xword-spec.md`](../xword-spec.md) still says only Phases 0-3A are
@@ -196,6 +221,9 @@ breadth complete.
 
 **Close when:** the spec header and phasing/status prose identify Phase 3B as
 done and agree with the tracker.
+
+**Disposition (2026-08-23): fixed.** The spec header and phasing prose now mark
+Phases 0–3B done and agree with the status tracker.
 
 ### XR-12 — discovered XD rules lack an explicit disposition
 
@@ -209,6 +237,10 @@ findings recording both discoveries, the upstream basis, and why each mapping
 is lossless. If either mapping is rejected on review, update spec, code, and
 tests together instead.
 
+**Disposition (2026-08-23): recorded.** The completed plan now explains gray
+normalization for binary XD shading and the upstream lowercase-key requirement
+for cells that combine Special styling with a rebus.
+
 ## Standards findings
 
 ### XR-10 — README overview is stale
@@ -220,6 +252,10 @@ project overview.
 
 **Close when:** the opening overview names all five data formats and clearly
 marks `.puz` read-only without duplicating the detailed usage section.
+
+**Disposition (2026-08-23): fixed.** The overview now names native, ipuz,
+Exolve, XD, and read-only binary PUZ while leaving install/usage detail in the
+existing companion section.
 
 ### XR-13 — duplicated path-byte reader
 
