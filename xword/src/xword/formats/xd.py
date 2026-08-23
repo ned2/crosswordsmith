@@ -195,6 +195,11 @@ def _serialize_metadata(
             value = board_meta[key]
             if not isinstance(value, str):
                 raise XwordError(f".xd {label} metadata must be text")
+            if "\n" in value or "\r" in value:
+                raise XwordError(
+                    f".xd {label} metadata cannot contain a line break; use "
+                    "ipuz or exolve"
+                )
             lines.append(f"{label}: {value}")
 
     remaining: dict[str, str] = {}

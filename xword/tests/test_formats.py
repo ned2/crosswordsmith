@@ -209,6 +209,26 @@ class TestPuz:
         with pytest.raises(XwordError, match=r"invalid \.puz input"):
             parse_board(b"\0\0ACROSS&DOWN\0truncated", "puz")
 
+    def test_malformed_rebus_extension_is_a_domain_error(self, fixtures):
+        pytest.importorskip("pypuz")
+        from pypuz.file_types import puz
+
+        source = puz.load((fixtures / "s8_rebus.puz").read_bytes())
+        source.extensions.pop(puz.Extensions.RebusSolutions)
+
+        with pytest.raises(XwordError, match=r"invalid \.puz input"):
+            parse_board(source.tobytes(), "puz")
+
+    def test_missing_clue_is_a_domain_error(self, fixtures):
+        pytest.importorskip("pypuz")
+        from pypuz.file_types import puz
+
+        source = puz.load((fixtures / "s8_plain.puz").read_bytes())
+        source.clues.pop()
+
+        with pytest.raises(XwordError, match=r"invalid \.puz input"):
+            parse_board(source.tobytes(), "puz")
+
 
 class TestXd:
     def test_explicit_sections_and_board_mapping(self, fixtures):
@@ -335,6 +355,14 @@ class TestXd:
         once = serialize_board(board, "xd")
         twice = serialize_board(parse_board(once, "xd"), "xd")
         assert once == twice
+
+    @pytest.mark.parametrize("key", ["title", "author"])
+    @pytest.mark.parametrize("separator", ["\n", "\r"])
+    def test_metadata_line_breaks_fail_before_xd_emit(self, fixtures, key, separator):
+        board = parse_board((fixtures / "sample_explicit.xd").read_text(), "xd")
+        board.meta[key] = f"first{separator}second"
+        with pytest.raises(XwordError, match=rf"\.xd {key.title()}.*line break"):
+            serialize_board(board, "xd")
 
     def test_special_flags_emit_circle_then_shaded(self):
         src = (

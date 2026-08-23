@@ -37,9 +37,15 @@ def parse(data: bytes) -> Board:
 
     puz = _pypuz()
     try:
-        source = puz.load(data)
+        return _parse_puzzle(data, puz)
+    except XwordError:
+        raise
     except Exception as exc:
         raise XwordError(f"invalid .puz input: {exc}") from exc
+
+
+def _parse_puzzle(data: bytes, puz: Any) -> Board:
+    source = puz.load(data)
     if source.is_solution_locked():
         raise XwordError("locked .puz solutions are not supported")
 

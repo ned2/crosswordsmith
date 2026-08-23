@@ -36,8 +36,8 @@ current coverage.
 | XR-01 | Runtime | Confirmed | P0 | `.xd` grid rows beginning `##` are parsed as headers | [x] Fixed |
 | XR-02 | Spec | Confirmed | P2 | Uppercase rebus keys redefine ordinary A-Z cells | [ ] Open |
 | XR-03 | Runtime | Confirmed | P2 | Literal XD-style clue text is corrupted on round-trip | [ ] Open |
-| XR-04 | Runtime | Confirmed | P1 | Multiline title/author emits invalid `.xd` | [ ] Open |
-| XR-05 | Runtime | Confirmed | P1 | Malformed loadable `.puz` extensions leak raw exceptions | [ ] Open |
+| XR-04 | Runtime | Confirmed | P1 | Multiline title/author emits invalid `.xd` | [x] Fixed |
+| XR-05 | Runtime | Confirmed | P1 | Malformed loadable `.puz` extensions leak raw exceptions | [x] Fixed |
 | XR-06 | Spec | Confirmed | P2 | Dependency-stack `ImportError` mapping is incomplete | [ ] Open |
 | XR-07 | Spec | Confirmed | P2 | `.xd` writer has an undocumented nine-rebus ceiling | [ ] Open |
 | XR-08 | Spec | Confirmed | P3 | Barred `--to puz` acceptance language conflicts with read-only policy | [ ] Open |
@@ -100,6 +100,10 @@ losslessly according to a documented XD rule or fail strict before any output
 is written. Add library and CLI `--out` tests; the latter must prove the
 destination remains untouched on failure.
 
+**Disposition (2026-08-23): fixed.** XD serialization fail-stricts on CR/LF in
+title or author with the ipuz/Exolve remedy. Library coverage spans both fields
+and separators; the CLI regression proves an existing `--out` file is untouched.
+
 ### XR-05 — post-load pypuz exceptions escape the domain boundary
 
 **Problem.** [`formats/puz.py`](../../xword/src/xword/formats/puz.py) wraps only
@@ -112,6 +116,11 @@ The CLI catches only `XwordError`, so users see a traceback.
 one clean `invalid .puz input: ...` domain error without hiding xword's own
 intentional `XwordError` messages. Add self-made malformed-extension and
 clue-count fixtures or in-memory fixture builders, plus CLI no-traceback tests.
+
+**Disposition (2026-08-23): fixed.** The adapter now wraps the complete pypuz
+load-and-map boundary while passing intentional `XwordError`s through. In-memory
+self-made mutations cover a missing rebus table and clue, plus CLI traceback
+suppression.
 
 ### XR-09 — non-circle GEXT flags disappear silently
 

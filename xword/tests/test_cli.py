@@ -1,6 +1,7 @@
 """CLI conventions (spec §8), driven via subprocess — calling app() in-process
 raises SystemExit even on success (S1)."""
 
+import json
 import subprocess
 import sys
 import builtins
@@ -71,6 +72,23 @@ def test_puz_input_format_is_available(fixtures):
     assert "Self-made clue 1" in result.stdout
 
 
+def test_malformed_puz_extension_is_a_clean_cli_error(tmp_path, fixtures):
+    pytest.importorskip("pypuz")
+    from pypuz.file_types import puz
+
+    source = puz.load((fixtures / "s8_rebus.puz").read_bytes())
+    source.extensions.pop(puz.Extensions.RebusSolutions)
+    malformed = tmp_path / "malformed-rebus.puz"
+    malformed.write_bytes(source.tobytes())
+
+    result = run("view", "--from", "puz", str(malformed))
+
+    assert result.returncode == 1
+    assert result.stdout == ""
+    assert "invalid .puz input" in result.stderr
+    assert "Traceback" not in result.stderr
+
+
 def test_missing_puz_extra_is_one_actionable_cli_error(monkeypatch, capsys, fixtures):
     from xword import cli
 
@@ -134,6 +152,30 @@ def test_out_not_written_on_failure(tmp_path):
     result = run("view", "--out", str(out), stdin="garbage input")
     assert result.returncode == 1
     assert not out.exists()
+
+
+def test_convert_xd_metadata_failure_leaves_out_untouched(tmp_path, fixtures):
+    source = json.loads((fixtures / "sample.ipuz.json").read_text())
+    source["title"] = "first\nsecond"
+    input_path = tmp_path / "multiline-title.ipuz"
+    input_path.write_text(json.dumps(source))
+    out = tmp_path / "puzzle.xd"
+    out.write_text("sentinel")
+
+    result = run(
+        "convert",
+        "--from",
+        "ipuz",
+        "--to",
+        "xd",
+        str(input_path),
+        "--out",
+        str(out),
+    )
+
+    assert result.returncode == 1
+    assert "Title metadata cannot contain a line break" in result.stderr
+    assert out.read_text() == "sentinel"
 
 
 def test_blank_flag(tmp_path):
