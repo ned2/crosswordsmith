@@ -1,6 +1,8 @@
 # xword format-breadth post-implementation review tracker
 
-**Status:** OPEN (2026-08-23).
+**Status:** CLOSED (2026-08-23). All 13 findings have an implemented or recorded
+disposition; the full verification battery passed with the documented parity
+baseline unchanged.
 
 This tracker records the multi-agent review of the six-commit implementation
 range `8fbd931...705001d` for
@@ -293,3 +295,15 @@ git diff --check
 should remain byte-identical and the known ipuz JSON-formatting difference is
 not follow-up scope. Review all new fixtures for self-made provenance before
 closing this tracker.
+
+### Closeout results (2026-08-23)
+
+- Review baseline: `388569b`; P0 fix: `7bf0262`; P1 fixes: `0a45596`;
+  remaining behavior/contracts/dispositions: `3eb9c77`.
+- Base install: 223 passed, 17 skipped. With `xword[puz]`: 237 passed,
+  3 raster-only skips.
+- Native battery: 562 passed, all goldens and CLI/stderr contracts passed.
+- Parity: Exolve byte-identical; ipuz retained its documented formatting-only
+  89-line diff.
+- `git diff --check` passed. Malformed PUZ cases are in-memory mutations of the
+  existing self-made S8 fixtures; no external corpus data was added.
