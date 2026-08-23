@@ -13,8 +13,8 @@ separate (spec §12).
 **Update discipline:** move a row's status in the **same commit/PR** as the work.
 A component is `done` only when its referenced spec section is satisfied **and**
 its tests pass. Don't add rows for unspecified scope — spec it first, then track
-it here. `xword-spec.md` has no formal `AC-*` codes (unlike the engine spec); the
-"Verified by" column names the concrete test/golden that pins each row.
+it here. The "Verified by" column names the concrete test/golden that pins each
+row; Phase 4 additionally closes the formal AC-PRINT-1–10 matrix.
 
 **Status legend:**
 
@@ -128,11 +128,33 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 
 ---
 
+## Phase 4 — page-oriented `print` (spec D15 / §6.6) — **done (2026-08-23)**
+
+**Deliverable:** Linux x86-64-only physical-page PDF composition through one
+`xword.printing` interface, distinct from and without changes to
+`render --to pdf`.
+
+| # | Component | Spec | Status | Verified by |
+|---|---|---|---|---|
+| 1 | **Pinned package foundation** — `weasyprint==69.0` behind `[print]`, inspection-only `pypdf==6.16.1`, bundled/licensed DejaVu Sans 2.37 with required digest, lazy import and platform/native-library gates | §6.6.1–2, §6.6.5 | done | `tests/test_print.py` packaging/platform/import cases; isolated base suite |
+| 2 | **Physical document composition** — immutable `PrintSpec`, exact paper/margins, 5.5–9 mm grid policy, classic monochrome vector projection, deterministic trusted source and PDF metadata | §6.6.2, §6.6.4–5 | done | `tests/test_print.py` source golden, PDF structure, page-box and metadata cases |
+| 3 | **Worksheet and answer key** — prefilled-only worksheet letters, solved-only answer key, ordered two-/three-column clue flow, continuation and section-page policy | §6.6.3 | done | projection, flow, clipping, section-order and visual snapshot tests |
+| 4 | **Typography and confinement** — declared Latin/symbol corpus, actionable unsupported-text rejection, embedded/subset bundled font, exact data-font fetcher only | §6.6.5 | done | corpus/font/resource tests; `pypdf` and Poppler inspection |
+| 5 | **Exact CLI surface** — stdin/file, format override, binary stdout/`--out`, TTY-before-backend refusal, every default/option/error, `.puz` requiring both extras | §6.6.1, §8 | done | 38 CLI cases in `tests/test_cli.py` |
+| 6 | **Reference matrix and regression** — AC-PRINT-1–10, same-stack fresh-process bytes/signatures, full xword/parity/engine batteries, retained render goldens | §6.6.6, §11–14 | done | 311 print-enabled tests; 263 passed/48 optional skips isolated-base; [`verify-print-noble.sh`](../xword/scripts/verify-print-noble.sh) twice offline on Ubuntu 24.04.4 |
+
+The bounded explicit page/column planner was not needed: pinned WeasyPrint CSS
+columns passed the normative long-clue matrix. Linux x86-64 is the only enabled
+platform; macOS, Windows, other architectures, and broader distro
+certification remain deferred compatibility work.
+
+---
+
 ## Later work / decisions (spec §§13-14)
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| — | Print/PDF rendering breadth; `.puz` *read* + `.xd` interchange — D13/D14, [xword-spec.md](xword-spec.md) §§7/9/10; plans [`xword-format-breadth.md`](plans/xword-format-breadth.md) and [`xword-print.md`](plans/xword-print.md) (`pypuz==2026.3.7` behind `xword[puz]`, read-only; `.xd` hand-rolled both ways; `print` D15/§6.6) | format half: **done (2026-08-23)** · rendering half: **G1 passed for Linux x86-64; specification/plan complete (2026-08-23), implementation not started; macOS/Windows enablement deferred** |
+| — | Print/PDF rendering breadth; `.puz` *read* + `.xd` interchange — D13–D15, [xword-spec.md](xword-spec.md) §§6.6/7/9/10; plans [`xword-format-breadth.md`](plans/xword-format-breadth.md) and [`xword-print.md`](plans/xword-print.md) (`pypuz==2026.3.7` behind `xword[puz]`; `weasyprint==69.0` behind `xword[print]`) | format and Linux x86-64 print work: **done (2026-08-23)** · macOS/Windows/other-architecture print enablement: **deferred** |
 | Future | Possible interactive **`xword tui`** application over the same `Board`, distinct from the implemented one-shot `view`; commission it through a separate plan if a concrete workflow emerges | unspec'd — no tracked work |
 | — | **Native-model uplift** (D9) — additive-optional, lossless-only: `title`/`author` **landed** (P1 engine + P2 xword, 2026-07-07); closed-subset cell styling **landed** (P3 engine + xword, 2026-08-22 — per-cell `circle`/`color`, json-output-spec §6.6, ipuz merge edge fixed); the `'`/`.` enumeration separators **landed** (P4 engine + xword, 2026-08-22 — charset now space/hyphen/apostrophe/period on both sides) | **done — uplift complete** |
 | — | Best-effort **structural** conversion (crop/flatten + warnings) | **rejected (D9)** — yields a different/invalid puzzle |
@@ -206,6 +228,13 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
   two byte goldens, idempotence, and cross-format compositions. The base,
   `[puz]`, and native batteries pass; parity remains unchanged (Exolve
   byte-identical, ipuz formatting-only diff).
+- **Phase 4 (`print`) is done for Linux x86-64 (2026-08-23).** The distinct
+  page compositor implements worksheet and answer-key sections through bundled
+  typography and exact-pinned WeasyPrint 69.0. All 311 print-enabled xword tests
+  pass; the isolated base suite remains backend-free, and the maintained Noble
+  verifier repeats the production matrix and fresh-process byte/signature
+  comparison with rendering offline. Other platforms and architectures remain
+  deliberately disabled and deferred.
 - **Nothing blocked.** The native-model uplift (D9) is **complete** — all
   riders landed (title/author, cell styling, enumeration separators). §14
   records Q1 (grid geometry), Q2 (HTML styling), Q3 (SVG glyphs), Q4

@@ -36,7 +36,7 @@ Requirements).
 The implementation lives under `prolog/crosswordsmith/`, driven by the
 `crosswordsmith` CLI.
 
-The Python `xword` companion views, converts, renders, describes, and
+The Python `xword` companion views, converts, renders, prints, describes, and
 semantically compares native/ipuz/Exolve/`.xd` layouts and read-only binary
 `.puz` inputs; see
 [`docs/xword-spec.md`](docs/xword-spec.md). The same engine also runs
@@ -573,6 +573,25 @@ kotwords for binary writes). `.puz` support is an optional exact-pinned extra:
     $ uv sync --extra puz
     $ uv run xword convert --to native puzzle.puz > layout.json
     $ uv run xword convert --to xd layout.json > puzzle.xd
+
+Physical-page PDF composition is a separate, Linux x86-64-only optional extra.
+On Ubuntu 24.04, install its native text stack and then enable `xword[print]`:
+
+    $ sudo apt-get install libpango-1.0-0 libpangoft2-1.0-0 \
+        libharfbuzz0b libharfbuzz-subset0 fontconfig
+    $ cd xword
+    $ uv sync --extra print
+    $ uv run xword print puzzle.ipuz --out worksheet.pdf
+    $ uv run xword print puzzle.ipuz --paper letter --orientation landscape \
+        --section worksheet --section answer-key --out pack.pdf
+
+`print` defaults to A4 portrait, a 12 mm margin, and one blank worksheet;
+ordinary solution letters are removed but source-marked prefilled letters are
+retained. An answer-key section requires a fully solved board. Printing a
+`.puz` input needs both optional extras (`uv sync --extra print --extra puz`).
+The backend is exact-pinned at WeasyPrint 69.0 and uses the bundled DejaVu Sans
+2.37 font; it composes PDF bytes only and never discovers or controls printers.
+macOS, Windows, and non-x86-64 architectures are not enabled in Phase 4.
 
 `diff` exits 0 when semantically equal, 1 after reporting differences, and 2 on
 an operational input/read/parse/write failure. `stats` is descriptive only;

@@ -1,7 +1,8 @@
 # Spec: `xword` — a terminal viewer & format multitool for crossword layouts
 
-Status: **building** — Phases 0–3B done; Phase 4 (`print`) specified and planned,
-see [`xword-status.md`](xword-status.md).
+Status: **implemented through Phase 4** — Phases 0–4 are done; later platform
+enablement and a possible interactive TUI remain deferred/unspecified, see
+[`xword-status.md`](xword-status.md).
 This file is the single source of truth; it absorbed the original standalone
 decision record (2026-07-03).
 
@@ -1027,14 +1028,14 @@ the guaranteed contract is *structural* agreement (§11, §14).
 | **3** | `render` to SVG + HTML; PNG/PDF behind `xword[raster]`. |
 | **3A** | Deterministic analysis: descriptive `stats` + cross-format semantic `diff`. |
 | **3B** | Format breadth (D13/D14): `.puz` read via `xword[puz]` (gated by spike S8) + `.xd` interchange, over the same `Board` hub. |
-| **4** | Page-oriented PDF composition (D15): Linux x86-64 `xword print`, worksheet/answer-key sections, bundled font, trusted paged HTML/CSS, and exact-pinned `xword[print]`; delivery plan [`plans/xword-print.md`](plans/xword-print.md). |
+| **4** | **Done (2026-08-23).** Page-oriented PDF composition (D15): Linux x86-64 `xword print`, worksheet/answer-key sections, bundled font, trusted paged HTML/CSS, and exact-pinned `xword[print]`; completed delivery plan [`plans/xword-print.md`](plans/xword-print.md). |
 | **future** | Possible interactive **`xword tui`** application over the same `Board`, distinct from the implemented one-shot `view`; scope it in a separate plan if commissioned. |
 | **later** | **Native-model uplift** (D9) — **complete**: title/author landed (P1+P2), cell styling landed (P3, 2026-08-22), enumeration separators landed (P4, 2026-08-22). Best-effort *structural* conversion is **rejected** (D9). Engine byte-parity is best-effort (§14), not a phase deliverable. |
 
 A `STATUS`-style tracker — [`xword-status.md`](xword-status.md) — is the system
-of record for build progress (Phases 0-3B done; Phase 4 specified/planned as of
-2026-08-23). This table is the high-level phasing; the Phase-4 delivery sequence
-is [`plans/xword-print.md`](plans/xword-print.md), and the tracker says where we
+of record for build progress (Phases 0–4 done as of 2026-08-23). This table is
+the high-level phasing; the completed Phase-4 delivery sequence is
+[`plans/xword-print.md`](plans/xword-print.md), and the tracker says where we
 are.
 
 ## 14. Resolved questions and decisions

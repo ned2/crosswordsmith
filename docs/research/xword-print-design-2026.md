@@ -663,14 +663,14 @@ research forks closed:
     DejaVu Sans digest/licence, deliberate upgrade-gate rerun, and Linux x86-64
     only; other platforms/architectures are deferred enablement work.
 
-## 10. Recommended next step
+## 10. Implementation closeout (2026-08-23)
 
-G1 is complete with a **PASS for Linux x86-64** verdict, and the normative
-specification plus tranche plan are complete. Proceed through
-[`../plans/xword-print.md`](../plans/xword-print.md), beginning with its pinned
-dependency/platform/font foundation. The implementation must preserve the
-explicit platform boundary and must not imply macOS, Windows, or
-other-architecture support. The polished first cut is:
+The recommendation below was actioned through the now-complete
+[`../plans/xword-print.md`](../plans/xword-print.md). AC-PRINT-1–10 pass on the
+host and the promoted offline Ubuntu 24.04 reference recipe; the plan records
+the production measurements and final suite results. The explicit Linux x86-64
+boundary remains in force and does not imply macOS, Windows, or
+other-architecture support. The delivered first cut is:
 
 - separate `xword print`, explicitly PDF composition rather than printer I/O;
 - blank worksheet by default, optional explicit answer-key section;

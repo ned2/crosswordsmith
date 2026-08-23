@@ -1,7 +1,7 @@
 # `xword print` delivery plan
 
-**Status:** READY (2026-08-23). Implements xword-spec **D15**, §6.6, and
-AC-PRINT-1–10. Backend evidence:
+**Status:** COMPLETE (2026-08-23). Implements xword-spec **D15**, §6.6, and
+AC-PRINT-1–10. Backend and delivery evidence:
 [`../research/xword-print-design-2026.md`](../research/xword-print-design-2026.md).
 
 ## Outcome
@@ -68,7 +68,7 @@ Board because `BoardGeom` intentionally carries title only.
 
 Commit: documentation only; no production dependency or command yet.
 
-### T1 — dependency, platform, and font foundation
+### T1 — dependency, platform, and font foundation — complete
 
 Files:
 
@@ -99,7 +99,7 @@ Gate: base-environment imports/tests prove `weasyprint` is absent from
 `sys.modules`; font digest/licence/package-resource tests pass; simulated
 missing-extra/native-library/unsupported-platform messages match the spec.
 
-### T2 — semantic document and G3 visual gate
+### T2 — semantic document and G3 visual gate — complete
 
 Files:
 
@@ -138,7 +138,7 @@ show no clipping or illegible grid/text. The bounded explicit planner remains
 unused unless a new failure meets the original G1 branch condition; G2 is not
 part of this plan.
 
-### T3 — CLI integration
+### T3 — CLI integration — complete
 
 Files:
 
@@ -160,7 +160,7 @@ Work:
 Gate: AC-PRINT-1 and AC-PRINT-8 pass in base and print-extra environments;
 base command help/version startup and every existing verb remain unchanged.
 
-### T4 — clean-environment matrix, regression, and handoff
+### T4 — clean-environment matrix, regression, and handoff — complete
 
 1. Promote the ignored G1 Noble recipe into a maintainable test/CI recipe that
    installs the Ubuntu 24.04 LTS native prerequisites, then runs with network
@@ -181,6 +181,44 @@ base command help/version startup and every existing verb remain unchanged.
 Gate: AC-PRINT-1–10 all pass. Only then is Linux x86-64 `xword print`
 implemented. macOS/Windows/other-architecture work remains a separately
 commissioned compatibility tranche with its own clean-environment matrix.
+
+## Completion record (2026-08-23)
+
+All four implementation tranches and AC-PRINT-1–10 passed. The maintained
+[`verify-print-noble.sh`](../../xword/scripts/verify-print-noble.sh) recipe uses
+the preserved SHA-verified Ubuntu 24.04 rootfs, warms exact-pinned Python
+dependencies separately, then disables networking for two complete print/CLI
+matrix runs and two fresh CLI compositions. Both fresh PDFs and their pypdf
+structural signatures compare byte-for-byte. The clean result was 92 passed
+with one expected skip for the unrelated, uninstalled CairoSVG raster extra on
+each run.
+
+Final regression results were 311 passed for both `make test-xword` and the
+explicit print-enabled pytest command; the isolated base environment passed
+263 with 48 optional-extra skips; and the native battery passed all 562 plunit
+instances plus goldens and CLI contracts. `make xword-parity` retained its
+pre-existing best-effort result: Exolve byte-identical and ipuz different only
+in JSON formatting (the harness therefore exits 1 by design when showing that
+diff). The structural engine cross-check in the xword suite remains green.
+
+Production measurements use five fresh imports/startups and five compositions
+of the normative 15×15, 108-clue flow board:
+
+| Measurement | Host | Ubuntu 24.04.4 bwrap | G1 comparison |
+|---|---:|---:|---|
+| cold backend import, mean (range) | 0.421 s (0.419–0.423) | 0.229 s (0.219–0.250) | unchanged from 0.429–0.445 s host / 0.208–0.239 s Noble |
+| base CLI startup, mean (range) | 0.098 s (0.094–0.103) | 0.110 s (0.105–0.117) | better than the 0.16 s probe baseline |
+| complete `print_pdf`, mean (range) | 0.797 s (0.713–1.112) | 1.021 s (0.975–1.178) | higher than G1's 0.412 s render + 0.061 s PDF-write means because production measures a 15×15 grid, validation, metadata, and both backend stages together |
+| filesystem write, mean (range) | 0.000042 s (0.000036–0.000054) | 0.001725 s (0.000077–0.008272) | negligible; complete bytes are built before this step |
+| output size | 15,675 bytes | 15,649 bytes | below G1's 19,565–21,201-byte range; native-stack byte differences remain expected |
+
+The clean native prerequisite burden remains the measured 44 packages / 28.6
+MB from G1 because the promoted recipe installs the same package set. Native
+CSS columns passed; neither the bounded planner nor G2 was used. The three
+reviewed production rasters show the answer-key circle/rebus, worksheet bars,
+and worksheet shading without clipping or illegibility. No spec correction was
+required. `render --to pdf`, its CairoSVG dependency, implementation, and
+goldens were untouched.
 
 ## Test inventory
 
