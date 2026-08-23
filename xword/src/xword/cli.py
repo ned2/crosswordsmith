@@ -9,6 +9,7 @@ on success and never leaves a partial file.
 from __future__ import annotations
 
 import sys
+from decimal import Decimal
 from enum import Enum
 from pathlib import Path
 from typing import Annotated, Optional
@@ -26,6 +27,7 @@ from .render.geometry import board_geometry
 from .render.html import html_document
 from .render.svg import master_svg
 from .render.terminal import print_view
+from .printing import Orientation, Paper, PrintSection, PrintSpec, print_pdf
 from .stats import stats_text
 from .util import capture_console, make_view_console
 
@@ -90,6 +92,20 @@ def _write_text(text: str, out: Optional[Path]) -> None:
         else:
             sys.stdout.write(text)
     except (OSError, UnicodeError) as e:
+        detail = e.strerror if isinstance(e, OSError) else str(e)
+        target = str(out) if out is not None else "stdout"
+        raise XwordError(f"cannot write {target!r}: {detail or e}") from e
+
+
+def _write_binary(data: bytes, out: Optional[Path]) -> None:
+    """Write a fully-built binary artefact to --out or redirected stdout."""
+    try:
+        if out is not None:
+            out.write_bytes(data)
+        else:
+            stream = getattr(sys.stdout, "buffer", sys.stdout)
+            stream.write(data)
+    except (OSError, TypeError) as e:
         detail = e.strerror if isinstance(e, OSError) else str(e)
         target = str(out) if out is not None else "stdout"
         raise XwordError(f"cannot write {target!r}: {detail or e}") from e
@@ -210,6 +226,57 @@ def render(
             out.write_bytes(data)
         else:
             sys.stdout.buffer.write(data)
+
+
+@app.command(name="print")
+def print_command(
+    file: Annotated[
+        Optional[ExistingFile], Parameter(help="Layout file; omit to read stdin.")
+    ] = None,
+    *,
+    from_: Annotated[
+        Optional[DataFormat], Parameter(help="Input format; overrides detection.")
+    ] = None,
+    paper: Annotated[Paper, Parameter(help="Physical paper size.")] = Paper.a4,
+    orientation: Annotated[
+        Orientation, Parameter(help="Physical page orientation.")
+    ] = Orientation.portrait,
+    margin: Annotated[
+        Decimal, Parameter(help="Symmetric page margin in millimetres (8-25).")
+    ] = Decimal("12"),
+    section: Annotated[
+        Optional[list[PrintSection]],
+        Parameter(
+            name="--section",
+            help="Ordered document section; repeat for a worksheet plus answer key.",
+            allow_repeating=True,
+            negative_iterable=(),
+            n_tokens=1,
+        ),
+    ] = None,
+    out: Annotated[
+        Optional[Path], Parameter(name="--out", help="Write to FILE instead of stdout.")
+    ] = None,
+) -> None:
+    """Compose a physical-page PDF worksheet and optional answer key."""
+    from .printing import _backend
+
+    _backend.assert_supported_platform()
+    if out is None and sys.stdout.isatty():
+        raise XwordError(
+            "refusing to write binary pdf to a terminal; use --out FILE or redirect"
+        )
+    source = _read_input(file)
+    board = parse_board(source, from_.value if from_ else None)
+    sections = tuple(section) if section is not None else (PrintSection.worksheet,)
+    spec = PrintSpec(
+        paper=paper,
+        orientation=orientation,
+        margin_mm=margin,
+        sections=sections,
+    )
+    data = print_pdf(board, spec)
+    _write_binary(data, out)
 
 
 @app.command
