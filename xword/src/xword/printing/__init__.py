@@ -7,6 +7,7 @@ from decimal import Decimal
 from enum import Enum
 
 from .. import XwordError
+from ..board import Board
 
 
 class Paper(Enum):
@@ -56,3 +57,16 @@ class PrintSpec:
             if section in seen:
                 raise XwordError(f"duplicate print section: {section.value}")
             seen.add(section)
+
+
+def print_pdf(board: Board, spec: PrintSpec = PrintSpec()) -> bytes:
+    """Compose *board* as a trusted deterministic physical-page PDF."""
+    from . import _backend, _document
+
+    _backend.assert_supported_platform()
+    _document.validate_board(board, spec)
+    _backend.weasyprint()
+    font = _backend.font_bytes()
+    _document.validate_font_glyphs(board, spec, font)
+    source = _document.html_source(board, spec, font_uri=_backend.font_data_uri())
+    return _backend.render_pdf(source)

@@ -73,9 +73,9 @@ def font_data_uri() -> str:
     return f"data:font/ttf;base64,{encoded}"
 
 
-def locked_fetcher() -> Any:
+def locked_fetcher(backend: _WeasyPrint | None = None) -> Any:
     """Return a fetcher accepting exactly the bundled font data resource."""
-    backend = weasyprint()
+    backend = backend or weasyprint()
     expected = font_data_uri()
 
     class BundledFontFetcher(backend.URLFetcher):
@@ -92,3 +92,34 @@ def locked_fetcher() -> Any:
             return super().fetch(url, headers)
 
     return BundledFontFetcher()
+
+
+def deterministic_metadata(_document: Any, pdf: Any) -> None:
+    """WeasyPrint finisher: keep only the normative deterministic Info fields."""
+    title = pdf.info.get("Title")
+    author = pdf.info.get("Author")
+    string_type = type(pdf.info["Producer"])
+    pdf.info.clear()
+    if title is not None:
+        pdf.info["Title"] = title
+    if author is not None:
+        pdf.info["Author"] = author
+    pdf.info["Producer"] = string_type("xword (WeasyPrint 69.0)")
+
+
+def render_pdf(source: str) -> bytes:
+    """Render trusted source, mapping native/resource failures to domain errors."""
+    backend = weasyprint()
+    try:
+        fetcher = locked_fetcher(backend)
+        font_config = backend.FontConfiguration()
+        document = backend.HTML(
+            string=source,
+            media_type="print",
+            url_fetcher=fetcher,
+        ).render(font_config=font_config)
+        return document.write_pdf(finisher=deterministic_metadata)
+    except backend.FatalURLFetchingError as exc:
+        raise XwordError(f"print resource loading failed: {exc}") from None
+    except OSError as exc:
+        raise XwordError(_MISSING_NATIVE) from exc
