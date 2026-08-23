@@ -1,17 +1,19 @@
 # `xword print` design research — page-oriented crossword PDF
 
-**Status:** research and adversarial architecture review, with **G1 failed** on
-2026-08-23 because required CI/container and supported-platform installation
-coverage was unavailable. The exact-pinned local backend, font, PDF structure,
-and CSS-column matrix passed. This is an evidence base for a future
+**Status:** research and adversarial architecture review, with **G1 passed** on
+2026-08-23 for an initial Linux x86-64 support guarantee. The exact-pinned
+backend, font, PDF structure, and CSS-column matrix passed on the development
+host and in a clean Ubuntu 24.04 LTS environment. macOS, Windows, and other
+architectures are explicitly outside the initial guarantee and may be enabled
+after separate verification. This is an evidence base for a future
 specification and delivery plan, not an approved implementation plan. It covers
 PDF composition only: `xword print` would create a print-ready PDF file or byte
 stream; it would **not** discover printers, open a print dialog, or spool a job.
 
 **Method:** local source/spec/history inspection; independent UX, pagination,
 and backend reviews; official product documentation; upstream library
-documentation and versioned source; and a pinned local backend probe. All web
-sources were accessed 2026-08-23.
+documentation and versioned source; and a pinned host plus clean-environment
+backend probe. All web sources were accessed 2026-08-23.
 
 **Evidence levels:** **P1** = primary specification/source, implementation
 inspection, or local probe; **P2** = owner documentation; **I** = inference from
@@ -44,18 +46,18 @@ cited evidence; **R** = recommendation to be decided in the future spec.
    official documentation calls its font support weak and says it cannot load
    bundled fonts through `@font-face`.
 
-3. **WeasyPrint 69.0 passed the local backend/font/column probe, but G1 is a
-   binary FAIL (P1/R).** Eight A4/Letter, portrait/landscape, two-/three-column
-   cases retained exact page boxes, vector grids, selectable bundled-font text,
-   complete unsplit clue flow, deterministic metadata, and byte-identical PDFs
-   in-process and across fresh local processes. No supported container/CI
-   runtime was available, and the supported-platform/native-library matrix is
-   still decision 12 rather than measured evidence. G1 therefore cannot satisfy
-   criteria 4 and 6. The CSS-column failure branch was not needed; run G2 only
-   under a separate instruction before specification or planning.
+3. **WeasyPrint 69.0 passes G1 for Linux x86-64 (P1/R).** Eight A4/Letter,
+   portrait/landscape, two-/three-column cases retained exact page boxes, vector
+   grids, selectable bundled-font text, complete unsplit clue flow,
+   deterministic metadata, and byte-identical PDFs in-process and across fresh
+   processes. A clean Ubuntu 24.04 LTS x86-64 run reproduced every page count
+   and semantic layout signature from the Ubuntu development host. The initial
+   support guarantee is Linux x86-64 with the documented native libraries;
+   macOS, Windows, and other architectures remain later enablement work. The
+   CSS-column failure branch and G2 were not needed.
 
-4. **Do not freeze `PrintDocument(Page...)` as a public model before the backend
-   gate (R).** That model is natural only if crosswordsmith owns pagination. The
+4. **Do not freeze `PrintDocument(Page...)` as a public model in the
+   specification (R).** That model is natural only if crosswordsmith owns pagination. The
    stable external seam can be smaller:
 
    ```python
@@ -427,12 +429,14 @@ Pass only if all of these hold:
 If columns fail but page flow/font embedding pass, test one bounded explicit
 page/column planner. If WeasyPrint still fails, record the gap and run G2.
 
-#### G1 result — FAIL (2026-08-23)
+#### G1 result — PASS (2026-08-23)
 
-**Binary verdict:** **FAIL.** The local WeasyPrint result was technically strong,
-including native CSS columns, but “pass only if all criteria hold” leaves no way
-to promote absent CI/container and supported-platform installation evidence to
-a pass. A documented failure completes G1; G2 was not run.
+**Binary verdict:** **PASS for Linux x86-64.** The pinned WeasyPrint result,
+including native CSS columns, passed all six criteria on the development host
+and in a clean Ubuntu 24.04 LTS x86-64 environment. This verdict does not imply
+support for macOS, Windows, Linux on other architectures, or a global
+byte-for-byte guarantee. Those platforms require separate verification and
+enablement. G2 was not run.
 
 **Pinned recipe and inputs.** The probe was ephemeral under
 `scratch/xword-print-g1/` and is intentionally not committed. It loaded the
@@ -477,6 +481,13 @@ disallowed protocols. This exercises a bundled resource, not host-family
 lookup, while preventing network and arbitrary file access at the backend
 boundary ([69.0 fetcher API](https://doc.courtbouillon.org/weasyprint/v69.0/api_reference.html#weasyprint.urls.URLFetcher)).
 
+**Supported-platform boundary.** The initial `xword print` support guarantee is
+**Linux x86-64**, provided WeasyPrint's documented native Pango, Fontconfig, and
+HarfBuzz requirements are installed. Ubuntu 24.04 LTS is the clean reference
+environment. macOS, Windows, other architectures, and broader distro
+certification are deferred; they are neither verified nor implied by this G1
+pass.
+
 **Environment.** The exercised host was x86-64 Ubuntu 26.04 LTS, Linux
 7.0.0-30, Python 3.14.7 selected by `uv` 0.12.5, Pango 1.57.0,
 Fontconfig 2.17.1, and HarfBuzz 12.3.2. The resolved Python stack was pydyf
@@ -485,20 +496,38 @@ Pyphen 0.18.1, Pillow 12.3.0, and fontTools 4.63.0. Upstream's universal wheel
 still requires native Pango/Fontconfig/HarfBuzz; its official installation
 paths differ across Linux, macOS, and Windows
 ([69.0 installation guide](https://doc.courtbouillon.org/weasyprint/v69.0/first_steps.html#installation)).
-No Docker/Podman runtime or CI job was available, and no macOS or Windows run
-was performed.
+
+The clean repetition used Bubblewrap 0.11.1 with a SHA-256-verified official
+[Ubuntu 24.04 LTS minimal amd64 rootfs](https://cloud-images.ubuntu.com/minimal/releases/noble/release/),
+image digest
+`d253df493b28c656a526f53b347a0a5c2e1e32ca76d4d576cc17fae50805860b`.
+It ran Python 3.12.3, Pango 1.52.1, HarfBuzz 8.3.0, Fontconfig 2.15.0, and
+Poppler 24.02.0. Installing the documented native stack added 44 packages and
+28.6 MB to that minimal rootfs. The probe's render phase ran with a new network
+namespace and `uv --offline`; dependency acquisition was a separate setup step.
+No macOS or Windows run was performed, by the explicit support boundary above.
+
+The ignored recovery recipe is:
+
+```sh
+bash scratch/xword-print-g1/run-noble-bwrap.sh
+```
+
+It exact-pins `weasyprint==69.0`, `pypdf==6.16.1`, `rich==15.0.0`, and
+`cyclopts==4.20.0`, then runs the full matrix twice in independent fresh
+processes, with two renders per case in each process.
 
 | G1 criterion | Result | Evidence |
 |---|---|---|
 | 1. Exact A4/Letter boxes | **PASS** | Every page measured A4 `595.275591 × 841.889764 pt` or its landscape transpose, and Letter `612 × 792 pt` or its transpose: all within `0.001 pt`. |
 | 2. Vector grid, selectable text, bundled font | **PASS** | All cases had 27 path operators, zero image XObjects/`pdfimages`, selectable Unicode text, and one Unicode CID TrueType subset `JWBOUT+G1-Bundled-DejaVu` with an embedded font file. Every declared corpus character extracted correctly. |
-| 3. Complete ordered two-/three-column flow | **PASS** | All 108 clue start/end markers and both headings occurred exactly once and in visual order. Start/end anchors stayed on the same page and column; Poppler found no word outside any MediaBox. All 49 rasterized pages were visually inspected with no clipping, orphan heading, illegible clue text, or unacceptable split. |
-| 4. Repeatable page count/layout signature | **FAIL** | Each case repeated twice in one process and in a second fresh local process; semantic signatures, page counts, PDF hashes, and bytes all matched. The required supported container/CI repetition was unavailable, so the whole criterion does not pass. No cross-platform claim is made. |
+| 3. Complete ordered two-/three-column flow | **PASS** | All 108 clue start/end markers and both headings occurred exactly once and in visual order. Start/end anchors stayed on the same page and column; Poppler found no word outside any MediaBox. All 49 host rasterized pages plus a representative clean-Ubuntu raster were visually inspected with no clipping, orphan heading, illegible clue text, or unacceptable split. |
+| 4. Repeatable page count/layout signature | **PASS** | Each case repeated twice per process and across two fresh processes on both the host and clean Ubuntu 24.04 environment. PDFs were byte-identical within each environment; all page counts and semantic layout signatures also matched between environments. Native-stack differences changed PDF bytes between environments, so no cross-environment byte claim is made. |
 | 5. Deterministic metadata and confined resources | **PASS** | Info contained only deterministic Title `Probe Sample`, Author `S4 Spike`, and Producer `WeasyPrint 69.0`; no CreationDate, ModDate, trailer ID, URI, launch action, XMP, or metadata stream appeared. The data-only fetcher rejected file and HTTPS. |
-| 6. Import/failure/performance/install burden | **FAIL** | Local measurements were acceptable: backend import 0.429–0.445 s in fresh Python processes; base `xword --version` 0.16 s; render mean 0.412 s/case; PDF write mean 0.061 s; 19,593–21,201 bytes/PDF. A clean-cache pinned install took 1.17 s, 62 MB peak RSS, and 68 MB cache here. Isolated Python produced `ModuleNotFoundError`; simulated missing native loading produced WeasyPrint's install links plus `OSError: cannot load library`. But the supported OS matrix is unresolved and macOS/Windows/native-library burden was not measured, so the whole criterion does not pass. |
+| 6. Import/failure/performance/install burden | **PASS** | Host measurements were acceptable: backend import 0.429–0.445 s in fresh Python processes; base `xword --version` 0.16 s; render mean 0.412 s/case; PDF write mean 0.061 s; 19,593–21,201 bytes/PDF. A clean-cache pinned install took 1.17 s, 62 MB peak RSS, and 68 MB cache. Clean Ubuntu imports took 0.208–0.239 s, PDFs were 19,565–21,175 bytes, and the native stack added 44 packages/28.6 MB. Isolated Python produced `ModuleNotFoundError`; simulated missing native loading produced WeasyPrint's install links plus `OSError: cannot load library`. This is acceptable for the declared Linux x86-64 support boundary; macOS/Windows burden is deferred rather than claimed. |
 
-**Matrix measurements.** Each case was rendered twice per process. The table
-shows the first PDF; the second in-process and fresh-process PDF was
+**Host matrix measurements.** Each case was rendered twice per process. The
+table shows the first PDF; the second in-process and fresh-process PDF was
 byte-identical in all eight cases.
 
 | Case | Pages | Bytes | PDF SHA-256 | Semantic layout SHA-256 |
@@ -511,6 +540,21 @@ byte-identical in all eight cases.
 | Letter portrait, 3 columns | 6 | 21,201 | `735ef0b189db099cdaf9c56c57d899a7ae6417fb069777b27af416fe98a02bfc` | `723d785a98f7ac0a5ce1819f1a92d044e905da3e9906348d4b4c10ba5f081861` |
 | Letter landscape, 2 columns | 6 | 19,593 | `e604ab971f0654836b2381bf1a9bb4d0f1db4a689c11325db64306d01cc5b9b0` | `d5df36cb0760c528ffa20a5bfb0d507aa44c7492102fd4a1218ab6e27badb1a5` |
 | Letter landscape, 3 columns | 7 | 21,061 | `eb0981f88115714b0f923be32bb331eff33289abece31349f8ada3391728e6b9` | `3455c46ea315e404a3cd9dfc128f179cbcfd001d7465aeae466b3dfd3bea52f1` |
+
+**Clean Ubuntu 24.04 matrix measurements.** Page counts and semantic layout
+signatures exactly match the host table. Each PDF was byte-identical across the
+two in-process renders and two independent clean-environment processes.
+
+| Case | Pages | Bytes | PDF SHA-256 |
+|---|---:|---:|---|
+| A4 portrait, 2 columns | 6 | 20,520 | `3eb7881015cedfcb34da9339f5f00b433a7af1e2de4983b225f3b17361580139` |
+| A4 portrait, 3 columns | 5 | 20,553 | `d98acddcee1356c4c1b874cb29bf351842a4ea8e62b38c9d060908cf7ec2c725` |
+| A4 landscape, 2 columns | 7 | 20,286 | `fb1e018377c45e4e830c0c450ad1977ef427419122bcd526e62fd75a8f370440` |
+| A4 landscape, 3 columns | 6 | 19,835 | `07c8ea15ac685a1284409dc3e412c6383aab25c704d270dc2846647b0577477e` |
+| Letter portrait, 2 columns | 6 | 20,541 | `144854e200bba4d3978603c326dd3b51bca701f207c4b42d320b3d655085d722` |
+| Letter portrait, 3 columns | 6 | 21,175 | `2364d5a7e1907a175479944f14806a07b0ea27f986cac481e7aeb376b91ca79f` |
+| Letter landscape, 2 columns | 6 | 19,565 | `cb9c69d87a0f51ebe2da3ca169774fb3ca7f9c914829ab28e65c452c9ba6f23f` |
+| Letter landscape, 3 columns | 7 | 21,038 | `e807b4a67bb5b40cfbfef917cd2ee64fb0341f226083cda817cc3370a37b6939` |
 
 **Findings and corrections.** Native CSS columns passed this bounded fixture,
 including `break-inside` behavior, despite upstream's explicit warning that
@@ -533,12 +577,12 @@ coordinates
 Anchors are useful test evidence but should not become a product layout
 interface.
 
-**Recommendation:** do not start the normative specification or delivery plan.
-G1's local result keeps WeasyPrint credible, but the binary gate failed. Leave
-the twelve product decisions open and run **G2 later**, in a separate instructed
-session, as the documented fallback/comparison gate. That follow-up must carry
-the same CI/container and platform-install evidence requirement rather than
-claiming that G2 alone resolves those gaps.
+**Recommendation:** proceed to a normative specification and delivery plan for
+an initially Linux x86-64 `xword print`, using exact-pinned WeasyPrint 69.0 as
+the backend candidate. Resolve the remaining product decisions there. Do not
+run G2 unless later implementation evidence invalidates G1 or a supported font,
+pagination, or PDF-structure requirement cannot be met. Treat macOS, Windows,
+and other architectures as separate future verification/enablement work.
 
 ### G2 — deterministic page-SVG fallback gate
 
@@ -590,9 +634,10 @@ Tests should concentrate at the print module's interface. Backend-specific
 checks belong behind internal seams and should not make the CLI aware of page
 engines or PDF assemblers.
 
-## 9. Unresolved product decisions
+## 9. Remaining product decisions
 
-These are genuine specification choices, not backend questions:
+These are genuine specification choices, not backend questions. The platform
+portion of decision 12 is now bounded by the Linux-only support decision:
 
 1. **Default paper:** require `--paper`, choose a fixed A4 default, or choose a
    fixed Letter default. Never infer from locale if deterministic output matters.
@@ -614,17 +659,19 @@ These are genuine specification choices, not backend questions:
     a separate Board-model uplift.
 11. **Supported text:** glyph/script baseline and behavior for unsupported bidi
     or missing glyphs.
-12. **Dependency packaging:** exact `[print]` extra, supported OS/native-library
-    matrix, and upgrade review policy after G1/G2.
+12. **Dependency packaging:** the support boundary is now Linux x86-64, with
+    Ubuntu 24.04 LTS as the clean reference and documented native libraries
+    required. The exact `[print]` extra and upgrade review policy remain open.
+    macOS, Windows, other architectures, and broader distro certification are
+    deferred enablement work.
 
 ## 10. Recommended next step
 
-Do **not** turn the breadth-proposal bullet directly into implementation tickets.
-G1 is complete with a **FAIL** verdict: the exact-pinned local WeasyPrint matrix
-passed, but required environment and supported-platform installation coverage
-did not. Run G2 later under a separate instruction; do not write the normative
-spec or tranche plan until the backend comparison and coverage gaps are
-resolved. If a backend later passes, the likely polished first cut remains:
+G1 is complete with a **PASS for Linux x86-64** verdict. Proceed next to the
+normative specification and tranche plan before creating implementation
+tickets. The specification must preserve the explicit platform boundary and
+must not imply macOS, Windows, or other-architecture support. The likely polished
+first cut remains:
 
 - separate `xword print`, explicitly PDF composition rather than printer I/O;
 - blank worksheet by default, optional explicit answer-key section;
