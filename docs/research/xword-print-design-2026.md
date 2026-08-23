@@ -1,10 +1,12 @@
 # `xword print` design research — page-oriented crossword PDF
 
-**Status:** research and adversarial architecture review, 2026-08-23. This is
-an evidence base for a future specification and delivery plan, not an approved
-implementation plan. It covers PDF composition only: `xword print` would create
-a print-ready PDF file or byte stream; it would **not** discover printers, open a
-print dialog, or spool a job.
+**Status:** research and adversarial architecture review, with **G1 failed** on
+2026-08-23 because required CI/container and supported-platform installation
+coverage was unavailable. The exact-pinned local backend, font, PDF structure,
+and CSS-column matrix passed. This is an evidence base for a future
+specification and delivery plan, not an approved implementation plan. It covers
+PDF composition only: `xword print` would create a print-ready PDF file or byte
+stream; it would **not** discover printers, open a print dialog, or spool a job.
 
 **Method:** local source/spec/history inspection; independent UX, pagination,
 and backend reviews; official product documentation; upstream library
@@ -42,14 +44,15 @@ cited evidence; **R** = recommendation to be decided in the future spec.
    official documentation calls its font support weak and says it cannot load
    bundled fonts through `@font-face`.
 
-3. **Spike WeasyPrint first for the print backend (R).** It is a paged HTML/CSS
-   engine, supports physical pages, direct multi-page PDFs, `@font-face`, font
-   embedding/subsetting, and vector SVG images. That is a closer fit for a
-   clue-heavy print document. Its documented weakness is equally important:
-   multi-column pagination and overflow need a real crossword fixture gate.
-   If that gate fails, try a narrow explicit page/column planner while retaining
-   WeasyPrint for shaping and PDF output; use hand-composed page SVGs only if
-   the planner or WeasyPrint dependency story fails.
+3. **WeasyPrint 69.0 passed the local backend/font/column probe, but G1 is a
+   binary FAIL (P1/R).** Eight A4/Letter, portrait/landscape, two-/three-column
+   cases retained exact page boxes, vector grids, selectable bundled-font text,
+   complete unsplit clue flow, deterministic metadata, and byte-identical PDFs
+   in-process and across fresh local processes. No supported container/CI
+   runtime was available, and the supported-platform/native-library matrix is
+   still decision 12 rather than measured evidence. G1 therefore cannot satisfy
+   criteria 4 and 6. The CSS-column failure branch was not needed; run G2 only
+   under a separate instruction before specification or planning.
 
 4. **Do not freeze `PrintDocument(Page...)` as a public model before the backend
    gate (R).** That model is natural only if crosswordsmith owns pagination. The
@@ -424,6 +427,119 @@ Pass only if all of these hold:
 If columns fail but page flow/font embedding pass, test one bounded explicit
 page/column planner. If WeasyPrint still fails, record the gap and run G2.
 
+#### G1 result — FAIL (2026-08-23)
+
+**Binary verdict:** **FAIL.** The local WeasyPrint result was technically strong,
+including native CSS columns, but “pass only if all criteria hold” leaves no way
+to promote absent CI/container and supported-platform installation evidence to
+a pass. A documented failure completes G1; G2 was not run.
+
+**Pinned recipe and inputs.** The probe was ephemeral under
+`scratch/xword-print-g1/` and is intentionally not committed. It loaded the
+self-made `sample.ipuz.json` through the existing `Board` parser, took
+`Probe Sample` / `S4 Spike` from `Board.meta`, projected a blank geometry, and
+embedded existing `grid_svg()` inline. It created 54 synthetic Across and 54
+synthetic Down clues with unique start/end anchors and a Latin-script corpus:
+`Café naïve façade coöperate — “curly” ‘quotes’ € £ ¥ © ® ™ ✓ № ± × ÷`.
+Template constants were a 12 mm margin, 9.5 pt clues, a 58 mm blank grid, and
+two or three columns; they are measurements, not proposed product defaults.
+
+The backend was the current release, exact-pinned as `weasyprint==69.0`
+([PyPI release](https://pypi.org/project/weasyprint/69.0/),
+[upstream release](https://github.com/Kozea/WeasyPrint/releases/tag/v69.0));
+the Python inspector was `pypdf==6.16.1`, and structural/raster inspection used
+Poppler 26.01.0. `uv --with` supplied both Python pins without editing
+`pyproject.toml` or `uv.lock`:
+
+```sh
+cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+  scratch/xword-print-g1/
+cp /usr/share/doc/fonts-dejavu-core/copyright \
+  scratch/xword-print-g1/FONT-LICENSE.txt
+uv run --directory xword \
+  --with 'weasyprint==69.0' --with 'pypdf==6.16.1' -- \
+  python ../scratch/xword-print-g1/probe.py \
+  --output-dir ../scratch/xword-print-g1/run-1 \
+  --manifest ../scratch/xword-print-g1/run-1.json
+# Repeat to run-2 with --compare ../scratch/xword-print-g1/run-1.json.
+```
+
+The bundled resource was Ubuntu `fonts-dejavu-core` 2.37-8build1's
+`DejaVuSans.ttf`, SHA-256
+`b4c632e3cdf9acc7f28758fb5a323c8524d7fc6660d46904d9b6cbe2809c419c`.
+The font's permission grant allows reproduction and distribution; DejaVu
+changes are public domain
+([upstream DejaVu license](https://dejavu-fonts.github.io/License.html)). The
+probe copied the file beside the script, encoded those exact bytes as a `data:`
+`@font-face`, and allowed only `data:` through WeasyPrint's `URLFetcher`.
+Explicit `file:///etc/passwd` and `https://example.invalid/g1` fetches failed as
+disallowed protocols. This exercises a bundled resource, not host-family
+lookup, while preventing network and arbitrary file access at the backend
+boundary ([69.0 fetcher API](https://doc.courtbouillon.org/weasyprint/v69.0/api_reference.html#weasyprint.urls.URLFetcher)).
+
+**Environment.** The exercised host was x86-64 Ubuntu 26.04 LTS, Linux
+7.0.0-30, Python 3.14.7 selected by `uv` 0.12.5, Pango 1.57.0,
+Fontconfig 2.17.1, and HarfBuzz 12.3.2. The resolved Python stack was pydyf
+0.12.1, cffi 2.0.0, tinyhtml5 2.1.0, tinycss2 1.5.1, cssselect2 0.9.0,
+Pyphen 0.18.1, Pillow 12.3.0, and fontTools 4.63.0. Upstream's universal wheel
+still requires native Pango/Fontconfig/HarfBuzz; its official installation
+paths differ across Linux, macOS, and Windows
+([69.0 installation guide](https://doc.courtbouillon.org/weasyprint/v69.0/first_steps.html#installation)).
+No Docker/Podman runtime or CI job was available, and no macOS or Windows run
+was performed.
+
+| G1 criterion | Result | Evidence |
+|---|---|---|
+| 1. Exact A4/Letter boxes | **PASS** | Every page measured A4 `595.275591 × 841.889764 pt` or its landscape transpose, and Letter `612 × 792 pt` or its transpose: all within `0.001 pt`. |
+| 2. Vector grid, selectable text, bundled font | **PASS** | All cases had 27 path operators, zero image XObjects/`pdfimages`, selectable Unicode text, and one Unicode CID TrueType subset `JWBOUT+G1-Bundled-DejaVu` with an embedded font file. Every declared corpus character extracted correctly. |
+| 3. Complete ordered two-/three-column flow | **PASS** | All 108 clue start/end markers and both headings occurred exactly once and in visual order. Start/end anchors stayed on the same page and column; Poppler found no word outside any MediaBox. All 49 rasterized pages were visually inspected with no clipping, orphan heading, illegible clue text, or unacceptable split. |
+| 4. Repeatable page count/layout signature | **FAIL** | Each case repeated twice in one process and in a second fresh local process; semantic signatures, page counts, PDF hashes, and bytes all matched. The required supported container/CI repetition was unavailable, so the whole criterion does not pass. No cross-platform claim is made. |
+| 5. Deterministic metadata and confined resources | **PASS** | Info contained only deterministic Title `Probe Sample`, Author `S4 Spike`, and Producer `WeasyPrint 69.0`; no CreationDate, ModDate, trailer ID, URI, launch action, XMP, or metadata stream appeared. The data-only fetcher rejected file and HTTPS. |
+| 6. Import/failure/performance/install burden | **FAIL** | Local measurements were acceptable: backend import 0.429–0.445 s in fresh Python processes; base `xword --version` 0.16 s; render mean 0.412 s/case; PDF write mean 0.061 s; 19,593–21,201 bytes/PDF. A clean-cache pinned install took 1.17 s, 62 MB peak RSS, and 68 MB cache here. Isolated Python produced `ModuleNotFoundError`; simulated missing native loading produced WeasyPrint's install links plus `OSError: cannot load library`. But the supported OS matrix is unresolved and macOS/Windows/native-library burden was not measured, so the whole criterion does not pass. |
+
+**Matrix measurements.** Each case was rendered twice per process. The table
+shows the first PDF; the second in-process and fresh-process PDF was
+byte-identical in all eight cases.
+
+| Case | Pages | Bytes | PDF SHA-256 | Semantic layout SHA-256 |
+|---|---:|---:|---|---|
+| A4 portrait, 2 columns | 6 | 20,553 | `76b5054afeca0f6a96824b5f8b45704f9244ee290aac6ad876296ac1df342fbe` | `a3fb615fda97e26d1c13628673e2d3ded4ae7b58503b2474465d895f08ce00b8` |
+| A4 portrait, 3 columns | 5 | 20,580 | `ec215035071e5ad9593542bb8c88924f31d3f9f78fa43ffc600ac50538d2f925` | `63f81df7cdfec9315ba6be0a2ba950f6e75c6a4f570b2f49eaacc549d66797fd` |
+| A4 landscape, 2 columns | 7 | 20,309 | `22174d14e6753d53b7344307df81dc5c5d060d73612edecb8dbbb308a2547354` | `0f2bff8d9209f84c580a41adf1cfff84a9b892472a1f7d1f222aad7e48375e42` |
+| A4 landscape, 3 columns | 6 | 19,862 | `55da46769ba956f11bc568bf551f2714900c0451616450d90d878156e74b3e9b` | `0bac88042ab92fd5965e1308d3207c466dea1fc68a0af691af6dfdcfce14693c` |
+| Letter portrait, 2 columns | 6 | 20,569 | `231da4690a8bfa0cbd1dba4755019354c1db9571b9665bda12dbe9a5dc37829e` | `0e9f3758425e077b10b694d552fc4ace51c6301949858763917e43ae6915c538` |
+| Letter portrait, 3 columns | 6 | 21,201 | `735ef0b189db099cdaf9c56c57d899a7ae6417fb069777b27af416fe98a02bfc` | `723d785a98f7ac0a5ce1819f1a92d044e905da3e9906348d4b4c10ba5f081861` |
+| Letter landscape, 2 columns | 6 | 19,593 | `e604ab971f0654836b2381bf1a9bb4d0f1db4a689c11325db64306d01cc5b9b0` | `d5df36cb0760c528ffa20a5bfb0d507aa44c7492102fd4a1218ab6e27badb1a5` |
+| Letter landscape, 3 columns | 7 | 21,061 | `eb0981f88115714b0f923be32bb331eff33289abece31349f8ada3391728e6b9` | `3455c46ea315e404a3cd9dfc128f179cbcfd001d7465aeae466b3dfd3bea52f1` |
+
+**Findings and corrections.** Native CSS columns passed this bounded fixture,
+including `break-inside` behavior, despite upstream's explicit warning that
+column pagination/overflow is not seriously tested and its conflicting claim
+that fragmentation breaks do not apply to columns
+([69.0 multi-column and fragmentation support](https://doc.courtbouillon.org/weasyprint/v69.0/api_reference.html#css-multi-column-layout-module)).
+The bounded explicit page/column planner was therefore **not needed**. This
+overturns the earlier expectation that columns were likely to require the
+planner, but does not justify a universal pagination claim before G3-style
+product fixtures exist.
+
+Two implementation gotchas surfaced. First, `grid_svg()` carries a host-family
+attribute; the probe replaced it with the bundled family so blank-grid numbers
+could not fall back to a host font. A future print projection must own that
+typography override without changing `render --to pdf`. Second, WeasyPrint 69.0
+empirically returned four-value page anchor rectangles while its public API
+reference described `(x, y)` points; the probe used only the leading documented
+coordinates
+([69.0 Page anchors API](https://doc.courtbouillon.org/weasyprint/v69.0/api_reference.html#weasyprint.document.Page.anchors)).
+Anchors are useful test evidence but should not become a product layout
+interface.
+
+**Recommendation:** do not start the normative specification or delivery plan.
+G1's local result keeps WeasyPrint credible, but the binary gate failed. Leave
+the twelve product decisions open and run **G2 later**, in a separate instructed
+session, as the documented fallback/comparison gate. That follow-up must carry
+the same CI/container and platform-install evidence requirement rather than
+claiming that G2 alone resolves those gaps.
+
 ### G2 — deterministic page-SVG fallback gate
 
 Using exact-pinned `cairosvg==2.9.0` and `pypdf==6.16.1` (or releases selected at
@@ -504,8 +620,11 @@ These are genuine specification choices, not backend questions:
 ## 10. Recommended next step
 
 Do **not** turn the breadth-proposal bullet directly into implementation tickets.
-Run G1, record the backend/font result, then write a normative spec covering the
-twelve decisions above and a tranche plan. The likely polished first cut is:
+G1 is complete with a **FAIL** verdict: the exact-pinned local WeasyPrint matrix
+passed, but required environment and supported-platform installation coverage
+did not. Run G2 later under a separate instruction; do not write the normative
+spec or tranche plan until the backend comparison and coverage gaps are
+resolved. If a backend later passes, the likely polished first cut remains:
 
 - separate `xword print`, explicitly PDF composition rather than printer I/O;
 - blank worksheet by default, optional explicit answer-key section;

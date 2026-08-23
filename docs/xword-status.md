@@ -132,7 +132,7 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| — | Print/PDF rendering breadth; `.puz` *read* + `.xd` interchange — D13/D14, [xword-spec.md](xword-spec.md) §§7/9/10; plan [`plans/xword-format-breadth.md`](plans/xword-format-breadth.md) (`pypuz==2026.3.7` behind `xword[puz]`, read-only; `.xd` hand-rolled both ways) | format half: **done (2026-08-23)** · rendering half: unspec'd |
+| — | Print/PDF rendering breadth; `.puz` *read* + `.xd` interchange — D13/D14, [xword-spec.md](xword-spec.md) §§7/9/10; plan [`plans/xword-format-breadth.md`](plans/xword-format-breadth.md) (`pypuz==2026.3.7` behind `xword[puz]`, read-only; `.xd` hand-rolled both ways) | format half: **done (2026-08-23)** · rendering half: **G1 failed (2026-08-23); G2 fallback remains; specification/plan not started** |
 | Future | Possible interactive **`xword tui`** application over the same `Board`, distinct from the implemented one-shot `view`; commission it through a separate plan if a concrete workflow emerges | unspec'd — no tracked work |
 | — | **Native-model uplift** (D9) — additive-optional, lossless-only: `title`/`author` **landed** (P1 engine + P2 xword, 2026-07-07); closed-subset cell styling **landed** (P3 engine + xword, 2026-08-22 — per-cell `circle`/`color`, json-output-spec §6.6, ipuz merge edge fixed); the `'`/`.` enumeration separators **landed** (P4 engine + xword, 2026-08-22 — charset now space/hyphen/apostrophe/period on both sides) | **done — uplift complete** |
 | — | Best-effort **structural** conversion (crop/flatten + warnings) | **rejected (D9)** — yields a different/invalid puzzle |
