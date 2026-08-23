@@ -1,0 +1,521 @@
+# `xword print` design research — page-oriented crossword PDF
+
+**Status:** research and adversarial architecture review, 2026-08-23. This is
+an evidence base for a future specification and delivery plan, not an approved
+implementation plan. It covers PDF composition only: `xword print` would create
+a print-ready PDF file or byte stream; it would **not** discover printers, open a
+print dialog, or spool a job.
+
+**Method:** local source/spec/history inspection; independent UX, pagination,
+and backend reviews; official product documentation; upstream library
+documentation and versioned source; and a pinned local backend probe. All web
+sources were accessed 2026-08-23.
+
+**Evidence levels:** **P1** = primary specification/source, implementation
+inspection, or local probe; **P2** = owner documentation; **I** = inference from
+cited evidence; **R** = recommendation to be decided in the future spec.
+
+## Executive verdict
+
+1. **A separate `xword print` command remains the cleanest surface (R).** The
+   existing `render` command creates a tightly bounded visual artefact in SVG,
+   HTML, PNG, or PDF. Print composition instead owns physical paper, margins,
+   document sections, typography, clue flow, and pagination. Mature crossword
+   tools also distinguish image/SVG export from printing or PDF composition.
+
+2. **The original per-page SVG design is feasible, but should not yet be
+   ratified (P1/I).** This pipeline works:
+
+   ```text
+   Board + PrintSpec
+       -> PrintDocument(Page, Page, ...)
+       -> one physical-size SVG per page
+       -> CairoSVG per page
+       -> pypdf assembly
+       -> PDF bytes
+   ```
+
+   Pinned probes preserved vector content, exact A4/Letter page boxes, page
+   order, selectable text, and same-environment byte determinism. The catch is
+   architectural, not PDF conversion: it makes crosswordsmith own wrapping,
+   font metrics, pagination, headers, and continuation rules, while CairoSVG's
+   official documentation calls its font support weak and says it cannot load
+   bundled fonts through `@font-face`.
+
+3. **Spike WeasyPrint first for the print backend (R).** It is a paged HTML/CSS
+   engine, supports physical pages, direct multi-page PDFs, `@font-face`, font
+   embedding/subsetting, and vector SVG images. That is a closer fit for a
+   clue-heavy print document. Its documented weakness is equally important:
+   multi-column pagination and overflow need a real crossword fixture gate.
+   If that gate fails, try a narrow explicit page/column planner while retaining
+   WeasyPrint for shaping and PDF output; use hand-composed page SVGs only if
+   the planner or WeasyPrint dependency story fails.
+
+4. **Do not freeze `PrintDocument(Page...)` as a public model before the backend
+   gate (R).** That model is natural only if crosswordsmith owns pagination. The
+   stable external seam can be smaller:
+
+   ```python
+   print_pdf(board: Board, spec: PrintSpec) -> bytes
+   ```
+
+   `PrintSpec` contains product policy, never CairoSVG/WeasyPrint knobs. A
+   semantic `PrintContent`, paginated `PrintPlan`, or backend document can remain
+   internal until two implementations or a caller actually justify exposing a
+   seam.
+
+5. **A polished first release should be template-led, not flag-matrix-led (R).**
+   Start with a blank solver worksheet and an explicit answer key; support A4
+   and Letter, deliberate orientation and margins, title/byline, deterministic
+   clue continuation, and a monochrome print theme. Defer arbitrary CSS and
+   aggressive “fit everything on one page” scaling.
+
+## 1. Evidence: what exists locally
+
+### Current rendering path
+
+The implemented path is:
+
+```text
+Board -> BoardGeom -> one tightly sized master SVG -> CairoSVG -> one-page PDF
+```
+
+- [`render`](../../xword/src/xword/cli.py) accepts `svg|html|png|pdf`; its PDF is
+  a conversion of the same master SVG, not a paper template. **P1**
+- [`master_svg()`](../../xword/src/xword/render/svg.py) puts title, grid, and two
+  clue columns on one SVG viewport whose height grows with content. It uses
+  fixed character-count wrapping and fixed pixel constants. **P1**
+- [`grid_svg()`](../../xword/src/xword/render/svg.py) already provides a reusable
+  vector grid-only artefact. **P1**
+- [`raster.to_pdf()`](../../xword/src/xword/render/raster.py) lazily calls one
+  `cairosvg.svg2pdf()` conversion and retains the existing missing-extra versus
+  missing-system-Cairo error split. **P1**
+- The current render contract deliberately goldens SVG/HTML but only checks
+  PDF/PNG structure, because installed host fonts can change output across
+  machines ([spec testing policy](../xword-spec.md#11-testing)). **P1**
+
+### Model gaps that matter to print
+
+- `Board.meta` can carry `title` and `author`, but `BoardGeom` carries only the
+  title. A print header cannot be built faithfully from the present geometry
+  alone. **P1**
+- `ClueEntry` collapses clue and enumeration into one display string. A page
+  composer needs structured number, direction, clue, and enumeration so it can
+  lay out, continue, test, and later support review forms without parsing its
+  own display text. **P1/I**
+- `Cell` records `prefilled` and source style, but `GeomCell` omits both. It does
+  retain circles, bars, numbers, and rebus text. A print fidelity policy is
+  therefore required before reusing `BoardGeom` wholesale. **P1**
+- The `Board` contract has no common copyright/publisher/preamble model. A first
+  release can promise title/byline, but must not silently imply that other
+  source metadata will appear. **P1/I**
+- The breadth tracker correctly labels print/PDF breadth as **unspecified**;
+  the earlier proposal mentions paper size, margins, grid/clue splits, a
+  blank-plus-solution document, and CSS, but supplies no layout or fidelity
+  contract ([tracker](../xword-status.md),
+  [proposal](../plans/xword-breadth-expansion.md)). **P1**
+
+**Inference:** print should reuse grid semantics and drawing, but it needs its
+own semantic projection. Extending the current screen-oriented `BoardGeom` with
+paper policy would make that module shallower and couple existing render
+goldens to print work.
+
+## 2. Evidence: established crossword print patterns
+
+### Product surface
+
+- Exet offers “Print or download PDF” separately from “Download grid image SVG,”
+  with solved and unsolved forms of each
+  ([official README](https://github.com/viresh-ratnakar/exet#downloading-exolve-or-puz-or-ipuz-files)).
+  **P2**
+- Exolve exposes a print panel with page size, margins, orientation, columns,
+  font size, grid-only, clues-only, and ink-saving choices
+  ([official printing documentation](https://github.com/viresh-ratnakar/exolve#printing)).
+  **P2**
+- CrossFire distinguishes PNG image export from paper-scaled Print commands and
+  includes a named NYT-submission form
+  ([official guide](https://beekeeperlabs.com/crossfire/docs/index.html#export-and-print)).
+  **P2**
+
+**Inference:** `render --to pdf` and `print` are not duplicates. One exports a
+visual surface; the other composes a physical document. The help text must say
+that `print` writes PDF rather than sending anything to a printer.
+
+### Document forms
+
+- Crossword Compiler distinguishes puzzle, solution, numbered solution, clues,
+  and clues-with-answers, and can put selected forms on separate pages
+  ([official printing help](https://crossword-compiler.com/en/help/html/printingthepuzzle.htm)).
+  **P2**
+- Exolve provides whole-puzzle, grid-only, and clues-only layouts; clues-only is
+  not implemented as a simple hide-grid toggle—it changes column behavior
+  ([official printing documentation](https://github.com/viresh-ratnakar/exolve#printing)).
+  **P2**
+
+**Inference:** “solution” is ambiguous. A solved grid answer key is not the same
+document as clues-with-answers. Likewise, grid-only and clues-only are named
+templates with their own layout, not Boolean visibility switches.
+
+### Page and flow behavior
+
+- Exolve uses newspaper-like two- or three-column layouts, balances clue
+  columns, searches for a largest one-page font in `Auto` mode, and documents
+  spill failures at large manual sizes
+  ([official printing documentation](https://github.com/viresh-ratnakar/exolve#printing)).
+  **P2**
+- Crossword Compiler can print a solution separately and warns before shrinking
+  oversized grids to fit paper
+  ([official printing help](https://crossword-compiler.com/en/help/html/printingthepuzzle.htm)).
+  **P2**
+- CSS Paged Media treats page size, orientation, margins, page areas, and margin
+  boxes as document-level concepts
+  ([W3C CSS Paged Media Level 3](https://www.w3.org/TR/css-page-3/)). **P1**
+
+**Inference:** automatic one-page fit is a real layout algorithm with legibility
+trade-offs, not a cheap scale flag. A safe first version should paginate clues
+once minimum cell and clue-font sizes are reached.
+
+### Typography and print styling
+
+- Exolve offers an ink-saver treatment rather than blindly reusing screen block
+  fills. Crossword Compiler exposes grid and clue typography plus physical
+  square sizing. **P2** (same official printing sources above)
+- The current `xword` SVG uses blue clue/cell numbers and a host font stack.
+  Those are screen choices, not an established print theme. **P1**
+
+**Inference:** typography and monochrome decoration are structural print policy.
+Prefer a named, controlled theme. Arbitrary CSS can alter metrics, break
+pagination, reference external resources, and destroy determinism.
+
+## 3. Backend evidence and decision gate
+
+### Option A — paged HTML/CSS through WeasyPrint (recommended first spike)
+
+WeasyPrint describes its layout engine as designed for pagination and writes a
+multi-page PDF directly
+([official overview](https://doc.courtbouillon.org/weasyprint/stable/),
+[individual-page interface](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#rendering-individual-pages)).
+It provides:
+
+- physical page size/orientation/margins through `@page`
+  ([official example](https://doc.courtbouillon.org/weasyprint/stable/common_use_cases.html#adjust-document-dimensions));
+- page selectors, margin boxes, counters, running content, and page breaks
+  ([supported paged-media features](https://doc.courtbouillon.org/weasyprint/stable/api_reference.html#css-paged-media-module-level-3));
+- `@font-face` with automatic embedding/subsetting, backed by Pango/Fontconfig
+  ([font support](https://doc.courtbouillon.org/weasyprint/stable/api_reference.html#fonts)); and
+- vector SVG images in the PDF, allowing reuse of `grid_svg()`
+  ([HTML image support](https://doc.courtbouillon.org/weasyprint/stable/api_reference.html#html)).
+
+The gate is not optional: WeasyPrint documents only simple multi-column support,
+says constrained heights and explicit column breaks have limitations, and says
+column pagination/overflow are not seriously tested
+([multi-column support](https://doc.courtbouillon.org/weasyprint/stable/api_reference.html#css-multi-column-layout-module)).
+Its page break-avoidance guarantees do not extend uniformly to columns
+([fragmentation support](https://doc.courtbouillon.org/weasyprint/stable/api_reference.html#css-fragmentation-module-level-3-4)).
+
+It is also a larger optional native stack: current documentation lists Pango,
+Fontconfig-related libraries, CFFI, fontTools, Pillow, and several HTML/CSS
+packages
+([installation requirements](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation)).
+WeasyPrint deliberately versions like a browser and warns that a major upgrade
+can change rendering, so the chosen version and bundled font must be exact-pinned
+and upgrades visually reviewed
+([versioning policy](https://doc.courtbouillon.org/weasyprint/stable/api_reference.html#versioning)).
+
+### Option B — one SVG per page, CairoSVG, then pypdf (proven fallback)
+
+CairoSVG's public interface converts one SVG tree into one finite surface; it
+does not expose multi-page composition
+([2.9.0 surface source](https://github.com/Kozea/CairoSVG/blob/2.9.0/cairosvg/surface.py#L72-L132)).
+Raw Cairo has multi-page PDF calls, but reaching through CairoSVG internals or
+redrawing directly to Cairo would abandon the existing stable renderer seam
+([Cairo PDF surface documentation](https://www.cairographics.org/manual/cairo-PDF-Surfaces.html)).
+
+The per-page route is nevertheless technically sound:
+
+- CairoSVG supports physical units and vector PDF output
+  ([official documentation](https://cairosvg.org/documentation/),
+  [SVG support](https://cairosvg.org/svg_support/#units)).
+- A pinned `cairosvg==2.9.0` probe produced exact page boxes: A4
+  `595.275591 x 841.889764 pt`, Letter `612 x 792 pt`. **P1**
+- pypdf's documented `PdfWriter.append()`/`write()` path clones page object
+  graphs rather than rendering them
+  ([official merge documentation](https://pypdf.readthedocs.io/en/latest/user/merging-pdfs.html),
+  [6.16.1 writer source](https://github.com/py-pdf/pypdf/blob/6.16.1/pypdf/_writer.py#L478-L533)).
+  A pinned `pypdf==6.16.1` probe retained page order, heterogeneous page boxes,
+  vector paths, and selectable text. **P1**
+- Separate-process probe runs were byte-identical and added no dates or file ID.
+  pypdf's fresh-writer metadata is a static producer; its optional identifier
+  generator should not be called
+  ([6.16.1 writer source](https://github.com/py-pdf/pypdf/blob/6.16.1/pypdf/_writer.py#L235-L252)).
+  **P1**
+
+The blocker is font policy. CairoSVG says its text/font support is poor, uses
+installed system fonts, lacks advanced shaping, does not support RTL/vertical
+scripts, and cannot reference a bundled font using `@font-face`
+([official font documentation](https://cairosvg.org/documentation/#text-and-fonts)).
+Consequently, fixed character-count wrapping is not acceptable for polished
+print. This option needs accurate metrics plus one of: a supported font
+provisioning story, text-to-path conversion, or an explicitly host-dependent
+output contract.
+
+### Decision rule
+
+The font acceptance criterion is the first fork. If v1 explicitly accepts the
+current host-font policy—same-environment determinism with cross-machine visual
+variation—CairoSVG plus pypdf is the smallest proven extension of today's
+stack. If polished, reproducible typography with a bundled font is required,
+CairoSVG is not yet viable without a new platform-specific font-registration or
+text-to-path layer; that is why this review recommends the WeasyPrint gate
+first.
+
+Use **WeasyPrint** if the real fixture matrix proves stable clue pagination,
+keep-together behavior, embedded fonts, vector grid content, and acceptable
+installation on supported platforms. If general page flow passes but CSS
+columns fail, test a small domain planner that assigns clue groups to explicit
+page/column containers while WeasyPrint retains shaping and PDF output. Do not
+depend on WeasyPrint's private box tree; upstream reserves internals from its
+compatibility promise
+([interface stability policy](https://doc.courtbouillon.org/weasyprint/stable/api_reference.html#api-stability)).
+
+Choose **per-page SVG + CairoSVG + pypdf** only if WeasyPrint's flow or install
+gate fails and a fallback spike proves bounded pagination and the font policy.
+ReportLab is a further fallback with page templates, frames, paragraphs, and
+registered TrueType fonts, but it would introduce a second drawing/style model
+instead of reusing the existing SVG
+([official user guide](https://docs.reportlab.com/reportlab/userguide/)).
+
+## 4. Recommended module and command shape
+
+### The deep module
+
+The print module should hide parsing-independent document policy, section
+composition, page geometry, clue flow, typography, backend setup, metadata, and
+error mapping behind a small interface:
+
+```python
+@dataclass(frozen=True)
+class PrintSpec:
+    paper: Paper
+    orientation: Orientation
+    sections: tuple[PrintSection, ...]
+    margin: PhysicalLength
+    theme: PrintTheme = PrintTheme.classic
+
+def print_pdf(board: Board, spec: PrintSpec) -> bytes: ...
+```
+
+This is illustrative, not a frozen interface. Values should be enums/value
+objects, not strings or backend options. Page `dpi`, pixel output size, CSS,
+Pango configuration, PDF writer flags, and dependency imports are
+implementation details.
+
+The implementation can have internal stages:
+
+```text
+Board -> PrintContent (structured metadata, cells, clues)
+Board + PrintSpec -> trusted semantic document
+trusted document -> pinned backend -> PDF bytes
+```
+
+Only add an application-owned `PrintDocument(Page...)` if the selected layout
+strategy actually computes pages. With WeasyPrint-owned pagination, such a
+public model would be fictional indirection. With hand SVG, it becomes a useful
+result carrying physical page boxes and placed fragments, and is the right
+place for bounds invariants.
+
+### CLI surface
+
+Recommended semantics:
+
+- `xword print` writes one print-ready PDF; it never spools.
+- It has no `--to`: PDF is the command's output type.
+- It keeps `--from`, stdin/file input, stdout/`--out`, binary-to-TTY refusal,
+  lazy optional-dependency errors, and write-only-after-success conventions.
+- The default form is a blank solver worksheet. An answer key is explicit.
+- Ordered document forms use **section** or **template** terminology, not
+  “sheet”: a clue-heavy worksheet can span multiple physical pages.
+- Arbitrary `--css`, CairoSVG scale/dpi, grid-only/clues-only Booleans, and a
+  combinatorial solved/blank flag matrix stay out of v1.
+
+Illustrative, unresolved syntax:
+
+```console
+xword print puzzle.ipuz --paper a4 --out puzzle.pdf
+xword print puzzle.ipuz --section worksheet --section answer-key --out pack.pdf
+```
+
+`worksheet`, `answer-key`, `grid`, `clues`, and any future `review` form are
+named templates with complete semantics. Repetition order, duplicate handling,
+and defaults must be specified before implementation.
+
+## 5. Hidden requirements and interface traps
+
+| Concern | Required contract before implementation |
+|---|---|
+| Blank worksheet | Decide whether `prefilled` letters remain. Current `--blank` removes every letter, which may be wrong for a solver handout. |
+| Answer key | Decide whether a partial board fails, prints its current state, or visibly marks unknown cells. Do not call a partial grid a solution silently. |
+| Clue structure | Keep number, direction, clue, and enumeration separate; preserve clue order and render each exactly once. |
+| Missing clues | Follow “invent nothing”: choose a defined number/enumeration presentation or fail a template that requires clue text. |
+| Metadata | Include title and author/byline when present; define title-less behavior. Copyright/preamble are out unless the Board contract is extended separately. |
+| Decorations | Define print mappings for bars, circles, rebus, prefilled cells, and source shading/style. Preserve structural distinctions in monochrome. |
+| Colors | Do not inherit the blue screen palette accidentally. Define black/white/gray and an optional controlled ink-saver theme. |
+| Grid sizing | Set minimum physical cell size and number/letter sizes. Scale down only to those limits; then change layout, paginate, or fail clearly. |
+| Rectangular/large grids | Test portrait and landscape; do not assume the native square constraint because ipuz/Exolve/`.xd` can feed rectangular boards. |
+| Clue pagination | Define reading order, Across-to-Down transition, column balancing, repeated headings, clue-item keep-together, overlong-token handling, and continuation pages. |
+| Fonts/scripts | Pick the supported script/glyph corpus. Both CairoSVG and WeasyPrint document bidi/RTL limits; a bundled license-cleared font does not by itself add bidi layout. |
+| Accessibility | Decide whether selectable text is sufficient for v1. Tagged PDF/PDF-UA is a separate feature and should not be implied. |
+| PDF metadata | Title/author may be copied deterministically. Do not add current timestamps or generated IDs. |
+| Security | Generate trusted HTML/SVG/CSS only; disable network and arbitrary file fetching. A future user-CSS hook requires a separate threat and determinism design. |
+| Terminology | “Print” means compose PDF; “section” may span pages; “answer key” means solved grid, not clues-with-answers. |
+
+## 6. Determinism and compatibility contract
+
+### Recommend guaranteeing
+
+- deterministic section order, clue order, page-size policy, and pagination
+  under the exact supported dependency/font environment;
+- byte-stable generated semantic source (HTML/CSS/inline SVG or page SVGs);
+- exact A4/Letter media boxes and content inside the printable rectangle;
+- no timestamps, random identifiers, external references, or locale-derived
+  paper defaults;
+- stable PDF page count and layout signature for the fixture matrix; and
+- no change to existing `render --to svg|html|png|pdf` output or its goldens.
+
+### Do not guarantee initially
+
+- cross-platform PDF byte identity: Cairo/FreeType/Pango/native versions and
+  font selection can alter bytes or line breaks;
+- arbitrary CSS with stable pagination;
+- automatic one-page fit for every puzzle;
+- professional press features (bleed, crop marks, CMYK/output intents,
+  PDF/X), PDF/A, or PDF/UA; or
+- direct printer output.
+
+WeasyPrint explicitly warns that library versions can change rendering and that
+system details can leak into results
+([versioning](https://doc.courtbouillon.org/weasyprint/stable/api_reference.html#versioning),
+[system-information notes](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#system-information-leaks)).
+The contract should therefore name a pinned, supported environment rather than
+overstate global byte determinism.
+
+## 7. Gating spikes
+
+### G1 — backend and font gate (must precede the implementation plan)
+
+Build one ephemeral A4/Letter worksheet in an exact-pinned WeasyPrint release,
+using existing inline `grid_svg()`, title/byline, a bundled license-cleared font,
+and enough clues to force multiple pages.
+
+Pass only if all of these hold:
+
+1. A4/Letter portrait and landscape media boxes are exact within `0.001 pt`.
+2. The grid remains vector; clue text remains selectable; the bundled font is
+   embedded/subset and covers the chosen glyph corpus.
+3. Two- and three-column long-clue fixtures keep every heading/clue once and in
+   order, with no clipping or unacceptable splits.
+4. Page count and a semantic layout signature repeat in-process, across fresh
+   processes, and in the supported CI/container image.
+5. Title/author metadata contains no generated date/ID; external network and
+   file fetches are disabled.
+6. Lazy import, missing dependency/system library errors, startup time, and
+   output size are acceptable on the supported platform matrix.
+
+If columns fail but page flow/font embedding pass, test one bounded explicit
+page/column planner. If WeasyPrint still fails, record the gap and run G2.
+
+### G2 — deterministic page-SVG fallback gate
+
+Using exact-pinned `cairosvg==2.9.0` and `pypdf==6.16.1` (or releases selected at
+spike time):
+
+1. Compose three distinct physical-size page SVGs, convert and assemble them,
+   then assert page order, boxes, vector content, resources, and selectable text.
+2. Prove a supported font provisioning/metrics route for the full glyph corpus;
+   host-family guessing and character-count wrapping do not pass.
+3. Prove the application paginator's bounds and ordering over long clues,
+   overlong tokens, 15/17/21 grids, rectangular grids, and missing metadata.
+4. Repeat full-pipeline byte and metadata checks in-process and in subprocesses;
+   do not call pypdf's file-identifier generator.
+5. Preserve the base install and current `[raster]` behavior; use a separate
+   `[print]` extra for any additional pinned assembly/font dependencies.
+
+### G3 — semantic template prototype
+
+Whichever backend passes, render and inspect at least:
+
+- 15x15, 17x17, and 21x21 blocked grids;
+- a rectangular board;
+- unusually short, numerous, multi-line, and very long clues;
+- title-less and titled/authored boards;
+- blank, partial, solved, and prefilled boards;
+- bars, circles, shading/style, and rebus cells; and
+- accents, curly punctuation, symbols, and every declared supported script.
+
+This is a product/layout review, not only a technical test. The spike should
+retain sample PDFs or page images long enough for human comparison, but the
+eventual repository fixtures must be self-made or already license-cleared.
+
+## 8. Verification shape for delivery
+
+| Layer | Required checks |
+|---|---|
+| `PrintSpec` | defaults, validation, stable enum/value semantics, no backend options |
+| Semantic projection | title/byline, structured clues, blank/prefill/answer-key letter policy, decoration fidelity |
+| Deterministic source | byte-golden trusted HTML/CSS/inline SVG, or each physical page SVG |
+| Layout | every clue exactly once/in order; no orphan heading; no forbidden clue split; no fragment outside printable bounds |
+| PDF structure | magic, page count/order, exact media boxes, deterministic metadata, expected font resources, vector grid, selectable text |
+| Visual regression | a small raster snapshot set for clipping, font size, grid legibility, circles/bars/rebus/shading, and continuation pages |
+| Determinism | repeated process layout signature; same-environment byte comparison observed separately from the public contract |
+| CLI | stdin/file, `--from`, stdout/`--out`, binary TTY guard before backend work, failure leaves output untouched, optional-extra errors |
+| Regression | `make test-xword`, `make test`, and `make xword-parity`; current render goldens unchanged |
+
+Tests should concentrate at the print module's interface. Backend-specific
+checks belong behind internal seams and should not make the CLI aware of page
+engines or PDF assemblers.
+
+## 9. Unresolved product decisions
+
+These are genuine specification choices, not backend questions:
+
+1. **Default paper:** require `--paper`, choose a fixed A4 default, or choose a
+   fixed Letter default. Never infer from locale if deterministic output matters.
+2. **Orientation:** fixed portrait default, explicit-only, or deterministic
+   template/grid-driven `auto`.
+3. **Margins:** one symmetric physical value in v1, or four-sided values; fixed
+   safe default and allowed range.
+4. **Document syntax:** repeated `--section`, named whole-document presets, or a
+   simple `--answer-key` addition to the default worksheet.
+5. **Template set:** whether `grid`, `clues`, and `review` ship in v1 or follow
+   after `worksheet` and `answer-key` are stable.
+6. **Prefilled and partial boards:** the exact letter policy for each template.
+7. **Clue flow:** two versus three columns, balancing rules, and the
+   Across-to-Down transition.
+8. **Legibility limits:** minimum cell, number, clue, and header sizes for each
+   paper/orientation.
+9. **Theme:** exact monochrome decoration and whether ink-saver ships initially.
+10. **Metadata:** title-less header behavior and whether copyright/preamble merit
+    a separate Board-model uplift.
+11. **Supported text:** glyph/script baseline and behavior for unsupported bidi
+    or missing glyphs.
+12. **Dependency packaging:** exact `[print]` extra, supported OS/native-library
+    matrix, and upgrade review policy after G1/G2.
+
+## 10. Recommended next step
+
+Do **not** turn the breadth-proposal bullet directly into implementation tickets.
+Run G1, record the backend/font result, then write a normative spec covering the
+twelve decisions above and a tranche plan. The likely polished first cut is:
+
+- separate `xword print`, explicitly PDF composition rather than printer I/O;
+- blank worksheet by default, optional explicit answer-key section;
+- A4 and Letter with defined margins and orientation;
+- title/byline, monochrome vector grid, structured deterministic clue flow, and
+  continuation pages instead of unreadable auto-shrink;
+- a named built-in theme and bundled font; and
+- no arbitrary CSS, clues-with-answers review, press PDF standards, or universal
+  one-page-fit claim in v1.
+
+That shape deepens the tool: callers learn one small print interface while the
+module owns page policy, layout, fidelity, dependency handling, and verification.
+It also leaves `render` simple and backward-compatible.
