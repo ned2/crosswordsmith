@@ -6,6 +6,9 @@
 leverage: [`../research/setter-tool-landscape-2026.md`](../research/setter-tool-landscape-2026.md)
 #10 ("the two format gaps that matter").
 
+Post-implementation review follow-up is tracked in
+[`xword-format-breadth-review.md`](xword-format-breadth-review.md).
+
 ## Scope
 
 Two formats behind the existing `Board` hub (D2), so all five verbs gain them
