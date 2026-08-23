@@ -360,7 +360,7 @@ seam, validated inside S2; the number stays retired.)
   §6.1 (concrete never-wrap rule + geometry/colour decision — done); §5.2
   (affirm the pure `BoardGeom → Rich renderable` seam — done).
 - **New spikes filed:** none. S7 (Rich↔Textual seam) validated low-risk and
-  pre-closed at spec level; the full Textual widget stays a Phase-4 spike.
+  pre-closed at spec level; no TUI implementation phase is committed.
 
 ### S3 — Determinism & golden capture   [status: done]
 - **Question(s):** Byte-stable goldens across all three sinks — (1) Rich→text for

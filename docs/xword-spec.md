@@ -22,17 +22,18 @@ building a separate tool on the pipe. The analysis that fixed this design:
   **distribution**, and **where this sits relative to the pure-Prolog core**.
 - **"Render the board" hides two tools** — a static pipe filter (`… | xword`)
   and an interactive TUI, which *takes over* the terminal and cannot sit in a
-  pipe. They pull opposite ways, so they are **sequenced**, not conflated: the
-  Rich-based static filter first (Phases 1–3), the Textual TUI later (Phase 4),
-  both over the same `Board`.
+  pipe. They pull opposite ways, so they stay **distinct**: the Rich-based
+  static filter is implemented, while a Textual TUI remains a possible future
+  application over the same `Board`.
 - **Leaving Prolog is right — not because Prolog can't render** (it can; it's
   `format/2`) but for (a) **architectural cleanliness** — the engine "feeds
   tools; it is not one," so a viewer is a downstream consumer and presentation
   stays out of the deterministic core; (b) a **format-agnostic** viewer
   shouldn't be re-implemented in Prolog; (c) the Rich/Textual ecosystem, which
   Prolog lacks.
-- **Python over Go/Rust** matches the maintainer's preference and maps onto the
-  two tiers (Rich → Textual — one rendering lineage, one model reused).
+- **Python over Go/Rust** matches the maintainer's preference and supports a
+  shared Rich/Textual rendering lineage should that future application be
+  commissioned.
   Distribution — Python's weak spot vs a single binary — is handled by shipping
   a package run via `uv`/`uvx`/`pipx` (§12); a Go rewrite is revisited only if
   we ever distribute to non-Python users, not before.
@@ -63,8 +64,8 @@ layout.
   pipes, honour TTY detection and `NO_COLOR`, `--out` to a file.
 - **G5.** **Grow cheaply**: one normalised model so a new input format is one
   parser, a new data format one serializer, a new visual target one renderer.
-- **G6.** Open a clean path to an **interactive Textual TUI** as a later
-  renderer over the *same* model — no second parse/layout path.
+- **G6.** Preserve a clean path to a possible interactive **`xword tui`**
+  application over the *same* model — no second parse/layout path.
 - **G7.** Report deterministic, descriptive **statistics** over any supported
   blocked-layout input without duplicating the engine's lint or quality policy.
 - **G8.** Compare two supported inputs by normalised puzzle **semantics**, not
@@ -217,7 +218,7 @@ layout.
   any §9 format           │       │
                           └── present ──► terminal (Rich)          →  view      (presentation
                                      ├──► svg / html / png / pdf   →  render     plane)
-                                     └──► interactive (Textual)    →  (future)
+                                     └──► interactive (Textual)    →  xword tui (possible future)
 
   any input ── parse ───► Board ─┐
                                   ├── semantic comparison ────────→  diff      (analysis plane)
@@ -281,10 +282,11 @@ via `exolve-option: rebus-cells`), so grid rows must be **tokenised**
   computed once** and shared by all renderers; a renderer only decides how a
   cell/number/block/clue is *drawn* in its medium. The terminal renderer is a
   **pure `BoardGeom → Rich renderable`** function built from `Text`/`Segment`
-  (not Rich `Table` — see S2); the future Textual widget's `render()` returns
-  the same renderable over the identical `BoardGeom`, so the seam (S7) is only
+  (not Rich `Table` — see S2); a future Textual grid widget could return the
+  same renderable over the identical `BoardGeom`, so the seam (S7) is only
   interactivity (cursor/highlight = restyling cells in the same geometry) —
-  validated low-risk, no separate spike needed.
+  validated low-risk, no separate spike needed. Such a TUI is a distinct
+  application/command, not a persistent mode of the one-shot `view` filter.
 - **Analysis plane** — pure `Board → report` (`stats`) and
   `Board × Board → report` (`diff`) operations. Human output has a fixed plain
   text order; machine output uses the same canonical JSON helper as the data
@@ -768,7 +770,7 @@ the guaranteed contract is *structural* agreement (§11, §14).
   true vector. Its **one non-pip prerequisite is the system cairo library**
   (`cairocffi` dlopens `libcairo.so.2` at import) — `apt install libcairo2` or
   the distro equivalent; present on most dev machines, an extra line on minimal
-  CI/containers. **Textual** joins later for the TUI.
+  CI/containers. **Textual** joins only if a separate TUI plan is commissioned.
 - **`xword[puz]` extra** = **[`pypuz`](https://github.com/crosswordnexus/pypuz)**,
   version-pinned (D13, §9): lazy import mirroring `[raster]`, `importorskip`
   tests, and exactly one domain failure form — dependency-stack `ImportError`
@@ -800,14 +802,14 @@ the guaranteed contract is *structural* agreement (§11, §14).
 | **3** | `render` to SVG + HTML; PNG/PDF behind `xword[raster]`. |
 | **3A** | Deterministic analysis: descriptive `stats` + cross-format semantic `diff`. |
 | **3B** | Format breadth (D13/D14): `.puz` read via `xword[puz]` (gated by spike S8) + `.xd` interchange, over the same `Board` hub. |
-| **4** | Interactive **Textual** renderer over the same `Board`. |
+| **future** | Possible interactive **`xword tui`** application over the same `Board`, distinct from the implemented one-shot `view`; scope it in a separate plan if commissioned. |
 | **later** | **Native-model uplift** (D9) — **complete**: title/author landed (P1+P2), cell styling landed (P3, 2026-08-22), enumeration separators landed (P4, 2026-08-22). Best-effort *structural* conversion is **rejected** (D9). Engine byte-parity is best-effort (§14), not a phase deliverable. |
 
 A `STATUS`-style tracker — [`xword-status.md`](xword-status.md) — is the system
 of record for build progress (Phases 0-3B done as of 2026-08-23). This spec's
 phasing is the plan; the tracker says where we are.
 
-## 14. Open questions
+## 14. Resolved questions and decisions
 
 - ~~**Colour scheme & cell geometry** for the terminal grid~~ — **resolved by
   S2** (see §6.1): 3w×1h cell interior, single-line box borders (pitch 4×2 ⇒
@@ -853,5 +855,3 @@ phasing is the plan; the tracker says where we are.
   byte-level parity is best-effort, and no compatibility claim is made either
   way; the guaranteed contract is *structural* parity (§11).** Not chased
   further absent a consumer that needs identical bytes.
-- **Textual scope** (candidate cycling, `--watch`, clue panes) — deferred to
-  Phase 4 design.

@@ -133,14 +133,14 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 | Phase | Deliverable | Status |
 |---|---|---|
 | — | Print/PDF rendering breadth; `.puz` *read* + `.xd` interchange — D13/D14, [xword-spec.md](xword-spec.md) §§7/9/10; plan [`plans/xword-format-breadth.md`](plans/xword-format-breadth.md) (`pypuz==2026.3.7` behind `xword[puz]`, read-only; `.xd` hand-rolled both ways) | format half: **done (2026-08-23)** · rendering half: unspec'd |
-| 4 | Interactive **Textual** renderer over the same `Board` (S2 confirmed the seam) | deferred |
+| Future | Possible interactive **`xword tui`** application over the same `Board`, distinct from the implemented one-shot `view`; commission it through a separate plan if a concrete workflow emerges | unspec'd — no tracked work |
 | — | **Native-model uplift** (D9) — additive-optional, lossless-only: `title`/`author` **landed** (P1 engine + P2 xword, 2026-07-07); closed-subset cell styling **landed** (P3 engine + xword, 2026-08-22 — per-cell `circle`/`color`, json-output-spec §6.6, ipuz merge edge fixed); the `'`/`.` enumeration separators **landed** (P4 engine + xword, 2026-08-22 — charset now space/hyphen/apostrophe/period on both sides) | **done — uplift complete** |
 | — | Best-effort **structural** conversion (crop/flatten + warnings) | **rejected (D9)** — yields a different/invalid puzzle |
 | Stretch | Byte-parity endgame | **done, best-effort (2026-07-07)** — Exolve header reordered to lead with title/setter, so Exolve output currently matches the engine byte-for-byte. ipuz probed to within 7/697 lines (engine `[step(2),tab(80),width(1)]` + `separators=(",",":")`); residual is SWI's type-dependent colon-spacing, closable only via a bespoke xword encoder that abandons its clean-JSON rule. **No byte-compatibility claim made either way; structural parity is the guarantee** (§14). Not chased absent a consuming workflow |
 
 ---
 
-## Open questions (spec §14) — these gate future rows
+## Resolved decisions (spec §14)
 
 | # | Question | Status |
 |---|---|---|
@@ -149,7 +149,6 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
 | Q3 | SVG glyphs for raster/PDF: `<text>` vs `<path>` | **resolved (Phase 3)**: `<text>` — cairosvg embeds glyph outlines in the PDF regardless (S6); `<path>` / cross-machine raster byte-goldens stay deferred (§11/§14) |
 | Q4 | Rectangular native handling | **resolved (permanent hard-error)**: the native-schema uplift (D9, 2026-07-07) **rejected** square-padding/uplift outright — ipuz is the rectangular carrier |
 | Q5 | Engine byte-parity — whether `xword` matches the engine's *invented* default title (ipuz `"Untitled"` + `exolve-title: Untitled`) | **resolved (2026-07-07)**: match on **Exolve only** — title-less boards gain the engine's default at the `convert` boundary (warned, `-q`-silenceable; serializers stay invent-nothing) because Exet's Save crashes on a null title (§6.2/§14). ipuz stays bare. **Follow-on (native-schema uplift P1+P2, D9):** the engine dropped the invented ipuz title **and** `exolve-id`, so byte-parity is no longer gated on either. **Byte-parity endgame (Stretch):** Exolve header aligned → currently byte-matches; ipuz within 7/697 lines but left as best-effort. No byte-compatibility claim either way; structural parity is the guarantee (§14) |
-| Q6 | Textual scope (candidate cycling, `--watch`, clue panes) | open (Phase 4 design) |
 
 ---
 
@@ -209,7 +208,8 @@ Implementation plan: [`plans/xword-analysis-verbs.md`](plans/xword-analysis-verb
   byte-identical, ipuz formatting-only diff).
 - **Nothing blocked.** The native-model uplift (D9) is **complete** — all
   riders landed (title/author, cell styling, enumeration separators). §14
-  open questions resolved so far: Q1 (grid geometry), Q2 (HTML styling), Q3
-  (SVG glyphs), Q4 (rectangular native — permanent hard-error, uplift
-  rejected), Q5 (engine title: Exolve-only at the convert boundary, plus
-  P1/P2 retiring the ipuz title & `exolve-id`). Q6 gates Phase 4.
+  records Q1 (grid geometry), Q2 (HTML styling), Q3 (SVG glyphs), Q4
+  (rectangular native — permanent hard-error, uplift rejected), and Q5
+  (engine title: Exolve-only at the convert boundary, plus
+  P1/P2 retiring the ipuz title & `exolve-id`). No open question gates tracked
+  work; a possible interactive `xword tui` remains uncommitted future scope.
