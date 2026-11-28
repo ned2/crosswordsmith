@@ -55,12 +55,16 @@ embedding in a web page, where the clues/solved words are links).
 
 ## Requirements
 
-[SWI-Prolog](https://www.swi-prolog.org/) 10.1.x. The solver core is plain
+[SWI-Prolog](https://www.swi-prolog.org/) 11.x. The solver core is plain
 Prolog, but the input and output paths are SWI-specific: clue metadata and
 the JSON output both use SWI dicts and `library(http/json)`, so porting to
 another Prolog would mean replacing those. It is developed and tested against
-the SWI development release currently on `PATH` as `swipl` (10.1.10 at the time
-of writing).
+the SWI development release currently on `PATH` as `swipl` (11.1.0 at the time
+of writing). The CLI goldens under `tests/golden/` are byte comparisons, so they
+also lock `json_write_dict`'s whitespace: SWI 10.1.x indents nested arrays
+differently and fails the golden check on otherwise identical output. The
+browser build pins its own SWI commit separately (`wasm/build/pins.sh`), and
+its parity checks compare parsed JSON, so that whitespace doesn't affect them.
 
 
 ## Usage
