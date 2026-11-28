@@ -614,8 +614,11 @@ separate empirical gate, not an assumption made by the ratchets.
 
 The persisted `swi_prolog` partition is the semantic `Major.Minor.Patch` value.
 When using a development build that shares that value with other commits,
-matching `version_git` is an operator precondition; the current closeout runtime
-is `10.1.10-17-gaa6289399`. A future full-build metadata migration must update
+matching `version_git` is an operator precondition; the current baseline runtime
+is `11.1.0-31-g6429d4aca` (migrated from `10.1.10-17-gaa6289399` on 2026-11-28;
+all three baselines re-recorded together. Strict and greedy arrange counts fell
+about 8–10%; most fill rungs moved by under 1%, with `g17_50k` down 11%).
+A future full-build metadata migration must update
 all three accepted baselines and history schemas together, rather than silently
 relabeling them during an unrelated cleanup.
 
