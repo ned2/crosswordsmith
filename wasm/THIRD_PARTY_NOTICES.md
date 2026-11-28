@@ -12,13 +12,15 @@ per-build in `build-manifest.json`):
 
 | Pinned input | Version / commit |
 |---|---|
-| SWI-Prolog (`swipl-devel` + its package submodules) | commit `aa6289399` (V10.1.10-17) |
+| SWI-Prolog (`swipl-devel` + its package submodules) | commit `6429d4aca` (V11.1.0-31) |
 | zlib | 1.3.2 (sha256 `bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16`) |
 | Emscripten (emsdk) | 6.0.1 |
 | crosswordsmith | the repo this file lives in (`buildId` in `build-manifest.json`) |
 
 Every licence text below was copied verbatim from those pinned sources on
-2026-07-13. The inventory was derived from the build's actual link line and
+2026-07-13 and re-verified against the `6429d4aca` pin on 2026-11-28 (no
+quoted text changed; the new engine sources are SWI-Prolog's own BSD-2-Clause
+files, covered by §1; no new vendored code). The inventory was derived from the build's actual link line and
 object list (not from documentation): the engine built with the
 crosswordsmith-web package profile (payload plan Phase 3 — packages
 clib+http+json+sgml configured; foreign extensions uri, readutil and json are

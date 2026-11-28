@@ -11,7 +11,8 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 > verbs run off the main thread and drive the **same engines** as the CLI,
 > including in-memory `fill` parity against the committed CLI golden. Gates
 > cleared: **#2**
-> inference parity (native↔wasm) and **#1** a real ~38M-inference search
+> inference parity (native↔wasm; exact at 10.1.10, within 0.3% at the 11.1.0
+> pin, see the Test section) and **#1** a real ~38M-inference search
 > completing in-browser with the UI responsive and a prompt `terminate()`
 > cancel. The spike's `Module:Pred` reaches are gone: the Prolog side is the
 > exported `browser_dispatch/3` spine (`prolog/crosswordsmith/browser.pl`).
@@ -110,14 +111,17 @@ NOT SWI's default full-library, 13-package image.
   loads), lists it ahead of `libswipl.a` in the replayed link (so the full
   registry member is never pulled), and drops the other eight plugin archives
   (sgml2pl, http_stream, hashstream, md54pl, crypt, memfile, files,
-  prolog_stream) from the link — `swipl-web.wasm` drops from ~2.2 MB to
-  ~1.40 MB raw (~445 KB brotli). The node-side `swipl.js` keeps every plugin
+  prolog_stream) from the link — at the 10.1.10 pin, `swipl-web.wasm` dropped
+  from ~2.2 MB to ~1.40 MB raw (~445 KB brotli). At the current 11.1.0 pin the
+  profile image is ~1.63 MB raw (~508 KB brotli); the growth is upstream engine
+  code, not profile drift (`wasm/test/payload-baseline.json` has the exact
+  sizes). The node-side `swipl.js` keeps every plugin
   (library qlfmake + value goldens need them).
 - *Preload (Phase 2):* the same step assembles the tracked keep-list
   `wasm/build/preload-profile.txt` (24 files, ~250 KB raw: boot + the exact
   library closure the browser qlf and `library(wasm)` reach) into a clean
   staging dir for the replayed link — `swipl-web.data` drops from ~1.8 MB to
-  ~197 KB raw.
+  ~204 KB raw (~197 KB at the 10.1.10 pin).
 
 The pinned SWI tree is never patched and its own `wasm-preload/` staging is
 never touched (its files are ninja outputs — in-place pruning would be
@@ -142,6 +146,18 @@ script is the executable record of it. Every pin lives in `wasm/build/pins.sh`
 (one source of truth); the supply-chain guards live in
 `wasm/build/verify-pin.sh` (sourced by the build script; see the hardening
 plan for the rationale).
+
+> **Bumping `SWIPL_COMMIT`: start from an empty build tree.** Delete
+> `$SWIPL_SRC/build.wasm` before rebuilding at a new pin. A tree that has ever
+> held a wider package set keeps those packages' outputs under
+> `build.wasm/packages/` and `build.wasm/home/library/ext/`, and SWI's
+> `library_qlf` step recompiles whatever it finds there. Since SWI 11 judges a
+> `.qlf` out of date by content rather than timestamp (upstream `b5da82604`),
+> those stale libraries get rebuilt and fail with `foreign_extension
+> 'pcre4pl' does not exist` (and likewise `zlib4pl`, `turtle`, …). After a good
+> build, `ls $SWIPL_SRC/build.wasm/packages` shows only clib, http, json, sgml
+> and `swipl.home`. emsdk and zlib are staged in `$WASM_HOME`, so deleting the
+> build tree doesn't affect them.
 
 > **Why the app `.qlf` must be wasm-produced:** QLF is word-size-specific. The
 > file the browser loads must come from the *wasm* build's own swipl (run under
@@ -264,6 +280,16 @@ swipl -q                                wasm/test/inference_parity.pl -- --heavy
 node ~/src/swipl-devel/build.wasm/src/swipl.js -q wasm/test/inference_parity.pl -- --heavy > /tmp/wasm.csv 2>/dev/null
 diff /tmp/nat.csv /tmp/wasm.csv && echo "parity OK"     # (drop --heavy for just the 7 core rungs)
 ```
+
+*Status at the 11.1.0 pin (`6429d4aca`, 2026-11-28): near, not exact.* All 14
+rungs place the same layouts, but WASM counts run 58–566 inferences lower per
+rung (≤0.3% on the smallest rung, <0.03% on the heavy ones). The cause is in
+SWI's library precompilation, not in crosswordsmith: the WASM build's
+library `.qlf` files inline arithmetic (`lists:sum_list/3` compiles `is/2` to
+`a_*` VM instructions), while the native build's do not (`i_call((is)/2)`,
+one counted inference per call). Under 10.1.10 every rung was byte-identical.
+Until upstream behaviour converges, native counts are a close proxy for WASM
+but not an exact one, so don't use them for exact WASM claims.
 
 **Payload/request/startup benchmark (payload plan Phase 0)** — sizes every
 shipped artifact (raw / gzip‑9 / brotli‑11), counts actual cold requests per
