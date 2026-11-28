@@ -42,6 +42,18 @@ The required STW snapshot has 315,905 lines and SHA-256:
 
 The checker prints both properties and validates the digest before running; the
 digest pins the line count and all bytes because the floors are snapshot-specific.
+
+**Provenance gap.** No recipe recreates this snapshot. All that is recorded is
+the source (https://www.spreadthewordlist.com/) and the working filename
+`stw-lowercase-crossfire.txt` (in
+`../results/2026-07-16-fill-b0-mac-instrumentation.md`), which suggests the
+CrossFire-format download, lowercased. The STW release and the exact
+conversion steps were never written down. STW is updated over time, so a fresh
+download is unlikely to match the digest. Keep a copy of the pinned file. If
+you can work out the release and the conversion, add a sha256-gated fetch
+script like `scripts/fetch-cwl.sh`. The file itself can't be committed because
+of its CC BY-NC-SA licence.
+
 To run only checks that need no external dictionary:
 
 ```sh
