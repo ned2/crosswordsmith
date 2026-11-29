@@ -135,6 +135,17 @@ Post-remediation suite: **179 plunit + 8 goldens + 3 CLI exit-code checks** (`ma
 
 A whole-core cut/impurity census plus six controlled, benchmark-gated experiments (the first audit in the series to *measure* its recommendations), grounded in the version-matched SWI 10.1.10 manual. Verdict: **zero high-severity findings** — the cleanest surface in the series. Applied 18 measured cut/purity steps (14 cuts + 9 `once/1` deleted; −6% RSS on 21×21 heavy rungs, −17…−18% greedy wall, −0.78…−2.9% fill `search_inf` where counted work shrank), with a published negative control proving where cuts must stay. Backlog: **63 findings** (C1–C47 sweep + C48–C63 browser.pl addendum), now **63/63 dispositioned** (fixed, with C42/C46 wont-fix and C44(c) reverted on measurement). The one export cleanup initially deferred has since landed; see the de-accretion roadmap. Full per-finding record + remediation log: [`prolog-purity-audit-findings.md`](./prolog-purity-audit-findings.md). **Status: done as of 2026-07-06.**
 
+### SWI-Prolog 11.x migration (2026-11-28/29) — done except one external-data gate
+
+Runtime moved from `10.1.10-17-gaa6289399` to `11.1.0-31-g6429d4aca`, natively and in the browser build. Branch `swi-11-goldens`.
+
+- **Native goldens:** six regenerated. The diff is whitespace only, because 11.x `json_write_dict` indents nested arrays differently. 10.1.x now fails them (README Requirements).
+- **WASM:** `SWIPL_COMMIT` pinned to `6429d4aca`. Rebuilt from an empty `build.wasm` (a stale tree fails; see [`../wasm/README.md`](../wasm/README.md)). Payload re-recorded: `swipl-web.wasm` 1.40 → 1.63 MB raw, 445 → 508 KB brotli. Third-party notices re-verified. The inference parity gate is now near, not exact: WASM counts 58–566 below native per rung (≤0.3%), because upstream inlines `is/2` differently (`lists:sum_list/3`). Layouts are identical.
+- **Benchmarks:** arrange, greedy and fill baselines plus the identity manifests re-recorded together. Strict and greedy counts fell 8–10%; most fill rungs moved <1% (`g17_50k` −11%). `make fuzz` (66 cases) and `make bench-fill-exact` pass.
+- **Docs:** the local SWI manual is regenerated for 11.1.0. Source comments that cited 10.1.10 behaviour were re-probed: three still hold. `abolish_module_tables/1` is no longer constant-cost, but it stays inside the C1 history-independence tolerance (see `reset_search_memos/0` in `core.pl`).
+- **xword:** `make test-xword` passes (311). `make xword-parity` gives the same result as before: exolve byte-identical, ipuz formatting-only diff (best-effort, §14).
+- **Open:** the AC-FILL-12 fill-quality gate (`make bench-fill-quality-check STW=…`) has not been run under 11.x. It needs the external STW snapshot, which isn't on this machine; see [`../benchmarks/fill_quality/README.md`](../benchmarks/fill_quality/README.md) for the snapshot's provenance gap.
+
 ### De-accretion / retirement roadmap
 
 The new `arrange` engine grew on top of the old machinery's primitives and orphaned its drivers. Tracking the cleanup so it doesn't just accrete:
