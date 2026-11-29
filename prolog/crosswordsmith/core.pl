@@ -321,7 +321,8 @@ entry_to_word(Entry, [Answer, Meta]) :-
     ).
 
 % prolog:error_message//1 renders the formal term of an error(Formal, _). It is
-% verified working on the pinned SWI 10.1.10 but is undocumented in the manual
+% verified working on SWI 10.1.10 and re-verified on 11.1.0 (2026-11-29) but is
+% undocumented in the manual
 % (which documents prolog:message//1); do not migrate without re-checking.
 :- multifile prolog:error_message//1.
 prolog:error_message(json_no_clues_array) -->
@@ -413,14 +414,19 @@ all_crossword(Strategy, GridLen, Words, StartLoc, Num) :-
 % Module" (tabling-preds.md); this module's tabled predicates are exactly the
 % two memos, so the scope is precise - if a table with a DIFFERENT lifecycle
 % ever lands in this module, revisit this call. It is chosen over two
-% abolish_table_subgoals/1 calls on probe evidence (SWI-Prolog 10.1.10): the
-% subgoal form's flush cost VARIES with the residue being flushed (70/74/16
-% inferences after a strict/greedy/no residue), leaking a +-4-inference
-% history signature into every entry's count, while abolish_module_tables/1
-% costs a CONSTANT 67 inferences for any non-empty residue (9 when already
-% empty - only ever a process's very first search, whose count carries
-% one-time JIT/autoload noise anyway), making steady-state entry counts
-% exactly history-independent. Both forms were probe-verified to flush all
+% abolish_table_subgoals/1 calls on probe evidence: the module form is
+% cheaper and varies less with the residue being flushed. On SWI 10.1.10 the
+% subgoal form cost 70/74/16 inferences after a strict/greedy/no residue and
+% the module form a constant 67 (9 when empty). Re-probed on 11.1.0
+% (2026-11-29) on the bundled-17 fixture: module form 67/69/11, subgoal form
+% 72/75/17. So on 11.x neither form is constant: flush cost grows with the
+% number of variant tables in the residue (a synthetic probe flushing 10 vs
+% 100 variants cost 28 vs 208 inferences). The +-2 difference between a
+% strict and a greedy predecessor is within the cross-history tolerance the
+% C1 test locks (arrange.plt, inference_counts_history_independent), and
+% identical (entry, predecessor-type) pairs still agree exactly; the empty
+% case is only ever a process's very first search, whose count carries
+% one-time JIT/autoload noise anyway. Both forms were probe-verified to flush all
 % variants; scoped abolition is preferred over abolish_all_tables/0 so any
 % future table outside this module keeps its own lifecycle. (Test-side trap:
 % current_table/2 VARIANT-matches its goal argument, so an open pattern
@@ -1523,7 +1529,8 @@ assign_letters([L|Ls], Num, Dir, GridLen, [Num|RestCells], Grid, GridOut) :-
 %
 % NB `M == 0` / `M == 1` (term comparison), NOT the arithmetic `=:=`, is
 % DELIBERATE and measured on this per-cell hot path: in compiled clauses SWI
-% 10.1.10 inlines the ==-against-constant condition to a VM instruction (zero
+% (10.1.10; re-verified on 11.1.0, 2026-11-29: b_eq_vc vs i_call((=:=)/2))
+% inlines the ==-against-constant condition to a VM instruction (zero
 % inferences) while `=:=` executes as a counted arithmetic call - swapping
 % these two tests (+ fits_on_grid's \==) to the arithmetic forms cost
 % +3.1-4.1% search inferences on every ratchet rung (audit C44c, reverted;

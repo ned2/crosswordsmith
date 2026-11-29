@@ -122,7 +122,8 @@ bt_fill_params(Extra, Params) :-
 % --- table-memo census (the C48 bounded-growth lock) --------------------------
 % current_table/2 VARIANT-matches its goal argument, so an open pattern like
 % pair_crossings(_,_,_) silently enumerates NOTHING (probe-verified on
-% SWI 10.1.10; see core.pl reset_search_memos/0): enumerate unbound + filter.
+% SWI 10.1.10 and 11.1.0; see core.pl reset_search_memos/0): enumerate
+% unbound + filter.
 bt_memo_table(Trie) :-
     current_table(M:G, Trie),
     M == crosswordsmith_core,
