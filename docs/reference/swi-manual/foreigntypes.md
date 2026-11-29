@@ -13,11 +13,11 @@ The foreign interface functions can either *read*, *unify* or *write* to term re
 
 > |  |  |
 > |----|----|
-> | `term_t +t` | Accessed in read-mode. The‘+’indicates the argument is‘input’. |
+> | `term_t +t` | Accessed in read-mode. The ‘+’ indicates the argument is ‘input’. |
 > | `term_t -t` | Accessed in write-mode. |
 > | `term_t ?t` | Accessed in unify-mode. |
 
-**WARNING** Term references that are accessed in‘write’(-) mode will refer to an invalid term if the term is allocated on the global stack and backtracking takes us back to a point before the term was written.^(214This could have been avoided by *trailing* term references when data is written to them. This seriously hurts performance in some scenarios though. If this is desired, use [PL_put_variable()](foreigninclude.html#PL_put_variable()) followed by one of the PL_unify\_\*() functions.) Compound terms, dicts, large integers, rational numbers, floats and strings are all allocated on the global stack. Below is a typical scenario where this may happen. The first solution writes a term extracted from the solution into `a`. After the system backtracks due to [PL_next_solution()](foreigninclude.html#PL_next_solution()), `a` becomes a reference to a term that no longer exists.
+**WARNING** Term references that are accessed in ‘write’ (-) mode will refer to an invalid term if the term is allocated on the global stack and backtracking takes us back to a point before the term was written.^(216This could have been avoided by *trailing* term references when data is written to them. This seriously hurts performance in some scenarios though. If this is desired, use [PL_put_variable()](foreigninclude.html#PL_put_variable()) followed by one of the PL_unify\_\*() functions.) Compound terms, dicts, large integers, rational numbers, floats and strings are all allocated on the global stack. Below is a typical scenario where this may happen. The first solution writes a term extracted from the solution into `a`. After the system backtracks due to [PL_next_solution()](foreigninclude.html#PL_next_solution()), `a` becomes a reference to a term that no longer exists.
 
 ``` code
 term_t a = PL_new_term_ref();
@@ -132,7 +132,7 @@ These are *type checking* functions. They have no side effects and no error cond
 This group extracts C value from a Prolog term. If the term is not of the expected type or the C value cannot represent the value the function returns `false`. No exception is raised.
 
 **PL_get\_\***\_ex()****  
-This group is similar to PL_get\_\*(), but raises a Prolog exception. The exception is either an `instantiation_error` in case the term is unbound but should not be, a `type_error` in case the term is of the wrong type or a `representation_error` in case the C type cannot represent the Prolog value (e.g., a C `int` while the Prolog integer is out of reach for this type).
+This group is similar to PL_get\_\*(), but raises a Prolog exception. The exception is either an `instantiation_error` in case the term is unbound but should not be, a `type_error` in case the term is of the wrong type or a `representation_error` in case the C type cannot represent the Prolog value (e.g., a C `int` while the Prolog integer is out of reach for this type). The representation error is of the form `representation_error(Type(Value))`, e.g., `representation_error(int(4294967296))`. A negative integer for an unsigned type raises `domain_error(not_less_than_zero, Value)`.
 
 **PL_put\_\*()**  
 This group converts C data to a Prolog term. Such a function returning `false` always raises a `resource_error`, indicating that Prolog does not have sufficient resources to store the result.

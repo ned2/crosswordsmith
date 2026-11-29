@@ -1,5 +1,5 @@
 
-## A.57 library(solution_sequences): Modify solution sequences
+## A.58 library(solution_sequences): Modify solution sequences
 
 See also  
 \- all solution predicates [findall/3](allsolutions.html#findall/3), [bagof/3](allsolutions.html#bagof/3) and [setof/3](allsolutions.html#setof/3).  

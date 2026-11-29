@@ -543,7 +543,7 @@ You can extend the parser to support your own compound host types. These are tre
 
 ### 2.1 Example directories
 
-The examples are in‘/usr/share/swi-prolog/doc/packages/examples/protobufs\`, which is part of the `swi-prolog-doc` package. Each directory has a `README`. To run these, you will need to copy them to a writeable directory.
+The examples are in ‘/usr/share/swi-prolog/doc/packages/examples/protobufs\`, which is part of the `swi-prolog-doc` package. Each directory has a `README`. To run these, you will need to copy them to a writeable directory.
 
 - `bootstrap` - This contains the file `common.mk` file, which is used by the `demo` and `interop` Makefiles.
 
@@ -956,14 +956,18 @@ Fails if the message can't be parsed or if the appropriate meta-data from `proto
 
 All fields that are omitted from the `WireCodes` are set to their default values (typically the empty string or 0, depending on the type; or `[]` for repeated groups). There is no way of testing whether a value was specified in `WireCodes` or given its default value (that is, there is no equivalent of the Python implementation's =HasField\`). Optional embedded messages and groups do not have any default value -- you must check their existence by using get_dict/3 or similar. If a field is part of a "oneof" set, then none of the other fields is set. You can determine which field had a value by using get_dict/3.
 
+Messages may be nested at most as deep as the Prolog flag `protobuf_max_depth` (default 100, the default of the C++ implementation).
+
 |  |  |
 |----|----|
 | `WireCodes` | Wire format of the message from e.g., read_stream_to_codes/2. (The stream should have options `encoding(octet)` and `type(binary)`, either as options to read_file_to_codes/3 or by calling set_stream/2 on the stream to read_stream_to_codes/2.) |
-| `MessageType` | Fully qualified message name (from the `.proto` file's `package` and `message`). For example, if the `package` is `google.protobuf` and the message is `FileDescriptorSet`, then you would use `'.google.protobuf.FileDescriptorSet'` or `'google.protobuf.FileDescriptorSet'`. If there's no package name, use e.g.: `'MyMessage` or `'.MyMessage'`. You can see the packages by looking at `protobufs:proto_meta_package(Pkg,File,_)` and the message names and fields by `protobufs:proto_meta_field_name('.google.protobuf.FileDescriptorSet', FieldNumber, FieldName, FqnName)` (the initial’.’is not optional for these facts, only for the top-level name given to [protobuf_serialize_to_codes/3](#protobuf_serialize_to_codes/3)). |
+| `MessageType` | Fully qualified message name (from the `.proto` file's `package` and `message`). For example, if the `package` is `google.protobuf` and the message is `FileDescriptorSet`, then you would use `'.google.protobuf.FileDescriptorSet'` or `'google.protobuf.FileDescriptorSet'`. If there's no package name, use e.g.: `'MyMessage` or `'.MyMessage'`. You can see the packages by looking at `protobufs:proto_meta_package(Pkg,File,_)` and the message names and fields by `protobufs:proto_meta_field_name('.google.protobuf.FileDescriptorSet', FieldNumber, FieldName, FqnName)` (the initial ’.’ is not optional for these facts, only for the top-level name given to [protobuf_serialize_to_codes/3](#protobuf_serialize_to_codes/3)). |
 | `Term` | The generated term, as nested [dict](/pldoc/man?section=bidicts)s. |
 
 Errors  
-`version_error(Module-Version)` you need to recompile the `Module` with a newer version of `protoc`.
+\- `version_error(Module-Version)` you need to recompile the `Module` with a newer version of `protoc`.  
+- `resource_error(protobuf_max_depth(Max))` if messages are nested too deeply.  
+- `syntax_error(illegal_utf8_sequence)` if a string field is not valid UTF-8.
 
 See also  
 `library(protobufs)`: Google's Protocol Buffers ([section 1.3.1](#sec:1.3.1))
@@ -989,7 +993,7 @@ Fails if the term isn't of an appropriate form or if the appropriate meta-data f
 |  |  |
 |----|----|
 | `Term` | The Prolog form of the data, as nested [dict](/pldoc/man?section=bidicts)s. |
-| `MessageType` | Fully qualified message name (from the `.proto` file's `package` and `message`). For example, if the `package` is `google.protobuf` and the message is `FileDescriptorSet`, then you would use `'.google.protobuf.FileDescriptorSet'` or `'google.protobuf.FileDescriptorSet'`. If there's no package name, use e.g.: `'MyMessage` or `'.MyMessage'`. You can see the packages by looking at `protobufs:proto_meta_package(Pkg,File,_)` and the message names and fields by `protobufs:proto_meta_field_name('.google.protobuf.FileDescriptorSet', FieldNumber, FieldName, FqnName)` (the initial’.’is not optional for these facts, only for the top-level name given to [protobuf_serialize_to_codes/3](#protobuf_serialize_to_codes/3)). |
+| `MessageType` | Fully qualified message name (from the `.proto` file's `package` and `message`). For example, if the `package` is `google.protobuf` and the message is `FileDescriptorSet`, then you would use `'.google.protobuf.FileDescriptorSet'` or `'google.protobuf.FileDescriptorSet'`. If there's no package name, use e.g.: `'MyMessage` or `'.MyMessage'`. You can see the packages by looking at `protobufs:proto_meta_package(Pkg,File,_)` and the message names and fields by `protobufs:proto_meta_field_name('.google.protobuf.FileDescriptorSet', FieldNumber, FieldName, FqnName)` (the initial ’.’ is not optional for these facts, only for the top-level name given to [protobuf_serialize_to_codes/3](#protobuf_serialize_to_codes/3)). |
 | `WireCodes` | Wire format of the message, which can be output using `format('~s', [WireCodes])`. |
 
 Errors  

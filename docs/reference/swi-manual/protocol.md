@@ -1,7 +1,7 @@
 
 ## 4.38 Creating a Protocol of the User Interaction
 
-SWI-Prolog offers the possibility to log the interaction with the user on a file.^(162A similar facility was added to Edinburgh C-Prolog by Wouter Jansweijer.) All Prolog interaction, including warnings and tracer output, are written to the protocol file.
+SWI-Prolog offers the possibility to log the interaction with the user on a file.^(164A similar facility was added to Edinburgh C-Prolog by Wouter Jansweijer.) All Prolog interaction, including warnings and tracer output, are written to the protocol file.
 
 **protocol**(`+File`)  
 Start protocolling on file `File`. If there is already a protocol file open, then close it first. If `File` exists it is truncated.

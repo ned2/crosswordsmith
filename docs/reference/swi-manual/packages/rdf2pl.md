@@ -32,9 +32,9 @@ Abstract
 
 ## 1 Introduction
 
-RDF is a promising standard for representing meta-data about documents on the web as well as exchanging frame-based data (e.g. ontologies). RDF is often associated with‘semantics on the web’. It consists of a formal data-model defined in terms of *triples*. In addition, a *graph* model is defined for visualisation and an XML application is defined for exchange.
+RDF is a promising standard for representing meta-data about documents on the web as well as exchanging frame-based data (e.g. ontologies). RDF is often associated with ‘semantics on the web’. It consists of a formal data-model defined in terms of *triples*. In addition, a *graph* model is defined for visualisation and an XML application is defined for exchange.
 
-‘Semantics on the web’is also associated with the Prolog programming language. It is assumed that Prolog is a suitable vehicle to reason with the data expressed in RDF models. Most of the related web-infra structure (e.g. XML parsers, DOM implementations) are defined in Java, Perl, C or C+`+`.
+‘Semantics on the web’ is also associated with the Prolog programming language. It is assumed that Prolog is a suitable vehicle to reason with the data expressed in RDF models. Most of the related web-infra structure (e.g. XML parsers, DOM implementations) are defined in Java, Perl, C or C+`+`.
 
 Various routes are available to the Prolog user. Low-level XML parsing is due to its nature best done in C or C+`+`. These languages produce fast code. As XML/SGML are at the basis of most of the other web-related formats we will benefit most here. XML and SGML, being very stable specifications, make fast compiled languages even more attractive.
 
@@ -46,7 +46,7 @@ We realised an RDF compiler in Prolog on top of the **sgml2pl** package (providi
 
 The first pass rewrites the XML term into a Prolog term conveying the same information in a more friendly manner. This transformation is defined in a high-level pattern matching language defined on top of Prolog with properties similar to DCG (Definite Clause Grammar).
 
-The source of this translation is very close to the BNF notation used by the [specification](http://www.w3.org/TR/REC-rdf-syntax/), so correctness is‘obvious’. Below is a part of the definition for RDF containers. Note that XML elements are represented using a term of the format:
+The source of this translation is very close to the BNF notation used by the [specification](http://www.w3.org/TR/REC-rdf-syntax/), so correctness is ‘obvious’. Below is a part of the definition for RDF containers. Note that XML elements are represented using a term of the format:
 
 > `element(Name, [AttrName = Value...], [Content ...])`
 
@@ -129,7 +129,7 @@ If `true`, `xml:lang` declarations in the document are ignored. This is mostly f
 **convert_typed_literal**(`:ConvertPred`)  
 If the parser finds a literal with the `rdf:datatype`=`Type` attribute, call `ConvertPred(+Type, +Content, -Literal)`. `Content` is the XML element contentas returned by the XML parser (a list). The predicate must unify `Literal` with a Prolog representation of `Content` according to `Type` or throw an exception if the conversion cannot be made.
 
-This option servers two purposes. First of all it can be used to ignore type declarations for backward compatibility of this library. Second it can be used to convert typed literals to a meaningful Prolog representation. E.g. convert’42’to the Prolog integer 42 if the type is `xsd:int` or a related type.
+This option servers two purposes. First of all it can be used to ignore type declarations for backward compatibility of this library. Second it can be used to convert typed literals to a meaningful Prolog representation. E.g. convert ’42’ to the Prolog integer 42 if the type is `xsd:int` or a related type.
 
 **namespaces**(`-List`)  
 Unify `List` with a list of `NS`=`URL` for each encountered `xmlns`:`NS`=`URL` declaration found in the source.

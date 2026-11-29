@@ -16,10 +16,10 @@ As [functor/3](manipterm.html#functor/3), but designed to work with zero-arity t
 This predicate provides a safe *round trip* for zero-arity compounds and atoms. It can also be used as a variant of [functor/3](manipterm.html#functor/3) that only processes compound or callable terms. See also [compound/1](typetest.html#compound/1), [callable/1](typetest.html#callable/1) and [compound_name_arity/3](manipterm.html#compound_name_arity/3).
 
 \[ISO\]**arg**(`?Arg, +Term, ?Value`)  
-`Term` should be instantiated to a term, `Arg` to an integer between 1 and the arity of `Term`. `Value` is unified with the `Arg`-th argument of `Term`. `Arg` may also be unbound. In this case `Value` will be unified with the successive arguments of the term. On successful unification, `Arg` is unified with the argument number. Backtracking yields alternative solutions.^(115The instantiation pattern (-, +, ?) is an extension to‘standard’Prolog. Some systems provide genarg/3 that covers this pattern.) The predicate [arg/3](manipterm.html#arg/3) fails silently if `Arg`` = 0` or `Arg`` > `*`arity`* and raises the exception `domain_error(not_less_than_zero, ``Arg``)` if `Arg`` < 0`.
+`Term` should be instantiated to a term, `Arg` to an integer between 1 and the arity of `Term`. `Value` is unified with the `Arg`-th argument of `Term`. `Arg` may also be unbound. In this case `Value` will be unified with the successive arguments of the term. On successful unification, `Arg` is unified with the argument number. Backtracking yields alternative solutions.^(117The instantiation pattern (-, +, ?) is an extension to ‘standard’ Prolog. Some systems provide genarg/3 that covers this pattern.) The predicate [arg/3](manipterm.html#arg/3) fails silently if `Arg`` = 0` or `Arg`` > `*`arity`* and raises the exception `domain_error(not_less_than_zero, ``Arg``)` if `Arg`` < 0`.
 
 \[ISO\]`?Term` **=..** `?List`  
-`List` is a list whose head is the functor of `Term` and the remaining arguments are the arguments of the term. Either side of the predicate may be a variable, but not both. This predicate is called‘Univ’.
+`List` is a list whose head is the functor of `Term` and the remaining arguments are the arguments of the term. Either side of the predicate may be a variable, but not both. This predicate is called ‘Univ’.
 
 ``` code
 ?- foo(hello, X) =.. List.
@@ -65,7 +65,7 @@ As [numbervars/3](manipterm.html#numbervars/3), providing the following options:
 Name of the functor to use instead of `$VAR`.
 
 **attvar**(`+Action`)  
-What to do if an attributed variable is encountered. Options are `skip`, which causes [numbervars/3](manipterm.html#numbervars/3) to ignore the attributed variable, `bind` which causes it to treat it as a normal variable and assign the next `'$VAR'`(N) term to it, or (default) `error` which raises a `type_error` exception.^(116This behaviour was decided after a long discussion between David Reitter, Richard O'Keefe, Bart Demoen and Tom Schrijvers.)
+What to do if an attributed variable is encountered. Options are `skip`, which causes [numbervars/3](manipterm.html#numbervars/3) to ignore the attributed variable, `bind` which causes it to treat it as a normal variable and assign the next `'$VAR'`(N) term to it, or (default) `error` which raises a `type_error` exception.^(118This behaviour was decided after a long discussion between David Reitter, Richard O'Keefe, Bart Demoen and Tom Schrijvers.)
 
 **singletons**(`+Bool`)  
 If `true` (default `false`), [numbervars/4](manipterm.html#numbervars/4) does singleton detection. Singleton variables are unified with `'$VAR'('_')`, causing them to be printed as `_` by [write_term/2](termrw.html#write_term/2) using the numbervars option. This option is exploited by [portray_clause/2](listing.html#portray_clause/2) and [write_canonical/2](termrw.html#write_canonical/2).^(bugCurrently this option is ignored for cyclic terms.)
@@ -74,7 +74,7 @@ If `true` (default `false`), [numbervars/4](manipterm.html#numbervars/4) does si
 True if `Term` is numbered by [numbervars/3](manipterm.html#numbervars/3) and `VarNumber` is the number given to this variable. This predicate avoids the need for unification with `'$VAR'(X)` and opens the path for replacing this valid Prolog term by an internal representation that has no textual equivalent.
 
 \[ISO\]**term_variables**(`+Term, -List`)  
-Unify `List` with a list of variables, each sharing with a unique variable of `Term`.^(117This predicate used to be called free_variables/2 . The name [term_variables/2](manipterm.html#term_variables/2) is more widely used. The old predicate is still available from the library `library(backcomp)`.) The variables in `List` are ordered in order of appearance traversing `Term` depth-first and left-to-right. See also [term_variables/3](manipterm.html#term_variables/3) and [nonground/2](manipterm.html#nonground/2). For example:
+Unify `List` with a list of variables, each sharing with a unique variable of `Term`.^(119This predicate used to be called free_variables/2 . The name [term_variables/2](manipterm.html#term_variables/2) is more widely used. The old predicate is still available from the library `library(backcomp)`.) The variables in `List` are ordered in order of appearance traversing `Term` depth-first and left-to-right. See also [term_variables/3](manipterm.html#term_variables/3) and [nonground/2](manipterm.html#nonground/2). For example:
 
 ``` code
 ?- term_variables(a(X, b(Y, X), Z), L).
@@ -115,7 +115,7 @@ True if `Term` is a callable term where all arguments are non-sharing variables 
 Create a version of `In` with renamed (fresh) variables and unify it to `Out`. Attributed variables (see [section 8.1](attvar.html#sec:8.1)) have their attributes copied. The implementation of [copy_term/2](manipterm.html#copy_term/2) can deal with infinite trees (cyclic terms). As pure Prolog cannot distinguish a ground term from another ground term with exactly the same structure, ground sub-terms are *shared* between `In` and `Out`. Sharing ground terms does affect [setarg/3](manipterm.html#setarg/3). SWI-Prolog provides [duplicate_term/2](manipterm.html#duplicate_term/2) to create a true copy of a term.
 
 **copy_term**(`+VarsIn, +In, -VarsOut, -Out`)  
-Similar to [copy_term/2](manipterm.html#copy_term/2), but only rename the variables in `VarsIn` that appear in `In`.^(118This predicate is based on a similar predicate in s(CASP) by Joaquin Arias.) Variables in `In` that do not appear in `VarsIn` are *shared* between `In` and `Out`. Sub terms that only contain such shared variables are shared as a whole between `In` and `Out`. `VarsIn` is often a list, but can be an arbitrary term. For example:
+Similar to [copy_term/2](manipterm.html#copy_term/2), but only rename the variables in `VarsIn` that appear in `In`.^(120This predicate is based on a similar predicate in s(CASP) by Joaquin Arias.) Variables in `In` that do not appear in `VarsIn` are *shared* between `In` and `Out`. Sub terms that only contain such shared variables are shared as a whole between `In` and `Out`. `VarsIn` is often a list, but can be an arbitrary term. For example:
 
 ``` code
 ?- copy_term([X], q(X,Y), Vars, Term).
@@ -127,6 +127,108 @@ Note that if `VarsIn` and `In` do not share any variables, `Out` is equivalent t
 
 **copy_term_nat**(`+VarsIn, +In, -VarsOut, -Out`)  
 As [copy_term/4](manipterm.html#copy_term/4), using the attributed variable semantics of [copy_term_nat/2](attvar.html#copy_term_nat/2). This implies that attributed variables that appear in `VarsIn` appear as renamed plain variables in `VarsOut` and `Out`. Attributed variables in `In` that do *not* appear in `VarsIn` are shared between `In` and `Out`.
+
+\[det\]**term_factorized**(`+Term, -Skeleton, -Substitution`)  
+True when `Skeleton` is `Term` with every subterm that is used more than once replaced by a variable, and `Substitution` is a list of `Var = Value` giving those subterms. After unifying all substitutions in `Substitution`, `Term == Skeleton`.
+
+`Term` may be cyclic. The cycles come back through the substitutions, so `Skeleton` itself is acyclic:
+
+``` code
+?- X = a(X), term_factorized(b(X,X), Y, S).
+Y = b(_A, _A),
+S = [_A=a(_A)].
+```
+
+Subterms are the same when they are [==/2](compare.html#==/2). For a *rational tree* that means when they denote the same infinite tree, so `Term` is factorized as far as it can be:
+
+``` code
+?- X = f(X), Y = f(f(Y)), term_factorized(p(X,Y), S, B).
+S = p(_A, _A),
+B = [_A=f(_A)].
+```
+
+The substitutions come in a canonical order, which makes `Skeleton-Substitution` a key for [=@=/2](compare.html#=@=/2).
+
+\[det\]**term_factorized**(`+Term, -Skeleton, -Substitution, +Options`)  
+As [term_factorized/3](manipterm.html#term_factorized/3), with the following options:
+
+**minimal**(`+Bool`)  
+If `true` (default), subterms are the same when they are [==/2](compare.html#==/2), as above. If `false`, only cells that are literally the same cell are shared. That is the sharing a term has in memory rather than the sharing implied by what it means, and it is what [write_term/2](termrw.html#write_term/2) uses for the `cycles` option:
+
+``` code
+?- term_factorized(f(g(a),g(a)), S, B, [minimal(false)]).
+S = f(g(a), g(a)),
+B = [].
+?- term_factorized(f(g(a),g(a)), S, B, [minimal(true)]).
+S = f(_A, _A),
+B = [_A=g(a)].
+```
+
+**dollar_var**(`+Bool`)  
+If `true` (default), `'$VAR'`(`N`) is left alone rather than taken apart, as it stands for a variable. See [numbervars/3](manipterm.html#numbervars/3).
+
+\[det\]**term_minimal**(`+Term, -Minimal`)  
+True when `Minimal == Term` and `Minimal` uses the least possible number of compound cells. Subterms denoting the same tree are shared, so a cyclic term or one with repeated subterms comes back smaller, while one with neither comes back unchanged:
+
+``` code
+?- X = f(g(a),g(a)), term_minimal(X, M), M == X.
+true.
+```
+
+Because [==/2](compare.html#==/2) on rational trees is bisimulation, there is no smaller term that is still [==/2](compare.html#==/2) to `Term`. A term of `N` cells can denote a tree with `2^N` nodes, or an infinite one, so this can be a large saving: a cyclic term of a million cells all denoting `h(h(h(...)))` minimises to one cell.
+
+After [term_minimal/2](manipterm.html#term_minimal/2), operations that walk the term graph, such as [==/2](compare.html#==/2), [copy_term/2](manipterm.html#copy_term/2), [assertz/1](db.html#assertz/1) and [term_hash/2](db.html#term_hash/2), have less to walk.
+
+See also [term_automaton/2](manipterm.html#term_automaton/2), which writes the term graph out as an explicit automaton, and [automaton_minimal/2](manipterm.html#automaton_minimal/2), which minimises one.
+
+\[det\]**term_automaton**(`?Term, ?Automaton`)  
+True when `Automaton` is the term graph of `Term` written out as an explicit automaton, and `Term` is the term its start state denotes. Which way the predicate runs is decided by `Automaton`: it answers `Automaton` if that is unbound, and `Term` if it is not.
+
+`Automaton` is a compound whose argument `I` is the *colour* of state `I`, and state 1 is the start state. An argument that is a compound gives the state one successor per argument of that compound, and the argument is the number of the state the successor goes to. An argument that is not a compound makes the state a *sink* holding that value. So a leaf is a state rather than an argument, which is why nothing in an argument position is ever anything but a state number:
+
+``` code
+?- term_automaton(f(g(a),g(a)), A).
+A = automaton(f(2, 3), g(4), g(4), a).
+```
+
+The translation is faithful in both directions: one state per physically distinct compound cell of `Term` and one per distinct leaf, sharing what `Term` already shares and collapsing nothing. `Term` may be cyclic, and so may `Automaton`:
+
+``` code
+?- X = f(X), term_automaton(X, A).
+A = automaton(f(1)).
+```
+
+The functor name of `Automaton` is not looked at when it is read; like [arg/3](manipterm.html#arg/3), only the arity matters. The name used when it is written is always `automaton`. Note that the value of a sink can never be a compound, so a state label that is a compound has to be taken apart into states of its own.
+
+\[det\]**automaton_minimal**(`+Automaton, -Minimal`)  
+True when `Minimal` denotes the same tree as `Automaton` using the least possible number of states. States that are *bisimilar* are collapsed, and states the start state cannot reach are dropped:
+
+``` code
+?- automaton_minimal(automaton(f(2,3), g(1), g(1), a, h(4)), M).
+M = automaton(f(2, 2), g(1)).
+```
+
+State 1 of `Minimal` is still the start state, and the states are numbered depth first from it, so the answer does not depend on the order `Automaton` happened to be written in. Two automata therefore denote the same tree exactly when their minimal forms are [=@=/2](compare.html#=@=/2), and [automaton_minimal/2](manipterm.html#automaton_minimal/2) is idempotent.
+
+Together with [term_automaton/2](manipterm.html#term_automaton/2) this is [term_minimal/2](manipterm.html#term_minimal/2):
+
+``` code
+term_minimal(T, M) :-
+    term_automaton(T, A),
+    automaton_minimal(A, A1),
+    term_automaton(M, A1).
+```
+
+The transition relation is a function: a state has exactly one successor per argument position. Nondeterministic transition systems are not supported.
+
+\[det\]**automaton_minimal**(`+Automaton, -Minimal, -Map`)  
+As [automaton_minimal/2](manipterm.html#automaton_minimal/2), where `Map` says what became of each state. It is a compound of the same arity as `Automaton` whose argument `I` is the state of `Minimal` that state `I` of `Automaton` collapsed into, or 0 if the start state could not reach it:
+
+``` code
+?- automaton_minimal(automaton(f(2,3), g(1), g(1), a), M, Map).
+M = automaton(f(2, 2), g(1)),
+Map = map(1, 2, 2, 0).
+```
 
 ### 4.21.1 Non-logical operations on terms
 

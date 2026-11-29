@@ -76,7 +76,7 @@ The WASM build ships with the Prolog library and thus Prolog libraries can be lo
 :- use_module(library(lists)).
 ```
 
-When Prolog is in *asynchronous* mode, i.e., called through [Prolog.forEach()](wasm-calling.html#Prolog.forEach()), we can also load code from a *URL*. For example, we can load the `CHAT80` demo program directly from [GitHub](https://github.com/JanWielemaker/chat80) using^(246The `\`c continues the quoted atom from the next line after removing leading white space.)
+When Prolog is in *asynchronous* mode, i.e., called through [Prolog.forEach()](wasm-calling.html#Prolog.forEach()), we can also load code from a *URL*. For example, we can load the `CHAT80` demo program directly from [GitHub](https://github.com/JanWielemaker/chat80) using^(248The `\`c continues the quoted atom from the next line after removing leading white space.)
 
 ``` code
 ?- consult('https://raw.githubusercontent.com/JanWielemaker/\c

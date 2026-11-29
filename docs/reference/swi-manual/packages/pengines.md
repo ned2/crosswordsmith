@@ -54,7 +54,7 @@ Underlying the design of the package is a careful analysis of the conversations 
 
 ![](pltpsynch.png)
 
-The diagram below depicts a PLTP run (on the right) corresponding to a user's interaction with Prolog (on the left).‘1234’is the Pengine's identifier, which is a UUID in the actual implementation.
+The diagram below depicts a PLTP run (on the right) corresponding to a user's interaction with Prolog (on the left). ‘1234’ is the Pengine's identifier, which is a UUID in the actual implementation.
 
 ![](pltpruncolour.png)
 
@@ -103,7 +103,7 @@ handle(success(ID, [X], true)) :-
     pengine_next(ID, []).
 ```
 
-Here is another example, showing how to create and interact with a pengine from JavaScript in a way that seems ideal for Prolog programmers and JavaScript programmers alike. Loading the page brings up the browser's prompt dialog, waits for the user's input, and writes that input in the browser window. If the input was’stop’, it stops there, else it repeats. Note that I/O works as expected. All we need to do is to use pengine_input/1 instead of read/1 and [pengine_output/1](#pengine_output/1) instead of write/1.
+Here is another example, showing how to create and interact with a pengine from JavaScript in a way that seems ideal for Prolog programmers and JavaScript programmers alike. Loading the page brings up the browser's prompt dialog, waits for the user's input, and writes that input in the browser window. If the input was ’stop’, it stops there, else it repeats. Note that I/O works as expected. All we need to do is to use pengine_input/1 instead of read/1 and [pengine_output/1](#pengine_output/1) instead of write/1.
 
 **See Also:**
 
@@ -279,7 +279,7 @@ Asks pengine `NameOrID` a query `Query`.
 Retrieve solutions in chunks of Integer rather than one by one. 1 means no chunking (default). Other integers indicate the maximum number of solutions to retrieve in one chunk. If `false`, the Pengine goal is not executed using findall/3 and friends and we do not backtrack immediately over the goal. As a result, changes to backtrackable global state are retained. This is similar that using `set_prolog_flag(toplevel_mode, recursive)`.
 
 **bindings**(`+Bindings`)  
-Sets the global variable’\$variable_names’to a list of `Name = Var` terms, providing access to the actual variable names.
+Sets the global variable ’\$variable_names’ to a list of `Name = Var` terms, providing access to the actual variable names.
 
 Any remaining options are passed to pengine_send/3.
 
@@ -349,7 +349,7 @@ pengine_stop(ID, Options) :-
 ```
 
 \[det\]**pengine_abort**(`+NameOrID`)  
-Aborts the running query. The pengine goes back to state‘2’, waiting for new queries.
+Aborts the running query. The pengine goes back to state ‘2’, waiting for new queries.
 
 See also  
 [pengine_destroy/1](#pengine_destroy/1).
@@ -443,6 +443,9 @@ Pre-preparation hook for running `Goal0`. The hook runs in the context of the pe
 |           |                                        |
 |-----------|----------------------------------------|
 | `Options` | provides the options as given to *ask* |
+
+\[semidet,multifile\]**allow_remote_server**(`+Application, +URL`)  
+Hook to restrict the remote resources a sandboxed pengine of `Application` may access if the setting `allow_remote` is `true`. If this hook is defined, a sandboxed pengine may only create a remote pengine at `URL` or load source from `URL` (`src_url` option) if this hook succeeds.
 
 \[semidet,multifile\]**not_sandboxed**(`+User, +Application`)  
 This hook is called to see whether the Pengine must be executed in a protected environment. It is only called after [authentication_hook/3](#authentication_hook/3) has confirmed the authentity of the current user. If this hook succeeds, both loading the code and executing the query is executed without enforcing sandbox security. Typically, one should:
@@ -574,6 +577,7 @@ Convert any general Prolog term into a JSON term. Prolog lists are treated in a 
 
 ?  
 [add_error_details/3](#add_error_details/3)  
+[allow_remote_server/2](#allow_remote_server/2)  
 [authentication_hook/3](#authentication_hook/3)  
 [current_pengine_application/1](#current_pengine_application/1)  
 [event_to_json/3](#event_to_json/3)  

@@ -45,7 +45,7 @@ X = 2 ;
 X = a.
 ```
 
-It is strongly advised to *always* use parenthesis around disjunctions. Conjunctions inside a disjunction should not use parenthesis. Traditionally the `;` is placed at the start of the line rather than at the end because a `;` at the end of a line is easily overlooked. Below is an example of the preferred style used in SWI-Prolog.^(74Some users prefer a newline after the `;`.)
+It is strongly advised to *always* use parenthesis around disjunctions. Conjunctions inside a disjunction should not use parenthesis. Traditionally the `;` is placed at the start of the line rather than at the end because a `;` at the end of a line is easily overlooked. Below is an example of the preferred style used in SWI-Prolog.^(76Some users prefer a newline after the `;`.)
 
 ``` code
 p :-
@@ -90,7 +90,7 @@ p :-
 ```
 
 `:Condition` **\*-\>** `:Action ; :Else`  
-This construct implements the so-called‘soft-cut’. The control is defined as follows: If `Condition` succeeds at least once, the semantics is the same as (`call(Condition)`, `Action`).^(75Note that the `Condition` is wrapped in [call/1](metacall.html#call/1), limiting the scope of the cut ([!/0](control.html#!/0)) If `Condition` does not succeed, the semantics is that of (`\+` `Condition`, `Else`). In other words, if `Condition` succeeds at least once, simply behave as the conjunction of `call(Condition)` and `Action`, otherwise execute `Else`. The construct is known under the name if/3 in some other Prolog implementations.
+This construct implements the so-called ‘soft-cut’. The control is defined as follows: If `Condition` succeeds at least once, the semantics is the same as (`call(Condition)`, `Action`).^(77Note that the `Condition` is wrapped in [call/1](metacall.html#call/1), limiting the scope of the cut ([!/0](control.html#!/0)) If `Condition` does not succeed, the semantics is that of (`\+` `Condition`, `Else`). In other words, if `Condition` succeeds at least once, simply behave as the conjunction of `call(Condition)` and `Action`, otherwise execute `Else`. The construct is known under the name if/3 in some other Prolog implementations.
 
 The construct `A` `*->` `B`, i.e., without an `Else` branch, the semantics is the same as (`call(A)`, `B`).
 
@@ -107,6 +107,6 @@ optional(Goal) :-
 Now calling e.g., `optional(member(X, [a,b]))` has the solutions `X=a` and `X=b`, while `optional(member(X,[]))` succeeds without binding `X`.
 
 \[ISO\]**\\** `:Goal`  
-True if‘Goal’cannot be proven (mnemonic: `+` refers to *provable* and the backslash (`\`) is normally used to indicate negation in Prolog). In contrast to the ISO standard, but compatible with several other Prolog systems, SWI-Prolog implements [\\/1](control.html#\+/1) as a *control structure*. This implies that its argument is compiled as part of the enclosing clause and possible variables in goal positions are translated to [call/1](metacall.html#call/1). As a result, if such a variable is at runtime bound to a ([!/0](control.html#!/0)), the cut is scoped to the [call/1](metacall.html#call/1) call rather than the enclosing [\\/1](control.html#\+/1).
+True if `Goal` cannot be proven, i.e. if the attempt to prove `Goal` fails in finite time (mnemonic: `+` refers to *provable* and the backslash (`\`) is normally used to indicate negation in Prolog). In contrast to the ISO standard, but compatible with several other Prolog systems, SWI-Prolog implements [\\/1](control.html#\+/1) as a *control structure*. This implies that its argument is compiled as part of the enclosing clause and possible variables in goal positions are translated to [call/1](metacall.html#call/1). As a result, if such a variable is at runtime bound to a ([!/0](control.html#!/0)), the cut is scoped to the [call/1](metacall.html#call/1) call rather than the enclosing [\\/1](control.html#\+/1).
 
-Many Prolog implementations (including SWI-Prolog) provide [not/1](metacall.html#not/1). The [not/1](metacall.html#not/1) alternative is deprecated due to its strong link to logical negation.
+Many Prolog implementations (including SWI-Prolog, see [section 4.8](metacall.html#sec:4.8)) provide the equivalent predicate [not/1](metacall.html#not/1). The [not/1](metacall.html#not/1) alternative is deprecated because it is easily read as *strong negation* (\`\`it is known/provable that not ...” ) rather than the intended *weak negation*, also known as *default negation* (\`\`it is not known/provable that ...” ). See also [tnot/1](tabling-preds.html#tnot/1), implementing negation using *Well Founded Semantics*.

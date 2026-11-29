@@ -16,7 +16,7 @@ Now, add the Prolog libraries provided to the `prolog` directory. While doing so
 
 - Only add *module* files to the `prolog` directory.
 - Be aware that the modules your pack provides are globally accessible as `library(File)`. Thus, make sure the name is fairly unique and the module name is typically the same as the *base name* of the file.
-- Modules that need not be immediately visible to the user should be placed in a subdirectory. Typically one uses the pack name to name the subdirectory.^(251Using e.g., `private` is not a good idea because the `private` directory of each pack using this would be available as `library(Pack/private)`.) Use e.g., pack\_\<`name`\> for the module names of the private files.
+- Modules that need not be immediately visible to the user should be placed in a subdirectory. Typically one uses the pack name to name the subdirectory.^(253Using e.g., `private` is not a good idea because the `private` directory of each pack using this would be available as `library(Pack/private)`.) Use e.g., pack\_\<`name`\> for the module names of the private files.
 - Consider documenting the files using PlDoc.
 
 Once the pack is ready for a very first test, we can make it accessible using the command below. On non-Windows systems, this makes the pack accessible using a *symbolic link* from your personal pack directory to this directory.
@@ -124,7 +124,7 @@ Contains the environment path with the directory holding the currently running S
 Contains the absolute file name of the running executable.
 
 **`SWIPL_PACK_VERSION`**  
-Version of the pack system (1 or 2). If not present we must assume‘1’.
+Version of the pack system (1 or 2). If not present we must assume ‘1’.
 
 **`SWIPL_VERSION` (`SWIPLVERSION`)**  
 Contains the numeric SWI-Prolog version defined as `Major × 10000 + Minor × 100 + Patch`

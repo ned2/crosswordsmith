@@ -33,7 +33,7 @@ Returns a `Boolean` indicating whether the object is an instance of `ClassName`.
 
 ``` code
 ?- W := window, T := W.instanceof('Window').
-W = <js_Window>(1),
+W = <js>(1,'Window'),
 T = true.
 ```
 
@@ -85,9 +85,9 @@ Yield the Prolog VM, returning control back to JavaScript. When this is called f
 ``` code
 ?- FP := fetch("test.pl"), await(FP, Response),
    TP := Response.text(), await(TP, T).
-FP = <js_Promise>(4),
-Response = <js_Response>(5),
-TP = <js_Promise>(6),
+FP = <js>(4,'Promise'),
+Response = <js>(5,'Response'),
+TP = <js>(6,'Promise'),
 T = "% :- debug(js) ...".
 ```
 

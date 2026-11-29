@@ -176,7 +176,7 @@ The various matching predicates can take either a `Regex` *blob* or a string pat
 - `dupnames(Bool)` If `true`, allow duplicate names for subpatterns
 - `extended(Bool)` If `true`, ignore white space and \# comments
 - `firstline(Bool)` If `true`, force matching to be before newline
-- `greedy(Bool)` If `true`, operators such as `+` and `*` are greedy unless followed by `?`; if `false`, the operators are not greedy and `?` has the opposite meaning. It can also beset by a‘(?U)\` within the pattern - see the [PCRE2 pattern internal option setting documentation](https://www.pcre.org/current/doc/html/pcre2pattern.html\#SEC13) for details and note that the PCRE2 option is `UNGREEDY`, which is the inverse of this packages `greedy` options. (default `true`)
+- `greedy(Bool)` If `true`, operators such as `+` and `*` are greedy unless followed by `?`; if `false`, the operators are not greedy and `?` has the opposite meaning. It can also beset by a ‘(?U)\` within the pattern - see the [PCRE2 pattern internal option setting documentation](https://www.pcre.org/current/doc/html/pcre2pattern.html\#SEC13) for details and note that the PCRE2 option is `UNGREEDY`, which is the inverse of this packages `greedy` options. (default `true`)
 - `compat(With)` Raises an errr - PCRE1 had `compat(javascript)` for JavaScript compatibility, but PCRE2 has removed that option . Consider using the `alt_bsux` and `extra_alt_bsux` options.
 - `multiline(Bool)` If `true`, `^` and \$ match newlines within data
 - `newline(Mode)` If `any`, recognize any Unicode newline sequence; if `anycrlf` (default), recognize CR, LF, and CRLF as newline sequences; if `cr`, recognize CR; if `lf`, recognize LF; `crlf` recognize CRLF as newline; if `nul`, recognize the NULL character (0x00) as newline.
@@ -225,15 +225,12 @@ In addition to the options above that directly map to PCRE flags the following o
   **term**  
   Parse the captured string as a Prolog term. This is notably practical if you capture a number.
 
-The `capture_type` specifies the default for this pattern. The interface supports a different type for each *named* group using the syntax‘(?\<name_T\>...)\`, where `T` is one of `S` (string), `A` (atom), `I` (integer), `F` (float), `N` (number), `T` (term) and `R` (range). In the current implementation `I`, `F` and `N` are synonyms for `T`. Future versions may act different if the parsed value is not of the requested numeric type.
+The `capture_type` specifies the default for this pattern. The interface supports a different type for each *named* group using the syntax ‘(?\<name_T\>...)\`, where `T` is one of `S` (string), `A` (atom), `I` (integer), `F` (float), `N` (number), `T` (term) and `R` (range). In the current implementation `I`, `F` and `N` are synonyms for `T`. Future versions may act different if the parsed value is not of the requested numeric type.
 
 Note that [re_compile/3](#re_compile/3) does not support the `Pattern`/Flags form that is supported by [re_match/3](#re_match/3), [re_replace/4](#re_replace/4), etc.; the `Pattern` must be text and all compile options specified in `Options`.
 
 **re_flush**  
-Clean pattern and replacement caches.
-
-To be done  
-Flush automatically if the cache becomes too large.
+Clean pattern and replacement caches. The caches are flushed automatically after 10,000 patterns or replacements have been added to them.
 
 **re_config**(`?Term`)  
 Extract configuration information from the pcre library. `Term` is of the form `Name(Value)`. Name is derived from the `PCRE_CONFIG_*` constant after removing `PCRE_CONFIG_` and mapping the name to lower case, e.g. `utf8`, `unicode_properties`, etc. Value is a Prolog boolean, integer, or atom. For boolean (1 or 0) values, `true` or `false` is returned.
@@ -257,7 +254,7 @@ Non-compatible changes between PCRE1 and PCRE2 because numeric values changed: `
 
 - jit `true` if just-in-time compiling is available.
 
-- jittarget A string containing the name of the architecture for which the JIT compiler is configured. e.g.,’x86 64bit (little endian + unaligned)’.
+- jittarget A string containing the name of the architecture for which the JIT compiler is configured. e.g., ’x86 64bit (little endian + unaligned)’.
 
 - linksize
 
@@ -273,13 +270,13 @@ Non-compatible changes between PCRE1 and PCRE2 because numeric values changed: `
 
 - unicode Always `true`
 
-- unicode_version The unicode version as an atom, e.g.’12.1.0’.
+- unicode_version The unicode version as an atom, e.g. ’12.1.0’.
 
 - utf8 - synonym for `unicode`
 
 - parens_limit
 
-- version The version information as an atom, containing the PCRE version number and release date, e.g.’10.34 2019-11-21’.
+- version The version information as an atom, containing the PCRE version number and release date, e.g. ’10.34 2019-11-21’.
 
   For backwards compatibility with PCRE1, the following are accepted, but are deprecated:
 

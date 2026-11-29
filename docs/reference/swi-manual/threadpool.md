@@ -1,5 +1,5 @@
 
-## A.62 library(thread_pool): Resource bounded thread management
+## A.63 library(thread_pool): Resource bounded thread management
 
 See also  
 http_handler/3 and http_spawn/2.
@@ -65,7 +65,7 @@ Errors
 - `existence_error(thread_pool, Pool)` if `Pool` does not exist.
 
 **worker_exitted**(`+PoolName, +WorkerId, :AtExit`)  
-It is possible that’\_\_thread_pool_manager’no longer exists while closing down the process because the manager was killed before the worker.
+It is possible that ’\_\_thread_pool_manager’ no longer exists while closing down the process because the manager was killed before the worker.
 
 To be done  
 Find a way to discover that we are terminating Prolog.

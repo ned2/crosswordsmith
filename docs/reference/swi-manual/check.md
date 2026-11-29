@@ -4,10 +4,10 @@
 See also  
 \- [gxref/0](xref.html#gxref/0) provides a graphical cross referencer  
 - PceEmacs performs real time consistency checks while you edit  
-- `library(prolog_xref)` implements‘offline’cross-referencing  
-- `library(prolog_codewalk)` implements‘online’analysis
+- `library(prolog_xref)` implements ‘offline’ cross-referencing  
+- `library(prolog_codewalk)` implements ‘online’ analysis
 
-This library provides some consistency checks for the loaded Prolog program. The predicate [make/0](consulting.html#make/0) runs [list_undefined/0](check.html#list_undefined/0) to find undefined predicates in‘user’modules.
+This library provides some consistency checks for the loaded Prolog program. The predicate [make/0](consulting.html#make/0) runs [list_undefined/0](check.html#list_undefined/0) to find undefined predicates in ‘user’ modules.
 
 \[det\]**check**  
 Run all consistency checks defined by [checker/2](check.html#checker/2). Checks enabled by default are:
@@ -124,4 +124,4 @@ Walk every clause in the modules selected by `module_class` (default `[user]`) a
 
 - groups of distinct atoms with equal unicode_skeleton/2 — two identifiers in the same program that look the same.
 
-  Only atoms whose written form does not require quotes are considered (see’\$needs_quotes’/1). Loaded via the multifile check:checker/2 hook, so a plain [check/0](check.html#check/0) runs this check too.
+  Only atoms whose written form does not require quotes are considered (see ’\$needs_quotes’/1). Loaded via the multifile check:checker/2 hook, so a plain [check/0](check.html#check/0) runs this check too.

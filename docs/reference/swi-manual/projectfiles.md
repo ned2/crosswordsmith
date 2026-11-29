@@ -65,7 +65,7 @@ SWI-Prolog can read files in any of the encodings described in [section 2.18](wi
 If one wants to represent non US-ASCII text as Prolog terms in a source file, there are several options:
 
 - *Use escape sequences*  
-  This approach describes NON-ASCII as sequences of the form `\`*octal*`\`. The numerical argument is interpreted as a UNICODE character.^(45To my knowledge, the ISO escape sequence is limited to 3 octal digits, which means most characters cannot be represented.) The resulting Prolog file is strict 7-bit US-ASCII, but if there are many NON-ASCII characters it becomes very unreadable.
+  This approach describes NON-ASCII as sequences of the form `\`*octal*`\`. The numerical argument is interpreted as a UNICODE character.^(47To my knowledge, the ISO escape sequence is limited to 3 octal digits, which means most characters cannot be represented.) The resulting Prolog file is strict 7-bit US-ASCII, but if there are many NON-ASCII characters it becomes very unreadable.
 - *Use local conventions*  
   Alternatively the file may be specified using local conventions, such as the EUC encoding for Japanese text. The disadvantage is portability. If the file is moved to another machine, this machine must use the same *locale* or the file is unreadable. There is no elegant way if files from multiple locales must be united in one application using this technique. In other words, it is fine for local projects in countries with uniform locale conventions.
 - *Using UTF-8 files*  

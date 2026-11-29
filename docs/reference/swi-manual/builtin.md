@@ -73,6 +73,8 @@
 
 [4.11.1 Printing from libraries](printmsg.html#sec:4.11.1)
 
+[4.11.1.1 Referring to predicates from a message](printmsg.html#sec:4.11.1.1)
+
 [4.12 Handling signals](signal.html)
 
 [4.12.1 Notes on signal handling](signal.html#sec:4.12.1)

@@ -32,7 +32,7 @@ Compatibility
 This error is outside the ISO Standard.
 
 **permission_error**(`+Operation, +PermissionType, +Culprit`)  
-It is not allowed to perform `Operation` on (whatever is represented by) `Culprit` that is of the given `PermissionType` (in fact, the ISO Standard is confusing and vague about these terms’meaning).
+It is not allowed to perform `Operation` on (whatever is represented by) `Culprit` that is of the given `PermissionType` (in fact, the ISO Standard is confusing and vague about these terms’ meaning).
 
 **instantiation_error**(`+FormalSubTerm`)  
 An argument is under-instantiated. I.e. it is not acceptable as it is, but if some variables are bound to appropriate values it would be acceptable.
@@ -45,7 +45,9 @@ An argument is under-instantiated. I.e. it is not acceptable as it is, but if so
 An argument is over-instantiated. This error is used for output arguments whose value cannot be known upfront. For example, the goal `open(File, read, input)` cannot succeed because the system will allocate a new unique stream handle that will never unify with `input`.
 
 **representation_error**(`+Flag`)  
-A representation error indicates a limitation of the implementation. SWI-Prolog has no such limits that are not covered by other errors, but an example of a representation error in another Prolog implementation could be an attempt to create a term with an arity higher than supported by the system.
+A representation error indicates a limitation of the implementation: the value is logically valid, but cannot be handled. Examples are an arity higher than supported by the system or a Prolog integer that is too large for the C integer type used by a foreign predicate.
+
+Besides the atomic flags defined by ISO, SWI-Prolog uses flags of the form Id(Culprit), where Culprit is the value that cannot be represented, e.g., `representation_error(uint(4294967296))` or `representation_error(nul_terminated_string(Text))`. Here, Text is the term that was converted: an atom, string, code or character list, or any term if the conversion writes it.
 
 **syntax_error**(`+Culprit`)  
 A text has invalid syntax. The error is described by `Culprit`. According to the ISO Standard, `Culprit` should be an implementation-dependent atom.
@@ -64,6 +66,7 @@ Most of these types are defined by an arity-1 built-in predicate of the same nam
 > |  |  |
 > |----|----|
 > | acyclic | Acyclic term (tree); see [acyclic_term/1](typetest.html#acyclic_term/1) |
+> | address | A C pointer; see [is_address/1](typetest.html#is_address/1) |
 > | any | any term |
 > | `between(FloatL,FloatU)` | Number \[FloatL..FloatU\] |
 > | `between(IntL,IntU)` | Integer \[IntL..IntU\] |

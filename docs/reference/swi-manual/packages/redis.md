@@ -333,7 +333,7 @@ Translate a Redis reply representing hash data into a SWI-Prolog dict. `Array` i
 \[det\]**redis_sscan**(`+Redis, +Set, -LazyList, +Options`)  
 \[det\]**redis_hscan**(`+Redis, +Hash, -LazyList, +Options`)  
 \[det\]**redis_zscan**(`+Redis, +Set, -LazyList, +Options`)  
-Map the `Redis` `SCAN`, `SSCAN`, `HSCAN` and `ZSCAN`‘commands into a *lazy list*. For [redis_scan/3](#redis_scan/3) and [redis_sscan/4](#redis_sscan/4) the result is a list of strings. For [redis_hscan/4](#redis_hscan/4) and [redis_zscan/4](#redis_zscan/4), the result is a list of *pairs*. `Options` processed:
+Map the `Redis` `SCAN`, `SSCAN`, `HSCAN` and `ZSCAN`‘ commands into a *lazy list*. For [redis_scan/3](#redis_scan/3) and [redis_sscan/4](#redis_sscan/4) the result is a list of strings. For [redis_hscan/4](#redis_hscan/4) and [redis_zscan/4](#redis_zscan/4), the result is a list of *pairs*. `Options` processed:
 
 **match**(`Pattern`)  
 Adds the `MATCH` subcommand, only returning matches for `Pattern`.
@@ -387,7 +387,7 @@ Add/remove channels from for the subscription. If no subscriptions remain, the l
 
 |  |  |
 |----|----|
-| `Channels` | is either a single channel or a list thereof. Each channel specification is either an atom or a term‘A:B:...\`, where all parts are atoms. |
+| `Channels` | is either a single channel or a list thereof. Each channel specification is either an atom or a term ‘A:B:...\`, where all parts are atoms. |
 
 **redis_current_subscription**(`?Id, ?Channels`)  
 True when a PUB/SUB subscription with `Id` is listening on `Channels`.
@@ -400,7 +400,7 @@ See also
 A Redis stream is a set of messages consisting of key-value pairs that are identified by a time and sequence number. Streams are powerful objects that can roughly be used for three purposes:
 
 - Maintain and query a log of events, i.e., a *timeline*.
-- Provide an alternative to Redis’publish/subscribe API that ensures messages get delivered by all clients even if they are offline at the moment an event is published.
+- Provide an alternative to Redis’ publish/subscribe API that ensures messages get delivered by all clients even if they are offline at the moment an event is published.
 - Distribute messages over a group of clients. This mode assigns messages to clients in a round-robin fashion. Clients confirm a specific message is handled. Living clients can inspect the stream for possibly dead clients and migrate the pending messages to other clients.
 
 This library abstracts the latter two scenarios. The main predicates are

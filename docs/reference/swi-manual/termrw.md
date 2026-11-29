@@ -57,13 +57,13 @@ If `true` and `quoted(true)` is active, special characters in quoted atoms and s
 If `true` and `character_escapes(true)` and `quoted(true)` are active escaped characters are written using `\uXXXX` or `\UXXXXXXXX` syntax. The default depends on the Prolog flag [character_escapes_unicode](flags.html#flag:character_escapes_unicode)
 
 **cycles**(`Bool`)  
-If `true` (default), cyclic terms are written as `@(Template, Substitutions)`, where `Substitutions` is a list `Var` = `Value`. If `cycles` is `false`, `max_depth` is not given, and `Term` is cyclic, [write_term/2](termrw.html#write_term/2) raises a `domain_error`.^(106The cycles option and the cyclic term representation using the @-term are copied from SICStus Prolog. However, the default in SICStus is set to `false` and SICStus writes an infinite term if not protected by, e.g., the `depth_limit` option.) See also the `cycles` option in [read_term/2](termrw.html#read_term/2).
+If `true` (default), cyclic terms are written as `@(Template, Substitutions)`, where `Substitutions` is a list `Var` = `Value`. If `cycles` is `false`, `max_depth` is not given, and `Term` is cyclic, [write_term/2](termrw.html#write_term/2) raises a `domain_error`.^(108The cycles option and the cyclic term representation using the @-term are copied from SICStus Prolog. However, the default in SICStus is set to `false` and SICStus writes an infinite term if not protected by, e.g., the `depth_limit` option.) See also the `cycles` option in [read_term/2](termrw.html#read_term/2).
 
 **dotlists**(`Bool`)  
-If `true` (default `false`), write lists using the dotted term notation rather than the list notation.^(107Copied from ECLiPSe.) Note that as of version 7, the list constructor is `'[|]'`. Using `dotlists(true)`, [write_term/2](termrw.html#write_term/2) writes a list using‘.’as constructor. This is intended for communication with programs such as other Prolog systems, that rely on this notation. See also the option `no_lists(true)` to use the actual SWI-Prolog list functor.
+If `true` (default `false`), write lists using the dotted term notation rather than the list notation.^(109Copied from ECLiPSe.) Note that as of version 7, the list constructor is `'[|]'`. Using `dotlists(true)`, [write_term/2](termrw.html#write_term/2) writes a list using ‘.’ as constructor. This is intended for communication with programs such as other Prolog systems, that rely on this notation. See also the option `no_lists(true)` to use the actual SWI-Prolog list functor.
 
 **fullstop**(`Bool`)  
-If `true` (default `false`), add a fullstop token to the output. The dot is preceded by a space if needed and followed by a space (default) or newline if the `nl(true)` option is also given.^(108Compatible with [ECLiPSe](http://eclipseclp.org/doc/bips/kernel/ioterm/write_term-3.html))
+If `true` (default `false`), add a fullstop token to the output. The dot is preceded by a space if needed and followed by a space (default) or newline if the `nl(true)` option is also given.^(110Compatible with [ECLiPSe](http://eclipseclp.org/doc/bips/kernel/ioterm/write_term-3.html))
 
 **float_format**(`+Atom`)  
 Print floating point numbers using [format/2](format.html#format/2) as `format(Atom, [Float])`. The default is `~h`. This option is compatible with SICStus. See [format/2](format.html#format/2) for valid format specifiers and the `integer_format` option for additional comments.
@@ -87,7 +87,7 @@ true.
 Used by the top level and debugger to limit screen output. See also the options `max_text(Length)` and `truncated(-Bool)` as well as the prolog flags [answer_write_options](flags.html#flag:answer_write_options) and [debugger_write_options](flags.html#flag:debugger_write_options).
 
 **max_text**(`Length`)  
-Abbreviate atoms and strings that are longer than `Length` characters. The abbreviated characters are indicated using elipsis (`...`), if possible using the Unicode character U-2026 and using `...` otherwise. On sufficiantly long texts the elipsis is followed by the three last characters. If `Length` is -1, no length limit is imposed. If `Length` is 0, it only prints the elipsis. When `quoted(true)` is active, the quotes are not included in the length restriction. The text between the quotes represents at max `Length` characters, but the lexical representation can be longer due to required escape sequences. This option is defined by PIP-0105.^(109The current draft calls this option `text_max(Max)`. Considering all other options and flags use max\_\*, SWI-Prolog uses `max_text`. This may change depending on how PIP-0105 evolves.)
+Abbreviate atoms and strings that are longer than `Length` characters. The abbreviated characters are indicated using elipsis (`...`), if possible using the Unicode character U-2026 and using `...` otherwise. On sufficiantly long texts the elipsis is followed by the three last characters. If `Length` is -1, no length limit is imposed. If `Length` is 0, it only prints the elipsis. When `quoted(true)` is active, the quotes are not included in the length restriction. The text between the quotes represents at max `Length` characters, but the lexical representation can be longer due to required escape sequences. This option is defined by PIP-0105.^(111The current draft calls this option `text_max(Max)`. Considering all other options and flags use max\_\*, SWI-Prolog uses `max_text`. This may change depending on how PIP-0105 evolves.)
 
 **module**(`Module`)  
 Define the reference module (default `user`). This defines the default value for the [character_escapes](flags.html#flag:character_escapes) option as well as the operator definitions to use. If `Module` does not exist it is *not* created and the `user` module is used. See also [op/3](operators.html#op/3) and [read_term/2](termrw.html#read_term/2), providing the same option.
@@ -101,7 +101,7 @@ Add a newline to the output. See also the `fullstop` option.
 Do not use list notation. This is similar to `dotlists(true)`, but uses the SWI-Prolog list functor, which is by default `'[|]'` instead of the ISO Prolog `'.'`. Used by display/1.
 
 **numbervars**(`Bool`)  
-If `true`, terms of the format `$VAR(N)`, where `N` is an integer that fits in 64-bit,^(110Larger integers are ignored. As no term that fits into memory can have that many variables, this is not a restriction.) will be written as a variable name. For `N` in 0..25 it emits A..Z. For higher numbers it emits An..Zn, where `n` is `N`//26. For negative numbers it emits S\_`N`, which is used for representing shared sub-terms and cyclic terms.
+If `true`, terms of the format `$VAR(N)`, where `N` is an integer that fits in 64-bit,^(112Larger integers are ignored. As no term that fits into memory can have that many variables, this is not a restriction.) will be written as a variable name. For `N` in 0..25 it emits A..Z. For higher numbers it emits An..Zn, where `n` is `N`//26. For negative numbers it emits S\_`N`, which is used for representing shared sub-terms and cyclic terms.
 
 If `N` is an atom that is syntactically a valid variable it is written without quotes. This extension allows for writing variables with user-provided names.
 
@@ -116,10 +116,10 @@ write_value(Value) :-
         write('.'), nl.
 ```
 
-In addition, if the priority is not 1200 or 999 this assumes we are printing an operand of an operator. If `Term` is an atom that is also an operator it will always be embraced.^(111If the priority is 1200 it is assumed to be a toplevel term and if the priority is 999 it is assumed to be a list element or argument of a compound term.)
+In addition, if the priority is not 1200 or 999 this assumes we are printing an operand of an operator. If `Term` is an atom that is also an operator it will always be embraced.^(113If the priority is 1200 it is assumed to be a toplevel term and if the priority is 999 it is assumed to be a list element or argument of a compound term.)
 
 **portable**(`Bool`)  
-Similar to `ignore_ops(Bool)`, but when `true`, lists, *brace terms* and the infix operator “`,`” are printed normally. The name *portable* refers to the fact that any term written this way can be read unambigously regardless of differences in the (operator) context while providing maximal readability and avoiding high stack usage implied by the ISO `ignore_ops` list representation as `.(a,.(b,[]))`.^(112The dotted list notation cannot be reduced to list cells before we reach the closing parenthesis.) This option is defined by PIP-0105.
+Similar to `ignore_ops(Bool)`, but when `true`, lists, *brace terms* and the infix operator “`,`” are printed normally. The name *portable* refers to the fact that any term written this way can be read unambigously regardless of differences in the (operator) context while providing maximal readability and avoiding high stack usage implied by the ISO `ignore_ops` list representation as `.(a,.(b,[]))`.^(114The dotted list notation cannot be reduced to list cells before we reach the closing parenthesis.) This option is defined by PIP-0105.
 
 For example:
 
@@ -138,7 +138,7 @@ Implies `portray(true)`, but calls `Goal` rather than the predefined hook [portr
 If `true`, the hook [portray/1](termrw.html#portray/1) is called before printing a term that is not a variable. If [portray/1](termrw.html#portray/1) succeeds, the term is considered printed. See also [print/1](termrw.html#print/1). The default is `false`. This option is an extension to the ISO write_term options. If this option is set, the `numbervars` option *defaults* to `true`.
 
 **priority**(`Integer`)  
-An integer between 0 and 1200 representing the‘context priority’. Default is 1200. Can be used to write partial terms appearing as the argument to an operator. For example:
+An integer between 0 and 1200 representing the ‘context priority’. Default is 1200. Can be used to write partial terms appearing as the argument to an operator. For example:
 
 ``` code
         format('~w = ', [VarName]),
@@ -168,7 +168,7 @@ The implementation binds the variables from `List` to a term `'$VAR'`(`Name`). L
 Possible variable attributes (see [section 8.1](attvar.html#sec:8.1)) are ignored. In most cases one should use [copy_term/3](attvar.html#copy_term/3) to obtain a copy that is free of attributed variables and handle the associated constraints as appropriate for the use-case.
 
 \[semidet\]**write_size**(`+Term, -Width, -Height, +Options`)  
-True when `Width` and `Height` describe the maximum line width and `Height` the number of lines for printing `Term` using `Options` using `write_term(Term, Options)`. The computed width respects Unicode *coombining* and *double width* characters. In addition to qvalid options for [write_term/2](termrw.html#write_term/2), it processes the options:
+True when `Width` and `Height` describe the maximum line width and `Height` the number of lines for printing `Term` using `Options` using `write_term(Term, Options)`. The computed width is a count of display columns, as in [line_position/2](streamstat.html#line_position/2): it respects Unicode *combining* and *double width* characters and does not count ANSI escape sequences. In addition to qvalid options for [write_term/2](termrw.html#write_term/2), it processes the options:
 
 **max_width**(`+MaxWidth`)  
 **max_height**(`+MaxHeight`)  
@@ -178,41 +178,35 @@ If provided, fail if `Width` or `Height` would be larger than the specified maxi
 A dynamic predicate, which can be defined by the user to change the behaviour of [print/1](termrw.html#print/1) on (sub)terms. For each subterm encountered that is not a variable [print/1](termrw.html#print/1) first calls [portray/1](termrw.html#portray/1) using the term as argument. For lists, only the list as a whole is given to [portray/1](termrw.html#portray/1). If [portray/1](termrw.html#portray/1) succeeds [print/1](termrw.html#print/1) assumes the term has been written.
 
 \[ISO\]**read**(`-Term`)  
-Read the next **Prolog term** from the current input stream and unify it with `Term`. On reaching end-of-file `Term` is unified with the atom `end_of_file`. This is the same as [read_term/2](termrw.html#read_term/2) using an empty option list.
-
-**\[NOTE\]** You might have found this while looking for a predicate to read input from a file or the user. Quite likely this is not what you need in this case. This predicate is for reading a **Prolog term** which may span multiple lines and must end in a *full stop* (dot character followed by a layout character). The predicates for reading and writing Prolog terms are particularly useful for storing Prolog data in a file or transferring them over a network communication channel (socket) to another Prolog process. The libraries provide a wealth of predicates to read data in other formats. See e.g., `library(readutil)`, `library(pure_input)` or libraries from the extension packages to read XML, JSON, YAML, etc.
-
 \[ISO\]**read**(`+Stream, -Term`)  
-Read the next **Prolog term** from `Stream`. See [read/1](termrw.html#read/1) and [read_term/2](termrw.html#read_term/2) for details.
-
-**read_clause**(`+Stream, -Term, +Options`)  
-Equivalent to [read_term/3](termrw.html#read_term/3), but sets options according to the current compilation context and optionally processes comments. Defined options:
-
-**syntax_errors**(`+Atom`)  
-See [read_term/3](termrw.html#read_term/3), but the default is `dec10` (report and restart).
-
-**term_position**(`-TermPos`)  
-Same as for [read_term/3](termrw.html#read_term/3).
-
-**subterm_positions**(`-TermPos`)  
-Same as for [read_term/3](termrw.html#read_term/3).
-
-**variable_names**(`-Bindings`)  
-Same as for [read_term/3](termrw.html#read_term/3).
-
-**process_comment**(`+Boolean`)  
-If `true` (default), call `prolog:comment_hook(Comments, TermPos, Term)` if this multifile hook is defined (see [prolog:comment_hook/3](loadfilehook.html#prolog:comment_hook/3)). This is used to drive PlDoc.
-
-**comments**(`-Comments`)  
-If provided, unify `Comments` with the comments encountered while reading `Term`. This option implies `process_comment(false)`.
-
-The `singletons` option of [read_term/3](termrw.html#read_term/3) is initialised from the active style-checking mode. The `module` option is initialised to the current compilation module (see [prolog_load_context/2](consulting.html#prolog_load_context/2)).
-
 \[ISO\]**read_term**(`-Term, +Options`)  
-Read a term from the current input stream and unify the term with `Term`. The reading is controlled by options from the list of `Options`. If this list is empty, the behaviour is the same as for [read/1](termrw.html#read/1). The options are upward compatible with Quintus Prolog. The argument order is according to the ISO standard. Syntax errors are always reported using exception-handling (see [catch/3](exception.html#catch/3)). Options:
+\[ISO\]**read_term**(`+Stream, -Term, +Options`)  
+The predicate [read_term/3](termrw.html#read_term/3) is the most general form of all Prolog term-read predicates. Variations that lack the `Stream` argument read from the `current_input` stream and variations that lack the `Options` argument read using an empty option list. On reaching end-of-file `Term` is unified with the atom `end_of_file`. Syntax errors are reported using exception handling (see [catch/3](exception.html#catch/3)) unless the `syntax_errors` option demands otherwise. The argument order is according to the ISO standard.
+
+**\[NOTE\]** You might have found this while looking for a predicate to read input from a file or the user. Quite likely this is not what you need in this case. These predicates read a **Prolog term**, which may span multiple lines and must end in a *full stop* (dot character followed by a layout character). The predicates for reading and writing Prolog terms are particularly useful for storing Prolog data in a file or transferring them over a network communication channel (socket) to another Prolog process. The libraries provide a wealth of predicates to read data in other formats. See e.g., `library(readutil)`, `library(pure_input)` or libraries from the extension packages to read XML, JSON, YAML, etc.
+
+This family of predicates is intended for reading *Prolog terms* from a stream. The predicate [read_clause/3](termrw.html#read_clause/3) reads a term the way the compiler does. Use [read_term_from_atom/3](termrw.html#read_term_from_atom/3), [term_to_atom/2](manipatom.html#term_to_atom/2) or [term_string/2](string.html#term_string/2) to read a term from text and [read_term_with_history/2](termrw.html#read_term_with_history/2) to read a term with the history substitutions of the toplevel.
+
+Valid options for [read_term/2](termrw.html#read_term/2) and [read_term/3](termrw.html#read_term/3) are:
 
 **backquoted_string**(`Bool`)  
 If `true`, read `` ` ``...`` ` `` to a string object (see [section 5.2](string.html#sec:5.2)). The default depends on the Prolog flag [back_quotes](flags.html#flag:back_quotes).
+
+**blob**(`Atom`)  
+Defines how to read a non-text blob, which [write/1](termrw.html#write/1) emits as `<``Type``>``(Arg, ... )`, e.g. `<``stream``>(0x55c1e0)`. See [section 12.4.10](foreigninclude.html#sec:12.4.10). Values are
+
+**error**  
+Raise a syntax error. This is the default: reading such a term cannot reconstruct a variant of the term that was written, so the reader does not silently produce one.
+
+**dead**  
+Create a blob that has no foreign object behind it. It is atomic, it writes as it was read and [blob/2](typetest.html#blob/2) reports the type it stands for, but every predicate that expects the real thing rejects it. Use this to parse log files, stack traces or listing output that contains blobs.
+
+**resolve**  
+As `dead`, but first look for a blob that is alive in this process and writes as this text. This is what the toplevel uses, so a blob can be copied from earlier output and pasted back into a goal. Note that this turns text into a live handle and must therefore only be used on trusted input. It is also best effort because the original blob may have been reclaimed and a new blob of the same type may have allocated a new resource at the same address (known as the *ABA problem*). Considering the toplevel, (small) answers are recorded for reuse as `$Var` and blobs that are part of small answers are thus referenced as long as the answer binding is not changed.
+
+There is no index from the written form back to the blob. If the first argument is the address of the blob data, which is what the [write()](foreigninclude.html#write()) function of a blob normally emits, only the blob at this address is written to compare the result. If it is not, every live blob of `Type` is written. Either way the comparison is on the text, i.e., the blob must write exactly as it was read.
+
+The notation is only unambiguous as long as `<` is not a prefix operator: if it is, `<``a``>(f)` is the legal term `>(<(a),f)`. In a module that declares such an operator the reader therefore leaves the text alone and blobs cannot be read, regardless of `Mode`.
 
 **character_escapes**(`Bool`)  
 Defines how to read `\` escape sequences in quoted atoms. See the Prolog flag [character_escapes](flags.html#flag:character_escapes) in [current_prolog_flag/2](flags.html#current_prolog_flag/2). (SWI-Prolog).
@@ -230,13 +224,13 @@ If `true` (default `false`), read `.(a,[])` as a list, even if lists are interna
 Defines how to read " ... " strings. See the Prolog flag [double_quotes](flags.html#flag:double_quotes). (SWI-Prolog).
 
 **module**(`Module`)  
-Specify `Module` for operators, [character_escapes](flags.html#flag:character_escapes) flag and [double_quotes](flags.html#flag:double_quotes) flag. The value of the latter two is overruled if the corresponding [read_term/3](termrw.html#read_term/3) option is provided. If no module is specified, the current‘source module’is used. If the options is provided but the target module does not exist, module `user` is used because new modules by default inherit from `user`
+Specify `Module` for operators, [character_escapes](flags.html#flag:character_escapes) flag and [double_quotes](flags.html#flag:double_quotes) flag. The value of the latter two is overruled if the corresponding [read_term/3](termrw.html#read_term/3) option is provided. If no module is specified, the current ‘source module’ is used. If the options is provided but the target module does not exist, module `user` is used because new modules by default inherit from `user`
 
 **quasi_quotations**(`-List`)  
 If present, unify `List` with the quasi quotations (see [section A.46](quasiquotations.html#sec:A.46)) instead of evaluating quasi quotations. Each quasi quotation is a term `quasi_quotation(+Syntax, +Quotation, +VarDict, -Result)`, where `Syntax` is the term in `{|Syntax||..|}`, `Quotation` is a list of character codes that represent the quotation, `VarDict` is a list of `Name`=`Variable` and `Result` is a variable that shares with the place where the quotation must be inserted. This option is intended to support tools that manipulate Prolog source text.
 
 **singletons**(`Vars`)  
-As `variable_names`, but only reports the variables occurring only once in the `Term` read (ISO). If `Vars` is the constant `warning`, singleton variables are reported using [print_message/2](printmsg.html#print_message/2). The variables appear in the order they have been read. The latter option provides backward compatibility and is used to read terms from source files. Not all singleton variables are reported as a warning. See [section 2.15.1.10](syntax.html#sec:2.15.1.10) for the rules that apply for warning about a singleton variable.^(113As of version 7.7.17, *all* variables starting with an underscore except for the truly anonymous variable are returned in `Vars`. Older versions only reported those that would have been reported if `warning` is used.)
+As `variable_names`, but only reports the variables occurring only once in the `Term` read (ISO). If `Vars` is the constant `warning`, singleton variables are reported using [print_message/2](printmsg.html#print_message/2). The variables appear in the order they have been read. The latter option provides backward compatibility and is used to read terms from source files. Not all singleton variables are reported as a warning. See [section 2.15.1.10](syntax.html#sec:2.15.1.10) for the rules that apply for warning about a singleton variable.^(115As of version 7.7.17, *all* variables starting with an underscore except for the truly anonymous variable are returned in `Vars`. Older versions only reported those that would have been reported if `warning` is used.)
 
 **syntax_errors**(`Atom`)  
 If `error` (default), throw an exception on a syntax error. Other values are `fail`, which causes a message to be printed using [print_message/2](printmsg.html#print_message/2), after which the predicate fails, `quiet` which causes the predicate to fail silently, and `dec10` which causes syntax errors to be printed, after which [read_term/\[2,3\]](termrw.html#read_term/2) continues reading the next term. Using `dec10`, [read_term/\[2,3\]](termrw.html#read_term/2) never fails. (Quintus, SICStus).
@@ -269,13 +263,13 @@ Used for key-value pairs in a map (see [section 5.4](bidicts.html#sec:5.4)). It 
 Used for terms between parentheses. This is an extension compared to the original Quintus specification that was considered necessary for secure refactoring of terms.
 
 **quasi_quotation_position**(`From``, ``To``, ``SyntaxTerm``, ``SyntaxPos``, ``ContentPos`)  
-Used for quasi quotations. Given the input `{|Syntax||Content|}`, `SyntaxTerm` is the parsed term representation from `Syntax`, e.g., `{|string(X)||Hello {{X}}|}` produces `Syntax` `string(X)` and `SyntaxPos` describes the layout of this term. `ContentPos` is always a term `From`-`To` describing the character range of `Content`.^(114The layout of the term produced by the quasi quotation parser is not available. Future versions may provide an interface that allows contributing a layout term.)
+Used for quasi quotations. Given the input `{|Syntax||Content|}`, `SyntaxTerm` is the parsed term representation from `Syntax`, e.g., `{|string(X)||Hello {{X}}|}` produces `Syntax` `string(X)` and `SyntaxPos` describes the layout of this term. `ContentPos` is always a term `From`-`To` describing the character range of `Content`.^(116The layout of the term produced by the quasi quotation parser is not available. Future versions may provide an interface that allows contributing a layout term.)
 
 **term_position**(`Pos`)  
 Unifies `Pos` with the starting position of the term read. `Pos` is of the same format as used by [stream_property/2](IO.html#stream_property/2).
 
-**var_prefix**(`Bool`)  
-If `true`, demand variables to start with an underscore. See [section 2.15.1.8](syntax.html#sec:2.15.1.8).
+**var_prefix**(`Prefix`)  
+If not `false`, demand variables to start with the character `Prefix`. `true` is an alias for `_`. See [section 2.15.1.8](syntax.html#sec:2.15.1.8) and the Prolog flag [var_prefix](flags.html#flag:var_prefix).
 
 **unicode_atoms**(`Mode`)  
 Per-call atom-content policy that overrides the policy of the input stream and the Prolog flag [unicode_atoms](flags.html#flag:unicode_atoms). `Mode` is one of:
@@ -298,10 +292,33 @@ Quoted atoms and string literals are always byte-faithful, regardless of the mod
 Unify `Vars` with a list of variables in the term. The variables appear in the order they have been read. See also [term_variables/2](manipterm.html#term_variables/2). (ISO).
 
 **variable_names**(`Vars`)  
-Unify `Vars` with a list of‘`Name` = `Var`’, where `Name` is an atom describing the variable name and `Var` is a variable that shares with the corresponding variable in `Term`. (ISO). The variables appear in the order they have been read.
+Unify `Vars` with a list of ‘`Name` = `Var`’, where `Name` is an atom describing the variable name and `Var` is a variable that shares with the corresponding variable in `Term`. (ISO). The variables appear in the order they have been read.
 
-\[ISO\]**read_term**(`+Stream, -Term, +Options`)  
-Read term with options from `Stream`. See [read_term/2](termrw.html#read_term/2).
+**read_clause**(`+Stream, -Term, +Options`)  
+Equivalent to [read_term/3](termrw.html#read_term/3), but sets options according to the current compilation context and optionally processes comments. Defined options:
+
+**syntax_errors**(`+Atom`)  
+See [read_term/3](termrw.html#read_term/3), but the default is `dec10` (report and restart).
+
+**term_position**(`-TermPos`)  
+Same as for [read_term/3](termrw.html#read_term/3).
+
+**subterm_positions**(`-TermPos`)  
+Same as for [read_term/3](termrw.html#read_term/3).
+
+**variable_names**(`-Bindings`)  
+Same as for [read_term/3](termrw.html#read_term/3).
+
+**process_comment**(`+Boolean`)  
+If `true` (default), call `prolog:comment_hook(Comments, TermPos, Term, VarNames)` if this multifile hook is defined (see [prolog:comment_hook/4](loadfilehook.html#prolog:comment_hook/4)). This is used to drive PlDoc.
+
+**comments**(`-Comments`)  
+If provided, unify `Comments` with the comments encountered while reading `Term`. This option implies `process_comment(false)`.
+
+**var_prefix**(`+Prefix`)  
+Overrule the Prolog flag [var_prefix](flags.html#flag:var_prefix) of the current compilation module. See [read_term/3](termrw.html#read_term/3).
+
+The `singletons` option of [read_term/3](termrw.html#read_term/3) is initialised from the active style-checking mode. The `module` option is initialised to the current compilation module (see [prolog_load_context/2](consulting.html#prolog_load_context/2)).
 
 **read_term_from_atom**(`+Atom, -Term, +Options`)  
 Use [read_term/3](termrw.html#read_term/3) to read the next term from `Atom`. `Atom` is either an atom or a string object (see [section 5.2](string.html#sec:5.2)). It is not required for `Atom` to end with a full-stop. If `Atom` only contains white space and/or comments, an `syntax_error(end_of_string)` exception is raised. This predicate supersedes [atom_to_term/3](manipatom.html#atom_to_term/3).

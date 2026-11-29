@@ -4,7 +4,7 @@
 **prolog_trace_interception**(`+Port, +Frame, +Choice, -Action`)  
 Dynamic predicate, normally not defined. This predicate is called from the SWI-Prolog debugger just before it would show a port. If this predicate succeeds, the debugger assumes that the trace action has been taken care of and continues execution as described by `Action`. Otherwise the normal Prolog debugger actions are performed.
 
-`Port` denotes the reason to activate the tracer (\`port’in the 4/5-port, but with some additions):
+`Port` denotes the reason to activate the tracer (\`port’ in the 4/5-port, but with some additions):
 
 **call**  
 Normal entry through the call port of the 4-port debugger.
@@ -77,7 +77,7 @@ prolog_trace_interception(Port, Frame, _PC, continue) :-
         recordz(trace, trace(Port, Level, Goal)).
 ```
 
-To trace the execution of‘go’this way the following query should be given:
+To trace the execution of ‘go’ this way the following query should be given:
 
 ``` code
 ?- trace, go, notrace.
@@ -96,4 +96,4 @@ user:prolog_trace_interception(Port, Frame, Choice, Action) :-
 ```
 
 **prolog_skip_level**(`-Old, +New`)  
-Unify `Old` with the old value of‘skip level’and then set this level according to `New`. `New` is an integer, the atom `very_deep` (meaning don't skip) or the atom `skip_in_redo` (see prolog_skip_frame/1). The‘skip level’is a setting of each Prolog thread that disables the debugger on all recursion levels deeper than the level of the variable. See also prolog_skip_frame/1.
+Unify `Old` with the old value of ‘skip level’ and then set this level according to `New`. `New` is an integer, the atom `very_deep` (meaning don't skip) or the atom `skip_in_redo` (see prolog_skip_frame/1). The ‘skip level’ is a setting of each Prolog thread that disables the debugger on all recursion levels deeper than the level of the variable. See also prolog_skip_frame/1.

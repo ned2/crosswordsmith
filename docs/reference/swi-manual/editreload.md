@@ -29,7 +29,7 @@ One of the nice features of SWI-Prolog is the availability of [make/0](consultin
 ?- edit(prove).
 ```
 
-Now edit the source, possibly switching to other files and making multiple changes. After finishing, invoke [make/0](consulting.html#make/0), either through the editor UI (**Compile/Make** (`Control-C Control-M`)) or on the top level, and watch the files being reloaded.^(46Watching these files is a good habit. If expected files are not reloaded you may have forgotten to save them from the editor or you may have been editing the wrong file (wrong directory).)
+Now edit the source, possibly switching to other files and making multiple changes. After finishing, invoke [make/0](consulting.html#make/0), either through the editor UI (**Compile/Make** (`Control-C Control-M`)) or on the top level, and watch the files being reloaded.^(48Watching these files is a good habit. If expected files are not reloaded you may have forgotten to save them from the editor or you may have been editing the wrong file (wrong directory).)
 
 ``` code
 ?- make.

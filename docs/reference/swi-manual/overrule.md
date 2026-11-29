@@ -15,7 +15,7 @@ Note that the second example is the same due to the Prolog flag [colon_sets_call
 
 ### 6.6.1 Explicit manipulation of the calling context
 
-Quintus’derived module systems have no means to separate the lookup module (for finding predicates) from the calling context (for qualifying meta arguments). Some other Prolog implementations (e.g., ECLiPSe and IF/Prolog) distinguish these operations, using `@/2` for setting the calling context of a goal. This is provided by SWI-Prolog, currently mainly to support compatibility layers.
+Quintus’ derived module systems have no means to separate the lookup module (for finding predicates) from the calling context (for qualifying meta arguments). Some other Prolog implementations (e.g., ECLiPSe and IF/Prolog) distinguish these operations, using `@/2` for setting the calling context of a goal. This is provided by SWI-Prolog, currently mainly to support compatibility layers.
 
 **@**(`:Goal, +Module`)  
 Execute `Goal`, setting the calling context to `Module`. Setting the calling context affects meta-predicates, for which meta arguments are qualified with `Module` and transparent predicates (see [module_transparent/1](ctxmodule.html#module_transparent/1)). It has no implications for other predicates.

@@ -15,7 +15,7 @@ A = 5.
 ```
 
 **state**(`+State`)  
-Set the generator to a state fetched using the state property of [random_property/1](miscarith.html#random_property/1). Using other values may lead to undefined behaviour.^(135The limitations of the underlying (GMP) library are unknown, which makes it impossible to validate the `State`.)
+Set the generator to a state fetched using the state property of [random_property/1](miscarith.html#random_property/1). Using other values may lead to undefined behaviour.^(137The limitations of the underlying (GMP) library are unknown, which makes it impossible to validate the `State`.)
 
 **random_property**(`?Option`)  
 True when `Option` is a current property of the random generator. Currently, this predicate provides access to the state. This predicate is not present on systems where the state is inaccessible.

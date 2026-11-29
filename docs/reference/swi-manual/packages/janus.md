@@ -159,15 +159,15 @@ english(NLP) :-
     py_call(spacy:load(en_core_web_sm), NLP).
 ```
 
-Calling `english(X)` results in `X` = `<py_English>(0x7f703c24f430)`, a *blob* that references a Python object. *English* is the name of the Python class to which the object belongs and *0x7f703c24f430* is the address of the object. The returned object implements the Python *callable* protocol, i.e., it behaves as a function with additional properties and methods. Calling the model with a string results in a parsed document. We can use this from Prolog using the built-in `__call__` method:
+Calling `english(X)` results in `X` = `<py>(0x7f703c24f430,'English')`, a *blob* that references a Python object. *0x7f703c24f430* is the address of the object and *English* is the name of the Python class to which it belongs. The returned object implements the Python *callable* protocol, i.e., it behaves as a function with additional properties and methods. Calling the model with a string results in a parsed document. We can use this from Prolog using the built-in `__call__` method:
 
 ``` code
 ?- english(NLP),
    py_call(NLP:'__call__'("This is a sentence."), Doc).
-NLP = <py_English>(0x7f703851b8e0),
-Doc = [<py_Token>(0x7f70375be9d0), <py_Token>(0x7f70375be930),
-       <py_Token>(0x7f70387f8860), <py_Token>(0x7f70376dde40),
-       <py_Token>(0x7f70376de200)
+NLP = <py>(0x7f703851b8e0,'English'),
+Doc = [<py>(0x7f70375be9d0,'Token'), <py>(0x7f70375be930,'Token'),
+       <py>(0x7f70387f8860,'Token'), <py>(0x7f70376dde40,'Token'),
+       <py>(0x7f70376de200,'Token')
       ].
 ```
 
@@ -210,7 +210,7 @@ Print version info on the embedded Python installation based on Python `sys.vers
 \[det\]**py_call**(`+Call`)  
 \[det\]**py_call**(`+Call, -Return`)  
 \[det\]**py_call**(`+Call, -Return, +Options`)  
-`Call` Python and return the result of the called function. `Call` has the shape‘\[Target\]\[:Action\]\*\`, where `Target` is either a Python module name or a Python object reference. Each `Action` is either an atom to get the denoted attribute from current `Target` or it is a compound term where the first argument is the function or method name and the arguments provide the parameters to the Python function. On success, the returned Python object is translated to Prolog. `Action` without a `Target` denotes a buit-in function.
+`Call` Python and return the result of the called function. `Call` has the shape ‘\[Target\]\[:Action\]\*\`, where `Target` is either a Python module name or a Python object reference. Each `Action` is either an atom to get the denoted attribute from current `Target` or it is a compound term where the first argument is the function or method name and the arguments provide the parameters to the Python function. On success, the returned Python object is translated to Prolog. `Action` without a `Target` denotes a buit-in function.
 
 Arguments to Python functions use the Python conventions. Both *positional* and *keyword* arguments are supported. Keyword arguments are written as `Name = Value` and must appear after the positional arguments.
 
@@ -236,6 +236,10 @@ true
 % get attribute from a module
 ?- py_call(sys:path, Path)
 Path = ["dir1", "dir2", ...]
+
+% reference a Python builtin (class or function)
+?- py_call(builtins:list, L, [py_object(true)]).
+L = <py>(...,type).
 ```
 
 Given a class in a file `dog.py` such as the following example from the Python documentation
@@ -255,13 +259,13 @@ We can interact with this class as below. Note that `$Doc` in the SWI-Prolog top
 
 ``` code
 ?- py_call(dog:'Dog'("Fido"), Dog).
-Dog = <py_Dog>(0x7f095c9d02e0).
+Dog = <py>(0x7f095c9d02e0,'Dog').
 
 ?- py_call($Dog:add_trick("roll_over")).
-Dog = <py_Dog>(0x7f095c9d02e0).
+Dog = <py>(0x7f095c9d02e0,'Dog').
 
 ?- py_call($Dog:tricks, Tricks).
-Dog = <py_Dog>(0x7f095c9d02e0),
+Dog = <py>(0x7f095c9d02e0,'Dog'),
 Tricks = ["roll_over"]
 ```
 
@@ -270,9 +274,9 @@ If the principal term of the first argument is not `Target:Func`, The argument i
 ``` code
 ?- py_call(dog:'Dog'("Fido"), Dog),
    py_call(Dog, X).
-   Dog = X, X = <py_Dog>(0x7fa8cbd12050).
+   Dog = X, X = <py>(0x7fa8cbd12050,'Dog').
 ?- py_call(sys, S).
-   S = <py_module>(0x7fa8cd582390).
+   S = <py>(0x7fa8cd582390,module).
 ```
 
 `Options` processed:
@@ -307,7 +311,7 @@ X = 1 ;
 X = 2.
 ```
 
-Note that the implementation performs a *look ahead*, i.e., after successful unification it calls‘**next**()\` again. On failure the Prolog predicate succeeds deterministically. On success, the next candidate is stored.
+Note that the implementation performs a *look ahead*, i.e., after successful unification it calls ‘**next**()\` again. On failure the Prolog predicate succeeds deterministically. On success, the next candidate is stored.
 
 Note that a Python *generator* is a Python *iterator*. Therefore, given the Python generator expression below, we can use `py_iter(squares(1,5),X)` to generate the squares on backtracking.
 
@@ -1034,10 +1038,10 @@ Instances are never created explicitly by the user. An instance is created by ha
 ``` code
 ?- py_call(janus:echo(prolog(hello(world))), Obj,
            [py_object(true)]).
-Obj = <py_Term>(0x7f7a14512050).
+Obj = <py>(0x7f7a14512050,'Term').
 ?- py_call(print($Obj)).
 hello(world)
-Obj = <py_Term>(0x7f7a14512050).
+Obj = <py>(0x7f7a14512050,'Term').
 ```
 
 `Term` **janus.Term.\_\_str\_\_**()  

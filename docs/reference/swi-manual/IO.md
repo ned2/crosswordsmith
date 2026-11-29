@@ -1,7 +1,7 @@
 
 ## 4.17 Input and output
 
-SWI-Prolog provides two different packages for input and output. The native I/O system is based on the ISO standard predicates [open/3](IO.html#open/3), [close/1](IO.html#close/1) and friends.^(97Actually based on Quintus Prolog, providing this interface before the ISO standard existed.) Being more widely portable and equipped with a clearer and more robust specification, new code is encouraged to use these predicates for manipulation of I/O streams.
+SWI-Prolog provides two different packages for input and output. The native I/O system is based on the ISO standard predicates [open/3](IO.html#open/3), [close/1](IO.html#close/1) and friends.^(99Actually based on Quintus Prolog, providing this interface before the ISO standard existed.) Being more widely portable and equipped with a clearer and more robust specification, new code is encouraged to use these predicates for manipulation of I/O streams.
 
 [Section 4.17.3](IO.html#sec:4.17.3) describes [tell/1](IO.html#tell/1), [see/1](IO.html#see/1) and friends, providing I/O in the spirit of the traditional Edinburgh standard. These predicates are layered on top of the ISO predicates. Both packages are fully integrated; the user may switch freely between them.
 
@@ -11,7 +11,7 @@ Each thread has five stream aliases: `user_input`, `user_output`, `user_error`, 
 
 **Compatibility**
 
-Note that the ISO standard only defines the `user_*` streams. The‘current’streams can be accessed using [current_input/1](IO.html#current_input/1) and [current_output/1](IO.html#current_output/1). For example, an ISO compatible implementation of [write/1](termrw.html#write/1) is
+Note that the ISO standard only defines the `user_*` streams. The ‘current’ streams can be accessed using [current_input/1](IO.html#current_input/1) and [current_output/1](IO.html#current_output/1). For example, an ISO compatible implementation of [write/1](termrw.html#write/1) is
 
 ``` code
 write(Term) :- current_output(Out), write_term(Out, Term).
@@ -34,7 +34,7 @@ SWI-Prolog streams are, compatible with the ISO standard, either input or output
 SWI-Prolog stream handles are unique symbols that have no syntactical representation. They are written as `<stream>(hex-number)`, which is not valid input for [read/1](termrw.html#read/1). They are realised using a *blob* of type `stream` (see [blob/2](typetest.html#blob/2) and [section 12.4.10](foreigninclude.html#sec:12.4.10)).
 
 \[ISO\]**open**(`+SrcDest, +Mode, --Stream, +Options`)  
-True when `SrcDest` can be opened in `Mode` and `Stream` is an I/O stream to/from the object. `SrcDest` is normally the name of a file, represented as an atom or string. `Mode` is one of `read`, `write`, `append` or `update`. Mode `append` opens the file for writing, positioning the file pointer at the end. Mode `update` opens the file for writing, positioning the file pointer at the beginning of the file without truncating the file. `Stream` is either a variable, in which case it is bound to an integer identifying the stream, or an atom, in which case this atom will be the stream identifier.^(98New code should use the `alias(Alias)` option for compatibility with the ISO standard.)
+True when `SrcDest` can be opened in `Mode` and `Stream` is an I/O stream to/from the object. `SrcDest` is normally the name of a file, represented as an atom or string. `Mode` is one of `read`, `write`, `append` or `update`. Mode `append` opens the file for writing, positioning the file pointer at the end. Mode `update` opens the file for writing, positioning the file pointer at the beginning of the file without truncating the file. `Stream` is either a variable, in which case it is bound to an integer identifying the stream, or an atom, in which case this atom will be the stream identifier.^(100New code should use the `alias(Alias)` option for compatibility with the ISO standard.)
 
 SWI-Prolog also allows `SrcDest` to be a term `pipe(Command)`. In this form, `Command` is started as a child process and if `Mode` is `write`, output written to `Stream` is sent to the standard input of `Command`. Vice versa, if `Mode` is `read`, data written by `Command` to the standard output can be read from `Stream`. On Unix systems, `Command` is handed to **popen()** which hands it to the Unix shell. On Windows, `Command` is executed directly and therefore shell syntax such as redirecting (using e.g., `>` `file`) does not work. Use of the `pipe(Command)` feature is deprecated. The predicate process_create/3 from `library(process)` provides a richer and more portable alternative for interacting with processes including handling all three standard streams.
 
@@ -63,7 +63,7 @@ Defines output buffering. The atom `full` (default) defines full buffering, `lin
 If `true` (default), the stream is closed on an abort (see [abort/0](toplevel.html#abort/0)). If `false`, the stream is not closed. If it is an output stream, however, it will be flushed. Useful for logfiles and if the stream is associated to a process (using the `pipe/1` construct).
 
 **create**(`+List`)  
-Specifies how a new file is created when opening in `write`, `append` or `update` mode. Currently, `List` is a list of atoms that describe the permissions of the created file.^(99Added after feedback from Joachim Shimpf and Per Mildner.) Defined values are below. Not recognised values are silently ignored, allowing for adding platform specific extensions to this set.
+Specifies how a new file is created when opening in `write`, `append` or `update` mode. Currently, `List` is a list of atoms that describe the permissions of the created file.^(101Added after feedback from Joachim Shimpf and Per Mildner.) Defined values are below. Not recognised values are silently ignored, allowing for adding platform specific extensions to this set.
 
 **read**  
 Allow read access to the file.
@@ -84,6 +84,9 @@ Note that if `List` is empty, the created file has no associated access permissi
 
 **encoding**(`Encoding`)  
 Define the encoding used for reading and writing text to this stream. The default encoding for type `text` is derived from the Prolog flag [encoding](flags.html#flag:encoding). For `binary` streams the default encoding is `octet`. For details on encoding issues, see [section 2.18.1](widechars.html#sec:2.18.1).
+
+**encoding_errors**(`Mode`)  
+Determines what happens if input cannot be decoded according to the encoding, e.g., an invalid UTF-8 byte sequence or a sequence that is cut short by the end of the file. If `Mode` is `warning` (default), the character is replaced by U+FFFD and a warning is printed. If `Mode` is `error`, reading raises the exception `error(``syntax_error(``encoding(Message)``)``, Context)`. Only applies to input streams.
 
 **eof_action**(`Action`)  
 Defines what happens if the end of the input stream is reached. The default value for Action is `eof_code`, which makes [get0/1](chario.html#get0/1) and friends return -1, and [read/1](termrw.html#read/1) and friends return the atom `end_of_file`. Repetitive reading keeps yielding the same result. Action `error` is like `eof_code`, but repetitive reading will raise an error. With action `reset`, Prolog will examine the file again and return more data if the file has grown.
@@ -131,7 +134,7 @@ write_length(Term, Len) :-
 \[ISO\]**close**(`+Stream`)  
 Close the specified stream. If `Stream` is not open, an existence error is raised. See [stream_pair/3](IO.html#stream_pair/3) for the implications of closing a *stream pair*.
 
-If the closed stream is the current input, output or error stream, the stream alias is bound to the initial standard I/O streams of the process. Calling [close/1](IO.html#close/1) on the initial standard I/O streams of the process is a no-op for an input stream and flushes an output stream without closing it.^(100This behaviour was defined with purely interactive usage of Prolog in mind. Applications should not count on this behaviour. Future versions may allow for closing the initial standard I/O streams.)
+If the closed stream is the current input, output or error stream, the stream alias is bound to the initial standard I/O streams of the process. Calling [close/1](IO.html#close/1) on the initial standard I/O streams of the process is a no-op for an input stream and flushes an output stream without closing it.^(102This behaviour was defined with purely interactive usage of Prolog in mind. Applications should not count on this behaviour. Future versions may allow for closing the initial standard I/O streams.)
 
 \[ISO\]**close**(`+Stream, +Options`)  
 Provides `close(Stream, [force(true)])` as the only option. Called this way, any resource errors (such as write errors while flushing the output buffer) are ignored.
@@ -159,6 +162,9 @@ Determine whether or not the stream is closed when executing a new process (**ex
 
 **encoding**(`Encoding`)  
 Query the encoding used for text. See [section 2.18.1](widechars.html#sec:2.18.1) for an overview of wide character and encoding issues in SWI-Prolog.
+
+**encoding_errors**(`Mode`)  
+For input streams, one of `warning` or `error`. See the option `encoding_errors(Mode)` of [open/4](IO.html#open/4).
 
 **end_of_stream**(`E`)  
 If `Stream` is an input stream, unify `E` with one of the atoms `not`, `at` or `past`. See also [at_end_of_stream/\[0,1\]](chario.html#at_end_of_stream/0).
@@ -188,7 +194,7 @@ Unify `IOMode` to the mode given to [open/4](IO.html#open/4) for opening the str
 One of `posix` or `dos`. If `dos`, text streams will emit `\r\n` for `\n` and discard `\r` from input streams. Default depends on the operating system.
 
 **nlink**(`-Count`)  
-Number of hard links to the file. This expresses the number of‘names’the file has. Not supported on all operating systems and the value might be bogus. See the documentation of **fstat()** for your OS and the value `st_nlink`.
+Number of hard links to the file. This expresses the number of ‘names’ the file has. Not supported on all operating systems and the value might be bogus. See the documentation of **fstat()** for your OS and the value `st_nlink`.
 
 **output**  
 True if `Stream` has mode `write`, `append` or `update`.
@@ -228,18 +234,18 @@ True if `Term` is a stream name or valid stream handle. This predicate realises 
 **stream_pair**(`?StreamPair, ?Read, ?Write`)  
 This predicate can be used in mode (-,+,+) to create a *stream-pair* from an input stream and an output stream. Mode (+,-,-) can be used to get access to the underlying streams. If a stream has already been closed, the corresponding argument is left unbound. If mode (+,-,-) is used on a single stream, either `Read` or `Write` is unified with the stream while the other argument is left unbound. This behaviour simplifies writing code that must operate both on streams and stream pairs.
 
-Stream-pairs can be used by all I/O operations on streams, where the operation selects the appropriate member of the pair. The predicate [close/1](IO.html#close/1) closes the still open streams of the pair.^(101As of version 7.1.19, it is allowed to close one of the members of the stream directly and close the pair later.) The output stream is closed before the input stream. If closing the output stream results in an error, the input stream is still closed. Success is only returned if both streams were closed successfully.
+Stream-pairs can be used by all I/O operations on streams, where the operation selects the appropriate member of the pair. The predicate [close/1](IO.html#close/1) closes the still open streams of the pair.^(103As of version 7.1.19, it is allowed to close one of the members of the stream directly and close the pair later.) The output stream is closed before the input stream. If closing the output stream results in an error, the input stream is still closed. Success is only returned if both streams were closed successfully.
 
 \[ISO\]**set_stream_position**(`+Stream, +Pos`)  
 Set the current position of `Stream` to `Pos`. `Pos` is a term as returned by [stream_property/2](IO.html#stream_property/2) using the `position(Pos)` property. See also [seek/4](IO.html#seek/4).
 
 **stream_position_data**(`?Field, +Pos, -Data`)  
-Extracts information from the opaque stream position term as returned by [stream_property/2](IO.html#stream_property/2) requesting the `position(Pos)` property. `Field` is one of `line_count`, `line_position`, `char_count` or `byte_count`. See also [line_count/2](streamstat.html#line_count/2), [line_position/2](streamstat.html#line_position/2), [character_count/2](streamstat.html#character_count/2) and [byte_count/2](streamstat.html#byte_count/2).^(102Introduced in version 5.6.4 after extending the position term with a byte count. Compatible with SICStus Prolog.)
+Extracts information from the opaque stream position term as returned by [stream_property/2](IO.html#stream_property/2) requesting the `position(Pos)` property. `Field` is one of `line_count`, `line_position`, `char_count` or `byte_count`. See also [line_count/2](streamstat.html#line_count/2), [line_position/2](streamstat.html#line_position/2), [character_count/2](streamstat.html#character_count/2) and [byte_count/2](streamstat.html#byte_count/2).^(104Introduced in version 5.6.4 after extending the position term with a byte count. Compatible with SICStus Prolog.)
 
 **seek**(`+Stream, +Offset, +Method, -NewLocation`)  
 Reposition the current point of the given `Stream`. `Method` is one of `bof`, `current` or `eof`, indicating positioning relative to the start, current point or end of the underlying object. `NewLocation` is unified with the new offset, relative to the start of the stream.
 
-Positions are counted in‘units’. A unit is 1 byte, except for text files using 2-byte Unicode encoding (2 bytes) or *wchar* encoding (sizeof(wchar_t)). The latter guarantees comfortable interaction with wide-character text objects. Otherwise, the use of [seek/4](IO.html#seek/4) on non-binary files (see [open/4](IO.html#open/4)) is of limited use, especially when using multi-byte text encodings (e.g. UTF-8) or multi-byte newline files (e.g. DOS/Windows). On text files, SWI-Prolog offers reliable backup to an old position using [stream_property/2](IO.html#stream_property/2) and [set_stream_position/2](IO.html#set_stream_position/2). Skipping `N` character codes is achieved calling [get_code/2](chario.html#get_code/2) `N` times or using [copy_stream_data/3](chario.html#copy_stream_data/3), directing the output to a null stream (see [open_null_stream/1](IO.html#open_null_stream/1)). If the seek modifies the current location, the line number and character position in the line are set to 0.
+Positions are counted in ‘units’. A unit is 1 byte, except for text files using 2-byte Unicode encoding (2 bytes) or *wchar* encoding (sizeof(wchar_t)). The latter guarantees comfortable interaction with wide-character text objects. Otherwise, the use of [seek/4](IO.html#seek/4) on non-binary files (see [open/4](IO.html#open/4)) is of limited use, especially when using multi-byte text encodings (e.g. UTF-8) or multi-byte newline files (e.g. DOS/Windows). On text files, SWI-Prolog offers reliable backup to an old position using [stream_property/2](IO.html#stream_property/2) and [set_stream_position/2](IO.html#set_stream_position/2). Skipping `N` character codes is achieved calling [get_code/2](chario.html#get_code/2) `N` times or using [copy_stream_data/3](chario.html#copy_stream_data/3), directing the output to a null stream (see [open_null_stream/1](IO.html#open_null_stream/1)). If the seek modifies the current location, the line number and character position in the line are set to 0.
 
 If the stream cannot be repositioned, a `permission_error` is raised. If applying the offset would result in a file position less than zero, a `domain_error` is raised. Behaviour when seeking to positions beyond the size of the underlying object depend on the object and possibly the operating system. The predicate [seek/4](IO.html#seek/4) is compatible with Quintus Prolog, though the error conditions and signalling is ISO compliant. See also [stream_property/2](IO.html#stream_property/2) and [set_stream_position/2](IO.html#set_stream_position/2).
 
@@ -264,6 +270,9 @@ Set the `close_on_exec` property. See [stream_property/2](IO.html#stream_propert
 **encoding**(`Atom`)  
 Defines the mapping between bytes and character codes used for the stream. See [section 2.18.1](widechars.html#sec:2.18.1) for supported encodings. The value `bom` causes the stream to check whether the current character is a Unicode BOM marker. If a BOM marker is found, the encoding is set accordingly and the call succeeds. Otherwise the call fails.
 
+**encoding_errors**(`Mode`)  
+Set the handling of input that cannot be decoded to `warning` or `error`. See the option `encoding_errors(Mode)` of [open/4](IO.html#open/4).
+
 **eof_action**(`Action`)  
 Set end-of-file handling to one of `eof_code`, `reset` or `error`.
 
@@ -271,7 +280,7 @@ Set end-of-file handling to one of `eof_code`, `reset` or `error`.
 Set the filename associated to this stream. This call can be used to set the file for error locations if `Stream` corresponds to `FileName` and is not obtained by opening the file directly but, for example, through a network service.
 
 **line_position**(`LinePos`)  
-Set the line position attribute of the stream. This feature is intended to correct position management of the stream after sending a terminal escape sequence (e.g., setting ANSI character attributes). Setting this attribute raises a permission error if the stream does not record positions. See [line_position/2](streamstat.html#line_position/2) and [stream_property/2](IO.html#stream_property/2) (property `position`).
+Set the line position attribute of the stream. This feature is intended to correct position management of the stream after writing text whose width the stream cannot know. Terminal escape sequences need no such correction: they are recognised and take no columns. Setting this attribute raises a permission error if the stream does not record positions. See [line_position/2](streamstat.html#line_position/2) and [stream_property/2](IO.html#stream_property/2) (property `position`).
 
 **locale**(`+Locale`)  
 Change the locale of the stream. See [section 4.23](locale.html#sec:4.23).
@@ -313,13 +322,13 @@ This predicate is intended to capture all output in situations where standard I/
 
 The package for implicit input and output destinations is (almost) compatible with Edinburgh DEC-10 and C-Prolog. The reading and writing predicates refer to, resp., the *current* input and output streams. Initially these streams are connected to the terminal. The current output stream is changed using [tell/1](IO.html#tell/1) or [append/1](IO.html#append/1). The current input stream is changed using [see/1](IO.html#see/1). The stream's current value can be obtained using [telling/1](IO.html#telling/1) for output and [seeing/1](IO.html#seeing/1) for input.
 
-Source and destination are either a file, `user`, or a term‘pipe(`Command`)’. The reserved stream name `user` refers to the terminal.^(103The ISO I/O layer uses `user_input`, `user_output` and `user_error`.) In the predicate descriptions below we will call the source/destination argument‘`SrcDest`’. Below are some examples of source/destination specifications.
+Source and destination are either a file, `user`, or a term ‘pipe(`Command`)’. The reserved stream name `user` refers to the terminal.^(105The ISO I/O layer uses `user_input`, `user_output` and `user_error`.) In the predicate descriptions below we will call the source/destination argument ‘`SrcDest`’. Below are some examples of source/destination specifications.
 
-|                       |                                  |
-|-----------------------|----------------------------------|
-| `?- see(data).`       | % Start reading from file‘data’. |
-| `?- tell(user).`      | % Start writing to the terminal. |
-| `?- tell(pipe(lpr)).` | % Start writing to the printer.  |
+|                       |                                   |
+|-----------------------|-----------------------------------|
+| `?- see(data).`       | % Start reading from file ‘data’. |
+| `?- tell(user).`      | % Start writing to the terminal.  |
+| `?- tell(pipe(lpr)).` | % Start writing to the printer.   |
 
 Another example of using the `pipe/1` construct is shown below. Note that the `pipe/1` construct is not part of Prolog's standard I/O repertoire. See also process_create/3.
 
@@ -336,7 +345,7 @@ collect_wd([C|R]) :-
 collect_wd([]).
 ```
 
-The effect of [tell/1](IO.html#tell/1) is not undone on backtracking, and since the stream handle is not specified explicitly in further I/O operations when using Edinburgh-style I/O, you may write to unintended streams more easily than when using ISO compliant I/O. For example, the following query writes both "a" and "b" into the file‘out’:
+The effect of [tell/1](IO.html#tell/1) is not undone on backtracking, and since the stream handle is not specified explicitly in further I/O operations when using Edinburgh-style I/O, you may write to unintended streams more easily than when using ISO compliant I/O. For example, the following query writes both "a" and "b" into the file ‘out’ :
 
 ``` code
 ?- (tell(out), write(a), false ; write(b)), told.
@@ -344,7 +353,7 @@ The effect of [tell/1](IO.html#tell/1) is not undone on backtracking, and since 
 
 #### Compatibility notes
 
-Unlike Edinburgh Prolog systems, [telling/1](IO.html#telling/1) and [seeing/1](IO.html#seeing/1) do not return the filename of the current input/output but rather the stream identifier, to ensure the design pattern below works under all circumstances:^(104Filenames can be ambiguous and SWI-Prolog streams can refer to much more than just files.)
+Unlike Edinburgh Prolog systems, [telling/1](IO.html#telling/1) and [seeing/1](IO.html#seeing/1) do not return the filename of the current input/output but rather the stream identifier, to ensure the design pattern below works under all circumstances:^(106Filenames can be ambiguous and SWI-Prolog streams can refer to much more than just files.)
 
 ``` code
         ...,
@@ -466,14 +475,14 @@ The binary representation the same as used by [PL_record_external()](foreignincl
 - Using [write_canonical/2](termrw.html#write_canonical/2) allows or exchange of terms with other Prolog systems. The format is stable and, as it is text based, it can be inspected and corrected.
 - Using the binary format improves the performance roughly 3 times.
 - The size of both representations is comparable.
-- The binary format can deal with cycles, sharing and attributes. Special precautions are needed to transfer such terms using [write_canonical/2](termrw.html#write_canonical/2). See [term_factorized/3](terms.html#term_factorized/3) and [copy_term/3](attvar.html#copy_term/3).
-- In the current version, reading the binary format has only incomplete consistency checks. This implies a user must be able to **trust the source** as crafted messages may compromise the reading Prolog system.
+- The binary format can deal with cycles, sharing and attributes. Special precautions are needed to transfer such terms using [write_canonical/2](termrw.html#write_canonical/2). See [term_factorized/3](manipterm.html#term_factorized/3) and [copy_term/3](attvar.html#copy_term/3).
+- The data is validated before it is decoded, so reading corrupted or crafted data does not compromise the reading Prolog system. Note however that the data can create arbitrary terms, including cyclic terms, terms with attributed variables and large terms. The cost of the validation is between 10% and 50% of decoding time, depending on the size of the term.
 
 **fast_term_serialized**(`?Term, ?String`)  
-(De-)serialize `Term` to/from `String`.
+(De-)serialize `Term` to/from `String`. When deserializing, this predicate fails silently if `String` is not a valid serialization.
 
 **fast_write**(`+Output, +Term`)  
 Write `Term` using the fast serialization format to the `Output` stream. `Output` *must* be a binary stream.
 
 **fast_read**(`+Input, -Term`)  
-Read `Term` using the fast serialization format from the `Input` stream. `Input` *must* be a binary stream.^(bugThe predicate [fast_read/2](IO.html#fast_read/2) may crash on arbitrary input.)
+Read `Term` using the fast serialization format from the `Input` stream. `Input` *must* be a binary stream. Raises a syntax error if the input is not a valid serialization.

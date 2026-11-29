@@ -15,7 +15,7 @@ A string is a compact representation of a character sequence that lives on the g
 
 Whereas in version 7, double-quoted text is mapped to strings, *back-quoted* text (as in `` `text` ``) is mapped to a list of *character codes*, i.e. integers that are Unicode code points. In a traditional setting, back-quoted would be mapped to a list of *characters* (also known as *chars*), which are atoms of length 1.
 
-The settings for the flags that control how double- and back-quoted text is read is summarised in [table 8](string.html#tab:quote-mapping). Programs that aim for compatibility should realise that the ISO standard defines back-quoted text, but does not define the [back_quotes](flags.html#flag:back_quotes) Prolog flag and does not define the term that is produced by back-quoted text.
+The settings for the flags that control how double- and back-quoted text is read is summarised in [table 9](string.html#tab:quote-mapping). Programs that aim for compatibility should realise that the ISO standard defines back-quoted text, but does not define the [back_quotes](flags.html#flag:back_quotes) Prolog flag and does not define the term that is produced by back-quoted text.
 
 |  |  |  |
 |----|:--:|:--:|
@@ -23,7 +23,7 @@ The settings for the flags that control how double- and back-quoted text is read
 | Version 7 default | string | codes |
 | **--traditional** | codes | symbol_char |
 
-**Table 8 :** Mapping of double and back quoted text in the two modes.
+**Table 9 :** Mapping of double and back quoted text in the two modes.
 
 ### 5.2.1 Representing text: strings, atoms and code lists
 
@@ -65,7 +65,7 @@ atom_string(6r4,3r2).
 ```
 
 **number_string**(`?Number, ?String`)  
-Bi-directional conversion between a number and a string. At least one of the two arguments must be instantiated. Besides the type used to represent the text, this predicate differs in several ways from its ISO cousin:^(170Note that SWI-Prolog's syntax for numbers is not ISO compatible either.)
+Bi-directional conversion between a number and a string. At least one of the two arguments must be instantiated. Besides the type used to represent the text, this predicate differs in several ways from its ISO cousin:^(172Note that SWI-Prolog's syntax for numbers is not ISO compatible either.)
 
 - If `String` does not represent a number, the predicate *fails* rather than throwing a syntax error exception.
 - Leading white space and Prolog comments are *not* allowed.
@@ -75,10 +75,10 @@ Bi-directional conversion between a number and a string. At least one of the two
 
 Unlike other predicates of this family, if instantiated, `String` cannot be an atom.
 
-The corresponding‘atom-handling’predicate is [atom_number/2](manipatom.html#atom_number/2), with reversed argument order.
+The corresponding ‘atom-handling’ predicate is [atom_number/2](manipatom.html#atom_number/2), with reversed argument order.
 
 **term_string**(`?Term, ?String`)  
-Bi-directional conversion between a term and a string. If `String` is instantiated, it is parsed and the result is unified with `Term`. Otherwise `Term` is‘written’using the option `quoted(true)` and the result is converted to `String`. If `String` only contains white space and/or comments, an `syntax_error(end_of_string)` exception is raised.
+Bi-directional conversion between a term and a string. If `String` is instantiated, it is parsed and the result is unified with `Term`. Otherwise `Term` is ‘written’ using the option `quoted(true)` and the result is converted to `String`. If `String` only contains white space and/or comments, an `syntax_error(end_of_string)` exception is raised.
 
 **term_string**(`?Term, ?String, +Options`)  
 As [term_string/2](string.html#term_string/2), passing `Options` to either [read_term/2](termrw.html#read_term/2) or [write_term/2](termrw.html#write_term/2). For example:
@@ -98,13 +98,13 @@ See also: [atom_chars/2](manipatom.html#atom_chars/2).
 Bi-directional conversion between a string and a list of character codes. At least one of the two arguments must be instantiated.
 
 **string_bytes**(`?String, ?Bytes, +Encoding`)  
-True when the (Unicode) `String` is represented by `Bytes` in `Encoding`. If `String` is instantiated it may represent text as an atom, string, list of character codes or list or characters. `Bytes` is always a list of integers in the range `0 ... 255`. At least one of `String` or `Bytes` must be instantiated. This predicate is notably intended as an intermediate step to perform byte oriented operations on text. Examples are (base64) encoding, encryption, computing a (secure) hash, etc. `Encoding` is typically `utf8`. All valid stream encodings except for `wchar_t` are supported. See [section 2.18.1](widechars.html#sec:2.18.1). Note that this translation is only provided for strings. Creating an atom from bytes requires [atom_string/2](string.html#atom_string/2).^(171Strings are an efficient intermediate and this conversion is needed only in some uncommon scenarios.)
+True when the (Unicode) `String` is represented by `Bytes` in `Encoding`. If `String` is instantiated it may represent text as an atom, string, list of character codes or list or characters. `Bytes` is always a list of integers in the range `0 ... 255`. At least one of `String` or `Bytes` must be instantiated. This predicate is notably intended as an intermediate step to perform byte oriented operations on text. Examples are (base64) encoding, encryption, computing a (secure) hash, etc. `Encoding` is typically `utf8`. All valid stream encodings except for `wchar_t` are supported. See [section 2.18.1](widechars.html#sec:2.18.1). Note that this translation is only provided for strings. Creating an atom from bytes requires [atom_string/2](string.html#atom_string/2).^(173Strings are an efficient intermediate and this conversion is needed only in some uncommon scenarios.)
 
 \[det\]**text_to_string**(`+Text, -String`)  
 Converts `Text` to a string. `Text` is *anytext* excluding the number types. When running in **--traditional** mode, `'[]'` is ambiguous and interpreted as an empty string.
 
 **string_length**(`+String, -Length`)  
-Unify `Length` with the number of characters in `String`. This predicate is functionally equivalent to [atom_length/2](manipatom.html#atom_length/2) and also accepts *anytext* as its first argument. Numeric types are formatted into strings before the length of their string representation is determined.^(172This behavior should be considered deprecated) See also [write_size/4](termrw.html#write_size/4).
+Unify `Length` with the number of characters in `String`. This predicate is functionally equivalent to [atom_length/2](manipatom.html#atom_length/2) and also accepts *anytext* as its first argument. Numeric types are formatted into strings before the length of their string representation is determined.^(174This behavior should be considered deprecated) See also [write_size/4](termrw.html#write_size/4).
 
 **string_code**(`?Index, +String, ?Code`)  
 True when `Code` represents the character at the 1-based `Index` position in `String`. If `Index` is unbound the string is scanned from index 1. Raises a domain error if `Index` is negative. Fails silently if `Index` is zero or greater than the length of `String`. The mode `string_code(-,+,+)` is deterministic if the searched-for `Code` appears only once in `String`. See also [sub_string/5](string.html#sub_string/5).
@@ -118,7 +118,7 @@ Similar to [atom_concat/3](manipatom.html#atom_concat/3), but the unbound argume
 \[det\]**split_string**(`+String, +SepChars, +PadChars, -SubStrings`)  
 Break `String` into `SubStrings`. The `SepChars` argument provides the characters that act as separators and thus the length of `SubStrings` is one more than the number of separators found if `SepChars` and `PadChars` do not have common characters. If `SepChars` and `PadChars` are equal, sequences of adjacent separators act as a single separator. Leading and trailing characters for each substring that appear in `PadChars` are removed from the substring. The input arguments can be either atoms, strings or char/code lists. Compatible with ECLiPSe. Below are some examples:
 
-A simple split wherever there is a‘.’:
+A simple split wherever there is a ‘.’:
 
 ``` code
 ?- split_string("a.b.c.d", ".", "", L).
@@ -169,7 +169,7 @@ string_insert(Str, Val, At, NewStr) :-
 ```
 
 **atomics_to_string**(`+List, -String`)  
-`List` is a list of strings, atoms, or number types. Succeeds if `String` can be unified with the concatenated elements of `List`. Equivalent to `atomics_to_string(List,’’, String)`.
+`List` is a list of strings, atoms, or number types. Succeeds if `String` can be unified with the concatenated elements of `List`. Equivalent to `atomics_to_string(List, ’’, String)`.
 
 **atomics_to_string**(`+List, +Separator, -String`)  
 Creates a string just like [atomics_to_string/2](string.html#atomics_to_string/2), but inserts `Separator` between each pair of inputs. For example:
@@ -196,7 +196,7 @@ Read a string from `Stream`, providing functionality similar to [split_string/4]
 3.  Discard trailing characters that match `PadChars` from the collected input
 4.  Unify `String` with a string created from the input and `Sep` with the code of the separator character read. If input was terminated by the end of the input, `Sep` is unified with -1.
 
-The predicate [read_string/5](string.html#read_string/5) called repeatedly on an input until `Sep` is -1 (end of file) is equivalent to reading the entire file into a string and calling [split_string/4](string.html#split_string/4), provided that `SepChars` and `PadChars` are not *partially overlapping*.^(173Behaviour that is fully compatible would require unlimited look-ahead.) Below are some examples:
+The predicate [read_string/5](string.html#read_string/5) called repeatedly on an input until `Sep` is -1 (end of file) is equivalent to reading the entire file into a string and calling [split_string/4](string.html#split_string/4), provided that `SepChars` and `PadChars` are not *partially overlapping*.^(175Behaviour that is fully compatible would require unlimited look-ahead.) Below are some examples:
 
 Read a line:
 
@@ -210,7 +210,7 @@ Read a line, stripping leading and trailing white space:
 read_string(Input, "\n", "\r\t ", Sep, String)
 ```
 
-Read up to‘`,`’or‘`)`’, unifying `Sep` with `0',` i.e. Unicode 44, or `0')`, i.e. Unicode 41:
+Read up to ‘`,`’ or ‘`)`’, unifying `Sep` with `0',` i.e. Unicode 44, or `0')`, i.e. Unicode 41:
 
 ``` code
 read_string(Input, ",)", "\t ", Sep, String)
@@ -248,13 +248,13 @@ Although represented as a list of codes is the correct representation for handli
 This is a typical example of text that is conceptually not a program identifier. Format is designed to deal with alternative representations of the format string. Such code need not be modified.
 
 **Getting a character code**  
-The construct `[X] = "a"` is a commonly used template for getting the character code of the letter’a’. ISO Prolog defines the syntax `0'a` for this purpose. Code using this must be modified. The modified code will run on any ISO compliant Prolog Processor.
+The construct `[X] = "a"` is a commonly used template for getting the character code of the letter ’a’. ISO Prolog defines the syntax `0'a` for this purpose. Code using this must be modified. The modified code will run on any ISO compliant Prolog Processor.
 
 **As argument to list predicates to operate on strings**  
 Here, we might see code similar to `append("name:", Rest, Codes)`. Such code needs to be modified. In this particular example, the following is a good portable alternative: `phrase("name:", Codes, Rest)`
 
 **Checks for a character to be in a set**  
-Such tests are often performed with code such as this: `memberchk(C, "~!@#$")`. This is a rather inefficient check in a traditional Prolog system because it pushes a list of character codes cell-by-cell onto the Prolog stack and then traverses this list cell-by-cell to see whether one of the cells unifies with `C`. If the test is successful, the string will eventually be subject to garbage collection. The best code for this is to write a predicate as below, which pushes nothing on the stack and performs an indexed lookup to see whether the character code is in‘my_class’.
+Such tests are often performed with code such as this: `memberchk(C, "~!@#$")`. This is a rather inefficient check in a traditional Prolog system because it pushes a list of character codes cell-by-cell onto the Prolog stack and then traverses this list cell-by-cell to see whether one of the cells unifies with `C`. If the test is successful, the string will eventually be subject to garbage collection. The best code for this is to write a predicate as below, which pushes nothing on the stack and performs an indexed lookup to see whether the character code is in ‘my_class’.
 
 ``` code
 my_class(0'~).
@@ -298,7 +298,7 @@ This predicate may be used to assess compatibility issues due to the representat
 - If the strings appear as an argument to a predicate that can handle string objects, add a clause to the multifile predicate [check:valid_string_goal/1](string.html#check:valid_string_goal/1) to silence [list_strings/0](string.html#list_strings/0).
 
 **check:string_predicate**(`:PredicateIndicator`)  
-Declare that `PredicateIndicator` has clauses that contain strings, but that this is safe. For example, if there is a predicate help_info/2 , where the second argument contains a double quoted string that is handled properly by the predicates of the applications’help system, add the following declaration to stop [list_strings/0](string.html#list_strings/0) from complaining:
+Declare that `PredicateIndicator` has clauses that contain strings, but that this is safe. For example, if there is a predicate help_info/2 , where the second argument contains a double quoted string that is handled properly by the predicates of the applications’ help system, add the following declaration to stop [list_strings/0](string.html#list_strings/0) from complaining:
 
 ``` code
 :- multifile check:string_predicate/1.

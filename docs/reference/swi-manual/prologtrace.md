@@ -8,7 +8,7 @@ This library prints accesses to specified predicates by wrapping the predicate.
 
 \[det\]**trace**(`:Pred`)  
 \[det\]**trace**(`:Pred, +PortSpec`)  
-Print passes through *ports* of specified predicates. `Pred` is a, possible partial, specification of a predicate as it is also used be [spy/1](debugger.html#spy/1) and similar predicates. Where a full predicate specification is of the shape `Module:Name/Arity` (or‘`//`Arity for non-terminals), both the module and arity may be omitted in which case `Pred` refers to all matching predicates. `PortSpec` is either a single port (`call`, `exit`, `fail` or `redo`), preceded with `+` or `-` or a list of these. The predicate modifies the current trace specification and then installs a suitable wrapper for the predicate using wrap_predicate/4. For example:
+Print passes through *ports* of specified predicates. `Pred` is a, possible partial, specification of a predicate as it is also used be [spy/1](debugger.html#spy/1) and similar predicates. Where a full predicate specification is of the shape `Module:Name/Arity` (or ‘`//`Arity for non-terminals), both the module and arity may be omitted in which case `Pred` refers to all matching predicates. `PortSpec` is either a single port (`call`, `exit`, `fail` or `redo`), preceded with `+` or `-` or a list of these. The predicate modifies the current trace specification and then installs a suitable wrapper for the predicate using wrap_predicate/4. For example:
 
 ``` code
 ?- trace(append).

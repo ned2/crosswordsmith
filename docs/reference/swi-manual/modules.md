@@ -33,7 +33,7 @@ This chapter motivates and describes the SWI-Prolog module system. Novices can s
 
 [6.10 Dynamic importing using import modules](importmodule.html)
 
-[6.11 Reserved Modules and using the‘user’module](resmodules.html)
+[6.11 Reserved Modules and using the ‘user’ module](resmodules.html)
 
 [6.12 An alternative import/export interface](altmoduleapi.html)
 

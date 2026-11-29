@@ -1,5 +1,5 @@
 
-## A.58 library(tables): XSB interface to tables
+## A.59 library(tables): XSB interface to tables
 
 This module provides an XSB compatible library to access tables as created by tabling (see [table/1](tabling-preds.html#table/1)). The aim of this library is first of all compatibility with XSB. This library contains some old and internal XSB predicates that are marked deprecated.
 

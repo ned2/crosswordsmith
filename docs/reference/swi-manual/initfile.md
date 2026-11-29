@@ -14,7 +14,7 @@ The directory can be found using this call:
 Dir = '/home/jan/.config/swi-prolog'.
 ```
 
-After the first startup file is found it is loaded and Prolog stops looking for further startup files. The name of the startup file can be changed with the‘**-f** `file`’option. If `File` denotes an absolute path, this file is loaded, otherwise the file is searched for using the same conventions as for the default startup file. Finally, if `file` is `none`, no file is loaded.
+After the first startup file is found it is loaded and Prolog stops looking for further startup files. The name of the startup file can be changed with the ‘**-f** `file`’ option. If `File` denotes an absolute path, this file is loaded, otherwise the file is searched for using the same conventions as for the default startup file. Finally, if `file` is `none`, no file is loaded.
 
 The installation provides a file `customize/init.pl` with (commented) commands that are often used to customize the behaviour of Prolog, such as interfacing to the editor, color selection or history parameters. Many of the development tools provide menu entries for editing the startup file and starting a fresh startup file from the system skeleton.
 

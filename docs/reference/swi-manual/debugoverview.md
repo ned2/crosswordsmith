@@ -226,8 +226,8 @@ You can do way more than just press `spacebar` when the tracer is paused at a po
 > | **Find** | / | Search for a port (see below for the description of this command ([section 2.10.4.1](debugoverview.html#sec:2.10.4.1))) |
 > | **Ignore** | i | Ignore the current goal, pretending it succeeded |
 > | **Leap** | l | Continue execution, stop at next spy point |
-> | **No debug** | n | Continue execution in’no debug’mode |
-> | **Repeat find** | . | Repeat the last find command (see’Find’([section 2.10.4.1](debugoverview.html#sec:2.10.4.1))) |
+> | **No debug** | n | Continue execution in ’no debug’ mode |
+> | **Repeat find** | . | Repeat the last find command (see ’Find’ ([section 2.10.4.1](debugoverview.html#sec:2.10.4.1))) |
 > | **Retry** | r | Undo all actions (except for database and I/O actions) back to the `call` port of the current goal and resume execution at the `call` port |
 > | **Skip** | s | Continue execution, stop at the next port of **this** goal (thus skipping all calls to children of this goal) |
 > | **Spy** | \+ | Set a spy point (see [spy/1](debugger.html#spy/1)) on the current predicate. Spy points are described later in the overview ([section 2.10.6](debugoverview.html#sec:2.10.6)). |
@@ -258,7 +258,7 @@ The Find (`/`) command continues execution until a port matching a find pattern 
 
 > |  |  |  |
 > |----|----|----|
-> | **Context** | C | Toggle’Show Context’. If `on`, the context module of the goal is displayed between square brackets (see modules section ([section 6](modules.html#sec:6))). Default is `off`. |
+> | **Context** | C | Toggle ’Show Context’. If `on`, the context module of the goal is displayed between square brackets (see modules section ([section 6](modules.html#sec:6))). Default is `off`. |
 > | **Display** | d | Set the `max_depth(Depth)` option of debugger_write_options ([section 2.12](flags.html#sec:2.12)), limiting the depth to which terms are printed. See also the `w` and `p` options. |
 > | **Print** | p | Set the Prolog flag [debugger_write_options](flags.html#flag:debugger_write_options) to `[quoted(true), portray(true), max_depth(10), priority(699)]`. This is the default. |
 > | **Write** | w | Set the Prolog flag [debugger_write_options](flags.html#flag:debugger_write_options) to `[quoted(true), attributes(write), priority(699)]`, bypassing [portray/1](termrw.html#portray/1), etc. |

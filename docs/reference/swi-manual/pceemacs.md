@@ -7,7 +7,7 @@ Initially [edit/1](edit.html#edit/1) uses the editor specified in the `EDITOR` e
 
 ### 3.4.2 Bluffing through PceEmacs
 
-PceEmacs closely mimics Richard Stallman's GNU-Emacs commands, adding features from modern window-based editors to make it more acceptable for beginners.^(47Decent merging with MS-Windows control-key conventions is difficult as many conflict with GNU-Emacs. Especially the cut/copy/paste commands conflict with important GNU-Emacs commands.)
+PceEmacs closely mimics Richard Stallman's GNU-Emacs commands, adding features from modern window-based editors to make it more acceptable for beginners.^(49Decent merging with MS-Windows control-key conventions is difficult as many conflict with GNU-Emacs. Especially the cut/copy/paste commands conflict with important GNU-Emacs commands.)
 
 At the basis, PceEmacs maps keyboard sequences to methods defined on the extended *editor* object. Some frequently used commands are, with their key-binding, presented in the menu bar above each editor window. A complete overview of the bindings for the current *mode* is provided through **Help/Show key bindings** (`Control-h Control-b`).
 
@@ -40,7 +40,7 @@ Below we list a few important commands and how to activate them.
 - *Find*  
   Find (Search) is started using `Control-S` (forward) or `Control-R` (backward). PceEmacs implements *incremental search*. This is difficult to use for novices, but very powerful once you get the clue. After one of the above start keys, the system indicates search mode in the status line. As you are typing the search string, the system searches for it, extending the search with every character you type. It illustrates the current match using a green background.
 
-  If the target cannot be found, PceEmacs warns you and no longer extends the search string.^(48GNU-Emacs keeps extending the string, but why? Adding more text will not make it match.) During search, some characters have special meaning. Typing anything but these characters commits the search, re-starting normal edit mode. Special commands are:
+  If the target cannot be found, PceEmacs warns you and no longer extends the search string.^(50GNU-Emacs keeps extending the string, but why? Adding more text will not make it match.) During search, some characters have special meaning. Typing anything but these characters commits the search, re-starting normal edit mode. Special commands are:
 
   **`Control-S`**  
   Search forwards for next.
@@ -78,7 +78,7 @@ In the previous section ([section 3.4.2](pceemacs.html#sec:3.4.2)) we explained 
 - *After typing a `.`*  
   After typing a `.` that is not preceded by a *symbol* character, the system assumes you completed a clause, tries to find the start of this clause and verifies the syntax. If this process succeeds it colours the elements of the clause according to the rules given below. Colouring is done using information from the last full check on this file. If it fails, the syntax error is displayed in the status line and the clause is not coloured.
 - *After the command `Control-c Control-s`*  
-  Acronym for **C**heck **S**yntax, it performs the same checks as above for the clause surrounding the caret. On a syntax error, however, the caret is moved to the expected location of the error.^(49In most cases the location where the parser cannot proceed is further down the file than the actual error location.)
+  Acronym for **C**heck **S**yntax, it performs the same checks as above for the clause surrounding the caret. On a syntax error, however, the caret is moved to the expected location of the error.^(51In most cases the location where the parser cannot proceed is further down the file than the actual error location.)
 - *After pausing for two seconds*  
   After a short pause (2 seconds), PceEmacs opens the edit buffer and reads it as a whole, creating an index of defined, called, dynamic, imported and exported predicates. After completing this, it re-reads the file and colours all clauses and calls with valid syntax.
 - *After typing `Control-l Control-l`*  
@@ -132,7 +132,7 @@ Variable
 
 **Layout support**
 
-Layout is not‘just nice’, it is *essential* for writing readable code. There is much debate on the proper layout of Prolog. PceEmacs, being a rather small project, supports only one particular style for layout.^(50Defined in Prolog in the file `library(emacs/prolog_mode)`, you may wish to extend this. Please contribute your extensions!) Below are examples of typical constructs.
+Layout is not ‘just nice’, it is *essential* for writing readable code. There is much debate on the proper layout of Prolog. PceEmacs, being a rather small project, supports only one particular style for layout.^(52Defined in Prolog in the file `library(emacs/prolog_mode)`, you may wish to extend this. Please contribute your extensions!) Below are examples of typical constructs.
 
 ``` code
 head(arg1, arg2).

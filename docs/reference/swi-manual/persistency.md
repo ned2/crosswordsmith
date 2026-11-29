@@ -84,6 +84,8 @@ One of `close` (close journal after write), `flush` (default, flush journal afte
 
 If `File` is already attached this operation may change the `sync` behaviour.
 
+If the file ends in an incomplete term, e.g., because the disk was full or the process was killed while writing, a warning is printed and the file is truncated to just after the last complete term.
+
 \[semidet\]**db_attached**(`:File`)  
 True if the context module attached to the persistent database `File`.
 

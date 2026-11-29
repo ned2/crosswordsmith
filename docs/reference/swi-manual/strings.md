@@ -1,5 +1,5 @@
 
-## A.55 library(strings): String utilities
+## A.56 library(strings): String utilities
 
 See also  
 \- [format/3](format.html#format/3) can format to a string as well. The `library(lynx/format)` provides primitive to wrap long strings.  
@@ -71,7 +71,7 @@ Remove shared indentation for all lines in a string. Lines are separated by "`\n
 Assume tabs at columns of with `N`. When omitted, tabs are taken literally and only exact matches are removed.
 
 **chars**(`CodesOrString`)  
-Characters to remove. This can notably be used to remove additional characters such as `*` or‘`|`‘. Default is `" \t"`.
+Characters to remove. This can notably be used to remove additional characters such as `*` or ‘`|`‘. Default is `" \t"`.
 
 \[det\]**indent_lines**(`+Prefix, +In, -Out`)  
 Add `Prefix` to the beginning of lines in `In`. Lines are separated by "`\n`" -- conversion to and from external forms (such as "`\`r`\n`") are typically done by the I/O predicates. Lines that consist entirely of whitespace are left as-is.

@@ -8,13 +8,12 @@ This library deals with the highly platform specific task of opening a web page.
 ```
 
 **www_open_url**(`+Url`)  
-Open URL in running version of the users’browser or start a new browser. This predicate tries the following steps:
+Open URL in running version of the users’ browser or start a new browser. This predicate tries the following steps:
 
 1.  If a prolog flag (see [set_prolog_flag/2](flags.html#set_prolog_flag/2)) `browser` is set and this is the name of a known executable, use this. The flag may be set to `Command-Mode`, where mode is one of `fg` or `bg`, requesting Command to run in foreground or background mode. Default is `bg`.
-2.  On Windows, use `win_shell(open, URL)`
-3.  Find a generic‘open’comment. Candidates are `xdg-open`, `open` or `gnome-open`.
-4.  If a environment variable `BROWSER` is set and this is the name of a known executable, use this.
-5.  Try to find a known browser. @tbd Figure out the right tool in step 3 as it is not uncommon that multiple are installed.
+2.  Hand the URL to the desktop using desktop_open/2 from `library(desktop)` if this library is available. On Windows we use [win_shell/2](system.html#win_shell/2) if it is not.
+3.  If a environment variable `BROWSER` is set and this is the name of a known executable, use this.
+4.  Try to find a known browser.
 
 \[multifile\]**known_browser**(`+FileBaseName, -Compatible`)  
 True if browser `FileBaseName` has a remote protocol compatible to `Compatible`.

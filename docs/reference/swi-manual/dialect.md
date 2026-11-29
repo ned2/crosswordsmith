@@ -1,7 +1,7 @@
 
 # C Compatibility with other Prolog dialects
 
-This chapter explains issues for writing portable Prolog programs. It was started after discussion with Vitor Santos Costa, the leading developer of YAP Prolog^(256[http://yap.sourceforge.net/](http://yap.sourceforge.net/)) YAP and SWI-Prolog have expressed the ambition to enhance the portability beyond the trivial Prolog examples, including complex libraries involving foreign code.
+This chapter explains issues for writing portable Prolog programs. It was started after discussion with Vitor Santos Costa, the leading developer of YAP Prolog^(258[http://yap.sourceforge.net/](http://yap.sourceforge.net/)) YAP and SWI-Prolog have expressed the ambition to enhance the portability beyond the trivial Prolog examples, including complex libraries involving foreign code.
 
 Although it is our aim to enhance compatibility, we are still faced with many incompatibilities between the dialects. As a first step both YAP and SWI will provide some instruments that help developing portable code. A first release of these tools appeared in SWI-Prolog 5.6.43. Some of the facilities are implemented in the base system, others in the library `library(dialect.pl)`.
 
@@ -10,7 +10,7 @@ Although it is our aim to enhance compatibility, we are still faced with many in
 - Conditional compilation using `:- if(Condition)` ...`:- endif` is supported. See [section 4.3.1.2](consulting.html#sec:4.3.1.2).
 - The predicate [expects_dialect/1](dialect.html#expects_dialect/1) allows for specifying for which Prolog system the code was written.
 - The predicates [exists_source/1](consulting.html#exists_source/1) and [source_exports/2](dialect.html#source_exports/2) can be used to query the library content. The [require/1](consulting.html#require/1) directive can be used to get access to predicates without knowing their location.
-- The module predicates [use_module/1](import.html#use_module/1), [use_module/2](import.html#use_module/2) have been extended with a notion for‘import-except’and‘import-as’. This is particularly useful together with [reexport/1](reexport.html#reexport/1) and [reexport/2](reexport.html#reexport/2) to compose modules from other modules and mapping names.
+- The module predicates [use_module/1](import.html#use_module/1), [use_module/2](import.html#use_module/2) have been extended with a notion for ‘import-except’ and ‘import-as’. This is particularly useful together with [reexport/1](reexport.html#reexport/1) and [reexport/2](reexport.html#reexport/2) to compose modules from other modules and mapping names.
 - Foreign code can expect `__SWI_PROLOG__` when compiled for SWI-Prolog and `__YAP_PROLOG__` when compiled on YAP.
 
 :- **expects_dialect**(`+Dialect`)  

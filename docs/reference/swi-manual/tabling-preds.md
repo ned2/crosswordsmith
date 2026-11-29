@@ -53,7 +53,7 @@ Handles tabled negation for non-ground (*floundering*) `Goal` as well as non tab
 
 Logically, `not_exists(p(X))` is defined as tnot(`&exist``X`(p(`X`)))
 
-Note that each `Goal` variant populates a table for [tabled_call/1](tabling-preds.html#tabled_call/1). Applications may need to abolish such tables to limit memory usage or guarantee consistency‘after the world changed’.
+Note that each `Goal` variant populates a table for [tabled_call/1](tabling-preds.html#tabled_call/1). Applications may need to abolish such tables to limit memory usage or guarantee consistency ‘after the world changed’.
 
 **tabled_call**(`:Goal`)  
 Helper predicate for [not_exists/1](tabling-preds.html#not_exists/1). Defined as below. The helper is public because application may need to abolish its tables.

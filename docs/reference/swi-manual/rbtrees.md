@@ -107,7 +107,7 @@ call(Pred, Key-Value, State1, State2)
 Determinism depends on `Goal`.
 
 \[det\]**rb_clone**(`+TreeIn, -TreeOut, -Pairs`)  
-‘Clone’the red-back tree `TreeIn` into a new tree `TreeOut` with the same keys as the original but with all values set to unbound values. `Pairs` is a list containing all new nodes as pairs K-V.
+‘Clone’ the red-back tree `TreeIn` into a new tree `TreeOut` with the same keys as the original but with all values set to unbound values. `Pairs` is a list containing all new nodes as pairs K-V.
 
 **rb_partial_map**(`+Tree, +Keys, :G, -NewTree`)  
 For all nodes Key in `Keys`, if the value associated with key Key is Val0 in tree `Tree`, and if `call(G,Val0,ValF)` holds, then the value associated with Key in `NewTree` is ValF, otherwise it is the value associated with the key in `Tree`. Fails if Key isn't in `Tree` or if `call(G,Val0,ValF)` is not satisfiable for all Val0 in `Keys`. Assumes keys are sorted and not repeated (fails if this is not true).

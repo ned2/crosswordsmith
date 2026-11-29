@@ -5,7 +5,7 @@ These predicates convert between certain Prolog atomic values on one hand and li
 
 The *character codes*, also known as *code values*, are integers. In SWI-Prolog, these integers are Unicode code points.^(bugOn Windows the range is limited to UCS-2, 0..65535.)
 
-To ease the pain of all text representation variations in the Prolog community, all SWI-Prolog predicates behave as *flexible as possible*. This implies the‘list-side’accepts both a character-code-list and a character-list and the‘atom-side’accepts all atomic types (atom, number and string). For example, the predicates [atom_codes/2](manipatom.html#atom_codes/2), [number_codes/2](manipatom.html#number_codes/2) and [name/2](manipatom.html#name/2) behave the same in mode (+,-), i.e.,‘listwards’, from a constant to a list of character codes. When converting the other way around:
+To ease the pain of all text representation variations in the Prolog community, all SWI-Prolog predicates behave as *flexible as possible*. This implies the ‘list-side’ accepts both a character-code-list and a character-list and the ‘atom-side’ accepts all atomic types (atom, number and string). For example, the predicates [atom_codes/2](manipatom.html#atom_codes/2), [number_codes/2](manipatom.html#number_codes/2) and [name/2](manipatom.html#name/2) behave the same in mode (+,-), i.e., ‘listwards’, from a constant to a list of character codes. When converting the other way around:
 
 - [atom_codes/2](manipatom.html#atom_codes/2) will generate an atom;
 - [number_codes/2](manipatom.html#number_codes/2) will generate a number or throw an exception;
@@ -22,7 +22,7 @@ Convert between an atom and a list of *character codes* (integers denoting chara
 X = [104, 101, 108, 108, 111].
 ```
 
-The‘listwards’call to [atom_codes/2](manipatom.html#atom_codes/2) can also be written (functionally) using backquotes instead:
+The ‘listwards’ call to [atom_codes/2](manipatom.html#atom_codes/2) can also be written (functionally) using backquotes instead:
 
 ``` code
 ?- Cs = `hello`.
@@ -52,7 +52,7 @@ Similar to [atom_chars/2](manipatom.html#atom_chars/2), but converts between a n
 - If `CharList` is a *proper list*, i.e., not unbound or a *partial list*, `CharList` is parsed according to the Prolog syntax for numbers and the resulting number is unified with `Number`. A `syntax_error` exception is raised if `CharList` is instantiated to a ground, proper list but does not represent a valid Prolog number.
 - Otherwise, if `Number` is indeed a number, `Number` is serialized and the result is unified with `CharList`.
 
-Following the ISO standard, the Prolog syntax for number allows for *leading* white space (including newlines) and does not allow for *trailing* white space.^(119ISO also allows for Prolog comments in leading white space. We--and most other implementations--believe this is incorrect. We also believe it would have been better not to allow for white space, or to allow for both leading and trailing white space.)
+Following the ISO standard, the Prolog syntax for number allows for *leading* white space (including newlines) and does not allow for *trailing* white space.^(121ISO also allows for Prolog comments in leading white space. We--and most other implementations--believe this is incorrect. We also believe it would have been better not to allow for white space, or to allow for both leading and trailing white space.)
 
 Beyond ASCII, decimal digits in the input may come from any Unicode *decimal digit* block (general category `Nd`); see [section 2.15.1.9](syntax.html#sec:2.15.1.9). All digits in a single number must come from the *same* block --- for an integer, for the numerator and denominator of a rational, and for the mantissa and exponent of a floating-point number. The optional sign (`+`, `-`), the rational separator (`r` or `/`), the floating-point decimal point (`.`) and the floating-point exponent letter (`e`, `E`) are always ASCII; their non-ASCII look-alikes raise `syntax_error`.
 
@@ -91,7 +91,7 @@ X = name42.
 ```
 
 \[commons\]**atomic_list_concat**(`+List, -Atom`)  
-`List` is a list of strings, atoms, integers, floating point numbers or non-integer rationals. Succeeds if `Atom` can be unified with the concatenated elements of `List`. Equivalent to `atomic_list_concat(List,’’, Atom)`.
+`List` is a list of strings, atoms, integers, floating point numbers or non-integer rationals. Succeeds if `Atom` can be unified with the concatenated elements of `List`. Equivalent to `atomic_list_concat(List, ’’, Atom)`.
 
 \[commons\]**atomic_list_concat**(`+List, +Separator, -Atom`)  
 Creates an atom just like [atomic_list_concat/2](manipatom.html#atomic_list_concat/2), but inserts `Separator` between each pair of inputs. For example:
@@ -102,7 +102,7 @@ Creates an atom just like [atomic_list_concat/2](manipatom.html#atomic_list_conc
 A = 'gnu, gnat'
 ```
 
-The‘atomwards\` transformation is usually called a *string join* operation in other programming languages.
+The ‘atomwards\` transformation is usually called a *string join* operation in other programming languages.
 
 The SWI-Prolog version of this predicate can also be used to split atoms by instantiating `Separator` and `Atom` as shown below. We kept this functionality to simplify porting old SWI-Prolog code where this predicate was called concat_atom/3. When used in mode (-,+,+), `Separator` must be a non-empty atom. See also [split_string/4](string.html#split_string/4).
 
@@ -162,4 +162,4 @@ false.
 See also [sub_string/5](string.html#sub_string/5), the corresponding predicate for SWI-Prolog strings.
 
 \[semidet\]**sub_atom_icasechk**(`+Haystack, ?Start, +Needle`)  
-True when `Needle` is a sub atom of `Haystack` starting at `Start`. The match is‘half case insensitive’, i.e., uppercase letters in `Needle` only match themselves, while lowercase letters in `Needle` match case insensitively. `Start` is the first 0-based offset inside `Haystack` where `Needle` matches.^(120This predicate replaces \$apropos_match/2, used by the help system, while extending it with locating the (first) match and performing case insensitive prefix matching. We are still not happy with the name and interface.)
+True when `Needle` is a sub atom of `Haystack` starting at `Start`. The match is ‘half case insensitive’, i.e., uppercase letters in `Needle` only match themselves, while lowercase letters in `Needle` match case insensitively. `Start` is the first 0-based offset inside `Haystack` where `Needle` matches.^(122This predicate replaces \$apropos_match/2, used by the help system, while extending it with locating the (first) match and performing case insensitive prefix matching. We are still not happy with the name and interface.)

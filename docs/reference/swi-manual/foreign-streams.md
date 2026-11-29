@@ -5,7 +5,7 @@ The SWI-Prolog foreign language interface provides access to Prolog IO streams. 
 
 The interface is built around the `IOSTREAM` type which plays a role similar to the POSIX `FILE` type. Most of the functions are modeled after their `FILE` counterpart, prefixed by **S**, e.g. [Sfwrite()](foreign-streams.html#Sfwrite()). The `IOSTREAM` type has considerably more features though. The `IOSTREAM` type is practically disconnected from the rest of the Prolog system. Prolog refers to streams either by *alias* (`user_input`, etc. or created using the `alias(Name)` option of [open/4](IO.html#open/4)) or using a *stream handle* which is represented as a *blob* (see [section 12.4.10](foreigninclude.html#sec:12.4.10)). Foreign extensions that wish to access or define streams should include `SWI-Stream.h` in addition to `SWI-Prolog.h` as below. Both headers may be used with C as well as C++.
 
-The interface also defines `Sinput`, `Suser`, `Serror` for direct access to the operating system's input and output streams, bypassing Prolog's control - for example, these will not be affected by with_output_to/3. There is also a convenience function for debugging, which goes directly to `stderr`: [Sdprintf()](foreign-streams.html#Sdprintf()).^(243On Windows the output is also emitted using **OutputDebugString()**.)
+The interface also defines `Sinput`, `Suser`, `Serror` for direct access to the operating system's input and output streams, bypassing Prolog's control - for example, these will not be affected by with_output_to/3. There is also a convenience function for debugging, which goes directly to `stderr`: [Sdprintf()](foreign-streams.html#Sdprintf()).^(245On Windows the output is also emitted using **OutputDebugString()**.)
 
 ``` code
 #include <SWI-Stream.h>
@@ -186,7 +186,7 @@ This function must be used to free objects that are allocated by the stream inte
 A stream can be made accessible from Prolog using [PL_unify_stream()](foreign-streams.html#PL_unify_stream()):
 
 `int` **PL_unify_stream**(`term_t t, IOSTREAM *s`)  
-Unify `t` with a *blob* that points at `s`. Note that a blob provides a unique and reliable reference to a stream. Blobs are subject to *atom garbage collection*. If an open stream is garbage collected the behaviour depends on the Prolog flag [agc_close_streams](flags.html#flag:agc_close_streams). See also [Sgcclose()](foreign-streams.html#Sgcclose()).
+Unify `t` with a *blob* that points at `s`. Note that a blob provides a unique and reliable reference to a stream. Blobs are subject to *atom garbage collection*. If an open stream is garbage collected the behaviour depends on the Prolog flag [agc_close_streams](flags.html#flag:agc_close_streams). See also [Sgcclose()](foreign-streams.html#Sgcclose()). The blob is a thread-local blob (see `PL_BLOB_LOCAL` in [section 12.4.10.1](foreigninclude.html#sec:12.4.10.1)): the thread that creates it reclaims it as soon as it is no longer referenced. If closing is needed, this is left to the atom garbage collector.
 
 ### 12.9.3 Interacting with foreign streams
 
@@ -333,6 +333,9 @@ Emit a `double`.
 `s`  
 Emit a 0-terminated string.
 
+`As`  
+Emit a string as a Prolog atom, i.e., surrounded by single quotes and using the character escape syntax if that is needed to read the text back, e.g., [`SfprintfX(s, "%UAs", "a b")`](foreign-streams.html#SfprintfX()) emits `’a b’`. The string is 0-terminated unless the precision is given, in which case it is the length of the string in `char` or, for `W`, `wchar_t` elements. Unlike the other specifiers this one writes to `s` directly, which implies the field width does not apply to it. It is intended for the [write()](foreigninclude.html#write()) function of a blob; see section [section 12.4.10](foreigninclude.html#sec:12.4.10).
+
 Unlike the POSIX **fprintf()**, this function, and the related functions ([Svprintf()](foreign-streams.html#Svprintf()), etc.) returns the number of characters written. Due to multibyte encodings the number of bytes written can be more. On error, it returns a negative value; in some cases there is extra information (e.g., in `errno`) but it cannot be relied on.
 
 Each call to [Sfprintf()](foreign-streams.html#Sfprintf()) is atomic in the sense that another thread that calls [Sfprintf()](foreign-streams.html#Sfprintf()) on the same stream will block. If you wish to do a series of print statements without any other thread interleaving, you should call [PL_acquire_stream()](foreign-streams.html#PL_acquire_stream()) and use its returned `IOSTREAM*` value, then call [PL_release_stream()](foreign-streams.html#PL_release_stream()) at the end of the print statements.
@@ -409,7 +412,23 @@ Register `filter` as a stream that reads from or writes to the stream `parent`.
 
 Set the input or output buffer for `s` to `size`. The `buf` argument is either `NULL`, asking the system to allocate a buffer or points at a buffer of (at least) the indicated size long. The default buffer size is defined by the C macro `SIO_BUFSIZE`
 
-#### 12.9.3.1 Writing Prolog terms to foreign streams
+#### 12.9.3.1 Running a child process on a Windows terminal
+
+A child process gets a terminal on Windows by attaching to a *pseudo console*. The Epilog window (see **swipl-win.exe**) has no console of its own: it talks to its Prolog thread over two pipes, and a child handed those has nothing that echoes what it reads, no window size and no way to be interrupted. The functions below put such a child on the console of the terminal behind a stream. This is what [shell/1](system.html#shell/1) does, and what process_create/3 does for the streams the caller left alone. They exist on Windows only.
+
+`HANDLE` **Swinpseudoconsole**(`IOSTREAM *s`)  
+Claim the pseudo console of the terminal behind `s`, or `NULL` if it has none to give. This is a claim rather than a query: the console reads and writes the same pipe ends as the stream, so the terminal runs one only while a client holds it, and the holder must touch neither the stream nor its companions meanwhile. Declared `HANDLE` because `HPCON` postdates `SWI-Stream.h`; they are the same.
+
+`void` **Swinrelease_pseudoconsole**(`IOSTREAM *s`)  
+Hand the console back once the child is gone. The terminal closes it when the last client has released it.
+
+`void *` **Swinpseudoconsole_attributes**(`HANDLE hpcon`)  
+Process attribute list that puts a child on `hpcon`, or `NULL` if it cannot be built. Pass it as the `lpAttributeList` of a `STARTUPINFOEXW` and create the process with `EXTENDED_STARTUPINFO_PRESENT`. Not with `CREATE_NO_WINDOW`: that asks for a console of the child's own, which is the opposite of what the attribute says and wins.
+
+`void` **Swinfree_pseudoconsole_attributes**(`void *attributes`)  
+Free the list once the child is created. The console itself is held until [Swinrelease_pseudoconsole()](foreign-streams.html#Swinrelease_pseudoconsole()).
+
+#### 12.9.3.2 Writing Prolog terms to foreign streams
 
 `int` **PL_write_term**(`IOSTREAM *s, term_t term, int precedence, int flags`)  
 Write `term` to `s`. `precedence` is the initial operator precedence, typically 1200. `flags` is a bitwise or of the constants below. These flags map to options for [write_term/2](termrw.html#write_term/2).
@@ -420,7 +439,7 @@ Write `term` to `s`. `precedence` is the initial operator precedence, typically 
 **`PL_WRT_PORTRAY`**  
 **`PL_WRT_CHARESCAPES`**  
 **`PL_WRT_NO_CHARESCAPES`**  
-The `PL_WRT_NO_CHARESCAPES` does not map to a [write_term/2](termrw.html#write_term/2) option. If one of `PL_WRT_CHARESCAPES` or `PL_WRT_NO_CHARESCAPES` is specified, character escapes are (not) applied. If neither is specified the default depends, like for [write/1](termrw.html#write/1), on the [character_escapes](flags.html#flag:character_escapes) flag on the module `user`.^(244Prior to version 9.1.6 the default (no flag) was to escape the quotes and the backslash (`\`).)
+The `PL_WRT_NO_CHARESCAPES` does not map to a [write_term/2](termrw.html#write_term/2) option. If one of `PL_WRT_CHARESCAPES` or `PL_WRT_NO_CHARESCAPES` is specified, character escapes are (not) applied. If neither is specified the default depends, like for [write/1](termrw.html#write/1), on the [character_escapes](flags.html#flag:character_escapes) flag on the module `user`.^(246Prior to version 9.1.6 the default (no flag) was to escape the quotes and the backslash (`\`).)
 
 **`PL_WRT_BACKQUOTED_STRING`**  
 **`PL_WRT_ATTVAR_IGNORE`**  
@@ -507,7 +526,7 @@ This mode may be enabled on an input stream. It causes the stream to read up to 
 Do not do any translation on input or output.
 
 **`SIO_NL_DOS`**  
-Emit a newline (`\n`) as `\r\n`. Discard `\r` from the input.^(245The current implementation does not check that the character is followed by `\`n.)
+Emit a newline (`\n`) as `\r\n`. Discard `\r` from the input.^(247The current implementation does not check that the character is followed by `\`n.)
 
 ### 12.9.7 Foreign stream position information
 

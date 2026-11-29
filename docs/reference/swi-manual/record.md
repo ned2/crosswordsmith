@@ -24,7 +24,7 @@ The principal functor and arity of the term used defines the name and arity of t
 
 In this definition, \<`name`\> is an atom defining the name of the argument, \<`type`\> is an optional type specification as defined by [must_be/2](error.html#must_be/2) from library `library(error)`, and \<`default`\> is the default initial value. The \<`type`\> defaults to `any`. If no default value is specified the default is an unbound variable.
 
-A record declaration creates a set of predicates through *term-expansion*. We describe these predicates below. In this description, \<`constructor`\> refers to the name of the record (\`point’in the example above) and \<`name`\> to the name of an argument (field).
+A record declaration creates a set of predicates through *term-expansion*. We describe these predicates below. In this description, \<`constructor`\> refers to the name of the record (\`point’ in the example above) and \<`name`\> to the name of an argument (field).
 
 - *default\_\<`constructor`\>(-Record)*  
   Create a new record where all fields have their default values. This is the same as make\_\<`constructor`\>(\[\], Record) .
@@ -33,7 +33,7 @@ A record declaration creates a set of predicates through *term-expansion*. We de
 - *make\_\<`constructor`\>(+Fields, -Record, -RestFields)*  
   Same as make\_\<`constructor`\>/2, but named fields that do not appear in `Record` are returned in `RestFields`. This predicate is motivated by option-list processing. See library `library(option)`.
 - *\<`constructor`\>\_\<`name`\>(Record, Value)*  
-  Unify `Value` with argument in `Record` named \<`name`\>.^(253Note this is not called‘get\_’as it performs unification and can perfectly well instantiate the argument.)
+  Unify `Value` with argument in `Record` named \<`name`\>.^(255Note this is not called ‘get\_’ as it performs unification and can perfectly well instantiate the argument.)
 - *\<`constructor`\>\_data(?Name, +Record, ?Value)*  
   True when `Value` is the value for the field named `Name` in `Record`. This predicate does not perform type-checking.
 - *set\_\<`name`\>\_of\_\<`constructor`\>(+Value, +OldRecord, -NewRecord)*  

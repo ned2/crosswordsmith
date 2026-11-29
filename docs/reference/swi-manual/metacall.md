@@ -23,7 +23,7 @@ Note that [call/1](metacall.html#call/1) restricts the scope of the cut ([!/0](c
 \[ISO\]**call**(`:Goal, +ExtraArg1, ...`)  
 Append `ExtraArg1, ExtraArg2, ...` to the argument list of `Goal` and call the result. For example, `call(plus(1), 2, X)` will call `plus(1, 2, X)`, binding `X` to 3.
 
-The call/\[2..\] construct is handled by the compiler. The predicates call/\[2-8\] are defined as real (meta-)predicates and are available to inspection through [current_predicate/1](examineprog.html#current_predicate/1), [predicate_property/2](examineprog.html#predicate_property/2), etc.^(76Arities 2..8 are demanded by ISO/IEC 13211-1:1995/Cor.2:2012.) Higher arities are handled by the compiler and runtime system, but the predicates are not accessible for inspection.^(77Future versions of the reflective predicate may fake the presence of call/9.. . Full logical behaviour, generating all these pseudo predicates, is probably undesirable and will become impossible if *max_arity* is removed.)
+The call/\[2..\] construct is handled by the compiler. The predicates call/\[2-8\] are defined as real (meta-)predicates and are available to inspection through [current_predicate/1](examineprog.html#current_predicate/1), [predicate_property/2](examineprog.html#predicate_property/2), etc.^(78Arities 2..8 are demanded by ISO/IEC 13211-1:1995/Cor.2:2012.) Higher arities are handled by the compiler and runtime system, but the predicates are not accessible for inspection.^(79Future versions of the reflective predicate may fake the presence of call/9.. . Full logical behaviour, generating all these pseudo predicates, is probably undesirable and will become impossible if *max_arity* is removed.)
 
 **autoload_call**(`:Goal`)  
 As [call/1](metacall.html#call/1), but first trigger the autoloader if `Goal` is not defined. The autoloader is used, even if the flag [autoload](flags.html#flag:autoload) is `false`. In addition, using this predicate causes the dependency checker, e.g., [list_undefined/0](check.html#list_undefined/0), to ignore the argument. This predicate is particularly used to call into the development tools.
@@ -74,7 +74,7 @@ As a result, [call_with_depth_limit/3](metacall.html#call_with_depth_limit/3) ma
 This predicate may be used for theorem provers to realise techniques like *iterative deepening*. See also [call_with_inference_limit/3](metacall.html#call_with_inference_limit/3). It was implemented after discussion with Steve Moyle [smoyle@ermine.ox.ac.uk](mailto:smoyle@ermine.ox.ac.uk).
 
 **call_with_inference_limit**(`:Goal, +Limit, -Result`)  
-Equivalent to `call(Goal)`, but limits the number of inferences *for each solution of `Goal`*.^(78This predicate was realised after discussion with Ulrich Neumerkel and Markus Triska.). Execution may terminate as follows:
+Equivalent to `call(Goal)`, but limits the number of inferences *for each solution of `Goal`*.^(80This predicate was realised after discussion with Ulrich Neumerkel and Markus Triska.). Execution may terminate as follows:
 
 - If `Goal` does *not* terminate before the inference limit is exceeded, `Goal` is aborted by injecting the exception `inference_limit_exceeded` into its execution. After termination of `Goal`, `Result` is unified with the atom `inference_limit_exceeded`. *Otherwise*,
 - If `Goal` fails, [call_with_inference_limit/3](metacall.html#call_with_inference_limit/3) fails.
@@ -161,7 +161,7 @@ b_assertz(Term) :-
     undo(erase(Ref)).
 ```
 
-Without [undo/1](metacall.html#undo/1) we can achieve something similar by leaving a choicepoint using the almost portable^(79[assertz/2](db.html#assertz/2) is not part of the ISO standard but supported by multiple systems.) alternative below.
+Without [undo/1](metacall.html#undo/1) we can achieve something similar by leaving a choicepoint using the almost portable^(81[assertz/2](db.html#assertz/2) is not part of the ISO standard but supported by multiple systems.) alternative below.
 
 ``` code
 b_assertz(Term) :-

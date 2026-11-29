@@ -17,6 +17,8 @@ This package provide a client to STOMP, The *Simple Text Oriented Messaging Prot
 
 [1.2 Reconnecting](#sec:1.2)
 
+[1.3 Security](#sec:1.3)
+
 ## 1 library(stomp): STOMP client.
 
 author  
@@ -46,6 +48,10 @@ All message sending predicates of this library are *thread safe*. If two threads
 
 By default this library tries to establish the connection and the user gets notified by means of a `disconnected` pseudo frame that the connection is lost. Using the Options argument of [stomp_connection/6](#stomp_connection/6) the system can be configured to try and keep connecting if the server is not available and reconnect if the connection is lost. See the `pong.pl` example.
 
+### 1.3 Security
+
+The connection is a plain TCP connection. This implies that the `login` and `passcode` headers as well as all messages are sent unencrypted. Use a secured network or tunnel when connecting to a broker over an untrusted network.
+
 \[det\]**stomp_connection**(`+Address, +Host, +Headers, :Callback, -Connection`)  
 \[det\]**stomp_connection**(`+Address, +Host, +Headers, :Callback, -Connection, +Options`)  
 Create a connection reference. The connection is not set up yet by this predicate. `Callback` is called on any received frame except for *heart beat* frames as below.
@@ -56,7 +62,7 @@ call(Callback, Command, Connection, Header, Body)
 
 Where command is one of the commands below. `Header` is a dict holding the STOMP frame header, where all values are strings except for the `'content-length'` key value which is passed as an integer.
 
-Body is a string or, if the data is of the type `application/json`, a dict.
+Body is a string or, if the data is of the type `application/json`, a dict. If a JSON body cannot be parsed, a warning is printed and Body is the string. Note that message headers and body are under control of the sender of the message.
 
 **connected**  
 A connection was established. `Connection` and Header are valid.
@@ -89,6 +95,14 @@ Maximum time to try and reestablish a connection. The default is `600` (10 minut
 **json_options**(`+Options`)  
 `Options` passed to json_read_dict/3 to translate `application/json` content to Prolog. Default is `[]`.
 
+**max_header_size**(`+Size`)  
+Maximum size in characters of the command and header lines of a received frame. Default is 1Mb (1,048,576). If the header is larger, the connection is closed.
+
+**max_body_size**(`+Size`)  
+Maximum size of the body of a received frame. Default is 100Mb (104,857,600). If the frame has a `content-length` header, a larger body is skipped and a warning is printed. Otherwise the connection is closed.
+
+Both size limits accept `infinite` to remove the limit.
+
 |  |  |
 |----|----|
 | `Address` | is a valid address for tcp_connect/3. Normally a term `Host`:Port, e.g., `localhost:32772`. |
@@ -105,6 +119,9 @@ True when `Property`, is a property of `Connection`. Defined properties are:
 **headers**(`Headers`)  
 **reconnect**(`Bool`)  
 **connect_timeout**(`Seconds`)  
+**json_options**(`Options`)  
+**max_header_size**(`Size`)  
+**max_body_size**(`Size`)  
 All the above properties result from the [stomp_connection/6](#stomp_connection/6) registration.
 
 **receiver_thread_id**(`Thread`)  

@@ -3,7 +3,7 @@
 
 Tabling avoids non-termination due to *self-recursion*. As Prolog allows for infinitely nested *compound terms* (*function symbols* in logic) and arbitrary numbers, the set of possible answers is not finite and thus there is no guaranteed termination.
 
-This section describes *restraints* [Grosof & Swift, 2013](Bibliography.html#DBLP:conf/aaai/GrosofS13) that can be enforced to specific or all tabled predicates. Currently there are three defined restraints, limiting (1) the size of (the arguments to) goals, (2) the size of the answer substitution added to a table and (3) the number of answers allowed in any table. If any of these events occurs we can specify the action taken. We distinguish two classes of actions. First, these events can trap a *tripwire* which can be handled using a hook or a predefined action such as raising an exception, printing a warning or enter a *break level*. This can be used for limiting resources, be notified of suspicious events (debugging) or dynamically adjust the (tabling) strategy of the program. Second, they may continue the computation that results in a partial answer (*bounded rationality*). Unlike just not exploring part of the space though, we use the third truth value of well founded semantics to keep track of answers that have not been affected by the restraints and those that have been affected.
+This section describes *restraints* [Grosof & Swift, 2013](Bibliography.html#DBLP:conf/aaai/GrosofS13) that can be enforced to specific or all tabled predicates. Currently there are five defined restraints, limiting (1) the size of (the arguments to) goals, (2) the size of the answer substitution added to a table, (3) the number of answers allowed in any table, (4) the number of incomplete tables and (5) the number of incomplete tables in a strongly connected component (SCC). If any of these events occurs we can specify the action taken. We distinguish two classes of actions. First, these events can trap a *tripwire* which can be handled using a hook or a predefined action such as raising an exception, printing a warning or enter a *break level*. This can be used for limiting resources, be notified of suspicious events (debugging) or dynamically adjust the (tabling) strategy of the program. Second, they may continue the computation that results in a partial answer (*bounded rationality*). Unlike just not exploring part of the space though, we use the third truth value of well founded semantics to keep track of answers that have not been affected by the restraints and those that have been affected.
 
 The tripwire actions apply for all restraints. If a tripwire action is triggered, the system takes the steps below.
 
@@ -70,7 +70,7 @@ In this mode, the large answer is *abstracted* in the same way as subgoals are a
 
 ### 7.11.3 Restraint answer count
 
-Finally, using “as `max_answers(Count)`” or the Prolog flag [max_answers_for_subgoal](flags.html#flag:max_answers_for_subgoal), the number of answers in a table is restrained. In addition to the tripwire actions this restraint supports the action `bounded_rationality`^(193The action `complete_soundly` is supported as a synonym for XSB compatibility). If the restraint is reached in the bounded rationality mode the system takes the following actions:
+Finally, using “as `max_answers(Count)`” or the Prolog flag [max_answers_for_subgoal](flags.html#flag:max_answers_for_subgoal), the number of answers in a table is restrained. In addition to the tripwire actions this restraint supports the action `bounded_rationality`^(195The action `complete_soundly` is supported as a synonym for XSB compatibility). If the restraint is reached in the bounded rationality mode the system takes the following actions:
 
 - Ignore the answer that triggered the restraint.
 - Prune the choice points of the tabled goal to avoid more answers.
@@ -98,3 +98,7 @@ X = 1 ;
         answer_count_restraint.
 p(1000000, X).
 ```
+
+### 7.11.4 Restraint incomplete tables
+
+A computation that keeps creating new tables before the old ones complete, e.g., calling variants on ever growing terms, may grow the number of incomplete tables or the size of their SCC without bound. The Prolog flag [max_incomplete_subgoals](flags.html#flag:max_incomplete_subgoals) limits the number of incomplete tables of a thread: if a new table would exceed it, the tripwire `max_incomplete_subgoals` is trapped with the predicate as context. The flag [max_scc_subgoals](flags.html#flag:max_scc_subgoals) limits the number of tables in an SCC: if a call merges SCCs into one that exceeds it, the tripwire `max_scc_subgoals` is trapped with the table of the call as context. These restraints only support the tripwire actions `error`, `warning` and `suspend`, set by the flags [max_incomplete_subgoals_action](flags.html#flag:max_incomplete_subgoals_action) and [max_scc_subgoals_action](flags.html#flag:max_scc_subgoals_action). With the action `suspend` and the IDE loaded, the break shows the incomplete tables (see `sdg_viewer` in [section 3.8](idepreds.html#sec:3.8)).

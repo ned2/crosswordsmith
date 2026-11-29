@@ -117,31 +117,33 @@
 
 [F.2.52 library(settings)](library.html#sec:F.2.52)
 
-[F.2.53 library(simplex)](library.html#sec:F.2.53)
+[F.2.53 library(shell)](library.html#sec:F.2.53)
 
-[F.2.54 library(statistics)](library.html#sec:F.2.54)
+[F.2.54 library(simplex)](library.html#sec:F.2.54)
 
-[F.2.55 library(tableutils)](library.html#sec:F.2.55)
+[F.2.55 library(statistics)](library.html#sec:F.2.55)
 
-[F.2.56 library(terms)](library.html#sec:F.2.56)
+[F.2.56 library(tableutils)](library.html#sec:F.2.56)
 
-[F.2.57 library(ugraphs)](library.html#sec:F.2.57)
+[F.2.57 library(terms)](library.html#sec:F.2.57)
 
-[F.2.58 library(url)](library.html#sec:F.2.58)
+[F.2.58 library(ugraphs)](library.html#sec:F.2.58)
 
-[F.2.59 library(writef)](library.html#sec:F.2.59)
+[F.2.59 library(url)](library.html#sec:F.2.59)
 
-[F.2.60 library(www_browser)](library.html#sec:F.2.60)
+[F.2.60 library(writef)](library.html#sec:F.2.60)
 
-[F.2.61 library(solution_sequences)](library.html#sec:F.2.61)
+[F.2.61 library(www_browser)](library.html#sec:F.2.61)
 
-[F.2.62 library(thread)](library.html#sec:F.2.62)
+[F.2.62 library(solution_sequences)](library.html#sec:F.2.62)
 
-[F.2.63 library(thread_pool)](library.html#sec:F.2.63)
+[F.2.63 library(thread)](library.html#sec:F.2.63)
 
-[F.2.64 library(varnumbers)](library.html#sec:F.2.64)
+[F.2.64 library(thread_pool)](library.html#sec:F.2.64)
 
-[F.2.65 library(yall)](library.html#sec:F.2.65)
+[F.2.65 library(varnumbers)](library.html#sec:F.2.65)
+
+[F.2.66 library(yall)](library.html#sec:F.2.66)
 
 [F.3 Arithmetic Functions](funcsummary.html)
 

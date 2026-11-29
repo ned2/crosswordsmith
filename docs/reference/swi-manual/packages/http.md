@@ -271,7 +271,7 @@ HTTP Bearer authentication.
 HTTP Digest authentication. This option is only provided if the plugin `library(http/http_digest)` is also loaded.
 
 **unix_socket**(`+Path`)  
-Connect to the given Unix domain socket. In this scenario the host name and port or ignored. If the server replies with a *redirect* message and the host differs from the original host as normal TCP connection is used to handle the redirect. This option is inspired by `curl(1)`’s option‘--unix-socket\`.
+Connect to the given Unix domain socket. In this scenario the host name and port or ignored. If the server replies with a *redirect* message and the host differs from the original host as normal TCP connection is used to handle the redirect. This option is inspired by `curl(1)`’s option ‘--unix-socket\`.
 
 **connection**(`+Connection`)  
 Specify the `Connection` header. Default is `close`. The alternative is `Keep-alive`. This maintains a pool of available connections as determined by keep_connection/1. The `library(http/websockets)` uses `Keep-alive, Upgrade`. Keep-alive connections can be closed explicitly using [http_close_keep_alive/1](#http_close_keep_alive/1). Keep-alive connections may significantly improve repetitive requests on the same server, especially if the IP route is long, HTTPS is used or the connection uses a proxy.
@@ -486,6 +486,9 @@ These options are implemented by the plugin `library(http/http_multipart_plugin)
 **content_type**(`+Type`)  
 Overrule the content-type that is part of `Request` as a work-around for wrongly configured servers.
 
+**max_request_size**(`+Bytes`)  
+Raise an exception if the body is larger than `Bytes`. `Bytes` is a non-negative integer or `infinite`. If `Request` is an HTTP request (rather than a reply), the default is the setting `http:max_request_size`, which is 10Mb (10,485,760 bytes). The HTTP server maps the exception to a ‘413 Payload Too Large\` reply. Note that this also limits file uploads using `multipart/form-data`.
+
 Without plugins, this predicate handles
 
 **application/x-www-form-urlencoded**  
@@ -586,7 +589,7 @@ This field is passed to the client and used by the infrastructure to determine t
 Causes the server to use *chunked* encoding if the client allows for it. See also [section 5](#sec:5) and the `chunked` option in [http_handler/3](#http_handler/3).
 
 **Connection: close**  
-Causes the connection to be closed after the transfer. The default is to keep it open‘Keep-Alive’if possible.
+Causes the connection to be closed after the transfer. The default is to keep it open ‘Keep-Alive’ if possible.
 
 **Location: `URL`**  
 This header may be combined with the `Status` header to force a *redirect* response to the given `URL`. The message body must be empty. Handling this header is primarily intended for compatibility with the CGI conventions. Prolog code should use [http_redirect/3](#http_redirect/3).
@@ -648,7 +651,7 @@ write_index(Request) :-
 ```
 
 \[det\]**http_handler**(`+Path, :Closure, +Options`)  
-Register `Closure` as a handler for HTTP requests. `Path` is either an absolute path such as `'/home.html'` or a term Alias(Relative). Where Alias is associated with a concrete path using [http:location/3](#http:location/3) and resolved using [http_absolute_location/3](#http_absolute_location/3). `Relative` can be a single atom or a term‘Segment1/Segment2/...\`, where each element is either an atom or a variable. If a segment is a variable it matches any segment and the binding may be passed to the closure. If the last segment is a variable it may match multiple segments. This allows registering REST paths, for example:
+Register `Closure` as a handler for HTTP requests. `Path` is either an absolute path such as `'/home.html'` or a term Alias(Relative). Where Alias is associated with a concrete path using [http:location/3](#http:location/3) and resolved using [http_absolute_location/3](#http_absolute_location/3). `Relative` can be a single atom or a term ‘Segment1/Segment2/...\`, where each element is either an atom or a variable. If a segment is a variable it matches any segment and the binding may be passed to the closure. If the last segment is a variable it may match multiple segments. This allows registering REST paths, for example:
 
 ``` code
 :- http_handler(root(user/User), user(Method, User),
@@ -1003,7 +1006,7 @@ Enable/disable proxy session management. Proxy session management associates the
 One of `none`, `lax` (default), or `strict` - The SameSite attribute prevents the CSRF vulnerability. strict has best security, but prevents links from external sites from operating properly. lax stops most CSRF attacks against REST endpoints but rarely interferes with legit image operations. `none` removes the samesite attribute entirely. **Caution: The value `none` exposes the entire site to CSRF attacks**.
 
 **http_only**(`+Boolean`)  
-If `true` (default `false`), add the `HttpOnly` property to the session cookie. This causes the browser to deny access from JavaScript.
+If `true` (default), add the `HttpOnly` property to the session cookie. This causes the browser to deny access from JavaScript.
 
 **secure**(`+Boolean`)  
 If `true`, (default `false`), add the `Secure` property to the session cookie. This causes the browser to report the cookie only over HTTPS connections.
@@ -1141,7 +1144,7 @@ See also
 
 This small module allows for enabling Cross-Origin Resource Sharing (CORS) for a specific request. Typically, CORS is enabled for API services that you want to have usable from browser client code that is loaded from another domain. An example are the LOD and SPARQL services in ClioPatria.
 
-Because CORS is a security risk (see references), it is disabled by default. It is enabled through the setting http:cors. The value of this setting is a list of domains that are allowed to access the service. Because \* is used as a wildcard match, the value \[\*\] allows access from anywhere.
+Because CORS is a security risk (see references), it is disabled by default. It is enabled through the setting http:cors. The value of this setting is a list of origins (e.g., `'https://example.org'`) that are allowed to access the service. If the `Origin` header of the request is in this list, it is echoed in the `Access-Control-Allow-Origin` header. Because \* is used as a wildcard match, the value \[\*\] allows access from anywhere.
 
 Services for which CORS is relevant must call [cors_enable/0](#cors_enable/0) as part of the HTTP response, as shown below. Note that [cors_enable/0](#cors_enable/0) is a no-op if the setting http:cors is set to the empty list (`[]`).
 
@@ -1319,7 +1322,7 @@ Compute the password hash for the HTTP password file. Note that the HTTP digest 
 The inexpensive MD5 algorithm makes the hash sensitive to brute force attacks while the lack of seeding make the hashes sensitive for *rainbow table* attacks, although the value is somewhat limited because the *realm* and *user* are part of the hash.
 
 \[multifile\]http:**authenticate**(`+Digest, +Request, -Fields`)  
-Plugin for `library(http_dispatch)` to perform basic HTTP authentication. Note that we keep the authentication details cached to avoid a‘nonce-replay’error in the case that the application tries to verify multiple times.
+Plugin for `library(http_dispatch)` to perform basic HTTP authentication. Note that we keep the authentication details cached to avoid a ‘nonce-replay’ error in the case that the application tries to verify multiple times.
 
 This predicate throws `http_reply(authorise(digest(Digest)))`
 
@@ -1417,6 +1420,8 @@ http:status_page_hook(authorise(Term), _Context, HTML) :-
 ```
 
 ### 3.11 library(http/http_openid): OpenID consumer and server library
+
+**Deprecated**: OpenID 2.0 is obsolete and no longer supported by major identity providers. New applications should use OpenID Connect (OAuth 2.0) instead.
 
 This library implements the OpenID protocol ([http://openid.net/)](http://openid.net/)). OpenID is a protocol to share identities on the network. The protocol itself uses simple basic HTTP, adding reliability using digitally signed messages.
 
@@ -1516,7 +1521,7 @@ URL of action to call. Default is the handler calling openid_verify/1.
 **buttons**(`+Buttons`)  
 `Buttons` is a list of `img` structures where the `href` points to an OpenID 2.0 endpoint. These buttons are displayed below the OpenID URL field. Clicking the button sets the URL field and submits the form. Requires Javascript support.
 
-If the `href` is *relative*, clicking it opens the given location after adding’openid.return_to’and‘stay’.
+If the `href` is *relative*, clicking it opens the given location after adding ’openid.return_to’ and ‘stay’.
 
 **show_stay**(`+Boolean`)  
 If `true`, show a checkbox that allows the user to stay logged on.
@@ -1559,9 +1564,6 @@ Find current location of the server.
 deprecated  
 New code should use [http_current_host/4](#http_current_host/4) with the option `global(true)`.
 
-**ssl_verify**(`+SSL, +ProblemCert, +AllCerts, +FirstCert, +Error`)  
-Accept all certificates. We do not care too much. Only the user cares s/he is not entering her credentials with a spoofed side. As we redirect, the browser will take care of this.
-
 \[semidet\]**openid_authenticate**(`+Request, -Server:url, -OpenID:url, -ReturnTo:url`)  
 Succeeds if `Request` comes from the `OpenID` server and confirms that User is a verified `OpenID` user. `ReturnTo` provides the URL to return to.
 
@@ -1571,7 +1573,8 @@ This call fails silently if their is no `openid.mode` field in the request.
 
 throws  
 \- `openid(cancel)` if request was cancelled by the OpenId server  
-- `openid(signature_mismatch)` if the HMAC signature check failed
+- `openid(signature_mismatch)` if the HMAC signature check failed  
+- `openid(server_mismatch(Identity, Server))` if `Server` is not the `OpenID` provider for Identity
 
 **openid_server**(`+Options, +Request`)  
 Realise the OpenID server. The protocol demands a POST request here.
@@ -1649,7 +1652,7 @@ Convert value to a string.
 Convert value to a number and if either `Low` or `High` is a float, force value to be a float. Then check that the value is in the given range, which includes the boundaries.
 
 **boolean**  
-Translate =true=, =yes=, =on= and’1’into =true=; =false=, =no=, =off= and’0’into =false= and raises an error otherwise.
+Translate =true=, =yes=, =on= and ’1’ into =true=; =false=, =no=, =off= and ’0’ into =false= and raises an error otherwise.
 
 **float**  
 Convert value to a float. Integers are transformed into float. Throws a type-error otherwise.
@@ -1789,7 +1792,7 @@ If the POST is initiated from a browser, content-type is generally either `appli
 
 ### 3.14 Running the server
 
-The functionality of the server should be defined in one Prolog file (of course this file is allowed to load other files). Depending on the wanted server setup this‘body’is wrapped into a small Prolog file combining the body with the appropriate server interface. There are three supported server-setups. For most applications we advise the multi-threaded server. Examples of this server architecture are the [PlDoc](http://www.swi-prolog.org/packages/pldoc.html) documentation system and the [SeRQL](http://www.swi-prolog.org/packages/SeRQL/) Semantic Web server infrastructure.
+The functionality of the server should be defined in one Prolog file (of course this file is allowed to load other files). Depending on the wanted server setup this ‘body’ is wrapped into a small Prolog file combining the body with the appropriate server interface. There are three supported server-setups. For most applications we advise the multi-threaded server. Examples of this server architecture are the [PlDoc](http://www.swi-prolog.org/packages/pldoc.html) documentation system and the [SeRQL](http://www.swi-prolog.org/packages/SeRQL/) Semantic Web server infrastructure.
 
 All the server setups may be wrapped in a *reverse proxy* to make them available from the public web-server as described in [section 3.14.7](#sec:3.14.7).
 
@@ -1856,7 +1859,7 @@ Scheme is one of `http` or `https`.
 Time-stamp when the server was created. See format_time/3 for creating a human-readable representation.
 
 **http_workers**(`+Port, ?Workers`)  
-Query or manipulate the number of workers of the server identified by `Port`. If `Workers` is unbound it is unified with the number of running servers. If it is an integer greater than the current size of the worker pool new workers are created with the same specification as the running workers. If the number is less than the current size of the worker pool, this predicate inserts a number of‘quit’requests in the queue, discarding the excess workers as they finish their jobs (i.e. no worker is abandoned while serving a client).
+Query or manipulate the number of workers of the server identified by `Port`. If `Workers` is unbound it is unified with the number of running servers. If it is an integer greater than the current size of the worker pool new workers are created with the same specification as the running workers. If the number is less than the current size of the worker pool, this predicate inserts a number of ‘quit’ requests in the queue, discarding the excess workers as they finish their jobs (i.e. no worker is abandoned while serving a client).
 
 This can be used to tune the number of workers for performance. Another possible application is to reduce the pool to one worker to facilitate easier debugging.
 
@@ -2027,7 +2030,7 @@ The server private key for HTTPS.
 File holding the password for accessing the private key. This is preferred over using `--password=PW` as it allows using file protection to avoid leaking the password. The file is read *before* the server drops privileges when started with the `--user` option.
 
 **--password=PW**  
-The password for accessing the private key. See also‘--pwfile\`.
+The password for accessing the private key. See also ‘--pwfile\`.
 
 **--cipherlist=Ciphers**  
 One or more cipher strings separated by colons. See the OpenSSL documentation for more information. Starting with SWI-Prolog 7.5.11, the default value is always a set of ciphers that was considered secure enough to prevent all critical attacks at the time of the SWI-Prolog release.
@@ -2086,7 +2089,7 @@ All modern Unix systems handle a large number of the services they run through t
 - *Centralised authorisation*  
   Using *tcpwrappers* and similar tools, simple and effective firewalling of all services can be realised.
 - *Automatic start and monitor*  
-  The inetd automatically starts the server‘just-in-time’and starts additional servers or restarts a crashed server according to its configuration.
+  The inetd automatically starts the server ‘just-in-time’ and starts additional servers or restarts a crashed server according to its configuration.
 
 The very small generic script for handling inetd based connections is in `inetd_httpd`, defining [http_server/1](#http_server/1):
 
@@ -2432,6 +2435,9 @@ Same as `authorise(basic(Realm))`. Deprecated.
 **not_found**(`Path`)  
 **method_not_allowed**(`Method, Path`)  
 **not_modified**  
+**payload_too_large**(`MaxSize`)  
+**request_header_fields_too_large**  
+**request_timeout**  
 **resource_error**(`ErrorTerm`)  
 **see_other**(`To`)  
 **switching_protocols**(`Goal, Options`)  
@@ -2448,7 +2454,7 @@ In this term, `Type` is the media type, `Encoding` is the required wire encoding
 Append headers from `Default` to `Header` if they are not already part of it.
 
 **http_update_encoding**(`+HeaderIn, -Encoding, -HeaderOut`)  
-Allow for rewrite of the header, adjusting the encoding. We distinguish three options. If the user announces‘text’, we always use UTF-8 encoding. If the user announces charset=utf-8 we use UTF-8 and otherwise we use octet (raw) encoding. Alternatively we could dynamically choose for ASCII, ISO-Latin-1 or UTF-8.
+Allow for rewrite of the header, adjusting the encoding. We distinguish three options. If the user announces ‘text’, we always use UTF-8 encoding. If the user announces charset=utf-8 we use UTF-8 and otherwise we use octet (raw) encoding. Alternatively we could dynamically choose for ASCII, ISO-Latin-1 or UTF-8.
 
 \[semidet,multifile\]http:**mime_type_encoding**(`+MimeType, -Encoding`)  
 `Encoding` is the (default) character encoding for `MimeType`. This is used for setting the encoding for HTTP replies after the user calls `format('Content-type: <MIME type>~n')`. This hook is called before mime_type_encoding/2. This default defines `utf8` for JSON and Turtle derived `application/` MIME types.
@@ -2658,7 +2664,7 @@ The DCG non-terminal html//1 is the main predicate of this library. It translate
     Abbreviated for for `location_by_id(ID)`.
 
   - *`A` + `List`*  
-    `List` is handled as a URL‘search’component. The list members are terms of the format `Name` = `Value` or `Name(Value)`. Values are encoded as in the encode option described above.
+    `List` is handled as a URL ‘search’ component. The list members are terms of the format `Name` = `Value` or `Name(Value)`. Values are encoded as in the encode option described above.
 
   - *`List`*  
     Emit SGML multi-valued attributes (e.g., `NAMES`). Each value in list is separated by a space. This is particularly useful for setting multiple `class` attributes on an element. For example:
@@ -2784,7 +2790,7 @@ When calling html_print/\[1,2\] on `List`, `Length` characters will be produced.
 
 #### 3.21.2 Repositioning HTML for CSS and javascript links
 
-Modern HTML commonly uses CSS and Javascript. This requires \<link\> elements in the HTML \<head\> element or \<script\> elements in the \<body\>. Unfortunately this seriously harms re-using HTML DCG rules as components as each of these components may rely on their own style sheets or JavaScript code. We added a‘mailing’system to reposition and collect fragments of HTML. This is implemented by [html_post//2](#html_post//2), [html_receive//1](#html_receive//1) and [html_receive//2](#html_receive//2).
+Modern HTML commonly uses CSS and Javascript. This requires \<link\> elements in the HTML \<head\> element or \<script\> elements in the \<body\>. Unfortunately this seriously harms re-using HTML DCG rules as components as each of these components may rely on their own style sheets or JavaScript code. We added a ‘mailing’ system to reposition and collect fragments of HTML. This is implemented by [html_post//2](#html_post//2), [html_receive//1](#html_receive//1) and [html_receive//2](#html_receive//2).
 
 \[det\]**html_post**(`+Id, :HTML`)`//`  
 Reposition `HTML` to the receiving `Id`. The [html_post//2](#html_post//2) call processes `HTML` using [html//1](#html//1). Embedded `\`-commands are executed by mailman/1 from [print_html/1](#print_html/1) or [html_print_length/2](#html_print_length/2). These commands are called in the calling context of the [html_post//2](#html_post//2) call.
@@ -3105,7 +3111,7 @@ For usage in HTML generation, there is the DCG rule [html_requires//1](#html_req
 All calls to [html_requires//1](#html_requires//1) for the page are collected and duplicates are removed. Next, the following steps are taken:
 
 1.  Add all dependencies to the set
-2.  Replace multiple members by‘aggregate’scripts or css files. see use_agregates/4.
+2.  Replace multiple members by ‘aggregate’ scripts or css files. see use_agregates/4.
 3.  Order all resources by demanding that their dependencies precede the resource itself. Note that the ordering of resources in the dependency list is **ignored**. This implies that if the order matters the dependency list must be split and only the primary dependency must be added.
 
 #### 3.24.2 Debugging dependencies
@@ -3144,7 +3150,7 @@ Include `ResourceOrList` and all dependencies derived from it and add them to th
 Actually include HTML head resources. Called through [html_post//2](#html_post//2) from [html_requires//1](#html_requires//1) after rewrite by html_head_expansion/2. We are guaranteed we will only get one call that is passed a flat list of requested requirements. We have three jobs:
 
 1.  Figure out all indirect requirements
-2.  See whether we can use any‘aggregate’resources
+2.  See whether we can use any ‘aggregate’ resources
 3.  Put required resources before their requiree.
 
 \[semidet,multifile\]**mime_include**(`+Mime, +Path`)`//`  
@@ -3190,8 +3196,8 @@ user:file_search_path(pwp, '/web/pwp').
 **path_alias**(`+Alias`)  
 Search for PWP files as `Alias`(Path). See absolute_file_name/3.
 
-**index**(`+Index`)  
-Name of the directory index (pwp) file. This option may appear multiple times. If no such option is provided, [pwp_handler/2](#pwp_handler/2) looks for `index.pwp`.
+**index**(`+IndexOrList`)  
+Name of the directory index (pwp) file. `IndexOrList` is either a single file name or a list of file names that are tried in order; the first that exists is served. If no such option is provided, [pwp_handler/2](#pwp_handler/2) looks for `index.pwp`. **note** Older versions allowed for repeating this option rather than providing a list.
 
 **view**(`+Boolean`)  
 If `true` (default is `false`), allow for ?view=source to serve PWP file as source.
@@ -3204,6 +3210,8 @@ Hide files of the given extensions. The default is to hide .pl files.
 
 **dtd**(`?DTD`)  
 `DTD` to parse the input file with. If unbound, the generated `DTD` is returned
+
+**Security**: PWP files contain Prolog goals that are executed when the page is served. The directory tree served by [pwp_handler/2](#pwp_handler/2) may therefore only contain trusted files. In particular, do not serve a directory to which users can upload files. See `library(pwp)`.
 
 Errors  
 `permission_error(index, http_location, Location)` is raised if the handler resolves to a directory that has no index.
@@ -3370,6 +3378,9 @@ Establish a client websocket connection. This predicate calls [http_open/3](#htt
 **subprotocols**(`+List`)  
 `List` of subprotocols that are acceptable. The selected protocol is available as ws_property(`WebSocket`, `subprotocol(Protocol)`.
 
+**max_message_size**(`+Bytes`)  
+Passed to [ws_open/3](#ws_open/3).
+
 Note that clients often provide an `Origin` header and some servers require this field. See RFC 6455 for details. By default this predicate does not set `Origin`. It may be set using the `request_header` option of [http_open/3](#http_open/3), e.g. by passing this in the `Options` list:
 
 ``` code
@@ -3401,6 +3412,9 @@ If `true` (default), guard the execution of `Goal` and close the websocket on bo
 
 **subprotocols**(`+List`)  
 `List` of acceptable subprotocols.
+
+**max_message_size**(`+Bytes`)  
+Passed to [ws_open/3](#ws_open/3).
 
 **timeout**(`+TimeOut`)  
 Timeout to apply to the input stream. Default is `infinite`.
@@ -3495,6 +3509,9 @@ Data is parsed using json_read_dict/3, which also receives `Options`.
 **prolog**  
 Data is parsed using read_term/3, which also receives `Options`.
 
+Errors  
+`syntax_error(encoding(Message))` if a text message is not valid UTF-8. RFC 6455 requires failing the connection. A server started by [http_upgrade_to_websocket/3](#http_upgrade_to_websocket/3) closes it with code 1007.
+
 To be done  
 Add a hook to allow for more data formats?
 
@@ -3520,6 +3537,9 @@ Send partial messages for each `Count` bytes or when flushing the output. The de
 
 **close_parent**(`+Boolean`)  
 If `true` (default), closing `WSStream` also closes `Stream`.
+
+**max_message_size**(`+Bytes`)  
+Raise an I/O error when reading a message whose (total) payload is larger than `Bytes`. `Bytes` is a positive integer or `infinite`. The default is 16Mb (16,777,216 bytes).
 
 **subprotocol**(`+Protocol`)  
 Set the subprotocol property of WsStream. This value can be retrieved using [ws_property/2](#ws_property/2). `Protocol` is an atom. See also the `subprotocols` option of [http_open_websocket/3](#http_open_websocket/3) and [http_upgrade_to_websocket/3](#http_upgrade_to_websocket/3).
@@ -3575,6 +3595,11 @@ The name of the hub (the `Name` argument)
 
 `queues` **`.`** `event`  
 Message queue to which the hub `thread(s)` can listen.
+
+`Options`:
+
+**read_timeout**(`+Seconds`)  
+Maximum time to wait for the remainder of a message after the first data of the message has arrived. If a client exceeds this time, it is disconnected. Default is 60. Use `infinite` to wait forever.
 
 After creating a hub, the application normally creates a thread that listens to `Hub`.queues.event and exposes some mechanisms to establish websockets and add them to the hub using [hub_add/3](#hub_add/3).
 
@@ -4026,7 +4051,6 @@ sleep/1
 ssl_context/3  
 [3.14.2](#idx:sslcontext3:32)
 
-[ssl_verify/5](#ssl_verify/5)  
 tcp_accept/3  
 [3.15](#idx:tcpaccept3:44)
 

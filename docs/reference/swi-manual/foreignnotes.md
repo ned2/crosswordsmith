@@ -12,7 +12,7 @@ Dump a Prolog backtrace to the `user_error` stream. `Depth` is the number of fra
 (0x1) Do not try to print *goals*. Instead, just print the predicate name and arity. This reduces the likelihood to crash if [PL_backtrace()](foreignnotes.html#PL_backtrace()) is called in a damaged environment.
 
 **PL_BT_USER**  
-(0x2) Only show‘user’frames. Default is to also show frames of hidden built-in predicates.
+(0x2) Only show ‘user’ frames. Default is to also show frames of hidden built-in predicates.
 
 `char *` **PL_backtrace_string**(`int depth, int flags`)  
 As [PL_backtrace()](foreignnotes.html#PL_backtrace()), but returns the stack as a string. The string uses UTF-8 encoding. The returned string must be freed using [PL_free()](foreignnotes.html#PL_free()). This function is was added to get stack traces from running servers where I/O is redirected or discarded. For example, using **gdb**, a stack trace is printed in the gdb console regardless of Prolog I/O redirection using the following command:
@@ -108,7 +108,7 @@ Get the next key-value pair from a cursor.
 
 This section is only relevant for Unix users on platforms supported by [valgrind](http://valgrind.org/). Valgrind is an excellent binary instrumentation platform. Unlike many other instrumentation platforms, valgrind can deal with code loaded through **dlopen()**.
 
-The **callgrind** tool can be used to profile foreign code loaded under SWI-Prolog. Compile the foreign library adding **-g** option to **gcc** or **swipl-ld**. By setting the environment variable `VALGRIND` to `yes`, SWI-Prolog will *not* release loaded shared objects using **dlclose()**. This trick is required to get source information on the loaded library. Without, valgrind claims that the shared object has no debugging information.^(242Tested using valgrind version 3.2.3 on x64.) Here is the complete sequence using **bash** as login shell:
+The **callgrind** tool can be used to profile foreign code loaded under SWI-Prolog. Compile the foreign library adding **-g** option to **gcc** or **swipl-ld**. By setting the environment variable `VALGRIND` to `yes`, SWI-Prolog will *not* release loaded shared objects using **dlclose()**. This trick is required to get source information on the loaded library. Without, valgrind claims that the shared object has no debugging information.^(244Tested using valgrind version 3.2.3 on x64.) Here is the complete sequence using **bash** as login shell:
 
 ``` code
 % VALGRIND=yes valgrind --tool=callgrind pl <args>

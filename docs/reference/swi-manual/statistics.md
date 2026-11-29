@@ -1,5 +1,5 @@
 
-## A.54 library(statistics): Get information about resource usage
+## A.55 library(statistics): Get information about resource usage
 
 This library provides predicates to obtain information about resource usage by your program. The predicates of this library are for human use at the toplevel: information is *printed*. All predicates obtain their information using public low-level primitives. These primitives can be use to obtain selective statistics during execution.
 

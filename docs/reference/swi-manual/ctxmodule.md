@@ -1,7 +1,7 @@
 
 ## 6.14 Transparent predicates: definition and context module
 
-*The‘module-transparent’mechanism is still underlying the actual implementation. Direct usage by programmers is deprecated. Please use [meta_predicate/1](metapred.html#meta_predicate/1) to deal with meta-predicates.*
+*The ‘module-transparent’ mechanism is still underlying the actual implementation. Direct usage by programmers is deprecated. Please use [meta_predicate/1](metapred.html#meta_predicate/1) to deal with meta-predicates.*
 
 The qualification of module-sensitive arguments described in [section 6.5](metapred.html#sec:6.5) is realised using *transparent* predicates. It is now deprecated to use this mechanism directly. However, studying the underlying mechanism helps to understand SWI-Prolog's modules. In some respect, the transparent mechanism is more powerful than meta-predicate declarations.
 

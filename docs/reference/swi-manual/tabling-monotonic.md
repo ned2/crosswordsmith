@@ -50,9 +50,9 @@ The [prolog_listen/2](prolog-event.html#prolog_listen/2) interface allows for tr
 connection_change(new_answer, _:connected(From, To)) :-
     format('~p and ~p are now connected~n', [From, To]).
 ```
-Currently, *failure* of the hook are ignored. If the hook throws an exception this is propagated. The hook is executed outside the current tabling context.^(189The final behavior may be different in both aspects.)
+Currently, *failure* of the hook are ignored. If the hook throws an exception this is propagated. The hook is executed outside the current tabling context.^(191The final behavior may be different in both aspects.)
 
-After loading the connected/2 program and the above declarations we can observe the interaction below. Note that query 1 establishes the dependencies and fills the tables using normal tabling. In the current implementation, possibly discovered connections do not trigger the hook.^(190This is likely to change in the future.). Adding a single link/2 fact links both locations to itself and to each other in both directions. Adding a second fact extends the network.
+After loading the connected/2 program and the above declarations we can observe the interaction below. Note that query 1 establishes the dependencies and fills the tables using normal tabling. In the current implementation, possibly discovered connections do not trigger the hook.^(192This is likely to change in the future.). Adding a single link/2 fact links both locations to itself and to each other in both directions. Adding a second fact extends the network.
 
 ``` code
 1 ?- connected(_,_).

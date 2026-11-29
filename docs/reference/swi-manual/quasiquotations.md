@@ -10,7 +10,7 @@ See also
 
 Inspired by [Haskell](http://www.haskell.org/haskellwiki/Quasiquotation), SWI-Prolog support *quasi quotation*. Quasi quotation allows for embedding (long) strings using the syntax of an external language (e.g., HTML, SQL) in Prolog text and syntax-aware embedding of Prolog variables in this syntax. At the same time, quasi quotation provides an alternative to represent long strings and atoms in Prolog.
 
-The basic form of a quasi quotation is defined below. Here, `Syntax` is an arbitrary Prolog term that must parse into a *callable* (atom or compound) term and Quotation is an arbitrary sequence of characters, not including the sequence `|}`. If this sequence needs to be embedded, it must be escaped according to the rules of the target language or the‘quoter’must provide an escaping mechanism.
+The basic form of a quasi quotation is defined below. Here, `Syntax` is an arbitrary Prolog term that must parse into a *callable* (atom or compound) term and Quotation is an arbitrary sequence of characters, not including the sequence `|}`. If this sequence needs to be embedded, it must be escaped according to the rules of the target language or the ‘quoter’ must provide an escaping mechanism.
 
 ``` code
 {|Syntax||Quotation|}

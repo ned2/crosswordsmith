@@ -97,7 +97,7 @@ All other options. These are passed as linker options to the C compiler.
 
 ### 12.5.1 A simple example
 
-The following is a very simple example going through all the steps outlined above. It provides an arithmetic expression evaluator. We will call the application **calc** and define it in the files `calc.c`^(241A similar C++ program is in [C++ interface to SWI-Prolog (Version 2)](https://www.swi-prolog.org/pldoc/man?section=cpp2).) and `calc.pl`. The Prolog file is simple:
+The following is a very simple example going through all the steps outlined above. It provides an arithmetic expression evaluator. We will call the application **calc** and define it in the files `calc.c`^(243A similar C++ program is in [C++ interface to SWI-Prolog (Version 2)](https://www.swi-prolog.org/pldoc/man?section=cpp2).) and `calc.pl`. The Prolog file is simple:
 
 ``` code
 calc(String) :-

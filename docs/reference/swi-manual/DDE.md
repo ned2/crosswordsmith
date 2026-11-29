@@ -1,7 +1,7 @@
 
 ## 4.44 Windows DDE interface
 
-The predicates in this section deal with MS-Windows‘Dynamic Data Exchange’or DDE protocol.^(168This interface is contributed by Don Dwiggins.) A Windows DDE conversation is a form of interprocess communication based on sending reserved window events between the communicating processes.
+The predicates in this section deal with MS-Windows ‘Dynamic Data Exchange’ or DDE protocol.^(170This interface is contributed by Don Dwiggins.) A Windows DDE conversation is a form of interprocess communication based on sending reserved window events between the communicating processes.
 
 Failing DDE operations raise an error of the structure below, where `Operation` is the name of the (partial) operation that failed and `Message` is a translation of the operator error code. For some errors, `Context` provides additional comments.
 
@@ -54,7 +54,7 @@ Register a server to handle DDE request or DDE `execute` requests from other app
 
 > \+**Service(+Topic, +Item, +Value)**
 
-`Service` is the name of the DDE service provided (like **progman** in the client example above). `Topic` is either an atom, indicating `Goal` only handles requests on this topic, or a variable that also appears in `Goal`. `Item` and `Value` are variables that also appear in `Goal`. `Item` represents the request data as a Prolog atom.^(169Up to version 3.4.5 this was a list of character codes. As recent versions have atom garbage collection there is no need for this anymore.)
+`Service` is the name of the DDE service provided (like **progman** in the client example above). `Topic` is either an atom, indicating `Goal` only handles requests on this topic, or a variable that also appears in `Goal`. `Item` and `Value` are variables that also appear in `Goal`. `Item` represents the request data as a Prolog atom.^(171Up to version 3.4.5 this was a list of character codes. As recent versions have atom garbage collection there is no need for this anymore.)
 
 The example below registers the Prolog [current_prolog_flag/2](flags.html#current_prolog_flag/2) predicate to be accessible from other applications. The request may be given from the same Prolog as well as from another application.
 
@@ -73,7 +73,7 @@ Handling DDE `execute` requests is very similar. In this case the template is of
 
 > \+**Service(+Topic, +Item)**
 
-Passing a `Value` argument is not needed as `execute` requests either succeed or fail. If `Goal` fails, a‘not processed’is passed back to the caller of the DDE request.
+Passing a `Value` argument is not needed as `execute` requests either succeed or fail. If `Goal` fails, a ‘not processed’ is passed back to the caller of the DDE request.
 
 **dde_unregister_service**(`+Service`)  
 Stop responding to `Service`. If Prolog is halted, it will automatically call this on all open services.

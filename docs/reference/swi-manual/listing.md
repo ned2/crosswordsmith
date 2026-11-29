@@ -62,10 +62,15 @@ If `true` (default `false`), extract the lines from the source files that produc
 **thread**(`+ThreadId`)  
 If a predicate is *thread local*, list the clauses as seen by the given `ThreadId`. Ignored if the predicate is not thread local.
 
+**module**(`+Module`)  
+`Module` whose operator table is used to write the clauses. Default is the module from which [listing/2](listing.html#listing/2) is called. This matters for a program listed in a module other than the one whose operators it is written with, e.g., a compiled representation kept in a temporary module.
+
+Other options are passed to [portray_clause/3](listing.html#portray_clause/3) and from there to [write_term/3](termrw.html#write_term/3).
+
 \[det\]**portray_clause**(`+Clause`)  
 \[det\]**portray_clause**(`+Out:stream, +Clause`)  
 \[det\]**portray_clause**(`+Out:stream, +Clause, +Options`)  
-Portray‘`Clause`’on the current output stream. Layout of the clause is to our best standards. Deals with control structures and calls via meta-call predicates as determined using the predicate property meta_predicate. If `Clause` contains attributed variables, these are treated as normal variables.
+Portray ‘`Clause`’ on the current output stream. Layout of the clause is to our best standards. Deals with control structures and calls via meta-call predicates as determined using the predicate property meta_predicate. If `Clause` contains attributed variables, these are treated as normal variables.
 
 Variable names are by default generated using [numbervars/4](manipterm.html#numbervars/4) using the option `singletons(true)`. This names the variables `A`, `B`, ... and the singletons `_`. Variables can be named explicitly by binding them to a term `'$VAR'(Name)`, where `Name` is an atom denoting a valid variable name (see the option `numbervars(true)` from [write_term/2](termrw.html#write_term/2)) as well as by using the `variable_names(Bindings)` option from [write_term/2](termrw.html#write_term/2).
 

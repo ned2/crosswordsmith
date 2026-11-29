@@ -4,7 +4,7 @@
 The predicates in this section provide basic access to the operating system that has been part of the Prolog legacy tradition. Note that more advanced access to low-level OS features is provided by several libraries from the `clib` package, notably library `library(process)`, `library(socket)`, `library(unix)` and `library(filesex)`.
 
 **shell**(`+Command`)  
-Equivalent to‘`shell(Command, 0)`’. See [shell/2](system.html#shell/2) for details.
+Equivalent to ‘`shell(Command, 0)`’. See [shell/2](system.html#shell/2) for details.
 
 **shell**(`+Command, -Status`)  
 Execute `Command` on the operating system. `Command` is given to the Bourne shell (/bin/sh). `Status` is unified with the exit status of the command.
@@ -47,7 +47,7 @@ Windows only. Opens the document `File` using the Windows shell rules for doing 
 Same as `win_shell(Operation, File, normal)`.
 
 **win_registry_get_value**(`+Key, +Name, -Value`)  
-Windows only. Fetches the value of a Windows registry key. `Key` is an atom formed as a path name describing the desired registry key. `Name` is the desired attribute name of the key. `Value` is unified with the value. If the value is of type `DWORD`, the value is returned as an integer. If the value is a string, it is returned as a Prolog atom. Other types are currently not supported. The default‘root’is `HKEY_CURRENT_USER`. Other roots can be specified explicitly as `HKEY_CLASSES_ROOT`, `HKEY_CURRENT_USER`, `HKEY_LOCAL_MACHINE` or `HKEY_USERS`. The example below fetches the extension to use for Prolog files (see `README.TXT` on the Windows version):
+Windows only. Fetches the value of a Windows registry key. `Key` is an atom formed as a path name describing the desired registry key. `Name` is the desired attribute name of the key. `Value` is unified with the value. If the value is of type `DWORD`, the value is returned as an integer. If the value is a string, it is returned as a Prolog atom. Other types are currently not supported. The default ‘root’ is `HKEY_CURRENT_USER`. Other roots can be specified explicitly as `HKEY_CLASSES_ROOT`, `HKEY_CURRENT_USER`, `HKEY_LOCAL_MACHINE` or `HKEY_USERS`. The example below fetches the extension to use for Prolog files (see `README.TXT` on the Windows version):
 
 ``` code
 ?- win_registry_get_value(
@@ -59,7 +59,7 @@ Ext = pl
 ```
 
 **win_folder**(`?Name, -Directory`)  
-True if `Name` is the Windows‘CSIDL’of `Directory`. If `Name` is unbound, all known Windows special paths are generated. `Name` is the CSIDL after deleting the leading `CSIDL_` and mapping the constant to lowercase. Check the Windows documentation for the function **SHGetSpecialFolderPath()** for a description of the defined constants. This example extracts the‘My Documents’folder:
+True if `Name` is the Windows ‘CSIDL’ of `Directory`. If `Name` is unbound, all known Windows special paths are generated. `Name` is the CSIDL after deleting the leading `CSIDL_` and mapping the constant to lowercase. Check the Windows documentation for the function **SHGetSpecialFolderPath()** for a description of the defined constants. This example extracts the ‘My Documents’ folder:
 
 ``` code
 ?- win_folder(personal, MyDocuments).
@@ -76,7 +76,7 @@ This predicate adds a directory to the search path for dependent DLL files. If t
 - This predicate *fails* if Windows does not yet support the underlying primitives. These are available in recently patched Windows 7 systems and later.
 - This predicate throws an exception if the provided path is invalid or the underlying Windows API returns an error.
 
-If [open_shared_object/2](foreignlink.html#open_shared_object/2) is passed an *absolute* path to a DLL on a Windows installation that supports **AddDllDirectory()** and friends,^(148Windows 7 with up-to-date patches or Windows 8.) SWI-Prolog uses **LoadLibraryEx()** with the flags `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR` and `LOAD_LIBRARY_SEARCH_DEFAULT_DIRS`. In this scenario, directories from `%PATH%` are *not* searched. Additional directories can be added using [win_add_dll_directory/2](system.html#win_add_dll_directory/2).
+If [open_shared_object/2](foreignlink.html#open_shared_object/2) is passed an *absolute* path to a DLL on a Windows installation that supports **AddDllDirectory()** and friends,^(150Windows 7 with up-to-date patches or Windows 8.) SWI-Prolog uses **LoadLibraryEx()** with the flags `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR` and `LOAD_LIBRARY_SEARCH_DEFAULT_DIRS`. In this scenario, directories from `%PATH%` are *not* searched. Additional directories can be added using [win_add_dll_directory/2](system.html#win_add_dll_directory/2).
 
 **win_remove_dll_directory**(`-Cookie`)  
 Remove a DLL search directory installed using [win_add_dll_directory/2](system.html#win_add_dll_directory/2).
@@ -100,7 +100,7 @@ Representing time in a computer system is surprisingly complicated. There are a 
 
 For human-oriented tasks, time can be broken into years, months, days, hours, minutes, seconds and a timezone. Physicists prefer to have time in an arithmetic type representing seconds or fraction thereof, so basic arithmetic deals with comparison and durations. An additional advantage of the physicist's approach is that it requires much less space. For these reasons, SWI-Prolog uses an arithmetic type as its prime time representation.
 
-Many C libraries deal with time using fixed-point arithmetic, dealing with a large but finite time interval at constant resolution. In our opinion, using a floating point number is a more natural choice as we can use a natural unit and the interface does not need to be changed if a higher resolution is required in the future. Our unit of choice is the second as it is the scientific unit.^(149Using Julian days is a choice made by the Eclipse team. As conversion to dates is needed for a human readable notation of time and Julian days cannot deal naturally with leap seconds, we decided for the second as our unit.) We have placed our origin at 1970-01-01T0:0:0Z for compatibility with the POSIX notion of time as well as with older time support provided by SWI-Prolog.
+Many C libraries deal with time using fixed-point arithmetic, dealing with a large but finite time interval at constant resolution. In our opinion, using a floating point number is a more natural choice as we can use a natural unit and the interface does not need to be changed if a higher resolution is required in the future. Our unit of choice is the second as it is the scientific unit.^(151Using Julian days is a choice made by the Eclipse team. As conversion to dates is needed for a human readable notation of time and Julian days cannot deal naturally with leap seconds, we decided for the second as our unit.) We have placed our origin at 1970-01-01T0:0:0Z for compatibility with the POSIX notion of time as well as with older time support provided by SWI-Prolog.
 
 Where older versions of SWI-Prolog relied on the POSIX conversion functions, the current implementation uses [libtai](http://cr.yp.to/libtai.html) to realise conversion between time-stamps and calendar dates for a period of 10 million years.
 
@@ -186,7 +186,7 @@ Extract values from a date/9 term. Provided keys are:
 | `time`            | Term `time(H,M,S)`                          |
 
 **format_time**(`+Out, +Format, +StampOrDateTime`)  
-Modelled after POSIX **strftime()**, using GNU extensions. `Out` is a destination as specified with [with_output_to/2](IO.html#with_output_to/2). `Format` is an atom or string with the following conversions. Conversions start with a percent (%) character.^(150Descriptions taken from Linux Programmer's Manual) `StampOrDateTime` is either a numeric time-stamp, a term `date(Y,M,D,H,M,S,O,TZ,DST)` or a term `date(Y,M,D)`.
+Modelled after POSIX **strftime()**, using GNU extensions. `Out` is a destination as specified with [with_output_to/2](IO.html#with_output_to/2). `Format` is an atom or string with the following conversions. Conversions start with a percent (%) character.^(152Descriptions taken from Linux Programmer's Manual) `StampOrDateTime` is either a numeric time-stamp, a term `date(Y,M,D,H,M,S,O,TZ,DST)` or a term `date(Y,M,D)`.
 
 - `a`  
   The abbreviated weekday name according to the current locale. Use [format_time/4](system.html#format_time/4) for POSIX locale.
@@ -239,11 +239,11 @@ Modelled after POSIX **strftime()**, using GNU extensions. `Out` is a destinatio
 - `O`  
   Modifier to select locale-specific output. Not implemented.
 - `p`  
-  Either‘AM’or‘PM’according to the given time value, or the corresponding strings for the current locale. Noon is treated as‘pm’and midnight as‘am’.^(151Despite the above claim, some locales yield `am` or `pm` in lower case.)
+  Either ‘AM’ or ‘PM’ according to the given time value, or the corresponding strings for the current locale. Noon is treated as ‘pm’ and midnight as ‘am’.^(153Despite the above claim, some locales yield `am` or `pm` in lower case.)
 - `P`  
-  Like %p but in lowercase:‘am’or‘pm’or a corresponding string for the current locale.
+  Like %p but in lowercase: ‘am’ or ‘pm’ or a corresponding string for the current locale.
 - `r`  
-  The time in a.m. or p.m. notation. In the POSIX locale this is equivalent to‘%I:%M:%S %p’.
+  The time in a.m. or p.m. notation. In the POSIX locale this is equivalent to ‘%I:%M:%S %p’.
 - `R`  
   The time in 24-hour notation (%H:%M). For a version including the seconds, see %T below.
 - `s`  
@@ -277,7 +277,7 @@ Modelled after POSIX **strftime()**, using GNU extensions. `Out` is a destinatio
 - `+`  
   The date and time in date(1) format.
 - `%`  
-  A literal‘%’character.
+  A literal ‘%’ character.
 
 The table below gives some format strings for popular time representations. RFC1123 is used by HTTP. The full implementation of http_timestamp/2 as available from `library(http/http_header)` is here.
 
@@ -360,7 +360,7 @@ Modify the Epilog console attached to the calling thread. Option is one of:
 **selection_foreground**(`+Color`)  
 **selection_background**(`+Color`)  
 **menu**(`+Label, +Before`)  
-Add a new popup to the Epilog menu. The popus is added before Before. If Before is‘-\`, the new popup is added to the right.
+Add a new popup to the Epilog menu. The popus is added before Before. If Before is ‘-\`, the new popup is added to the right.
 
 **menu_item**(`+PopupName, +Item, +Before, :Goal`)  
 Insert an item in the Epilog console menu. PopupName is the popup in which to insert the item. Item is the name for the new item. If Item is `--`, a *separator* is inserted. Before is the name of the item before which to insert the new item. If this is `-`, the item is appended.

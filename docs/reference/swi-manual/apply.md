@@ -76,10 +76,10 @@ L = [9, 25, 4].
 Compatibility  
 Also appears in YAP `library(maplist)` and SICStus `library(lists)`.
 
-**foldl**(`:Goal, +List, +V0, -V`)  
-**foldl**(`:Goal, +List1, +List2, +V0, -V`)  
-**foldl**(`:Goal, +List1, +List2, +List3, +V0, -V`)  
-**foldl**(`:Goal, +List1, +List2, +List3, +List4, +V0, -V`)  
+**foldl**(`:Goal, ?List, +V0, -V`)  
+**foldl**(`:Goal, ?List1, ?List2, +V0, -V`)  
+**foldl**(`:Goal, ?List1, ?List2, ?List3, +V0, -V`)  
+**foldl**(`:Goal, ?List1, ?List2, ?List3, ?List4, +V0, -V`)  
 Fold an ensemble of *m* (0 `<=` *m* `<=` 4) lists of length *n* head-to-tail ("fold-left"), using columns of *m* list elements as arguments for `Goal`. The `foldl` family of predicates is defined as follows, with `V0` an initial value and `V` the final value of the folding operation:
 
 ``` code
@@ -95,10 +95,10 @@ foldl(G, [X_11, ..., X_1n],
 
 No implementation for a corresponding `foldr` is given. A `foldr` implementation would consist in first calling [reverse/2](lists.html#reverse/2) on each of the *m* input lists, then applying the appropriate `foldl`. This is actually more efficient than using a properly programmed-out recursive algorithm that cannot be tail-call optimized.
 
-**scanl**(`:Goal, +List, +V0, -Values`)  
-**scanl**(`:Goal, +List1, +List2, +V0, -Values`)  
-**scanl**(`:Goal, +List1, +List2, +List3, +V0, -Values`)  
-**scanl**(`:Goal, +List1, +List2, +List3, +List4, +V0, -Values`)  
+**scanl**(`:Goal, ?List, +V0, -Values`)  
+**scanl**(`:Goal, ?List1, ?List2, +V0, -Values`)  
+**scanl**(`:Goal, ?List1, ?List2, ?List3, +V0, -Values`)  
+**scanl**(`:Goal, ?List1, ?List2, ?List3, ?List4, +V0, -Values`)  
 Scan an ensemble of *m* (0 `<=` *m* `<=` 4) lists of length *n* head-to-tail ("scan-left"), using columns of *m* list elements as arguments for `Goal`. The `scanl` family of predicates is defined as follows, with `V0` an initial value and `V` the final value of the scanning operation:
 
 ``` code

@@ -61,7 +61,7 @@ In general, to use the Machine Query Interface with any programming language:
 
 1.  Install SWI Prolog itself on the machine the application will run on.
 2.  Ensure that the system path includes a path to the `swipl` executable from that installation.
-3.  Check if your SWI Prolog version includes the MQI by running‘swipl mqi --help\`
+3.  Check if your SWI Prolog version includes the MQI by running ‘swipl mqi --help\`
 4.  Make sure the application (really the user that launches the application) has permission to launch the SWI Prolog process. Unless your system is unusually locked down, this should be allowed by default. If not, you'll need to set the appropriate permissions to allow this.
 5.  Install (or write!) the library you'll be using to access the MQI in your language of choice.
 
@@ -106,7 +106,7 @@ A basic rule to remember is: any predicates designed to interact with or change 
 The most common way to use the Machine Query Interface is to find a library that wraps and exposes it as a native part of another programming language such as the Python `swiplserver` library ([section 1.1](#sec:1.1)). This section describes how to build one if there isn't yet a library for your language. To do this, you'll need to familiarize yourself with the MQI protocol as described in the [mqi_start/1](#mqi_start/1) documentation. However, to give an idea of the scope of work required, below is a typical interaction done (invisibly to the user) in the implementation of any programming language library:
 
 1.  Launch the SWI Prolog process using (along with any other options the user requests): `swipl mqi --write_connection_values=true`. To work, the `swipl` Prolog executable will need to be on the path or the path needs to be specified in the command. This launches SWI Prolog, starts the MQI, and writes the chosen port and password to STDOUT. This way of launching invokes the [mqi_start/0](#mqi_start/0) predicate that turns off the `int` (i.e. Interrupt/SIGINT) signal to Prolog. This is because some languages (such as Python) use that signal during debugging and it would be otherwise passed to the client Prolog process and switch it into the debugger. See the [mqi_start/0](#mqi_start/0) predicate for more information on other command line options.
-2.  Read the SWI Prolog STDOUT to retrieve the TCP/IP port and password. They are sent in that order, delimited by’`\n`’.
+2.  Read the SWI Prolog STDOUT to retrieve the TCP/IP port and password. They are sent in that order, delimited by ’`\n`’.
 
 ``` code
 $ swipl mqi --write_connection_values=true
@@ -482,7 +482,7 @@ Note that the initial version of the MQI did not have a version predicate so The
 
 Major versions are increased when there is a change to the protocol that will likely break clients written to the previous version. Minor versions are increased when there is new functionality that will **not** break clients written to the old version
 
-This allows a client written to MQI version’Client_Major_Version.Client_Minor_Version’to check for non-breaking compatibility like this:
+This allows a client written to MQI version ’Client_Major_Version.Client_Minor_Version’ to check for non-breaking compatibility like this:
 
 Client_Major_Version = MQI_Major_Version and Client_Minor_Version `<=` MQI_Minor_Version
 

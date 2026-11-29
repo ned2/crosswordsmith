@@ -3,7 +3,7 @@
 
 ### 5.3.1 Operators and quoted atoms
 
-As of SWI-Prolog version 7, quoted atoms lose their operator property. This means that expressions such as `A = 'dynamic'/1` are valid syntax, regardless of the operator definitions. From questions on the mailinglist this is what people expect.^(174We believe that most users expect an operator declaration to define a new token, which would explain why the operator name is often quoted in the declaration, but not while the operator is used. We are afraid that allowing for this easily creates ambiguous syntax. Also, many development environments are based on tokenization. Having dynamic tokenization due to operator declarations would make it hard to support Prolog in such editors.) To accommodate for real quoted operators, a quoted atom that *needs* quotes can still act as an operator.^(175Suggested by Joachim Schimpf.) A good use-case for this is a unit library^(176[https://groups.google.com/d/msg/comp.lang.prolog/ozqdzI-gi_g/2G16GYLIS0IJ](https://groups.google.com/d/msg/comp.lang.prolog/ozqdzI-gi_g/2G16GYLIS0IJ)), which allows for expressions such as below.
+As of SWI-Prolog version 7, quoted atoms lose their operator property. This means that expressions such as `A = 'dynamic'/1` are valid syntax, regardless of the operator definitions. From questions on the mailinglist this is what people expect.^(176We believe that most users expect an operator declaration to define a new token, which would explain why the operator name is often quoted in the declaration, but not while the operator is used. We are afraid that allowing for this easily creates ambiguous syntax. Also, many development environments are based on tokenization. Having dynamic tokenization due to operator declarations would make it hard to support Prolog in such editors.) To accommodate for real quoted operators, a quoted atom that *needs* quotes can still act as an operator.^(177Suggested by Joachim Schimpf.) A good use-case for this is a unit library^(178[https://groups.google.com/d/msg/comp.lang.prolog/ozqdzI-gi_g/2G16GYLIS0IJ](https://groups.google.com/d/msg/comp.lang.prolog/ozqdzI-gi_g/2G16GYLIS0IJ)), which allows for expressions such as below.
 
 ``` code
 ?- Y isu 600kcal - 1h*200'W'.
@@ -53,7 +53,7 @@ Note that the *canonical* representation of predicate heads and functions withou
 
 ### 5.3.3 Block operators
 
-Introducing curly bracket and array subscripting.^(177Introducing block operators was proposed by Jose Morales. It was discussed in the Prolog standardization mailing list, but there were too many conflicts with existing extensions (ECLiPSe and B-Prolog) and doubt about their need to reach an agreement. Increasing need to get to some solution resulted in what is documented in this section. These extensions are also implemented in recent versions of YAP.) The symbols `[]` and `{}` may be declared as an operator, which has the following effect:
+Introducing curly bracket and array subscripting.^(179Introducing block operators was proposed by Jose Morales. It was discussed in the Prolog standardization mailing list, but there were too many conflicts with existing extensions (ECLiPSe and B-Prolog) and doubt about their need to reach an agreement. Increasing need to get to some solution resulted in what is documented in this section. These extensions are also implemented in recent versions of YAP.) The symbols `[]` and `{}` may be declared as an operator, which has the following effect:
 
 **\[ \]**  
 This operator is typically declared as a low-priority `yf` postfix operator, which allows for `array[index]` notation. This syntax produces a term `[]([index],array)`.
@@ -61,7 +61,7 @@ This operator is typically declared as a low-priority `yf` postfix operator, whi
 **{ }**  
 This operator is typically declared as a low-priority `xf` postfix operator, which allows for `head(arg) { body }` notation. This syntax produces a term `{}({body},head(arg))`.
 
-Below is an example that illustrates the representation of a typical‘curly bracket language’in Prolog.
+Below is an example that illustrates the representation of a typical ‘curly bracket language’ in Prolog.
 
 ``` code
 ?- op(100, xf, {}).

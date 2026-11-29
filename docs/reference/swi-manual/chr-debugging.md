@@ -94,7 +94,7 @@ Activate the CHR tracer. By default the CHR tracer is activated and deactivated 
 Deactivate the CHR tracer. By default the CHR tracer is activated and deactivated automatically by the Prolog predicates [trace/0](debugger.html#trace/0) and [notrace/0](debugger.html#notrace/0).
 
 **chr_leash**(`+Spec`)  
-Define the set of CHR ports on which the CHR tracer asks for user intervention (i.e. stops). `Spec` is either a list of ports as defined in [section 9.4.1](chr-debugging.html#sec:9.4.1) or a predefined‘alias’. Defined aliases are: `full` to stop at all ports, `none` or `off` to never stop, and `default` to stop at the `call`, `exit`, `fail`, `wake` and `apply` ports. See also [leash/1](debugger.html#leash/1).
+Define the set of CHR ports on which the CHR tracer asks for user intervention (i.e. stops). `Spec` is either a list of ports as defined in [section 9.4.1](chr-debugging.html#sec:9.4.1) or a predefined ‘alias’. Defined aliases are: `full` to stop at all ports, `none` or `off` to never stop, and `default` to stop at the `call`, `exit`, `fail`, `wake` and `apply` ports. See also [leash/1](debugger.html#leash/1).
 
 **chr_show_store**(`+Mod`)  
 Prints all suspended constraints of module `Mod` to the standard output. This predicate is automatically called by the SWI-Prolog top level at the end of each query for every CHR module currently loaded. The Prolog flag `chr_toplevel_show_store` controls whether the top level shows the constraint stores. The value `true` enables it. Any other value disables it.

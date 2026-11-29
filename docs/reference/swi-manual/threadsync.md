@@ -3,7 +3,7 @@
 
 All internal Prolog operations are thread-safe. This implies that two Prolog threads can operate on the same dynamic predicate without corrupting the consistency of the predicate. This section deals with user-level *mutexes* (called *monitors* in ADA or *critical sections* by Microsoft). A mutex is a **MUT**ual **EX**clusive device, which implies that at most one thread can *hold* a mutex.
 
-Mutexes are used to realise related updates to the Prolog database. With‘related’, we refer to the situation where a‘transaction’implies two or more changes to the Prolog database. For example, we have a predicate address/2 , representing the address of a person and we want to change the address by retracting the old and asserting the new address. Between these two operations the database is invalid: this person has either no address or two addresses, depending on the assert/retract order.
+Mutexes are used to realise related updates to the Prolog database. With ‘related’, we refer to the situation where a ‘transaction’ implies two or more changes to the Prolog database. For example, we have a predicate address/2 , representing the address of a person and we want to change the address by retracting the old and asserting the new address. Between these two operations the database is invalid: this person has either no address or two addresses, depending on the assert/retract order.
 
 The code below provides a solution to this problem based on [with_mutex/2](threadsync.html#with_mutex/2). It also illustrates the problem of mutexes. The predicate [with_mutex/2](threadsync.html#with_mutex/2) behaves as [once/1](metacall.html#once/1) with respect to the guarded goal. This means that our predicate address/2 is no longer a nice logical non-deterministic relation. This could be solved by explicit locking and unlocking a mutex using [setup_call_cleanup/3](metacall.html#setup_call_cleanup/3), but at the risk of deadlocking the program if the choice point is left open by accident.
 
@@ -52,13 +52,13 @@ As [mutex_lock/1](threadsync.html#mutex_lock/1), but if the mutex is held by ano
 Unlock the mutex. This can only be called if the mutex is held by the calling thread. If this is not the case, a `permission_error` exception is raised.
 
 \[deprecated\]**mutex_unlock_all**  
-Unlock all mutexes held by the current thread. This predicate should not be needed if mutex unlocking is guaranteed with [with_mutex/2](threadsync.html#with_mutex/2) or [setup_call_cleanup/3](metacall.html#setup_call_cleanup/3).^(209The also deprecated [thread_exit/1](threadcreate.html#thread_exit/1) bypasses the automatic cleanup.)
+Unlock all mutexes held by the current thread. This predicate should not be needed if mutex unlocking is guaranteed with [with_mutex/2](threadsync.html#with_mutex/2) or [setup_call_cleanup/3](metacall.html#setup_call_cleanup/3).^(211The also deprecated [thread_exit/1](threadcreate.html#thread_exit/1) bypasses the automatic cleanup.)
 
 **mutex_property**(`?MutexId, ?Property`)  
 True if `Property` is a property of `MutexId`. Defined properties are:
 
 **alias**(`Alias`)  
-Mutex has the defined alias name. See [mutex_create/2](threadsync.html#mutex_create/2) using the‘alias’option.
+Mutex has the defined alias name. See [mutex_create/2](threadsync.html#mutex_create/2) using the ‘alias’ option.
 
 **status**(`Status`)  
 Current status of the mutex. One of `unlocked` if the mutex is currently not locked, or `locked(Owner, Count)` if mutex is locked `Count` times by thread `Owner`. Note that unless `Owner` is the calling thread, the locked status can change at any time. There is no useful application of this property, except for diagnostic purposes.^(bugAs `Owner` and `Count` are fetched separately from the mutex, the values may be inconsistent.)

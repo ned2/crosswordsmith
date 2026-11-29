@@ -52,7 +52,7 @@ Only report on files below one of the given roots. Each directory in `Directorie
 Create an annotated file for the detailed results. This is implied if the `ext` or `dir` option are specified.
 
 **ext**(`+Ext`)  
-Extension to use for the annotated file. Default is‘.cov\`.
+Extension to use for the annotated file. Default is ‘.cov\`.
 
 **dir**(`+Dir`)  
 Dump the annotations in the given directory. If not given, the annotated files are created in the same directory as the source file. Each clause that is related to a physical line in the file is annotated with one of:
@@ -104,7 +104,7 @@ The `File` is opened using `lock(exclusive)`, which implies that, provided the O
 
 The saved data is highly specific to the setup in which it has been created. It can typically only be reloaded using [cov_load_data/2](prologcoverage.html#cov_load_data/2) in the same Prolog executable using the same options and with all relevant source file unmodified at the same location.
 
-Reproducibility can be improved by using‘.qlf\` files or *saved states*.
+Reproducibility can be improved by using ‘.qlf\` files or *saved states*.
 
 \[det\]**cov_load_data**(`+File, +Options`)  
 Reload coverage data from `File`. `Options`:

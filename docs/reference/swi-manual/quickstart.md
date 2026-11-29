@@ -34,7 +34,7 @@ Welcome to SWI-Prolog ...
 1 ?-
 ```
 
-> Both the above assume `likes.pl` is in your *working directory*. If you use the command line version **swipl** the working directory is the same as the shell from which you started SWI-Prolog. If you started the GUI version (**swipl-win**) this depends largely on the OS. You can use pwd/0 and cd/0 to find and change the working directory. The utility ls/0 lists the contents of the working directory.
+> Both the above assume `likes.pl` is in your *working directory*. If you use the command line version **swipl** the working directory is the same as the shell from which you started SWI-Prolog. If you started the GUI version (**swipl-win**) this depends largely on the OS. You can use [pwd/0](shell.html#pwd/0) and [cd/0](shell.html#cd/0) to find and change the working directory. The utility [ls/0](shell.html#ls/0) lists the contents of the working directory.
 >
 > ``` code
 > ?- pwd.
@@ -86,7 +86,7 @@ The predicates [assertz/1](db.html#assertz/1) and [retract/1](db.html#retract/1)
 
 ### 2.1.3 Executing a query
 
-After loading a program, one can ask Prolog queries about the program. The query below asks Prolog what food‘sam’likes. The system responds with `X = <``value``>` if it can prove the goal for a certain `X`. The user can type the semi-colon (;) or spacebar^(7On most installations, single-character commands are executed without waiting for the RETURN key.) if (s)he wants another solution. Use the return key if you do not want to see more answers. Prolog completes the output with a full stop (.) if the user uses the return key or Prolog *knows* there are no more answers. If Prolog cannot find (more) answers, it writes **false.** Finally, Prolog answers using an error message to indicate the query or program contains an error.
+After loading a program, one can ask Prolog queries about the program. The query below asks Prolog what food ‘sam’ likes. The system responds with `X = <``value``>` if it can prove the goal for a certain `X`. The user can type the semi-colon (;) or spacebar^(7On most installations, single-character commands are executed without waiting for the RETURN key.) if (s)he wants another solution. Use the return key if you do not want to see more answers. Prolog completes the output with a full stop (.) if the user uses the return key or Prolog *knows* there are no more answers. If Prolog cannot find (more) answers, it writes **false.** Finally, Prolog answers using an error message to indicate the query or program contains an error.
 
 ``` code
 ?- likes(sam, X).

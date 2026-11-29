@@ -1,5 +1,5 @@
 
-## A.60 library(terms): Term manipulation
+## A.61 library(terms): Term manipulation
 
 Compatibility  
 YAP, SICStus, Quintus. Not all versions of this library define exactly the same set of predicates, but defined predicates are compatible.
@@ -43,15 +43,6 @@ Inspired by LOGIC.PRO by Stephen Muggleton
 
 Compatibility  
 SICStus
-
-**term_factorized**(`+Term, -Skeleton, -Substiution`)  
-Is true when `Skeleton` is `Term` where all subterms that appear multiple times are replaced by a variable and Substitution is a list of Var=Value that provides the subterm at the location Var. I.e., After unifying all substitutions in Substiutions, `Term` `==` `Skeleton`. `Term` may be cyclic. For example:
-
-``` code
-?- X = a(X), term_factorized(b(X,X), Y, S).
-Y = b(_G255, _G255),
-S = [_G255=a(_G255)].
-```
 
 **mapargs**(`:Goal, ?Term1, ?Term2`)  
 `Term1` and `Term2` have the same functor (name/arity) and for each matching pair of arguments `call(Goal, A1, A2)` is true.

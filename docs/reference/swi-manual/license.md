@@ -1,7 +1,7 @@
 
 # E SWI-Prolog License Conditions and Tools
 
-As of version 7.4.0^(259Actually pre-release 7.3.33), the SWI-Prolog source code is distributed under the [Simplified BSD](https://opensource.org/licenses/BSD-2-Clause) license:
+As of version 7.4.0^(261Actually pre-release 7.3.33), the SWI-Prolog source code is distributed under the [Simplified BSD](https://opensource.org/licenses/BSD-2-Clause) license:
 
 ``` code
     Redistribution and use in source and binary forms, with or without

@@ -3,7 +3,7 @@
 
 > Author: *Christian Holzbaur*, ported to SWI-Prolog by *Leslie De Koninck*, K.U. Leuven
 
-This CLP(Q,R) system is a port of the CLP(Q,R) system of Sicstus Prolog by Christian Holzbaur: Holzbaur C.: OFAI clp(q,r) Manual, Edition 1.3.3, Austrian Research Institute for Artificial Intelligence, Vienna, TR-95-09, 1995.^(252http://www.ai.univie.ac.at/cgi-bin/tr-online?number+95-09) This manual is roughly based on the manual of the above mentioned CLP(Q,R) implementation.
+This CLP(Q,R) system is a port of the CLP(Q,R) system of Sicstus Prolog by Christian Holzbaur: Holzbaur C.: OFAI clp(q,r) Manual, Edition 1.3.3, Austrian Research Institute for Artificial Intelligence, Vienna, TR-95-09, 1995.^(254http://www.ai.univie.ac.at/cgi-bin/tr-online?number+95-09) This manual is roughly based on the manual of the above mentioned CLP(Q,R) implementation.
 
 The CLP(Q,R) system consists of two components: the CLP(Q) library for handling constraints over the rational numbers and the CLP(R) library for handling constraints over the real numbers (using floating point numbers as representation). Both libraries offer the same predicates (with exception of [bb_inf/4](clpqr.html#bb_inf/4) in CLP(Q) and [bb_inf/5](clpqr.html#bb_inf/5) in CLP(R)). It is allowed to use both libraries in one program, but using both CLP(Q) and CLP(R) constraints on the same variable will result in an exception.
 
@@ -61,7 +61,7 @@ dump([X,Y,Z],[x,y,z],Cons)
 
 ### A.10.2 Syntax of the predicate arguments
 
-The arguments of the predicates defined in the subsection above are defined in [table 10](clpqr.html#tab:clpqrbnf). Failing to meet the syntax rules will result in an exception.
+The arguments of the predicates defined in the subsection above are defined in [table 11](clpqr.html#tab:clpqrbnf). Failing to meet the syntax rules will result in an exception.
 
 |  |  |  |  |
 |----|---:|----|----|
@@ -94,7 +94,7 @@ The arguments of the predicates defined in the subsection above are defined in [
 |  | \| | min(\<`Expression`\>, \<`Expression`\>) | minimum |
 |  | \| | max(\<`Expression`\>, \<`Expression`\>) | maximum |
 
-**Table 10 :** CLP(Q,R) constraint BNF
+**Table 11 :** CLP(Q,R) constraint BNF
 
 ### A.10.3 Use of unification
 
@@ -118,7 +118,7 @@ Instead of using the [{}/1](clpqr.html#%7B%7D/1) predicate, you can also use the
 
 ### A.10.4 Non-linear constraints
 
-The CLP(Q,R) system deals only passively with non-linear constraints. They remain in a passive state until certain conditions are satisfied. These conditions, which are called the isolation axioms, are given in [table 11](clpqr.html#tab:clpqraxioms).
+The CLP(Q,R) system deals only passively with non-linear constraints. They remain in a passive state until certain conditions are satisfied. These conditions, which are called the isolation axioms, are given in [table 12](clpqr.html#tab:clpqraxioms).
 
 |                 |                           |                            |
 |-----------------|---------------------------|----------------------------|
@@ -136,30 +136,35 @@ The CLP(Q,R) system deals only passively with non-linear constraints. They remai
 | `X = cos(Y)`    | Y is ground               | X = sin(1.5707)            |
 | `X = tan(Y)`    |                           |                            |
 
-**Table 11 :** CLP(Q,R) isolating axioms
+**Table 12 :** CLP(Q,R) isolating axioms
 
 ### A.10.5 Status and known problems
 
-The clpq and clpr libraries are‘orphaned’, i.e., they currently have no maintainer.
+The clpq and clpr libraries are ‘orphaned’, i.e., they currently have no maintainer.
 
-- *Top-level output*  
-  The top-level output may contain variables not present in the original query:
+- *Answers are projected onto a component, not onto a term*  
+  An answer is projected onto the variables the user wrote down, so it does not mention the slack variables the solver uses internally. It can still mention a variable that does not occur in the query, namely one that a called predicate connected to the query variables by a constraint.
+
+  [copy_term/3](attvar.html#copy_term/3) is projected the same way, onto the user-level variables of the constraint store that is reachable from the copied term rather than onto the term itself. It therefore reports constraints in which the copy takes part, together with a fresh variable for each partner that was not copied:
 
   ``` code
-  ?- {X+Y>=1}.
-  {Y=1-X+_G2160, _G2160>=0}.
-
-  ?-
+  ?- {X+Y>=1}, copy_term(X, C, Gs).
+  Gs = [{C+_>=1}],
+  {X+Y>=1}.
   ```
 
-  Nonetheless, for linear constraints this kind of answer means unconditional satisfiability.
+  Use [dump/3](clpqr.html#dump/3) to project onto a chosen list of variables. Here it says that `X` by itself is unconstrained:
+
+  ``` code
+  ?- {X+Y>=1}, dump([X], [x], L).
+  L = [],
+  {X+Y>=1}.
+  ```
 
 - *Dumping constraints*  
   The first argument of [dump/3](clpqr.html#dump/3) has to be a list of free variables at call-time:
 
   ``` code
-  ?- {X=1},dump([X],[Y],L).
-  ERROR: Unhandled exception: Unknown message:
-         instantiation_error(dump([1],[_G11],_G6),1)
-  ?-
+  ?- {X=1}, dump([X],[Y],L).
+  ERROR: Uninstantiated argument expected, found 1
   ```

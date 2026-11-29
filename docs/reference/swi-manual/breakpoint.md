@@ -19,7 +19,7 @@ The breakpoint is on the *neck* instruction, i.e., after performing the head uni
 The breakpoint is on the *exit* instruction, i.e., at the end of the clause. Note that the exit instruction may not be reached due to last-call optimisation.
 
 **unify_exit**  
-The breakpoint is on the completion of an in-lined unification while the system is not in debug mode. If the system is in debug mode, inlined unification is returned as call(Var=Term).^(255This hack will disappear if we find a good solution for applying D_BREAK to inlined unification. Only option might be to place the break on both the unification start and end instructions.)
+The breakpoint is on the completion of an in-lined unification while the system is not in debug mode. If the system is in debug mode, inlined unification is returned as call(Var=Term).^(257This hack will disappear if we find a good solution for applying D_BREAK to inlined unification. Only option might be to place the break on both the unification start and end instructions.)
 
 If [prolog:break_hook/7](breakpoint.html#prolog:break_hook/7) succeeds, it must unify `Action` with a value that describes how execution must continue. Possible values for `Action` are:
 

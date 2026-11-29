@@ -3,7 +3,7 @@
 
 ### 9.6.1 The Old SICStus CHR implementation
 
-There are small differences between the current K.U.Leuven CHR system in SWI-Prolog, older versions of the same system, and SICStus’CHR system.
+There are small differences between the current K.U.Leuven CHR system in SWI-Prolog, older versions of the same system, and SICStus’ CHR system.
 
 The current system maps old syntactic elements onto new ones and ignores a number of no longer required elements. However, for each a *deprecated* warning is issued. You are strongly urged to replace or remove deprecated features.
 

@@ -13,7 +13,7 @@ The overhead of calling a goal through [catch/3](exception.html#catch/3) is comp
 \[ISO\]**throw**(`+Exception`)  
 Raise an exception. The system looks for the innermost [catch/3](exception.html#catch/3) ancestor for which `Exception` unifies with the `Catcher` argument of the [catch/3](exception.html#catch/3) call. See [catch/3](exception.html#catch/3) for details.
 
-ISO demands that [throw/1](exception.html#throw/1) make a copy of `Exception`, walk up the stack to a [catch/3](exception.html#catch/3) call, backtrack and try to unify the copy of `Exception` with `Catcher`. SWI-Prolog delays backtracking until it actually finds a matching [catch/3](exception.html#catch/3) goal. The advantage is that we can start the debugger at the first possible location while preserving the entire exception context if there is no matching [catch/3](exception.html#catch/3) goal. This approach can lead to different behaviour if `Goal` and `Catcher` of [catch/3](exception.html#catch/3) call shared variables. We assume this to be highly unlikely and could not think of a scenario where this is useful.^(82I'd like to acknowledge Bart Demoen for his clarifications on these matters.)
+ISO demands that [throw/1](exception.html#throw/1) make a copy of `Exception`, walk up the stack to a [catch/3](exception.html#catch/3) call, backtrack and try to unify the copy of `Exception` with `Catcher`. SWI-Prolog delays backtracking until it actually finds a matching [catch/3](exception.html#catch/3) goal. The advantage is that we can start the debugger at the first possible location while preserving the entire exception context if there is no matching [catch/3](exception.html#catch/3) goal. This approach can lead to different behaviour if `Goal` and `Catcher` of [catch/3](exception.html#catch/3) call shared variables. We assume this to be highly unlikely and could not think of a scenario where this is useful.^(84I'd like to acknowledge Bart Demoen for his clarifications on these matters.)
 
 In addition to explicit calls to [throw/1](exception.html#throw/1), many built-in predicates throw exceptions directly from C. If the `Exception` term cannot be copied due to lack of stack space, the following actions are tried in order:
 
@@ -112,7 +112,7 @@ While looking for the context in which an exception takes place, it is advised t
 The predicate [throw/1](exception.html#throw/1) takes a single argument, the *exception term*, and the ISO standard stipulates that the exception term be of the form `error(Formal, Context)` with:
 
 - *`Formal`*  
-  the‘formal’description of the error, as listed in chapter 7.12.2 pp. 62-63 ("Error classification") of the ISO standard. It indicates the *error class* and possibly relevant *error context* information. It may be a compound term of arity 1,2 or 3 - or simply an atom if there is no relevant error context information.
+  the ‘formal’ description of the error, as listed in chapter 7.12.2 pp. 62-63 ("Error classification") of the ISO standard. It indicates the *error class* and possibly relevant *error context* information. It may be a compound term of arity 1,2 or 3 - or simply an atom if there is no relevant error context information.
 - *`Context`*  
   additional context information beyond the one in `Formal`. If may be unset, i.e. a fresh variable, or set to something that hopefully will help the programmer in debugging. The structure of `Context` is left unspecified by the ISO Standard, so SWI-Prolog creates it own convention (see below).
 

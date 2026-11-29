@@ -30,7 +30,7 @@ If `true`, unregister all packs before registering the new packs.
 The predicate [attach_packs/2](pack-attach.html#attach_packs/2) can be used to attach packages that are bundled with an application. With the option `replace(true)`, [attach_packs/2](pack-attach.html#attach_packs/2) ensures that the application only relies on bundled packs.
 
 **pack_attach**(`+PackDir, +Options`)  
-Attach a single package in `PackDir`. `PackDir` is expected to contain a file‘pack.pl\` with the pack metadata and a‘prolog\` directory. Options processed:
+Attach a single package in `PackDir`. `PackDir` is expected to contain a file ‘pack.pl\` with the pack metadata and a ‘prolog\` directory. Options processed:
 
 **duplicate**(`+Action`)  
 What to do if the same package is already installed in a different directory. `Action` is one of

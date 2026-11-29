@@ -26,7 +26,7 @@ Warning: /home/janw/Bugs/Import/t.pl:5:
         overrides weak import from lists
 ```
 
-This warning can be avoided by (1) using [use_module/2](import.html#use_module/2) to only import the predicates from the `lists` library that are actually used in the‘shapes’module, (2) using the `except([`[`flatten/2`](lists.html#flatten/2)`])` option of [use_module/2](import.html#use_module/2), (3) use `:- abolish(`[`flatten/2`](lists.html#flatten/2)`).` before the local definition or (4) setting [warn_override_implicit_import](flags.html#flag:warn_override_implicit_import) to `false`. Globally disabling this warning is only recommended if overriding imported predicates is common as a result of design choices or the program is ported from a system that silently overrides imported predicates.
+This warning can be avoided by (1) using [use_module/2](import.html#use_module/2) to only import the predicates from the `lists` library that are actually used in the ‘shapes’ module, (2) using the `except([`[`flatten/2`](lists.html#flatten/2)`])` option of [use_module/2](import.html#use_module/2), (3) use `:- abolish(`[`flatten/2`](lists.html#flatten/2)`).` before the local definition or (4) setting [warn_override_implicit_import](flags.html#flag:warn_override_implicit_import) to `false`. Globally disabling this warning is only recommended if overriding imported predicates is common as a result of design choices or the program is ported from a system that silently overrides imported predicates.
 
 Note that it is always an error to import two modules with [use_module/1](import.html#use_module/1) that export the same predicate. Such conflicts must be resolved with [use_module/2](import.html#use_module/2) as described above.
 

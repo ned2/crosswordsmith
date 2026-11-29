@@ -196,7 +196,7 @@ Plain JavaScript objects are translated into a Prolog `dict`. Note that JavaScri
 Instances of `ArrayBuffer` are translated into a Prolog string that consists of characters in the range `0 ... 255`.
 
 **Objects of a one class not being `Object`**  
-Instances of non-plain JavaScript objects are translated into a Prolog *blob*. Such objects are written as `<js_Class(id)>`. The Prolog interface allows for passing the objects back and calling methods on them. See [section 13.3](wasm-js-call.html#sec:13.3).
+Instances of non-plain JavaScript objects are translated into a Prolog *blob*. Such objects are written as `<js>(Id,Class)`. The Prolog interface allows for passing the objects back and calling methods on them. See [section 13.3](wasm-js-call.html#sec:13.3).
 
 #### 13.2.3.2 Translating Prolog data to JavaScript
 

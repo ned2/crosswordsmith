@@ -17,7 +17,7 @@ Obtain information about the local stack frame `Frame`. `Frame` is a frame refer
 `Value` is unified with `true` if `Frame` still is a candidate for backtracking; `false` otherwise.
 
 **goal**  
-`Value` is unified with the goal associated with `Frame`. If the definition module of the active predicate is not the calling context, the goal is represented as `<``module``>:<``goal``>`. Do not instantiate variables in this goal unless you **know** what you are doing! Note that the returned term may contain references to the frame and should be discarded before the frame terminates.^(254The returned term is actually an illegal Prolog term that may hold references from the global to the local stack to preserve the variable names.)
+`Value` is unified with the goal associated with `Frame`. If the definition module of the active predicate is not the calling context, the goal is represented as `<``module``>:<``goal``>`. Do not instantiate variables in this goal unless you **know** what you are doing! Note that the returned term may contain references to the frame and should be discarded before the frame terminates.^(256The returned term is actually an illegal Prolog term that may hold references from the global to the local stack to preserve the variable names.)
 
 **parent_goal**  
 **parent_goal**(`-Parent`)  
@@ -32,7 +32,7 @@ Similar to `goal`, but only returning the \[\<`module`\>:\]\<`name`\>/\<`arity`\
 `Value` is unified with a reference to the currently running clause. Fails if the current goal is associated with a foreign (C) defined predicate. See also [nth_clause/3](examineprog.html#nth_clause/3) and [clause_property/2](examineprog.html#clause_property/2).
 
 **level**  
-`Value` is unified with the recursion level of `Frame`. The top level frame is at level‘0’.
+`Value` is unified with the recursion level of `Frame`. The top level frame is at level ‘0’.
 
 **parent**  
 `Value` is unified with an integer reference to the parent local stack frame of `Frame`. Fails if `Frame` is the top frame.

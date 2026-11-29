@@ -55,7 +55,7 @@ This predicate is only defined on systems where the alert signal mechanism is us
 Before deciding to deal with signals in your application, please consider the following:
 
 - *Portability*  
-  On MS-Windows, the signal interface is severely limited. Different Unix brands support different sets of signals, and the relation between signal name and number may vary. Currently, the system only supports signals numbered 1 to 32^(83TBD: the system should support the Unix realtime signals). Installing a signal outside the limited set of supported signals in MS-Windows crashes the application.
+  On MS-Windows, the signal interface is severely limited. Different Unix brands support different sets of signals, and the relation between signal name and number may vary. Currently, the system only supports signals numbered 1 to 32^(85TBD: the system should support the Unix realtime signals). Installing a signal outside the limited set of supported signals in MS-Windows crashes the application.
 
 - *Safety*  
   Immediately delivered signals (see below) are unsafe. This implies that foreign functions called from a handler cannot safely use the SWI-Prolog API and cannot use C **longjmp()**. Handlers defined as `throw` are unsafe. Handlers defined to call a predicate are safe. Note that the predicate can call [throw/1](exception.html#throw/1), but the delivery is delayed until Prolog is in a safe state.

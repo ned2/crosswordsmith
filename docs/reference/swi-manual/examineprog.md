@@ -8,7 +8,7 @@ Successively unifies `Atom` with all atoms known to the system. Note that [curre
 Examine the type or enumerate blobs of the given `Type`. Typed blobs are supported through the foreign language interface for storing arbitrary BLOBs (Binary Large Object) or handles to external entities. See [section 12.4.10](foreigninclude.html#sec:12.4.10) for details.
 
 **current_functor**(`?Name, ?Arity`)  
-True when `Name`/`Arity` is a known functor. This means that at some point in time a term with name `Name` and `Arity` arguments was created. Functor objects are currently not subject to garbage collection. Due to timing, t/2 below with instantiated `Name` and `Arity` can theoretically fail, i.e., a functor may be visible in instantiated mode while it is not yet visible in unbound mode. Considering that the only practical value of [current_functor/2](examineprog.html#current_functor/2) we are aware of is to analyse resource usage we accept this impure behaviour.
+True when `Name`/`Arity` is a known functor. This means that at some point in time a term with name `Name` and `Arity` arguments was created. Functors are garbage collected by atom garbage collection (see [garbage_collect_atoms/0](memory.html#garbage_collect_atoms/0)) if they are created from data, e.g., by [=../2](manipterm.html#=../2), [functor/3](manipterm.html#functor/3) or [read/1](termrw.html#read/1), and no longer used by a term, a clause or a record. So, a functor may disappear. Due to timing, t/2 below with instantiated `Name` and `Arity` can theoretically fail, i.e., a functor may be visible in instantiated mode while it is not yet visible in unbound mode. Considering that the only practical value of [current_functor/2](examineprog.html#current_functor/2) we are aware of is to analyse resource usage we accept this impure behaviour.
 
 ``` code
 t(Name, Arity) :-
@@ -71,6 +71,12 @@ True after [discontiguous/1](dynamic.html#discontiguous/1) was used to flag that
 
 **dynamic**  
 True if [assert/1](db.html#assert/1) and [retract/1](db.html#retract/1) may be used to modify the predicate. This property is set using [dynamic/1](dynamic.html#dynamic/1).
+
+**erased_clauses**(`Count`)  
+Number of clauses of the predicate that are erased, but not yet reclaimed by clause garbage collection (see [garbage_collect_clauses/0](memory.html#garbage_collect_clauses/0)), for example because a running goal may still need them. Fails if there are none. See also `erased_clause_space(Bytes)` and the [statistics/2](builtin-statistics.html#statistics/2) keys `erased_clauses` and `erased_clause_space`.
+
+**erased_clause_space**(`Bytes`)  
+Memory used by the clauses counted by `erased_clauses(Count)`. This memory is part of the `size(Bytes)` property. Fails if there are no such clauses.
 
 **exported**  
 True if the predicate is in the public list of the context module.
@@ -200,10 +206,10 @@ True when predicate can be called without raising a predicate existence error. T
 If true, the clauses are not saved into a saved state by [qsave_program/\[1,2\]](saved-states.html#qsave_program/1). This property is set using [volatile/1](saved-states.html#volatile/1).
 
 **dwim_predicate**(`+Term, -Dwim`)  
-‘Do What I Mean’(\`dwim’) support predicate. `Term` is a term, whose name and arity are used as a predicate specification. `Dwim` is instantiated with the most general term built from `Name` and the arity of a defined predicate that matches the predicate specified by `Term` in the‘Do What I Mean’sense. See [dwim_match/2](miscpreds.html#dwim_match/2) for‘Do What I Mean’string matching. Internal system predicates are not generated, unless the access level is `system` (see [access_level](flags.html#flag:access_level)). Backtracking provides all alternative matches.
+‘Do What I Mean’ (\`dwim’) support predicate. `Term` is a term, whose name and arity are used as a predicate specification. `Dwim` is instantiated with the most general term built from `Name` and the arity of a defined predicate that matches the predicate specified by `Term` in the ‘Do What I Mean’ sense. See [dwim_match/2](miscpreds.html#dwim_match/2) for ‘Do What I Mean’ string matching. Internal system predicates are not generated, unless the access level is `system` (see [access_level](flags.html#flag:access_level)). Backtracking provides all alternative matches.
 
 \[ISO\]**clause**(`:Head, ?Body`)  
-True if `Head` can be unified with a clause head and `Body` with the corresponding clause body. Gives alternative clauses on backtracking. For facts, `Body` is unified with the atom `true`. Note that SWI-Prolog allows [clause/2](examineprog.html#clause/2) to work on both dynamic and static code.^(96Using [clause/2](examineprog.html#clause/2) is disallowed if either the flag [iso](flags.html#flag:iso) or [protect_static_code](flags.html#flag:protect_static_code) is `true`.) Note that [clause/2](examineprog.html#clause/2) *decompiles* the actual clause and may return a clause that is different from the source or asserted clause, i.e., [clause/2](examineprog.html#clause/2) only promises *semantic equivalence*.
+True if `Head` can be unified with a clause head and `Body` with the corresponding clause body. Gives alternative clauses on backtracking. For facts, `Body` is unified with the atom `true`. Note that SWI-Prolog allows [clause/2](examineprog.html#clause/2) to work on both dynamic and static code.^(98Using [clause/2](examineprog.html#clause/2) is disallowed if either the flag [iso](flags.html#flag:iso) or [protect_static_code](flags.html#flag:protect_static_code) is `true`.) Note that [clause/2](examineprog.html#clause/2) *decompiles* the actual clause and may return a clause that is different from the source or asserted clause, i.e., [clause/2](examineprog.html#clause/2) only promises *semantic equivalence*.
 
 **clause**(`:Head, ?Body, ?Reference`)  
 Equivalent to [clause/2](examineprog.html#clause/2), but unifies `Reference` with a unique reference to the clause (see also [assert/2](db.html#assert/2), [erase/1](db.html#erase/1)). If `Reference` is instantiated to a reference the clause's head and body will be unified with `Head` and `Body`. The `Reference` is a *blob* (see [section 12.4.10](foreigninclude.html#sec:12.4.10)), which implies it is subject to *atom garbage collection*. The `Reference` provides safe access to the clause while it exists and generates a reliable existence_error exception after the clause has been erased.

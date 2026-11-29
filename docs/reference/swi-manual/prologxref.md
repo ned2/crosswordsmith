@@ -120,6 +120,12 @@ Is true when `Source` has a section comment with `Title` and `Comment`
 \[nondet\]**xref_comment**(`?Source, ?Head, ?Summary, ?Comment`)  
 Is true when `Head` in `Source` has the given PlDoc comment.
 
+\[nondet\]**xref_object_comment**(`?Source, ?Object, ?Summary, ?Comment`)  
+Is true when `Object` in `Source` has the given PlDoc comment. Such objects are created by the hook prolog:doc_compile_comment/5, e.g., `xpce(Class, Kind, Name)` for the members of xpce classes.
+
+\[nondet\]**xref_object_signature**(`?Source, ?Object, ?Signature`)  
+Is true when `Object` in `Source` has `Signature` as provided by the hook prolog:doc_compile_comment/5.
+
 \[nondet\]**xref_mode**(`?Source, ?Mode, ?Det`)  
 Is true when `Source` provides a predicate with `Mode` and determinism.
 
@@ -148,7 +154,7 @@ To be done
 Definition of known hooks. Hooks that can be called in any module are unqualified. Other hooks are qualified with the module where they are called.
 
 \[semidet\]**xref_public_list**(`+Spec, +Source, +Options`)  
-Find meta-information about File. If `Spec` resolves to a Prolog source file, this predicate reads all terms upto the first term that is not a directive. If `Spec` resolves to a SWI-Prolog‘.qlf\` file, it extracts part of the information from the QLF file. It uses the module and meta_predicate directives to assemble the information in `Options`. `Options` processed:
+Find meta-information about File. If `Spec` resolves to a Prolog source file, this predicate reads all terms upto the first term that is not a directive. If `Spec` resolves to a SWI-Prolog ‘.qlf\` file, it extracts part of the information from the QLF file. It uses the module and meta_predicate directives to assemble the information in `Options`. `Options` processed:
 
 **path**(`-Path`)  
 `Path` is the full path name of the referenced file. If `Spec` resolves to a .qlf file, `Path` is the name of the embedded Prolog file.

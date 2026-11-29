@@ -117,7 +117,7 @@ Unify `List` with the remainder of the input.
 Matches a Prolog variable name. Primarily intended to deal with quasi quotations that embed Prolog variables.
 
 \[semidet\]**csym**(`?Symbol:atom`)`//`  
-Recognise a C symbol according to the `csymf` and `csym` code type classification provided by the C library.
+Recognise a C identifier: an ASCII letter or underscore followed by ASCII letters, digits and underscores. This is the `csymf` and `csym` classification of [code_type/2](chartype.html#code_type/2). Note that this does not cover identifiers holding non-ASCII characters; classify those with the `prolog_atom_start` and `prolog_identifier_continue` types.
 
 \[det\]**atom**(`++Atom`)`//`  
 Generate codes of `Atom`. Current implementation uses [write/1](termrw.html#write/1), dealing with any Prolog term. `Atom` must be ground though.

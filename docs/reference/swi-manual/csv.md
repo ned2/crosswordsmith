@@ -26,10 +26,10 @@ Read CSV data from `Stream`. See also [csv_read_row/3](csv.html#csv_read_row/3).
 
 \[det\]**csv**(`?Rows`)`//`  
 \[det\]**csv**(`?Rows, +Options`)`//`  
-Prolog DCG to‘read/write’CSV data. `Options`:
+Prolog DCG to ‘read/write’ CSV data. `Options`:
 
 **separator**(`+Code`)  
-The comma-separator. Must be a character code. Default is (of course) the comma. Character codes can be specified using the 0’notation. E.g., using `separator(0';)` parses a semicolon separated file.
+The comma-separator. Must be a character code. Default is (of course) the comma. Character codes can be specified using the 0’ notation. E.g., using `separator(0';)` parses a semicolon separated file.
 
 **ignore_quotes**(`+Boolean`)  
 If `true` (default false), threat double quotes as a normal character.

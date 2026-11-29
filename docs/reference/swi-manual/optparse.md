@@ -14,7 +14,7 @@ This module helps in building a command-line interface to an application. In par
 
 The terminology in the following is partly borrowed from python, see [http://docs.python.org/library/optparse.html\\terminology](http://docs.python.org/library/optparse.html\#terminology) . Very briefly, *arguments* is what you provide on the command line and for many prologs show up as a list of atoms `Args` in `current_prolog_flag(argv, Args)`. For a typical prolog incantation, they can be divided into
 
-- *runtime arguments*, which controls the prolog runtime; conventionally, they are ended by’--’;
+- *runtime arguments*, which controls the prolog runtime; conventionally, they are ended by ’--’;
 - *options*, which are key-value pairs (with a boolean value possibly implicit) intended to control your program in one way or another; and
 - *positional arguments*, which is what remains after all runtime arguments and options have been removed (with implicit arguments -- true/false for booleans -- filled in).
 
@@ -46,7 +46,7 @@ The command-line arguments enter your program as a list of atoms, but the progra
 `Type` is one of `boolean, atom, integer, float, term`. The corresponding argument will be parsed appropriately. This term is optional; if not given, defaults to `term`.
 
 **default**(`Default`)  
-`Default` value. This term is optional; if not given, or if given the special value’\_’, an uninstantiated variable is created (and any type declaration is ignored).
+`Default` value. This term is optional; if not given, or if given the special value ’\_’, an uninstantiated variable is created (and any type declaration is ignored).
 
 **help**(`Help`)  
 `Help` is (usually) an atom of text describing the option in the help text. This term is optional (but obviously strongly recommended for all options which have flags).
@@ -154,7 +154,7 @@ Opts =    [ mode('SCAN')
 PositionalArgs = ['input.txt'].
 ```
 
-Note that `path('/some/file/path')` showing up in Opts has a default value (of the implicit type’term’), but no corresponding flags in OptsSpec. Thus it can't be set from the command line. The rest of your program doesn't need to know that, of course. This provides an alternative to the common practice of asserting such hard-coded parameters under a single predicate (for instance `setting(path, '/some/file/path')`), with the advantage that you may seamlessly upgrade them to command-line options, should you one day find this a good idea. Just add an appropriate flag or two and a line of help text. Similarly, suppressing an option in a cluttered interface amounts to commenting out the flags.
+Note that `path('/some/file/path')` showing up in Opts has a default value (of the implicit type ’term’), but no corresponding flags in OptsSpec. Thus it can't be set from the command line. The rest of your program doesn't need to know that, of course. This provides an alternative to the common practice of asserting such hard-coded parameters under a single predicate (for instance `setting(path, '/some/file/path')`), with the advantage that you may seamlessly upgrade them to command-line options, should you one day find this a good idea. Just add an appropriate flag or two and a line of help text. Similarly, suppressing an option in a cluttered interface amounts to commenting out the flags.
 
 [opt_parse/5](optparse.html#opt_parse/5) allows more control through an additional argument list as shown in the example below.
 
@@ -175,7 +175,7 @@ This representation may be preferable with the empty-flag configuration paramete
 
 - In the example we were mostly explicit about the types. Since the default is `term`, which subsumes `integer, float, atom`, it may be possible to get away cheaper (e.g., by only giving booleans). However, it is recommended practice to always specify types: parsing becomes more reliable and error messages will be easier to interpret.
 - Note that `-sbar` is taken to mean `-s bar`, not `-s -b -a -r`, that is, there is no clustering of flags.
-- `-s=foo` is disallowed. The rationale is that although some command-line parsers will silently interpret this as `-s =foo`, this is very seldom what you want. To have an option argument start with’=’(very un-recommended), say so explicitly.
+- `-s=foo` is disallowed. The rationale is that although some command-line parsers will silently interpret this as `-s =foo`, this is very seldom what you want. To have an option argument start with ’=’ (very un-recommended), say so explicitly.
 - The example specifies the option `depth` twice: once as `-d5` and once as `--iters 7`. The default when encountering duplicated flags is to `keeplast` (this behaviour can be controlled, by ParseOption duplicated_flags).
 - The order of the options returned by the parsing functions is the same as given on the command line, with non-overridden defaults prepended and duplicates removed as in previous item. You should not rely on this, however.
 - Unknown flags (not appearing in OptsSpec) will throw errors. This is usually a Good Thing. Sometimes, however, you may wish to pass along flags to an external program (say, one called by [shell/2](system.html#shell/2)), and it means duplicated effort and a maintenance headache to have to specify all possible flags for the external program explicitly (if it even can be done). On the other hand, simply taking all unknown flags as valid makes error checking much less efficient and identification of positional arguments uncertain. A better solution is to collect all arguments intended for passing along to an indirectly called program as a single argument, probably as an atom (if you don't need to inspect them first) or as a prolog term (if you do).
@@ -183,18 +183,18 @@ This representation may be preferable with the empty-flag configuration paramete
 \[det\]**opt_arguments**(`+OptsSpec, -Opts, -PositionalArgs`)  
 Extract commandline options according to a specification. Convenience predicate, assuming that command-line arguments can be accessed by [current_prolog_flag/2](flags.html#current_prolog_flag/2) (as in swi-prolog). For other access mechanisms and/or more control, get the args and pass them as a list of atoms to [opt_parse/4](optparse.html#opt_parse/4) or [opt_parse/5](optparse.html#opt_parse/5) instead.
 
-`Opts` is a list of parsed options in the form Key(Value). Dashed args not in `OptsSpec` are not permitted and will raise error (see tip on how to pass unknown flags in the module description). `PositionalArgs` are the remaining non-dashed args after each flag has taken its argument (filling in `true` or `false` for booleans). There are no restrictions on non-dashed arguments and they may go anywhere (although it is good practice to put them last). Any leading arguments for the runtime (up to and including’--’) are discarded.
+`Opts` is a list of parsed options in the form Key(Value). Dashed args not in `OptsSpec` are not permitted and will raise error (see tip on how to pass unknown flags in the module description). `PositionalArgs` are the remaining non-dashed args after each flag has taken its argument (filling in `true` or `false` for booleans). There are no restrictions on non-dashed arguments and they may go anywhere (although it is good practice to put them last). Any leading arguments for the runtime (up to and including ’--’) are discarded.
 
 \[det\]**opt_parse**(`+OptsSpec, +ApplArgs, -Opts, -PositionalArgs`)  
 Equivalent to `opt_parse(OptsSpec, ApplArgs, Opts, PositionalArgs, [])`.
 
 \[det\]**opt_parse**(`+OptsSpec, +ApplArgs, -Opts, -PositionalArgs, +ParseOptions`)  
-Parse the arguments Args (as list of atoms) according to `OptsSpec`. Any runtime arguments (typically terminated by’--’) are assumed to be removed already.
+Parse the arguments Args (as list of atoms) according to `OptsSpec`. Any runtime arguments (typically terminated by ’--’) are assumed to be removed already.
 
 `Opts` is a list of parsed options in the form Key(Value), or (with the option `functor(Func)` given) in the form Func(Key, Value). Dashed args not in `OptsSpec` are not permitted and will raise error (see tip on how to pass unknown flags in the module description). `PositionalArgs` are the remaining non-dashed args after each flag has taken its argument (filling in `true` or `false` for booleans). There are no restrictions on non-dashed arguments and they may go anywhere (although it is good practice to put them last). `ParseOptions` are
 
 **output_functor**(`Func`)  
-Set the functor `Func` of the returned options `Func`(Key,Value). Default is the special value’OPTION’(upper-case), which makes the returned options have form Key(Value).
+Set the functor `Func` of the returned options `Func`(Key,Value). Default is the special value ’OPTION’ (upper-case), which makes the returned options have form Key(Value).
 
 **duplicated_flags**(`Keep`)  
 Controls how to handle options given more than once on the commad line. `Keep` is one of `keepfirst, keeplast, keepall` with the obvious meaning. Default is `keeplast`.

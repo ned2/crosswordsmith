@@ -20,7 +20,7 @@ SWI-Prolog provides a large number of hooks, mainly to control handling messages
 - *[goal_expansion/2](consulting.html#goal_expansion/2)*  
   Same as [term_expansion/2](consulting.html#term_expansion/2) for individual goals (SICStus).
 - *[prolog_load_file/2](loadfilehook.html#prolog_load_file/2)*  
-  Hook into [load_files/2](consulting.html#load_files/2) to load other data formats for Prolog sources from‘non-file’resources. The [load_files/2](consulting.html#load_files/2) predicate is the ancestor of [consult/1](consulting.html#consult/1), [use_module/1](import.html#use_module/1), etc.
+  Hook into [load_files/2](consulting.html#load_files/2) to load other data formats for Prolog sources from ‘non-file’ resources. The [load_files/2](consulting.html#load_files/2) predicate is the ancestor of [consult/1](consulting.html#consult/1), [use_module/1](import.html#use_module/1), etc.
 - *[prolog_edit:locate/3](edit.html#prolog_edit:locate/3)*  
   Hook into [edit/1](edit.html#edit/1) to locate objects (SWI).
 - *[prolog_edit:edit_source/1](edit.html#prolog_edit:edit_source/1)*  

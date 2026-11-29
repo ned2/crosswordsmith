@@ -34,10 +34,10 @@ Refers to this predicate in any module
 Refers to (1) the named predicate in any module with any arity, (2) a (source) file, or (3) a module.
 
 **edit**(`+Specification`)  
-First, exploit [prolog_edit:locate/3](edit.html#prolog_edit:locate/3) to translate `Specification` into a list of *Locations*. If there is more than one‘hit’, the user is asked to select from the locations found. Finally, [prolog_edit:edit_source/1](edit.html#prolog_edit:edit_source/1) is used to invoke the user's preferred editor. Typically, [edit/1](edit.html#edit/1) can be handed the name of a predicate, module, basename of a file, XPCE class, XPCE method, etc.
+First, exploit [prolog_edit:locate/3](edit.html#prolog_edit:locate/3) to translate `Specification` into a list of *Locations*. If there is more than one ‘hit’, the user is asked to select from the locations found. Finally, [prolog_edit:edit_source/1](edit.html#prolog_edit:edit_source/1) is used to invoke the user's preferred editor. Typically, [edit/1](edit.html#edit/1) can be handed the name of a predicate, module, basename of a file, XPCE class, XPCE method, etc.
 
 **edit**  
-Edit the‘default’file using [edit/1](edit.html#edit/1). The default file is either the first `.pl` file from the commandline (the *associated* file, see the Prolog flag [associated_file](flags.html#flag:associated_file) or the first script file specified using the **-s** or **-l** command line option. When using the Windows shell while SWI-Prolog is associated with the `.pl` extension this is the file loaded by double-clicking a `.pl` file. See also [section 2.11.1.1](compilation.html#sec:2.11.1.1).
+Edit the ‘default’ file using [edit/1](edit.html#edit/1). The default file is either the first `.pl` file from the commandline (the *associated* file, see the Prolog flag [associated_file](flags.html#flag:associated_file) or the first script file specified using the **-s** or **-l** command line option. When using the Windows shell while SWI-Prolog is associated with the `.pl` extension this is the file loaded by double-clicking a `.pl` file. See also [section 2.11.1.1](compilation.html#sec:2.11.1.1).
 
 ### 4.4.1 Customizing the editor interface
 

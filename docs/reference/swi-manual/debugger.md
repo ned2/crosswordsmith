@@ -6,7 +6,7 @@ This section is a reference to the debugger interaction predicates. A more use-o
 If you have installed XPCE, you can use the graphical front-end of the tracer. This front-end is installed using the predicate [guitracer/0](guitracer.html#guitracer/0).
 
 **trace**  
-Start the tracer. [trace/0](debugger.html#trace/0) itself cannot be seen in the tracer. Note that the Prolog top level treats [trace/0](debugger.html#trace/0) special; it means‘trace the next goal’.
+Start the tracer. [trace/0](debugger.html#trace/0) itself cannot be seen in the tracer. Note that the Prolog top level treats [trace/0](debugger.html#trace/0) special; it means ‘trace the next goal’.
 
 **tracing**  
 True if the tracer is currently switched on. [tracing/0](debugger.html#tracing/0) itself cannot be seen in the tracer.

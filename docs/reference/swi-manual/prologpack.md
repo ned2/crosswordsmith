@@ -85,7 +85,7 @@ If `true` (default false), suppress informational progress messages.
 If `true` (default `false`), upgrade package if it is already installed.
 
 **rebuild**(`Condition`)  
-Rebuild the foreign components. `Condition` is one of `if_absent` (default, do nothing if the directory with foreign resources exists), `make` (run `make`) or `true` (run‘make distclean\` followed by the default configure and build steps).
+Rebuild the foreign components. `Condition` is one of `if_absent` (default, do nothing if the directory with foreign resources exists), `make` (run `make`) or `true` (run ‘make distclean\` followed by the default configure and build steps).
 
 **test**(`Boolean`)  
 If `true` (default), run the pack tests.

@@ -241,42 +241,44 @@ This chapter documents the SWI-Prolog library. As SWI-Prolog provides auto-loadi
 
 [A.53 library(settings): Setting management](settings.html)
 
-[A.54 library(statistics): Get information about resource usage](statistics.html)
+[A.54 library(shell): Elementary shell commands](shell.html)
 
-[A.55 library(strings): String utilities](strings.html)
+[A.55 library(statistics): Get information about resource usage](statistics.html)
 
-[A.56 library(simplex): Solve linear programming problems](simplex.html)
+[A.56 library(strings): String utilities](strings.html)
 
-[A.56.1 Introduction](simplex.html#sec:A.56.1)
+[A.57 library(simplex): Solve linear programming problems](simplex.html)
 
-[A.56.2 Delayed column generation](simplex.html#sec:A.56.2)
+[A.57.1 Introduction](simplex.html#sec:A.57.1)
 
-[A.56.3 Solving LPs with special structure](simplex.html#sec:A.56.3)
+[A.57.2 Delayed column generation](simplex.html#sec:A.57.2)
 
-[A.56.4 Examples](simplex.html#sec:A.56.4)
+[A.57.3 Solving LPs with special structure](simplex.html#sec:A.57.3)
 
-[A.56.4.1 Example 1](simplex.html#sec:A.56.4.1)
+[A.57.4 Examples](simplex.html#sec:A.57.4)
 
-[A.56.4.2 Example 2](simplex.html#sec:A.56.4.2)
+[A.57.4.1 Example 1](simplex.html#sec:A.57.4.1)
 
-[A.56.4.3 Example 3](simplex.html#sec:A.56.4.3)
+[A.57.4.2 Example 2](simplex.html#sec:A.57.4.2)
 
-[A.57 library(solution_sequences): Modify solution sequences](solutionsequences.html)
+[A.57.4.3 Example 3](simplex.html#sec:A.57.4.3)
 
-[A.58 library(tables): XSB interface to tables](tables.html)
+[A.58 library(solution_sequences): Modify solution sequences](solutionsequences.html)
 
-[A.59 library(tableutil): Table inspection and statistics utilities](tableutil.html)
+[A.59 library(tables): XSB interface to tables](tables.html)
 
-[A.60 library(terms): Term manipulation](terms.html)
+[A.60 library(tableutil): Table inspection and statistics utilities](tableutil.html)
 
-[A.61 library(thread): High level thread primitives](thread.html)
+[A.61 library(terms): Term manipulation](terms.html)
 
-[A.62 library(thread_pool): Resource bounded thread management](threadpool.html)
+[A.62 library(thread): High level thread primitives](thread.html)
 
-[A.63 library(ugraphs): Graph manipulation library](ugraphs.html)
+[A.63 library(thread_pool): Resource bounded thread management](threadpool.html)
 
-[A.64 library(url): Analysing and constructing URL](url.html)
+[A.64 library(ugraphs): Graph manipulation library](ugraphs.html)
 
-[A.65 library(varnumbers): Utilities for numbered terms](varnumbers.html)
+[A.65 library(url): Analysing and constructing URL](url.html)
 
-[A.66 library(yall): Lambda expressions](yall.html)
+[A.66 library(varnumbers): Utilities for numbered terms](varnumbers.html)
+
+[A.67 library(yall): Lambda expressions](yall.html)

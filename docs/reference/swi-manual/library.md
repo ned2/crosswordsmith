@@ -20,9 +20,12 @@
 | [ansi_format/3](ansiterm.html#ansi_format/3) | Format text with ANSI attributes. |
 | [ansi_format/4](ansiterm.html#ansi_format/4) | Format text with ANSI attributes. |
 | [ansi_get_color/2](ansiterm.html#ansi_get_color/2) | Obtain the RGB color for an ANSI color parameter. |
-| [ansi_hyperlink/2](ansiterm.html#ansi_hyperlink/2) | Create a hyperlink for a terminal emulator. |
-| [ansi_hyperlink/3](ansiterm.html#ansi_hyperlink/3) | Create a hyperlink for a terminal emulator. |
-| console_color/2 | Hook that allows for mapping abstract terms to concrete ANSI attributes. |
+| [ansi_hyperlink/2](ansiterm.html#ansi_hyperlink/2) | Create a hyperlink for a terminal emulator using the “OSC 8\`\` escape sequence. |
+| [ansi_hyperlink/3](ansiterm.html#ansi_hyperlink/3) | Create a hyperlink for a terminal emulator using the “OSC 8\`\` escape sequence. |
+| [ansi_sgr/2](ansiterm.html#ansi_sgr/2) | True when Sequence is the ANSI \_Select Graphic Rendition\_ sequence that activates the attributes of ClassOrAttributes. |
+| console_color/2 | As prolog:console_color/3, but for any theme. |
+| console_color/3 | Hook that allows for mapping abstract terms to concrete ANSI attributes. |
+| theme_base/2 | Hook that makes Theme a variation of the theme Base. |
 | [tty_url_hook/2](ansiterm.html#tty_url_hook/2) | Hook for location_url/2. |
 
 ### F.2.3 library(apply)
@@ -105,8 +108,8 @@
 | [check/0](check.html#check/0) | Run all consistency checks defined by checker/2. |
 | [checker/2](check.html#checker/2) | Register code validation routines. |
 | [list_autoload/0](check.html#list_autoload/0) | Report predicates that may be auto-loaded. |
-| [list_confusable_identifiers/0](check.html#list_confusable_identifiers/0) | Walk every clause in the modules selected by‘module_class\` (default‘\[user\]\`) and warn on atoms whose written form is a possible UTS \#39 spoof. |
-| [list_confusable_identifiers/1](check.html#list_confusable_identifiers/1) | Walk every clause in the modules selected by‘module_class\` (default‘\[user\]\`) and warn on atoms whose written form is a possible UTS \#39 spoof. |
+| [list_confusable_identifiers/0](check.html#list_confusable_identifiers/0) | Walk every clause in the modules selected by ‘module_class\` (default ‘\[user\]\`) and warn on atoms whose written form is a possible UTS \#39 spoof. |
+| [list_confusable_identifiers/1](check.html#list_confusable_identifiers/1) | Walk every clause in the modules selected by ‘module_class\` (default ‘\[user\]\`) and warn on atoms whose written form is a possible UTS \#39 spoof. |
 | [list_cross_module_calls/0](check.html#list_cross_module_calls/0) | List calls from one module to another using Module:Goal where the callee is not defined exported, public or multifile, i.e., where the callee should be considered \_private\_. |
 | [list_format_errors/0](check.html#list_format_errors/0) | List argument errors for format/2,3. |
 | [list_format_errors/1](check.html#list_format_errors/1) | List argument errors for format/2,3. |
@@ -237,8 +240,8 @@
 | [csv_write_file/2](csv.html#csv_write_file/2) | Write a list of Prolog terms to a CSV file. |
 | [csv_write_file/3](csv.html#csv_write_file/3) | Write a list of Prolog terms to a CSV file. |
 | [csv_write_stream/3](csv.html#csv_write_stream/3) | Write the rows in Data to Stream. |
-| [csv//1](csv.html#csv//1) | Prolog DCG to‘read/write’CSV data. |
-| [csv//2](csv.html#csv//2) | Prolog DCG to‘read/write’CSV data. |
+| [csv//1](csv.html#csv//1) | Prolog DCG to ‘read/write’ CSV data. |
+| [csv//2](csv.html#csv//2) | Prolog DCG to ‘read/write’ CSV data. |
 
 ### F.2.12 library(dcgbasics)
 
@@ -249,7 +252,7 @@
 | [blank//0](basics.html#blank//0) | Take next =space= character from input. |
 | [blanks//0](basics.html#blanks//0) | Skip zero or more white-space characters. |
 | [blanks_to_nl//0](basics.html#blanks_to_nl//0) | Take a sequence of blank`//`0 codes if blanks are followed by a newline or end of the input. |
-| [csym//1](basics.html#csym//1) | Recognise a C symbol according to the‘csymf\` and‘csym\` code type classification provided by the C library. |
+| [csym//1](basics.html#csym//1) | Recognise a C identifier: an ASCII letter or underscore followed by ASCII letters, digits and underscores. |
 | [digit//1](basics.html#digit//1) | Number processing. |
 | [digits//1](basics.html#digits//1) | Number processing. |
 | [eol//0](basics.html#eol//0) | Matches end-of-line. |
@@ -300,7 +303,7 @@
 
 |  |  |
 |----|----|
-| [dict_fill/4](dicts.html#dict_fill/4) | Implementation for the dicts_to_same_keys/3‘OnEmpty\` closure that fills new cells with a copy of ValueIn. |
+| [dict_fill/4](dicts.html#dict_fill/4) | Implementation for the dicts_to_same_keys/3 ‘OnEmpty\` closure that fills new cells with a copy of ValueIn. |
 | [dict_keys/2](dicts.html#dict_keys/2) | True when Keys is an ordered set of the keys appearing in Dict. |
 | [dict_size/2](dicts.html#dict_size/2) | True when KeyCount is the number of keys in Dict. |
 | [dicts_join/3](dicts.html#dicts_join/3) | Join dicts in Dicts that have the same value for Key, provided they do not have conflicting values on other keys. |
@@ -327,8 +330,8 @@
 | [instantiation_error/1](error.html#instantiation_error/1) | An argument is under-instantiated. |
 | [is_of_type/2](error.html#is_of_type/2) | True if Term satisfies Type. |
 | [must_be/2](error.html#must_be/2) | True if Term satisfies the type constraints for Type. |
-| [permission_error/3](error.html#permission_error/3) | It is not allowed to perform Operation on (whatever is represented by) Culprit that is of the given PermissionType (in fact, the ISO Standard is confusing and vague about these terms’meaning). |
-| [representation_error/1](error.html#representation_error/1) | A representation error indicates a limitation of the implementation. |
+| [permission_error/3](error.html#permission_error/3) | It is not allowed to perform Operation on (whatever is represented by) Culprit that is of the given PermissionType (in fact, the ISO Standard is confusing and vague about these terms’ meaning). |
+| [representation_error/1](error.html#representation_error/1) | A representation error indicates a limitation of the implementation: the value is logically valid, but cannot be handled. |
 | [resource_error/1](error.html#resource_error/1) | A goal cannot be completed due to lack of resources. |
 | [syntax_error/1](error.html#syntax_error/1) | A text has invalid syntax. |
 | [type_error/2](error.html#type_error/2) | Tell the user that Culprit is not of the expected ValidType. |
@@ -364,11 +367,13 @@
 |  |  |
 |----|----|
 | [apropos/1](online-help.html#apropos/1) | Print objects from the manual whose name or summary match with Query. |
+| [apropos/2](online-help.html#apropos/2) | Print objects from the manual whose name or summary match with Query. |
 | [help/0](online-help.html#help/0) | Show help for What. |
 | [help/1](online-help.html#help/1) | Show help for What. |
 | [help_apropos/4](online-help.html#help_apropos/4) | Find matching documented objects in the help database. |
-| [help_text/2](online-help.html#help_text/2) | When Predicate is a term of the form‘Name/Arity\` for which documentation exists, HelpText is the documentation in textual format (parsed from the HTML help). |
+| [help_text/2](online-help.html#help_text/2) | When Predicate is a term of the form ‘Name/Arity\` for which documentation exists, HelpText is the documentation in textual format (parsed from the HTML help). |
 | [show_html_hook/1](online-help.html#show_html_hook/1) | Hook called to display the extracted HTML document. |
+| tty_link_hook/5 | Handle a “man:\`\` or “apropos:\`\` link in an Epilog Terminal. |
 
 ### F.2.21 library(gensym)
 
@@ -424,7 +429,7 @@
 
 |  |  |
 |----|----|
-| [close_any/1](iostream.html#close_any/1) | Execute the‘Close\` closure returned by open_any/5. |
+| [close_any/1](iostream.html#close_any/1) | Execute the ‘Close\` closure returned by open_any/5. |
 | [open_any/5](iostream.html#open_any/5) | Establish a stream from Specification that should be closed using Close, which can either be called or passed to close_any/1. |
 | [open_hook/6](iostream.html#open_hook/6) | Open Spec in Mode, producing Stream. |
 
@@ -435,9 +440,9 @@
 | [listing/0](listing.html#listing/0) | Lists all predicates defined in the calling module. |
 | [listing/1](listing.html#listing/1) | List matching clauses. |
 | [listing/2](listing.html#listing/2) | List matching clauses. |
-| [portray_clause/1](listing.html#portray_clause/1) | Portray‘Clause’on the current output stream. |
-| [portray_clause/2](listing.html#portray_clause/2) | Portray‘Clause’on the current output stream. |
-| [portray_clause/3](listing.html#portray_clause/3) | Portray‘Clause’on the current output stream. |
+| [portray_clause/1](listing.html#portray_clause/1) | Portray ‘Clause’ on the current output stream. |
+| [portray_clause/2](listing.html#portray_clause/2) | Portray ‘Clause’ on the current output stream. |
+| [portray_clause/3](listing.html#portray_clause/3) | Portray ‘Clause’ on the current output stream. |
 
 ### F.2.27 library(lists)
 
@@ -445,7 +450,7 @@
 |----|----|
 | [append/2](lists.html#append/2) | Concatenate a list of lists. |
 | [append/3](lists.html#append/3) | List1AndList2 is the concatenation of List1 and List2. |
-| [clumped/2](lists.html#clumped/2) | Pairs is a list of‘Item-Count\` pairs that represents the \_run length encoding\_ of Items. |
+| [clumped/2](lists.html#clumped/2) | Pairs is a list of ‘Item-Count\` pairs that represents the \_run length encoding\_ of Items. |
 | [delete/3](lists.html#delete/3) | Delete matching elements from a list. |
 | [flatten/2](lists.html#flatten/2) | Is true if FlatList is a non-nested version of NestedList. |
 | [intersection/3](lists.html#intersection/3) | True if Set3 unifies with the intersection of Set1 and Set2. |
@@ -554,7 +559,7 @@
 | [ord_intersection/3](ordsets.html#ord_intersection/3) | Intersection holds the common elements of Set1 and Set2. |
 | [ord_intersection/4](ordsets.html#ord_intersection/4) | Intersection and difference between two ordered sets. |
 | [ord_memberchk/2](ordsets.html#ord_memberchk/2) | True if Element is a member of OrdSet, compared using ==. |
-| [ord_range/4](ordsets.html#ord_range/4) | Retrieves a range of elements between‘Min\` and‘Max\` (inclusive) from a set using standard term comparison. |
+| [ord_range/4](ordsets.html#ord_range/4) | Retrieves a range of elements between ‘Min\` and ‘Max\` (inclusive) from a set using standard term comparison. |
 | [ord_selectchk/3](ordsets.html#ord_selectchk/3) | Selectchk/3, specialised for ordered sets. |
 | [ord_seteq/2](ordsets.html#ord_seteq/2) | True if Set1 and Set2 have the same elements. |
 | [ord_subset/2](ordsets.html#ord_subset/2) | Is true if all elements of Sub are in Super. |
@@ -635,6 +640,7 @@
 
 |  |  |
 |----|----|
+| [jiti_index_columns/2](prologjiti.html#jiti_index_columns/2) | Columns holds what jiti_list/1 shows of Index, an element of the list of the predicate property indexed/1. |
 | [jiti_list/0](prologjiti.html#jiti_list/0) | List the JITI (Just In Time Indexes) of selected predicates. |
 | [jiti_list/1](prologjiti.html#jiti_list/1) | List the JITI (Just In Time Indexes) of selected predicates. |
 | [jiti_suggest_modes/0](prologjiti.html#jiti_suggest_modes/0) | Propose modes for the predicates referenced by Spec. |
@@ -711,9 +717,12 @@
 |  |  |
 |----|----|
 | [phrase_from_file/2](pio.html#phrase_from_file/2) | Process the content of File using the DCG rule Grammar. |
-| [phrase_from_file/3](pio.html#phrase_from_file/3) | As phrase_from_file/2, providing additional Options. |
+| [phrase_from_file/3](pio.html#phrase_from_file/3) | Process the content of File using the DCG rule Grammar. |
 | [phrase_from_stream/2](pio.html#phrase_from_stream/2) | Run Grammer against the character codes on Stream. |
-| [stream_to_lazy_list/2](pio.html#stream_to_lazy_list/2) | Create a lazy list representing the character codes in Stream. |
+| [phrase_from_stream/3](pio.html#phrase_from_stream/3) | Run Grammer against the character codes on Stream. |
+| [stream_to_lazy_chars/2](pio.html#stream_to_lazy_chars/2) | Create a lazy list representing the character codes (chars) in Stream. |
+| [stream_to_lazy_codes/2](pio.html#stream_to_lazy_codes/2) | Create a lazy list representing the character codes (chars) in Stream. |
+| [stream_to_lazy_list/2](pio.html#stream_to_lazy_list/2) | Create a lazy list representing the character codes (chars) in Stream. |
 | [lazy_list_character_count//1](pio.html#lazy_list_character_count//1) | True when CharCount is the current character count in the Lazy list. |
 | [lazy_list_location//1](pio.html#lazy_list_location//1) | Determine current (error) location in a lazy list. |
 | [syntax_error//1](pio.html#syntax_error//1) | Throw the syntax error Error at the current location of the input. |
@@ -747,7 +756,7 @@
 | [list_to_rbtree/2](rbtrees.html#list_to_rbtree/2) | Tree is the red-black tree corresponding to the mapping in List, which should be a list of Key-Value pairs. |
 | [ord_list_to_rbtree/2](rbtrees.html#ord_list_to_rbtree/2) | Tree is the red-black tree corresponding to the mapping in list List, which should be a list of Key-Value pairs. |
 | [rb_apply/4](rbtrees.html#rb_apply/4) | If the value associated with key Key is Val0 in Tree, and if call(G,Val0,ValF) holds, then NewTree differs from Tree only in that Key is associated with value ValF in tree NewTree. |
-| [rb_clone/3](rbtrees.html#rb_clone/3) | ‘Clone’the red-back tree TreeIn into a new tree TreeOut with the same keys as the original but with all values set to unbound values. |
+| [rb_clone/3](rbtrees.html#rb_clone/3) | ‘Clone’ the red-back tree TreeIn into a new tree TreeOut with the same keys as the original but with all values set to unbound values. |
 | [rb_del_max/4](rbtrees.html#rb_del_max/4) | Delete the largest element from the tree Tree, returning the key Key, the value Val associated with the key and a new tree NewTree. |
 | [rb_del_min/4](rbtrees.html#rb_del_min/4) | Delete the least element from the tree Tree, returning the key Key, the value Val associated with the key and a new tree NewTree. |
 | [rb_delete/3](rbtrees.html#rb_delete/3) | Delete element with key Key from the tree Tree, returning the value Val associated with the key and a new tree NewTree. |
@@ -771,7 +780,7 @@
 | [rb_update/4](rbtrees.html#rb_update/4) | Tree NewTree is tree Tree, but with value for Key associated with NewVal. |
 | [rb_update/5](rbtrees.html#rb_update/5) | Same as =`|`rb_update(Tree, Key, NewVal, NewTree)`|`= but also unifies OldVal with the value associated with Key in Tree. |
 | [rb_visit/2](rbtrees.html#rb_visit/2) | Pairs is an infix visit of tree Tree, where each element of Pairs is of the form Key-Value. |
-| [rb_visit_range/4](rbtrees.html#rb_visit_range/4) | Retrieves a range of pairs with keys between‘Min\` and‘Max\` (inclusive) from a Tree using standard term comparison. |
+| [rb_visit_range/4](rbtrees.html#rb_visit_range/4) | Retrieves a range of pairs with keys between ‘Min\` and ‘Max\` (inclusive) from a Tree using standard term comparison. |
 
 ### F.2.48 library(readutil)
 
@@ -835,7 +844,27 @@ This library is only available on Windows systems.
 | [setting/4](settings.html#setting/4) | Define a setting. |
 | [setting_property/2](settings.html#setting_property/2) | Query currently defined settings. |
 
-### F.2.53 library(simplex)
+### F.2.53 library(shell)
+
+|  |  |
+|----|----|
+| [cd/0](shell.html#cd/0) | Change working directory. |
+| [cd/1](shell.html#cd/1) | Change working directory. |
+| [cls/0](shell.html#cls/0) | CLear Screen. |
+| [dirs/0](shell.html#dirs/0) | Manage the \_directory stack\_:. |
+| [file_style/2](shell.html#file_style/2) | True when File should be listed as a terminal hyperlink. |
+| [ls/0](shell.html#ls/0) | Listing similar to Unix “ls -F\`\`, flagging directories with ‘/\`. |
+| [ls/1](shell.html#ls/1) | Listing similar to Unix “ls -F\`\`, flagging directories with ‘/\`. |
+| [mv/2](shell.html#mv/2) | Move (Rename) a file. |
+| [popd/0](shell.html#popd/0) | Manage the \_directory stack\_:. |
+| [pushd/0](shell.html#pushd/0) | Manage the \_directory stack\_:. |
+| [pushd/1](shell.html#pushd/1) | Manage the \_directory stack\_:. |
+| [pwd/0](shell.html#pwd/0) | Print current working directory. |
+| [rm/1](shell.html#rm/1) | Remove (unlink) a file. |
+| [shell/0](shell.html#shell/0) | Execute an interactive shell. |
+| [shell_command/1](shell.html#shell_command/1) | True when Shell is the preferred executable for running an interactive shell. |
+
+### F.2.54 library(simplex)
 
 |  |  |
 |----|----|
@@ -851,7 +880,7 @@ This library is only available on Windows systems.
 | [transportation/4](simplex.html#transportation/4) | Solve transportation problem |
 | [variable_value/3](simplex.html#variable_value/3) | Fetch value of variable in solved state |
 
-### F.2.54 library(statistics)
+### F.2.55 library(statistics)
 
 |  |  |
 |----|----|
@@ -862,7 +891,7 @@ This library is only available on Windows systems.
 | [thread_statistics/2](statistics.html#thread_statistics/2) | Obtain statistical information about a single thread. |
 | [time/1](statistics.html#time/1) | Execute Goal, reporting statistics to the user. |
 
-### F.2.55 library(tableutils)
+### F.2.56 library(tableutils)
 
 |  |  |
 |----|----|
@@ -879,10 +908,10 @@ This library is only available on Windows systems.
 | [tdump/2](tableutil.html#tdump/2) | Dump all tables and their status that \_unify\_ with Goal. |
 | [tidg/0](tableutil.html#tidg/0) | Dump the incremental dependency graph. |
 | [tidg/1](tableutil.html#tidg/1) | Dump the incremental dependency graph. |
-| [tstat/2](tableutil.html#tstat/2) | Print the top-N (for positive Top) or bottom-N (for negative Top) for‘Stat\` for all tabled subgoals of Variant (or all tabled subgoals for tstat/2). |
-| [tstat/3](tableutil.html#tstat/3) | Print the top-N (for positive Top) or bottom-N (for negative Top) for‘Stat\` for all tabled subgoals of Variant (or all tabled subgoals for tstat/2). |
+| [tstat/2](tableutil.html#tstat/2) | Print the top-N (for positive Top) or bottom-N (for negative Top) for ‘Stat\` for all tabled subgoals of Variant (or all tabled subgoals for tstat/2). |
+| [tstat/3](tableutil.html#tstat/3) | Print the top-N (for positive Top) or bottom-N (for negative Top) for ‘Stat\` for all tabled subgoals of Variant (or all tabled subgoals for tstat/2). |
 
-### F.2.56 library(terms)
+### F.2.57 library(terms)
 
 |  |  |
 |----|----|
@@ -896,12 +925,11 @@ This library is only available on Windows systems.
 | [same_functor/4](terms.html#same_functor/4) | True when Term1 and Term2 are terms that have the same functor (Name/Arity). |
 | [subsumes/2](terms.html#subsumes/2) | True if Generic is unified to Specific without changing Specific. |
 | [subsumes_chk/2](terms.html#subsumes_chk/2) | True if Generic can be made equivalent to Specific without changing Specific. |
-| [term_factorized/3](terms.html#term_factorized/3) | Is true when Skeleton is Term where all subterms that appear multiple times are replaced by a variable and Substitution is a list of Var=Value that provides the subterm at the location Var. |
 | [term_size/2](terms.html#term_size/2) | True if Size is the size in \_cells\_ occupied by Term on the global (term) stack. |
 | [term_subsumer/3](compare.html#term_subsumer/3) | General is the most specific term that is a generalisation of Special1 and Special2. |
 | [variant/2](terms.html#variant/2) | Same as SWI-Prolog =`|`Term1 `=@=` Term2`|`=. |
 
-### F.2.57 library(ugraphs)
+### F.2.58 library(ugraphs)
 
 |  |  |
 |----|----|
@@ -944,7 +972,7 @@ This library is only available on Windows systems.
 | [reachable/3](ugraphs.html#reachable/3) | Find all reachable vertices |
 | [ugraph_union/3](ugraphs.html#ugraph_union/3) | Union of two graphs |
 
-### F.2.58 library(url)
+### F.2.59 library(url)
 
 |  |  |
 |----|----|
@@ -959,7 +987,7 @@ This library is only available on Windows systems.
 | [url_iri/2](url.html#url_iri/2) | Convert between a URL, encoding in US-ASCII and an IRI. |
 | [www_form_encode/2](url.html#www_form_encode/2) | En/decode to/from application/x-www-form-encoded. |
 
-### F.2.59 library(writef)
+### F.2.60 library(writef)
 
 |  |  |
 |----|----|
@@ -968,15 +996,15 @@ This library is only available on Windows systems.
 | [writef/1](writef.html#writef/1) | Formatted write to the =current_output=. |
 | [writef/2](writef.html#writef/2) | Formatted write to the =current_output=. |
 
-### F.2.60 library(www_browser)
+### F.2.61 library(www_browser)
 
 |  |  |
 |----|----|
 | [expand_url_path/2](wwwbrowser.html#expand_url_path/2) | Expand URL specifications similar to absolute_file_name/3. |
 | [known_browser/2](wwwbrowser.html#known_browser/2) | True if browser FileBaseName has a remote protocol compatible to Compatible. |
-| [www_open_url/1](wwwbrowser.html#www_open_url/1) | Open URL in running version of the users’browser or start a new browser. |
+| [www_open_url/1](wwwbrowser.html#www_open_url/1) | Open URL in running version of the users’ browser or start a new browser. |
 
-### F.2.61 library(solution_sequences)
+### F.2.62 library(solution_sequences)
 
 |  |  |
 |----|----|
@@ -990,15 +1018,15 @@ This library is only available on Windows systems.
 | [reduced/1](solutionsequences.html#reduced/1) | Similar to distinct/1, but does not guarantee unique results in return for using a limited amount of memory. |
 | [reduced/3](solutionsequences.html#reduced/3) | Similar to distinct/1, but does not guarantee unique results in return for using a limited amount of memory. |
 
-### F.2.62 library(thread)
+### F.2.63 library(thread)
 
 |  |  |
 |----|----|
 | [call_in_thread/2](thread.html#call_in_thread/2) | Run Goal as an interrupt in the context of Thread. |
 | [call_in_thread/3](thread.html#call_in_thread/3) | Run Goal as an interrupt in the context of Thread. |
 | [concurrent/3](thread.html#concurrent/3) | Run Goals in parallel using N threads. |
-| [concurrent_and/2](thread.html#concurrent_and/2) | Concurrent version of‘(Generator,Test)\`. |
-| [concurrent_and/3](thread.html#concurrent_and/3) | Concurrent version of‘(Generator,Test)\`. |
+| [concurrent_and/2](thread.html#concurrent_and/2) | Concurrent version of ‘(Generator,Test)\`. |
+| [concurrent_and/3](thread.html#concurrent_and/3) | Concurrent version of ‘(Generator,Test)\`. |
 | [concurrent_forall/2](thread.html#concurrent_forall/2) | True when Action is true for all solutions of Generate. |
 | [concurrent_forall/3](thread.html#concurrent_forall/3) | True when Action is true for all solutions of Generate. |
 | [concurrent_maplist/2](thread.html#concurrent_maplist/2) | Concurrent version of maplist/2. |
@@ -1006,7 +1034,7 @@ This library is only available on Windows systems.
 | [concurrent_maplist/4](thread.html#concurrent_maplist/4) | Concurrent version of maplist/2. |
 | [first_solution/3](thread.html#first_solution/3) | Try alternative solvers concurrently, returning the first answer. |
 
-### F.2.63 library(thread_pool)
+### F.2.64 library(thread_pool)
 
 |  |  |
 |----|----|
@@ -1016,9 +1044,9 @@ This library is only available on Windows systems.
 | [thread_pool_create/3](threadpool.html#thread_pool_create/3) | Create a pool of threads. |
 | [thread_pool_destroy/1](threadpool.html#thread_pool_destroy/1) | Destroy the thread pool named Name. |
 | [thread_pool_property/2](threadpool.html#thread_pool_property/2) | True if Property is a property of thread pool Name. |
-| [worker_exitted/3](threadpool.html#worker_exitted/3) | It is possible that’\_\_thread_pool_manager’no longer exists while closing down the process because the manager was killed before the worker. |
+| [worker_exitted/3](threadpool.html#worker_exitted/3) | It is possible that ’\_\_thread_pool_manager’ no longer exists while closing down the process because the manager was killed before the worker. |
 
-### F.2.64 library(varnumbers)
+### F.2.65 library(varnumbers)
 
 |  |  |
 |----|----|
@@ -1026,20 +1054,20 @@ This library is only available on Windows systems.
 | [numbervars/1](varnumbers.html#numbervars/1) | Number variables in Term using \$VAR(N). |
 | [varnumbers/2](varnumbers.html#varnumbers/2) | Inverse of numbervars/1. |
 | [varnumbers/3](varnumbers.html#varnumbers/3) | Inverse of numbervars/3. |
-| [varnumbers_names/3](varnumbers.html#varnumbers_names/3) | If Term is a term with numbered and named variables using the reserved term’\$VAR’(X), Copy is a copy of Term where each’\$VAR’(X) is consistently replaced by a fresh variable and Bindings is a list‘X = Var\`, relating the‘X\` terms with the variable it is mapped to. |
+| [varnumbers_names/3](varnumbers.html#varnumbers_names/3) | If Term is a term with numbered and named variables using the reserved term ’\$VAR’(X), Copy is a copy of Term where each ’\$VAR’(X) is consistently replaced by a fresh variable and Bindings is a list ‘X = Var\`, relating the ‘X\` terms with the variable it is mapped to. |
 
-### F.2.65 library(yall)
+### F.2.66 library(yall)
 
 |  |  |
 |----|----|
-| [//2](yall.html#//2) | Shorthand for‘Free/\[\]`>>`Lambda\`. |
-| [//3](yall.html#//3) | Shorthand for‘Free/\[\]`>>`Lambda\`. |
-| [//4](yall.html#//4) | Shorthand for‘Free/\[\]`>>`Lambda\`. |
-| [//5](yall.html#//5) | Shorthand for‘Free/\[\]`>>`Lambda\`. |
-| [//6](yall.html#//6) | Shorthand for‘Free/\[\]`>>`Lambda\`. |
-| [//7](yall.html#//7) | Shorthand for‘Free/\[\]`>>`Lambda\`. |
-| [//8](yall.html#//8) | Shorthand for‘Free/\[\]`>>`Lambda\`. |
-| [//9](yall.html#//9) | Shorthand for‘Free/\[\]`>>`Lambda\`. |
+| [//2](yall.html#//2) | Shorthand for ‘Free/\[\]`>>`Lambda\`. |
+| [//3](yall.html#//3) | Shorthand for ‘Free/\[\]`>>`Lambda\`. |
+| [//4](yall.html#//4) | Shorthand for ‘Free/\[\]`>>`Lambda\`. |
+| [//5](yall.html#//5) | Shorthand for ‘Free/\[\]`>>`Lambda\`. |
+| [//6](yall.html#//6) | Shorthand for ‘Free/\[\]`>>`Lambda\`. |
+| [//7](yall.html#//7) | Shorthand for ‘Free/\[\]`>>`Lambda\`. |
+| [//8](yall.html#//8) | Shorthand for ‘Free/\[\]`>>`Lambda\`. |
+| [//9](yall.html#//9) | Shorthand for ‘Free/\[\]`>>`Lambda\`. |
 | [\>\>/2](yall.html#%3E%3E/2) | Calls a copy of Lambda. |
 | [\>\>/3](yall.html#%3E%3E/3) | Calls a copy of Lambda. |
 | [\>\>/4](yall.html#%3E%3E/4) | Calls a copy of Lambda. |

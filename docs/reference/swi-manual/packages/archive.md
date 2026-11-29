@@ -81,14 +81,16 @@ Open the archive in `Data` and unify `Archive` with a handle to the opened archi
 **close_parent**(`+Boolean`)  
 If this option is `true` (default `false`), `Data` stream is closed when [archive_close/1](#archive_close/1) is called on `Archive`. If `Data` is a file name, the default is `true`.
 
-**compression**(`+Compression`)  
-Synomym for `filter(Compression)`. Deprecated.
+**filters**(`+Filters`)  
+Support the filters in the list `Filters`. In read mode, if no filter is provided, `all` is assumed. In write mode, `none` is assumed and at most one filter is allowed. Supported values are `all`, `bzip2`, `compress`, `gzip`, `grzip`, `lrzip`, `lzip`, `lzma`, `lzop`, `none`, `rpm`, `uu` and `xz`.
+
+**formats**(`+Formats`)  
+Support the formats in the list `Formats`. In write mode, you must supply a single format. If no format is provided, `all` is assumed for read mode. Note that `all` does **not** include `raw` and `mtree`. To open both archive and non-archive files, `all` together with `raw` and/or `mtree` must be specified. Supported values are `all`, `7zip`, `ar`, `cab`, `cpio`, `empty`, `gnutar`, `iso9660`, `lha`, `mtree`, `rar`, `raw`, `tar`, `xar` and `zip`.
 
 **filter**(`+Filter`)  
-Support the indicated filter. This option may be used multiple times to support multiple filters. In read mode, If no filter options are provided, `all` is assumed. In write mode, `none` is assumed. Supported values are `all`, `bzip2`, `compress`, `gzip`, `grzip`, `lrzip`, `lzip`, `lzma`, `lzop`, `none`, `rpm`, `uu` and `xz`. The value `all` is default for read, `none` for write.
-
 **format**(`+Format`)  
-Support the indicated format. This option may be used multiple times to support multiple formats in read mode. In write mode, you must supply a single format. If no format options are provided, `all` is assumed for read mode. Note that `all` does **not** include `raw` and `mtree`. To open both archive and non-archive files, *both* `format(all)` and `format(raw)` and/or `format(mtree)` must be specified. Supported values are: `all`, `7zip`, `ar`, `cab`, `cpio`, `empty`, `gnutar`, `iso9660`, `lha`, `mtree`, `rar`, `raw`, `tar`, `xar` and `zip`. The value `all` is default for read.
+**compression**(`+Filter`)  
+Deprecated. Add a single filter or format. Repeating these options to support multiple filters/formats is deprecated in favour of filters/1 and formats/1. compression/1 is a synonym for filter/1.
 
 Note that the actually supported compression types and formats may vary depending on the version and installation options of the underlying libarchive library. This predicate raises a domain or permission error if the (explicitly) requested format or filter is not supported.
 
@@ -179,9 +181,12 @@ Ignore members that match one of the given patterns. Patterns are handed to wild
 **include**(`+ListOfPatterns`)  
 Include members that match one of the given patterns. Patterns are handed to wildcard_match/2. The `exclude` options takes preference if a member matches both the `include` and the `exclude` option.
 
+Only regular files are extracted. Entries whose path is absolute or contains a `..` segment are not extracted to avoid writing outside `Dir`.
+
 Errors  
 \- `existence_error(directory, Dir)` if `Dir` does not exist or is not a directory.  
-- `domain_error(path_prefix(Prefix), Path)` if a path in the archive does not start with Prefix
+- `domain_error(path_prefix(Prefix), Path)` if a path in the archive does not start with Prefix  
+- `permission_error(extract, archive_entry, Path)` if the path of a member is absolute or contains `..`.
 
 To be done  
 Add options
@@ -212,10 +217,10 @@ Besides options supported by [archive_open/4](#archive_open/4), the following op
 Changes the directory before adding input files. If this is specified, paths of input files must be relative to `Directory` and archived files will not have `Directory` as leading path. This is to simulate `-C` option of the `tar` program.
 
 **format**(`+Format`)  
-Write mode supports the following formats:‘7zip\`, `cpio`, `gnutar`, `iso9660`, `xar` and `zip`. Note that a particular installation may support only a subset of these, depending on the configuration of `libarchive`.
+Write mode supports the following formats: ‘7zip\`, `cpio`, `gnutar`, `iso9660`, `xar` and `zip`. Note that a particular installation may support only a subset of these, depending on the configuration of `libarchive`.
 
 **archive_foldl**(`:Goal, +Archive, +State0, -State`)  
-Operates like foldl/4 but for the entries in the archive. For each member of the archive, `Goal` called as‘call(:`Goal`, +Path, +Handle, +S0, -S1). Here, `S0` is current state of the *accumulator* (starting with `State0`) and `S1` is the next state of the accumulator, producing `State` after the last member of the archive.
+Operates like foldl/4 but for the entries in the archive. For each member of the archive, `Goal` called as ‘call(:`Goal`, +Path, +Handle, +S0, -S1). Here, `S0` is current state of the *accumulator* (starting with `State0`) and `S1` is the next state of the accumulator, producing `State` after the last member of the archive.
 
 |           |                                                          |
 |-----------|----------------------------------------------------------|
@@ -226,7 +231,7 @@ See also
 
 ## 3 Status
 
-The current version is merely a proof-of-concept. It lacks writing archives and does not support many of the options of the underlying library. The main motivation for starting this library was to achieve portability of the upcomming SWI-Prolog package distribution system. Other functionality will be added on‘as needed’basis.
+The current version is merely a proof-of-concept. It lacks writing archives and does not support many of the options of the underlying library. The main motivation for starting this library was to achieve portability of the upcomming SWI-Prolog package distribution system. Other functionality will be added on ‘as needed’ basis.
 
 # Index
 

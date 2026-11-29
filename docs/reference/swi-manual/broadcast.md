@@ -7,7 +7,7 @@ The `library(broadcast)` library was invented to realise GUI applications consis
 
 **Figure 11 :** Information-flow using broadcasting service
 
-The broadcasting service provides two services. Using the‘shout’service, an unknown number of agents may listen to the message and act. The broadcaster is not (directly) aware of the implications. Using the‘request’service, listening agents are asked for an answer one-by-one and the broadcaster is allowed to reject answers using normal Prolog failure.
+The broadcasting service provides two services. Using the ‘shout’ service, an unknown number of agents may listen to the message and act. The broadcaster is not (directly) aware of the implications. Using the ‘request’ service, listening agents are asked for an answer one-by-one and the broadcaster is allowed to reject answers using normal Prolog failure.
 
 Shouting is often used to inform about changes made to a common database. Other messages can be “save yourself” or “show this” .
 
@@ -24,7 +24,7 @@ Unlike [broadcast/1](broadcast.html#broadcast/1), this predicate stops if an ass
         broadcast_request(age_of('John', Age)),
 ```
 
-If there is an agent (*listener*) that registered an‘age-of’service and knows about the age of‘John’this question will be answered.
+If there is an agent (*listener*) that registered an ‘age-of’ service and knows about the age of ‘John’ this question will be answered.
 
 **listen**(`+Template, :Goal`)  
 Register a *listen* channel. Whenever a term unifying `Template` is broadcasted, call `Goal`. The following example traps all broadcasted messages as a variable unifies to any message. It is commonly used to debug usage of the library.
@@ -37,7 +37,7 @@ true.
 ```
 
 **listen**(`+Listener, +Template, :Goal`)  
-Declare `Listener` as the owner of the channel. Unlike a channel opened using [listen/2](broadcast.html#listen/2), channels that have an owner can terminate the channel. This is commonly used if an object is listening to broadcast messages. In the example below we define a‘name-item’displaying the name of an identifier represented by the predicate name_of/2.
+Declare `Listener` as the owner of the channel. Unlike a channel opened using [listen/2](broadcast.html#listen/2), channels that have an owner can terminate the channel. This is commonly used if an object is listening to broadcast messages. In the example below we define a ‘name-item’ displaying the name of an identifier represented by the predicate name_of/2.
 
 ``` code
 :- pce_begin_class(name_item, text_item).

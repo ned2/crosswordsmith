@@ -40,6 +40,8 @@ The SWI-Prolog SSL (Secure Socket Layer) library implements a pair of *filtered 
 
 [3.6.2 RSA](#sec:3.6.2)
 
+[3.6.3 Ed25519](#sec:3.6.3)
+
 [3.7 Asymmetric encryption and decryption](#sec:3.7)
 
 [3.8 Symmetric encryption and decryption](#sec:3.8)
@@ -48,7 +50,9 @@ The SWI-Prolog SSL (Secure Socket Layer) library implements a pair of *filtered 
 
 [3.10 Elliptic curves](#sec:3.10)
 
-[3.11 Example: Establishing a shared secret](#sec:3.11)
+[3.11 Curve25519](#sec:3.11)
+
+[3.12 Example: Establishing a shared secret](#sec:3.12)
 
 [4 XML cryptographic libraries](#sec:4)
 
@@ -83,7 +87,7 @@ The SWI-Prolog SSL (Secure Socket Layer) library implements a pair of *filtered 
 Raw TCP/IP networking is dangerous for two reasons:
 
 1.  It is hard to tell whether the party you think you are talking to is indeed the right one.
-2.  Anyone with access to a subnet through which your data flows can‘tap’the wire and listen for sensitive information such as passwords, credit card numbers, etc.
+2.  Anyone with access to a subnet through which your data flows can ‘tap’ the wire and listen for sensitive information such as passwords, credit card numbers, etc.
 
 Transport Layer **Security~(TLS)** and its predecessor Secure Socket **Layer~(SSL)**, which are both often collectively called SSL, solve both problems. SSL uses:
 
@@ -120,7 +124,10 @@ The library is abstracted to communication over streams, and is not reliant on t
 Create an `SSL` context. The context defines several properties of the `SSL` connection such as involved keys, preferred encryption, and passwords. After establishing a context, an `SSL` connection can be negotiated using [ssl_negotiate/5](#ssl_negotiate/5), turning two arbitrary plain Prolog streams into encrypted streams. This predicate processes the options below.
 
 **host**(`+HostName`)  
-For the client, the host to which it connects. This option *should* be specified when `Role` is `client`. Otherwise, certificate verification may fail when negotiating a secure connection.
+For the client, the host to which it connects. The server certificate must be valid for this host. This option *must* be specified when `Role` is `client`. Otherwise, certificate verification fails with the error `hostname_mismatch` unless the cert_verify_hook/5 accepts the certificate. The option `peer_cert(false)` disables certificate verification.
+
+**always_check_subject**(`+Boolean`)  
+If `true` (default `false`), also match the `host(HostName)` against the *Common Name* (CN) of the certificate's subject. Following RFC 9525, OpenSSL 4.1 and later match the host name only against the certificate's *Subject Alternative Names* (SAN), so servers whose certificate names the host only in its CN are rejected with `hostname_mismatch`. This option restores the old behaviour. Older versions of OpenSSL use the CN only if the certificate has no DNS SAN; with this option they use it even if it has.
 
 **certificate_file**(`+FileName`)  
 Specify where the certificate file can be found. This can be the same as the `key_file(+FileName)` option. A server *must* have at least one certificate before clients can connect. A client *must* have a certificate only if the server demands the client to identify itself with a client certificate using the `peer_cert(true)` option. If a certificate is provided, it is necessary to also provide a matching *private key* via the key_file/1 option. To configure multiple certificates, use the option certificate_key_pairs/1 instead. Alternatively, use [ssl_add_certificate_key/4](#ssl_add_certificate_key/4) to add certificates and keys to an existing context.
@@ -226,7 +233,7 @@ Add an additional certificate/key pair to `SSL0`, yielding `SSL`. `Certificate` 
 This predicate allows dual-stack RSA and ECDSA servers (for example), and is an alternative for using the certificate_key_pairs/1 option. As of OpenSSL 1.0.2, multiple certificate types with completely independent certificate chains are supported. If a certificate of the same type is added repeatedly to a context, the result is undefined. Currently, up to 12 additional certificates of different types are admissible.
 
 **ssl_set_options**(`+SSL0, -SSL, +Options`)  
-`SSL` is the same as `SSL0`, except for the options specified in `Options`. The following options are supported: close_notify/1, close_parent/1, host/1, peer_cert/1, ecdh_curve/1, min_protocol_version/1, max_protocol_version/1, disable_ssl_methods/1, sni_hook/1, cert_verify_hook/1, alpn_protocols/1, and alpn_protocol_hook/1. See [ssl_context/3](#ssl_context/3) for more information about these options. This predicate allows you to tweak existing `SSL` contexts, which can be useful in hooks when creating servers with the HTTP infrastructure.
+`SSL` is the same as `SSL0`, except for the options specified in `Options`. The following options are supported: close_notify/1, close_parent/1, host/1, always_check_subject/1, peer_cert/1, ecdh_curve/1, min_protocol_version/1, max_protocol_version/1, disable_ssl_methods/1, sni_hook/1, cert_verify_hook/1, alpn_protocols/1, and alpn_protocol_hook/1. See [ssl_context/3](#ssl_context/3) for more information about these options. This predicate allows you to tweak existing `SSL` contexts, which can be useful in hooks when creating servers with the HTTP infrastructure.
 
 \[semidet\]**ssl_property**(`+SSL, ?Property`)  
 True when `Property` is a property of `SSL`. Defined properties are:
@@ -310,9 +317,7 @@ Loads a `CRL` from a PEM- or DER-encoded stream, returning a term containing ter
 
 - On Windows, CertOpenSystemStore() is used to import the `"ROOT"` certificates from the OS.
 
-- On MacOSX, the trusted keys are loaded from the *SystemRootCertificates* key chain. The Apple API for this requires the SSL interface to be compiled with an XCode compiler, i.e., **not** with native gcc.
-
-- Otherwise, certificates are loaded from a file defined by the Prolog flag **system_cacert_filename**. The initial value of this flag is operating system dependent. For security reasons, the flag can only be set prior to using the SSL library. For example:
+- On Unix and macOS, certificates are loaded from a file defined by the Prolog flag **system_cacert_filename**. The initial value of this flag is established at build time and is `/etc/ssl/cert.pem` on macOS. For security reasons, the flag can only be set prior to using the SSL library. For example:
 
   ``` code
   :- use_module(library(ssl)).
@@ -320,14 +325,25 @@ Loads a `CRL` from a PEM- or DER-encoded stream, returning a term containing ter
                      '/home/jan/ssl/ca-bundle.crt').
   ```
 
+- On macOS the flag may be set to `keychain`, in which case the trust anchors are obtained from the keychain using SecTrustCopyAnchorCertificates(). This is also used as fallback if the file above does not exist or holds no certificates. It is not the default because this API talks to the `securityd` daemon over Mach IPC, which can block indefinitely if the keychain is not accessible, e.g., in an ssh session while the login keychain is locked. Such a block cannot be interrupted using e.g. call_with_time_limit/2.
+
+Note that a PEM file is a plain list of certificates. Unlike the keychain it cannot express trust settings made by the user or the administrator, e.g., root certificates that have been distrusted.
+
+If no certificates can be obtained at all a warning is printed and `List` is unified with `[]`, which makes all certificate verification fail.
+
 \[det\]**load_private_key**(`+Stream, +Password, -PrivateKey`)  
-Load a private key `PrivateKey` from the given stream `Stream`, using `Password` to decrypt the key if it is encrypted. Note that the password is currently only supported for PEM files. DER-encoded keys which are password protected will not load. The key must be an RSA or EC key. DH and DSA keys are not supported, and `PrivateKey` will be bound to an atom (dh_key or dsa_key) if you try and load such a key. Otherwise `PrivateKey` will be unified with `private_key(KeyTerm)` where KeyTerm is an rsa/8 term representing an RSA key, or ec/3 for EC keys.
+Load a private key `PrivateKey` from the given stream `Stream`, using `Password` to decrypt the key if it is encrypted. Note that the password is currently only supported for PEM files. DER-encoded keys which are password protected will not load. The key must be an RSA, EC, Ed25519 or X25519 key. DH and DSA keys are not supported, and `PrivateKey` will be bound to an atom (dh_key or dsa_key) if you try and load such a key. Otherwise `PrivateKey` will be unified with `private_key(KeyTerm)`, where KeyTerm is one of:
+
+- rsa/8 for RSA keys
+- ec/3 for EC keys
+- ed25519/1 holding the hexadecimal key *pair* in PKCS#8 v2 format, suitable for [ed25519_sign/4](#ed25519_sign/4)
+- x25519/1 holding the hexadecimal scalar, suitable for [curve25519_scalar_mult/3](#curve25519_scalar_mult/3)
 
 \[det\]**load_public_key**(`+Stream, -PublicKey`)  
-Load a public key `PublicKey` from the given stream `Stream`. Supports loading both DER- and PEM-encoded keys. The key must be an RSA or EC key. DH and DSA keys are not supported, and `PublicKey` will be bound to an atom (dh_key or dsa_key) if you try and load such a key. Otherwise `PublicKey` will be unified with `public_key(KeyTerm)` where KeyTerm is an rsa/8 term representing an RSA key, or ec/3 for EC keys.
+Load a public key `PublicKey` from the given stream `Stream`. Supports loading both DER- and PEM-encoded keys. The key must be an RSA, EC, Ed25519 or X25519 key. DH and DSA keys are not supported, and `PublicKey` will be bound to an atom (dh_key or dsa_key) if you try and load such a key. Otherwise `PublicKey` will be unified with `public_key(KeyTerm)`, where KeyTerm is an rsa/8 or ec/3 term as with [load_private_key/3](#load_private_key/3), or ed25519/1 or x25519/1 holding the hexadecimal public key.
 
 \[det\]**cert_accept_any**(`+SSL, +ProblemCertificate, +AllCertificates, +FirstCertificate, +Error`)  
-Implementation for the hook‘cert_verify_hook(:Hook)\` that accepts *any* certificate. This is intended for http_open/3 if no certificate verification is desired as illustrated below.
+Implementation for the hook ‘cert_verify_hook(:Hook)\` that accepts *any* certificate. This is intended for http_open/3 if no certificate verification is desired as illustrated below.
 
 ``` code
   http_open('https:/...', In,
@@ -538,7 +554,7 @@ Admissible options are:
 A hashing algorithm as specified to [crypto_data_hash/3](#crypto_data_hash/3). The default is a cryptographically secure algorithm. If you specify a variable, then it is unified with the algorithm that was used.
 
 **info**(`+Info`)  
-Optional context and application specific information, specified as an atom, string or list of *bytes*. The default is the zero length atom” .
+Optional context and application specific information, specified as an atom, string or list of *bytes*. The default is the zero length atom ” .
 
 **salt**(`+List`)  
 Optionally, a list of *bytes* that are used as salt. The default is all zeroes.
@@ -588,7 +604,7 @@ Unify `Hash` with a hash for the bytes sent to or read from `HashStream`. Note t
 
 A digital **signature** is a relation between a key and data that only someone who knows the key can compute.
 
-*Signing* uses a *private* key, and *verifying* a signature uses the corresponding *public* key of the signing entity. This library supports both RSA and ECDSA signatures. You can use [load_private_key/3](#load_private_key/3) and [load_public_key/2](#load_public_key/2) to load keys from files and streams.
+*Signing* uses a *private* key, and *verifying* a signature uses the corresponding *public* key of the signing entity. This library supports RSA, ECDSA and Ed25519 signatures. You can use [load_private_key/3](#load_private_key/3) and [load_public_key/2](#load_public_key/2) to load keys from files and streams.
 
 In typical cases, we use this mechanism to sign the *hash* of data. See hashing ([section 3.5](#sec:3.5)). For this reason, the following predicates work on the *hexadecimal* representation of hashes that is also used by [crypto_data_hash/3](#crypto_data_hash/3) and related predicates.
 
@@ -652,6 +668,36 @@ SHA algorithm used to compute the digest. Values are `sha1`, `sha224`, `sha256`,
 
 **encoding**(`+Encoding`)  
 `Encoding` to use for `Data`. Default is `hex`. Alternatives are `octet`, `utf8` and `text`.
+
+#### 3.6.3 Ed25519
+
+Ed25519 (RFC 8032) is a signature scheme over a twisted Edwards curve that is birationally equivalent to Curve25519. A key *pair* is derived from 32 arbitrary bytes and is represented in PKCS#8 v2 format (RFC 8410), the format also used by `openssl genpkey -algorithm ed25519`.
+
+Unlike ECDSA and RSA above, Ed25519 signs the data itself rather than a hash of it. The default encoding of Data is therefore `utf8`.
+
+\[det\]**ed25519_new_keypair**(`-KeyPair`)  
+`KeyPair` is a new Ed25519 key pair, created from 32 random bytes obtained with [crypto_n_random_bytes/2](#crypto_n_random_bytes/2). It contains the private key and must be kept absolutely secret. See [ed25519_seed_keypair/2](#ed25519_seed_keypair/2).
+
+\[det\]**ed25519_seed_keypair**(`+Seed, -KeyPair`)  
+Deterministically derive an Ed25519 key pair from `Seed`, 32 arbitrary bytes. `Seed` can be chosen at random using [crypto_n_random_bytes/2](#crypto_n_random_bytes/2) or derived from input keying material using [crypto_data_hkdf/4](#crypto_data_hkdf/4).
+
+`KeyPair` is a hexadecimal atom denoting the key pair in PKCS#8 v2 format (RFC 5958, RFC 8410), the format also used by `openssl genpkey -algorithm ed25519`. It contains the private key and must be kept absolutely secret. It can be used for signing with [ed25519_sign/4](#ed25519_sign/4), and its public key is obtained with [ed25519_keypair_public_key/2](#ed25519_keypair_public_key/2).
+
+\[det\]**ed25519_keypair_public_key**(`+KeyPair, -PublicKey`)  
+`PublicKey` is the public key of `KeyPair`, a hexadecimal atom. The public key is used for signature verification with [ed25519_verify/4](#ed25519_verify/4) and can be shared freely.
+
+\[det\]**ed25519_sign**(`+KeyPair, +Data, -Signature, +Options`)  
+Create an Ed25519 (RFC 8032) signature for `Data` with the private key of `KeyPair`, as created by [ed25519_new_keypair/1](#ed25519_new_keypair/1) or obtained with [load_private_key/3](#load_private_key/3). `Signature` is a hexadecimal atom.
+
+`Options`:
+
+**encoding**(`+Encoding`)  
+`Encoding` to use for `Data`. Default is `utf8`. Alternatives are `octet`, `text` and `hex`. Note that this differs from [ecdsa_sign/4](#ecdsa_sign/4) and [rsa_sign/4](#rsa_sign/4), which default to `hex` because they are typically applied to a *hash* of the data. Ed25519 signs the data itself.
+
+\[semidet\]**ed25519_verify**(`+PublicKey, +Data, +Signature, +Options`)  
+True iff `Signature` can be verified as the Ed25519 signature for `Data`, using `PublicKey`.
+
+`Options` are as for [ed25519_sign/4](#ed25519_sign/4).
 
 ### 3.7 Asymmetric encryption and decryption
 
@@ -801,7 +847,27 @@ Obtain the order of an elliptic curve. `Order` is an integer, denoting how many 
 \[det\]**crypto_curve_scalar_mult**(`+Curve, +N, +Point, -R`)  
 `R` is the result of `N` times `Point` on the elliptic curve `Curve`. `N` must be an integer, and `Point` must be a point on the curve.
 
-### 3.11 Example: Establishing a shared secret
+### 3.11 Curve25519
+
+Curve25519 is a Montgomery curve with desirable cryptographic properties that make it comparatively easy to use safely and reliably. Its points are hexadecimal atoms denoting the u-coordinate, and X25519 (RFC 7748) scalar multiplication is the recommended way to establish a shared secret. See Establishing a shared secret ([section 3.12](#sec:3.12)) for the general procedure, which is carried out with the following two predicates:
+
+\[det\]**curve25519_generator**(`-Generator`)  
+Points on Curve25519 are hexadecimal atoms denoting the u-coordinate of the Montgomery curve. `Generator` is the generator point of Curve25519.
+
+\[semidet\]**curve25519_scalar_mult**(`+Scalar, +Point, -Result`)  
+`Result` is the point *`Scalar`\*`Point`* on Curve25519, as mandated by X25519 (RFC 7748). `Scalar` is an integer between 0 and 2`^`256-1, or 32 bytes. Fails if `Point` has small order, i.e., if the result would be the point at infinity.
+
+Alice and Bob can use this to establish a shared secret, where Generator is obtained with [curve25519_generator/1](#curve25519_generator/1):
+
+1.  Alice creates a random integer *a* and sends *As = a\*Generator* to Bob.
+2.  Bob creates a random integer *b* and sends *Bs = b\*Generator* to Alice.
+3.  Alice computes *Rs = a\*Bs*.
+4.  Bob computes *Rs = b\*As*.
+5.  Alice and Bob use [crypto_data_hkdf/4](#crypto_data_hkdf/4) on Rs with suitable (same) parameters to obtain keys and initialization vectors for symmetric encryption.
+
+If *a* and *b* are kept secret, this method is considered very secure.
+
+### 3.12 Example: Establishing a shared secret
 
 As one example that involves most predicates of this library, we explain a way to establish a *shared secret* over an insecure channel. We shall use *elliptic curves* for this purpose.
 
@@ -838,11 +904,19 @@ The SSL package provides several libraries dealing with cryptographic operations
 See also  
 [https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf](https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf)
 
-There are four primary integration points for applications to use this code: 1) You must declare at least one service provider (SP) 2) You must declare at least one identity provider (IdP) per SP 3) Finally, you can call `saml_authenticate(+SP, +IdP, +Callback, +Request)` to obtain assertions The asynchronous nature of the SAML process means that a callback must be used. Assuming that the IdP was able to provide at least some valid assertions about the user, after calling Callback with 2 extra arguments (a list of the assertion terms and the URL being request by the user), the user will be redirected back to their original URL. It is therefore up to the callback to ensure that this does not simply trigger another round of SAML negotiations - for example, by throwing `http_reply(forbidden(RequestURL))` if the assertions are not strong enough 4) Finally, your SP metadata will be available from the web server directly. This is required to configure the IdP. This will be available at’./metadata.xml’, relative to the LocationSpec provided when the SP was declared.
+There are four primary integration points for applications to use this code: 1) You must declare at least one service provider (SP) 2) You must declare at least one identity provider (IdP) per SP 3) Finally, you can call `saml_authenticate(+SP, +IdP, +Callback, +Request)` to obtain assertions The asynchronous nature of the SAML process means that a callback must be used. Assuming that the IdP was able to provide at least some valid assertions about the user, after calling Callback with 2 extra arguments (a list of the assertion terms and the URL being request by the user), the user will be redirected back to their original URL. It is therefore up to the callback to ensure that this does not simply trigger another round of SAML negotiations - for example, by throwing `http_reply(forbidden(RequestURL))` if the assertions are not strong enough 4) Finally, your SP metadata will be available from the web server directly. This is required to configure the IdP. This will be available at ’./metadata.xml’, relative to the LocationSpec provided when the SP was declared.
 
 Configuring an SP: To declare an SP, use the declaration `:-``saml_sp(+ServiceProvider: atom, +LocationSpec: term, +PrivateKeySpec: term, +Password: atom +CertificateSpec: term, +Options: list)`.
 
-The ServiceProvider is the identifier of your service. Ideally, this should be a fully-qualified URI The LocationSpec is a location that the HTTP dispatch layer will understand for example’.’or `root('saml')`. The Private KeySpec is a’file specifier’that resolves to a private key (see below for specifiers) The Password is a password used for reading the private key. If the key is not encrypted, any atom can be supplied as it will be ignored The CertificateSpec is a file specifier that resolves to a certificate holding the public key corresponding to PrivateKeySPec There are currently no implemented options (the list is ignored).
+The ServiceProvider is the identifier of your service. Ideally, this should be a fully-qualified URI The LocationSpec is a location that the HTTP dispatch layer will understand for example ’.’ or `root('saml')`. The Private KeySpec is a ’file specifier’ that resolves to a private key (see below for specifiers) The Password is a password used for reading the private key. If the key is not encrypted, any atom can be supplied as it will be ignored The CertificateSpec is a file specifier that resolves to a certificate holding the public key corresponding to PrivateKeySPec Options:
+
+**clock_skew**(`+Seconds`)  
+Allowed difference between our clock and the clock of the IdP when checking validity periods. Default is 180.
+
+**weak_algorithms**(`+Boolean`)  
+If `true` (default `false`), accept SHA1 based signatures and RSA PKCS#1 v1.5 key transport from the IdP.
+
+Responses must be signed by the IdP, either as a whole or each assertion. The response must refer to our request and the assertions must have a bearer subject confirmation that names our ACS URL as recipient and has a validity period. Each assertion is accepted only once. A response that does not satisfy these requirements is rejected with an exception.
 
 Configuring an IdP: To declare an IdP, use the declaration `:-``saml_idp(+ServiceProvider: atom, +MetadataSpec: term)`. ServiceProvider is the identifier used when declaring your SP. You do not need to declare them in a particular order, but both must be present in the system before running saml_authenticate/4. MetadataSpec is a file specifier that resolves to the metadata for the IdP. Most IdPs will be able to provide this on request
 
@@ -889,7 +963,15 @@ String holding the password to op the private key.
 The `SignedDOM` must be emitted using xml_write/3 or xml_write_canonical/3. If xml_write/3 is used, the option `layout(false)` is needed to avoid changing the layout of the `SignedInfo` element and the signed `DOM`, which will cause the signature to be invalid.
 
 \[det\]**xmld_verify_signature**(`+DOM, +SignatureDOM, -Certificate, +Options`)  
-Confirm that an `ds:Signature` element contains a valid signature. `Certificate` is bound to the certificate that appears in the element if the signature is valid. It is up to the caller to determine if the certificate is trusted or not.
+Confirm that an `ds:Signature` element contains a valid signature. `Certificate` is bound to the certificate that appears in the element if the signature is valid. It is up to the caller to determine if the certificate is trusted or not. Raises an exception if the signature is not valid.
+
+`DOM` is the complete document. Each `ds:Reference` must refer to exactly one element of `DOM` with an `ID`, `Id` or `id` attribute that has the referenced value. `Options`:
+
+**references**(`-Elements`)  
+Unify `Elements` with the list of elements (in `DOM`) whose content is protected by the signature. It is the responsibility of the caller to verify that these are the elements it uses. Notably when verifying a SAML message, the content used must be (part of) one of these elements to avoid *signature wrapping* attacks.
+
+**weak_algorithms**(`+Boolean`)  
+If `true` (default `false`), accept the SHA1 and MD5 based signature and digest algorithms.
 
 **Note**: The `DOM` and `SignatureDOM` must have been obtained using the load_structure/3 option `keep_prefix(true)` otherwise it is impossible to generate an identical document for checking the signature. See also xml_write_canonical/3.
 
@@ -911,7 +993,7 @@ Whether you are talking to the right address is a complicated issue. The core of
 2.  Verifying that the signer of a certificate did not *revoke* the signed certificate.
 3.  Verifying that the host we connected to is indeed the host claimed in the certificate.
 
-The default https client plugin (`library(http/http_ssl_plugin)`) registers the system trusted root certificate with OpenSSL. This is achieved using the option `cacerts([system(root_certificates)])` of [ssl_context/3](#ssl_context/3). The verification is left to OpenSSL. To the best of our knowledge, the current (1.0) version of OpenSSL **only** implements step (1) of the verification process outlined above. This implies that an attacker that can control DNS mapping (host name to IP) or routing (IP to physical machine) can fake to be a secure host as long as they manage to obtain a certificate that is signed from a recognised authority. Version 1.0.2 supports hostname checking, and will not validate a certificate chain if the leaf certificate does not match the hostname.’Match’here is not a simple string comparison; certificates are allowed (subject to many rules) to have wildcards in their SubjectAltName field. Care must also be taken to ensure that the name we are checking against does not contain embedded NULLs. If SWI-Prolog is compiled against a version of OpenSSL that does NOT have hostname checking (ie 1.0.0 or earlier), it will attempt to do the validation itself. This is not guaranteed to be perfect, and it only supports a small subset of allowed wildcards. If security is important, use OpenSSL 1.0.2 or higher.
+The default https client plugin (`library(http/http_ssl_plugin)`) registers the system trusted root certificate with OpenSSL. This is achieved using the option `cacerts([system(root_certificates)])` of [ssl_context/3](#ssl_context/3). The verification is left to OpenSSL. To the best of our knowledge, the current (1.0) version of OpenSSL **only** implements step (1) of the verification process outlined above. This implies that an attacker that can control DNS mapping (host name to IP) or routing (IP to physical machine) can fake to be a secure host as long as they manage to obtain a certificate that is signed from a recognised authority. Version 1.0.2 supports hostname checking, and will not validate a certificate chain if the leaf certificate does not match the hostname. ’Match’ here is not a simple string comparison; certificates are allowed (subject to many rules) to have wildcards in their SubjectAltName field. Care must also be taken to ensure that the name we are checking against does not contain embedded NULLs. If SWI-Prolog is compiled against a version of OpenSSL that does NOT have hostname checking (ie 1.0.0 or earlier), it will attempt to do the validation itself. This is not guaranteed to be perfect, and it only supports a small subset of allowed wildcards. If security is important, use OpenSSL 1.0.2 or higher.
 
 After validation, the predicate [ssl_peer_certificate/2](#ssl_peer_certificate/2) can be used to obtain the peer certificate and inspect its properties.
 
@@ -931,7 +1013,7 @@ In some cases clients are not really interested in host validation of the peer a
 
 #### 6.2 Establishing a safe connection
 
-Applications that exchange sensitive data with e.g., a backend server typically need to ensure they have a secure connection to their peer. To do this, first obtain a non-secure connection to the peer (eg via a TCP socket connection). Then create an SSL context via [ssl_context/3](#ssl_context/3). For the client initiating the connection, the role is’client’, and you should pass options host/1 and cacerts/1 at the very least. If you expect the peer to have a certificate which would be accepted by your host system, you can pass `cacerts([system(root_certificates)])`, otherwise you will need a copy of the CA certificate which was used to sign the peer's certificate. Alternatively, you can pass cert_verify_hook/1 to write your own custom validation for the peer's certificate. Depending on the requirements, you may also have to provide your /own/ certificate if the peer demands mutual authentication. This is done via the certificate_file/1, key_file/1 and either password/1 or pem_password_hook/1.
+Applications that exchange sensitive data with e.g., a backend server typically need to ensure they have a secure connection to their peer. To do this, first obtain a non-secure connection to the peer (eg via a TCP socket connection). Then create an SSL context via [ssl_context/3](#ssl_context/3). For the client initiating the connection, the role is ’client’, and you should pass options host/1 and cacerts/1 at the very least. If you expect the peer to have a certificate which would be accepted by your host system, you can pass `cacerts([system(root_certificates)])`, otherwise you will need a copy of the CA certificate which was used to sign the peer's certificate. Alternatively, you can pass cert_verify_hook/1 to write your own custom validation for the peer's certificate. Depending on the requirements, you may also have to provide your /own/ certificate if the peer demands mutual authentication. This is done via the certificate_file/1, key_file/1 and either password/1 or pem_password_hook/1.
 
 Once you have the SSL context and the non-secure stream, you can call [ssl_negotiate/5](#ssl_negotiate/5) to obtain a secure stream. [ssl_negotiate/5](#ssl_negotiate/5) will raise an exception if there were any certificate errors that could not be resolved.
 
@@ -1069,9 +1151,16 @@ crl/1
 [crypto_password_hash/2](#crypto_password_hash/2)  
 [crypto_password_hash/3](#crypto_password_hash/3)  
 [crypto_stream_hash/2](#crypto_stream_hash/2)  
+[curve25519_generator/1](#curve25519_generator/1)  
+[curve25519_scalar_mult/3](#curve25519_scalar_mult/3)  
 [decrypt_xml/4](#decrypt_xml/4)  
 [ecdsa_sign/4](#ecdsa_sign/4)  
 [ecdsa_verify/4](#ecdsa_verify/4)  
+[ed25519_keypair_public_key/2](#ed25519_keypair_public_key/2)  
+[ed25519_new_keypair/1](#ed25519_new_keypair/1)  
+[ed25519_seed_keypair/2](#ed25519_seed_keypair/2)  
+[ed25519_sign/4](#ed25519_sign/4)  
+[ed25519_verify/4](#ed25519_verify/4)  
 [hex_bytes/2](#hex_bytes/2)  
 host/1  
 [6.2](#idx:host1:11)

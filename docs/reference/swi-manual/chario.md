@@ -96,7 +96,7 @@ Read the input until `Code` or the end of the file is encountered. A subsequent 
 Skip input (as [skip/1](chario.html#skip/1)) on `Stream`.
 
 **get_single_char**(`-Code`)  
-Get a single character from input stream‘user’(regardless of the current input stream). Unlike [get_code/1](chario.html#get_code/1), this predicate does not wait for a return. The character is not echoed to the user's terminal. This predicate is meant for keyboard menu selection, etc. If SWI-Prolog was started with the **--no-tty** option this predicate reads an entire line of input and returns the first non-blank character on this line, or the character code of the newline (10) if the entire line consisted of blank characters. See also [with_tty_raw/1](chario.html#with_tty_raw/1).
+Get a single character from input stream ‘user’ (regardless of the current input stream). Unlike [get_code/1](chario.html#get_code/1), this predicate does not wait for a return. The character is not echoed to the user's terminal. This predicate is meant for keyboard menu selection, etc. If SWI-Prolog was started with the **--no-tty** option this predicate reads an entire line of input and returns the first non-blank character on this line, or the character code of the newline (10) if the entire line consisted of blank characters. See also [with_tty_raw/1](chario.html#with_tty_raw/1).
 
 **with_tty_raw**(`:Goal`)  
 Run goal with the user input and output streams set in *raw mode*, which implies the terminal makes the input available immediately instead of line-by-line and input that is read is not echoed. As a consequence, line editing does not work. See also [get_single_char/1](chario.html#get_single_char/1).

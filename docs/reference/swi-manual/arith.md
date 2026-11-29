@@ -5,13 +5,13 @@ Arithmetic can be divided into some special purpose integer predicates and a ser
 
 ### 4.27.1 Special purpose integer arithmetic
 
-The predicates in this section provide more logical operations between integers. They are not covered by the ISO standard, although they are‘part of the community’and found as either library or built-in in many other Prolog systems.
+The predicates in this section provide more logical operations between integers. They are not covered by the ISO standard, although they are ‘part of the community’ and found as either library or built-in in many other Prolog systems.
 
 **between**(`+Low, +High, ?Value`)  
-`Low` and `High` are integers, `High`` ≥``Low`. If `Value` is an integer, `Low`` ≤``Value`` ≤``High`. When `Value` is a variable it is successively bound to all integers between `Low` and `High`. If `High` is `inf` or `infinite`^(122We prefer `infinite`, but some other Prolog systems already use `inf` for infinity; we accept both for the time being.) [between/3](arith.html#between/3) is true iff `Value`` ≥``Low`, a feature that is particularly interesting for generating integers from a certain value.
+`Low` and `High` are integers, `High`` ≥``Low`. If `Value` is an integer, `Low`` ≤``Value`` ≤``High`. When `Value` is a variable it is successively bound to all integers between `Low` and `High`. If `High` is `inf` or `infinite`^(124We prefer `infinite`, but some other Prolog systems already use `inf` for infinity; we accept both for the time being.) [between/3](arith.html#between/3) is true iff `Value`` ≥``Low`, a feature that is particularly interesting for generating integers from a certain value.
 
 **succ**(`?Int1, ?Int2`)  
-True if `Int2`` = ``Int1`` + 1` and `Int1`` ≥0`. At least one of the arguments must be instantiated to a natural number. This predicate raises the domain error `not_less_than_zero` if called with a negative integer. E.g. `succ(X, 0)` fails silently and `succ(X, -1)` raises a domain error.^(123The behaviour to deal with natural numbers only was defined by Richard O'Keefe to support the common count-down-to-zero in a natural way. Up to 5.1.8, [succ/2](arith.html#succ/2) also accepted negative integers.)
+True if `Int2`` = ``Int1`` + 1` and `Int1`` ≥0`. At least one of the arguments must be instantiated to a natural number. This predicate raises the domain error `not_less_than_zero` if called with a negative integer. E.g. `succ(X, 0)` fails silently and `succ(X, -1)` raises a domain error.^(125The behaviour to deal with natural numbers only was defined by Richard O'Keefe to support the common count-down-to-zero in a natural way. Up to 5.1.8, [succ/2](arith.html#succ/2) also accepted negative integers.)
 
 **plus**(`?Int1, ?Int2, ?Int3`)  
 True if `Int3`` = ``Int1`` + ``Int2`. At least two of the three arguments must be instantiated to integers.
@@ -28,7 +28,7 @@ divmod(Dividend, Divisor, Quotient, Remainder) :-
 Note that this predicate is only available if SWI-Prolog is compiled with unbounded integer support. This is the case for all packaged versions.
 
 **nth_integer_root_and_remainder**(`+N, +I, -Root, -Remainder`)  
-True when `Root ** N + Remainder = I`. `N` and `I` must be integers.^(124This predicate was suggested by Markus Triska. The final name and argument order is by Richard O'Keefe. The decision to include the remainder is by Jan Wielemaker. Including the remainder makes this predicate about twice as slow if `Root` is not exact.) `N` must be one or more. If `I` is negative and `N` is *odd*, `Root` and `Remainder` are negative, i.e., the following holds for `I`` < 0`:
+True when `Root ** N + Remainder = I`. `N` and `I` must be integers.^(126This predicate was suggested by Markus Triska. The final name and argument order is by Richard O'Keefe. The decision to include the remainder is by Jan Wielemaker. Including the remainder makes this predicate about twice as slow if `Root` is not exact.) `N` must be one or more. If `I` is negative and `N` is *odd*, `Root` and `Remainder` are negative, i.e., the following holds for `I`` < 0`:
 
 ``` code
 %   I < 0,
@@ -87,7 +87,7 @@ SWI-Prolog defines the following numeric types:
 - *float*  
   Floating point numbers are represented using the C type `double`. On most of today's platforms these are 64-bit IEEE floating point numbers.
 
-Arithmetic functions that require integer arguments accept, in addition to integers, rational numbers with (canonical) denominator‘1’. If the required argument is a float the argument is converted to float. Note that conversion of integers to floating point numbers may raise an overflow exception. In all other cases, arguments are converted to the same type using the order below.
+Arithmetic functions that require integer arguments accept, in addition to integers, rational numbers with (canonical) denominator ‘1’. If the required argument is a float the argument is converted to float. Note that conversion of integers to floating point numbers may raise an overflow exception. In all other cases, arguments are converted to the same type using the order below.
 
 > integer `→` rational number `→` floating point number
 
@@ -203,7 +203,7 @@ Arithmetic functions are terms which are evaluated by the arithmetic predicates 
 
 For systems using bounded integer arithmetic (default is unbounded, see [section 4.27.2.1](arith.html#sec:4.27.2.1) for details), integer operations that would cause overflow automatically convert to floating point arithmetic.
 
-SWI-Prolog provides many extensions to the set of floating point functions defined by the ISO standard. The current policy is to provide such functions on‘as-needed’basis if the function is widely supported elsewhere and notably if it is part of the [C99](http://www.open-std.org/jtc1/sc22/wg14/www/docs/n1124.pdf) mathematical library. In addition, we try to maintain compatibility with other Prolog implementations.
+SWI-Prolog provides many extensions to the set of floating point functions defined by the ISO standard. The current policy is to provide such functions on ‘as-needed’ basis if the function is widely supported elsewhere and notably if it is part of the [C99](http://www.open-std.org/jtc1/sc22/wg14/www/docs/n1124.pdf) mathematical library. In addition, we try to maintain compatibility with other Prolog implementations.
 
 \[ISO\]**-** `+Expr`  
 `Result`` = -``Expr`
@@ -232,7 +232,7 @@ Modulo, defined as `Result` = `IntExpr1` - (`IntExpr1` div `IntExpr2`) ` × ` `I
 Remainder of integer division. Behaves as if defined by `Result` is `IntExpr1` - (`IntExpr1` // `IntExpr2`) ` × ` `IntExpr2`
 
 \[ISO\]`+IntExpr1` **//** `+IntExpr2`  
-Integer division, defined as `Result` is `rnd_I`(`Expr1`/`Expr2`) . The function `rnd_I` is the default rounding used by the C compiler and available through the Prolog flag [integer_rounding_function](flags.html#flag:integer_rounding_function). In the C99 standard, C-rounding is defined as `towards_zero`.^(125Future versions might guarantee rounding towards zero.)
+Integer division, defined as `Result` is `rnd_I`(`Expr1`/`Expr2`) . The function `rnd_I` is the default rounding used by the C compiler and available through the Prolog flag [integer_rounding_function](flags.html#flag:integer_rounding_function). In the C99 standard, C-rounding is defined as `towards_zero`.^(127Future versions might guarantee rounding towards zero.)
 
 \[ISO\]**div**(`+IntExpr1, +IntExpr2`)  
 Integer division, defined as `Result` is (`IntExpr1` - `IntExpr1` `mod` `IntExpr2`) // `IntExpr2`. In other words, this is integer division that rounds towards -infinity. This function guarantees behaviour that is consistent with [mod/2](arith.html#f-mod/2), i.e., the following holds for every pair of integers `X,Y` where `Y =\= 0`.
@@ -296,17 +296,17 @@ Evaluate to the smaller of `Expr1` and `Expr2`. See [max/2](arith.html#f-max/2) 
 Evaluate to the smaller of `Expr1` and `Expr2` using exact comparison (see [cmpr/2](arith.html#f-cmpr/2)). See [maxr/2](arith.html#f-maxr/2) for a description of type handling.
 
 \[deprecated\]**.**(`+Char,[]`)  
-A list of one element evaluates to the character code of this element.^(126The function is documented as `.``/2`. Using SWI-Prolog v7 and later the actual functor is `[|]``/2`.) This implies `"a"` evaluates to the character code of the letter‘a’(97) using the traditional mapping of double quoted string to a list of character codes. `Char` is either a valid code point (non-negative integer up to the Prolog flag [max_char_code](flags.html#flag:max_char_code)) or a one-character atom. Arithmetic evaluation also translates a string object (see [section 5.2](string.html#sec:5.2)) of one character length into the character code for that character. This implies that expression `"a"` works if the Prolog flag [double_quotes](flags.html#flag:double_quotes) is set to one of `codes`, `chars` or `string`.
+A list of one element evaluates to the character code of this element.^(128The function is documented as `.``/2`. Using SWI-Prolog v7 and later the actual functor is `[|]``/2`.) This implies `"a"` evaluates to the character code of the letter ‘a’ (97) using the traditional mapping of double quoted string to a list of character codes. `Char` is either a valid code point (non-negative integer up to the Prolog flag [max_char_code](flags.html#flag:max_char_code)) or a one-character atom. Arithmetic evaluation also translates a string object (see [section 5.2](string.html#sec:5.2)) of one character length into the character code for that character. This implies that expression `"a"` works if the Prolog flag [double_quotes](flags.html#flag:double_quotes) is set to one of `codes`, `chars` or `string`.
 
 Getting access to character codes this way originates from DEC10 Prolog. ISO has the `0'a` syntax and the predicate [char_code/2](manipatom.html#char_code/2). Future versions may drop support for `X is "a"`.
 
 **random**(`+IntExpr`)  
-Evaluate to a random integer `i` for which `0 ≤i < ``IntExpr`. The system has two implementations. If it is compiled with support for unbounded arithmetic (default) it uses the GMP library random functions. In this case, each thread keeps its own random state. The default algorithm is the *Mersenne Twister* algorithm. The seed is set when the first random number in a thread is generated. If available, it is set from `/dev/random`.^(127On Windows the state is initialised from **CryptGenRandom()**.) Otherwise it is set from the system clock. If unbounded arithmetic is not supported, random numbers are shared between threads and the seed is initialised from the clock when SWI-Prolog was started. The predicate [set_random/1](miscarith.html#set_random/1) can be used to control the random number generator.
+Evaluate to a random integer `i` for which `0 ≤i < ``IntExpr`. The system has two implementations. If it is compiled with support for unbounded arithmetic (default) it uses the GMP library random functions. In this case, each thread keeps its own random state. The default algorithm is the *Mersenne Twister* algorithm. The seed is set when the first random number in a thread is generated. If available, it is set from `/dev/random`.^(129On Windows the state is initialised from **CryptGenRandom()**.) Otherwise it is set from the system clock. If unbounded arithmetic is not supported, random numbers are shared between threads and the seed is initialised from the clock when SWI-Prolog was started. The predicate [set_random/1](miscarith.html#set_random/1) can be used to control the random number generator.
 
 **Warning!** Although properly seeded (if supported on the OS), the Mersenne Twister algorithm does *not* produce cryptographically secure random numbers. To generate cryptographically secure random numbers, use crypto_n_random_bytes/2 from library `library(crypto)` provided by the `ssl` package.
 
 **random_float**  
-Evaluate to a random float `I` for which `0.0 < i < 1.0`. This function shares the random state with [random/1](arith.html#f-random/1). All remarks with the function [random/1](arith.html#f-random/1) also apply for [random_float/0](arith.html#f-random_float/0). Note that both sides of the domain are *open*. This avoids evaluation errors on, e.g., [log/1](arith.html#f-log/1) or [//2](arith.html#f-//2) while no practical application can expect 0.0.^(128Richard O'Keefe said: “If you *are* generating IEEE doubles with the claimed uniformity, then 0 has a 1 in `2^53 = 1 in 9,007,199,254,740,992` chance of turning up. No program that expects \[0.0,1.0) is going to be surprised when 0.0 fails to turn up in a few millions of millions of trials, now is it? But a program that expects (0.0,1.0) could be devastated if 0.0 did turn up.”)
+Evaluate to a random float `I` for which `0.0 < i < 1.0`. This function shares the random state with [random/1](arith.html#f-random/1). All remarks with the function [random/1](arith.html#f-random/1) also apply for [random_float/0](arith.html#f-random_float/0). Note that both sides of the domain are *open*. This avoids evaluation errors on, e.g., [log/1](arith.html#f-log/1) or [//2](arith.html#f-//2) while no practical application can expect 0.0.^(130Richard O'Keefe said: “If you *are* generating IEEE doubles with the claimed uniformity, then 0 has a 1 in `2^53 = 1 in 9,007,199,254,740,992` chance of turning up. No program that expects \[0.0,1.0) is going to be surprised when 0.0 fails to turn up in a few millions of millions of trials, now is it? But a program that expects (0.0,1.0) could be devastated if 0.0 did turn up.”)
 
 \[ISO\]**round**(`+Expr`)  
 Evaluate `Expr` and round the result to the nearest integer. According to ISO, [round/1](arith.html#f-round/1) is defined as `floor(Expr+1/2)`, i.e., rounding *down*. This is an unconventional choice under which the relation `round(Expr) == -round(-Expr)` does not hold. SWI-Prolog rounds *outward*, e.g., `round(1.5) =:= 2` and `round(-1.5) =:= -2`.
@@ -333,7 +333,7 @@ For every *normal* float `X` the relation `X` `=:=` rational(`X`) holds.
 This function raises an `evaluation_error(undefined)` if `Expr` is NaN and `evaluation_error(rational_overflow)` if `Expr` is Inf.
 
 **rationalize**(`+Expr`)  
-Convert the `Expr` to a rational number or integer. The function is similar to [rational/1](arith.html#f-rational/1), but the result is only accurate within the rounding error of floating point numbers, generally producing a much smaller denominator.^(129The names [rational/1](arith.html#f-rational/1) and [rationalize/1](arith.html#f-rationalize/1) as well as their semantics are inspired by Common Lisp.130The implementation of rationalize as well as converting a rational number into a float is copied from ECLiPSe and covered by the *Cisco-style Mozilla Public License Version 1.1*.)
+Convert the `Expr` to a rational number or integer. The function is similar to [rational/1](arith.html#f-rational/1), but the result is only accurate within the rounding error of floating point numbers, generally producing a much smaller denominator.^(131The names [rational/1](arith.html#f-rational/1) and [rationalize/1](arith.html#f-rationalize/1) as well as their semantics are inspired by Common Lisp.132The implementation of rationalize as well as converting a rational number into a float is copied from ECLiPSe and covered by the *Cisco-style Mozilla Public License Version 1.1*.)
 
 ``` code
 ?- A is rationalize(0.25).
@@ -387,13 +387,13 @@ Bitwise shift `IntExpr1` by `IntExpr2` bits to the right. The ISO standard dicta
 Bitwise shift `IntExpr1` by `IntExpr2` bits to the left. The ISO standard dictates shifting a negative value is *implementation defined*. SWI-Prolog defines shifting negative integers to be defined as `-(-Int<<Shift)`. If `IntExpr2` is negative, a left shift (see [\<\</2](arith.html#f-%3C%3C/2)) is performed with the negated value of `IntExpr2`.
 
 \[ISO\]`+IntExpr1` **\\** `+IntExpr2`  
-Bitwise‘or’ `IntExpr1` and `IntExpr2`.
+Bitwise ‘or’ `IntExpr1` and `IntExpr2`.
 
 \[ISO\]`+IntExpr1` **/\\** `+IntExpr2`  
-Bitwise‘and’ `IntExpr1` and `IntExpr2`.
+Bitwise ‘and’ `IntExpr1` and `IntExpr2`.
 
 \[ISO\]`+IntExpr1` **xor** `+IntExpr2`  
-Bitwise‘exclusive or’ `IntExpr1` and `IntExpr2`.
+Bitwise ‘exclusive or’ `IntExpr1` and `IntExpr2`.
 
 \[ISO\]**\\** `+IntExpr`  
 Bitwise negation. The returned value is the one's complement of `IntExpr`.
@@ -455,7 +455,7 @@ Base-10 logarithm. `Result`` = log10(``Expr``)`
 `Result`` = e **``Expr`
 
 \[ISO\]`+Expr1` **\*\*** `+Expr2`  
-`Result`` = ``Expr1``**``Expr2`. The result is a float, unless SWI-Prolog is compiled with unbounded integer support and the inputs are integers and produce an integer result. The integer expressions `0 ** I`, `1 ** I` and `-1 ** I` are guaranteed to work for any integer `I`. Other integer base values generate a `resource` error if the result does not fit in memory.
+`Result`` = ``Expr1``**``Expr2`. The result is a float, unless SWI-Prolog is compiled with unbounded integer support and the inputs are integers and produce an integer result. The integer expressions `0 ** I`, `1 ** I` and `-1 ** I` are guaranteed to work for any integer `I`. For other integer base values the size of the result is estimated *before* the computation and a `resource` error is raised if the result cannot be represented. See [section 2.19.2](limits.html#sec:2.19.2) for the maximum size of an integer. Note that this limit is significantly smaller if the system is built using GMP and the C type `long` is smaller than 64 bits, as is the case on Windows.
 
 The ISO standard demands a float result for all inputs and introduces [^/2](arith.html#f-%5E/2) for integer exponentiation. The function [float/1](arith.html#f-float/1) can be used on one or both arguments to force a floating point result. Note that casting the *input* result in a floating point computation, while casting the *output* performs integer exponentiation followed by a conversion to float.
 
@@ -477,10 +477,10 @@ In SWI-Prolog, [^/2](arith.html#f-%5E/2) is equivalent to [\*\*/2](arith.html#f-
 | Float    | Float   | [^/2](arith.html#f-%5E/2)   | Float           | Float        |
 
 **powm**(`+IntExprBase, +IntExprExp, +IntExprMod`)  
-`Result`` = (``IntExprBase``**``IntExprExp``) modulo ``IntExprMod`. Only available when compiled with unbounded integer support. This formula is required for Diffie-Hellman key-exchange, a technique where two parties can establish a secret key over a public network. `IntExprBase` and `IntExprExp` must be non-negative (`>=0`), `IntExprMod` must be positive (`>0`).^(131The underlying GMP **mpz_powm()** function allows negative values under some conditions. As the conditions are expensive to pre-compute, error handling from GMP is non-trivial and negative values are not needed for Diffie-Hellman key-exchange we do not support these.)
+`Result`` = (``IntExprBase``**``IntExprExp``) modulo ``IntExprMod`. Only available when compiled with unbounded integer support. This formula is required for Diffie-Hellman key-exchange, a technique where two parties can establish a secret key over a public network. `IntExprBase` and `IntExprExp` must be non-negative (`>=0`), `IntExprMod` must be positive (`>0`).^(133The underlying GMP **mpz_powm()** function allows negative values under some conditions. As the conditions are expensive to pre-compute, error handling from GMP is non-trivial and negative values are not needed for Diffie-Hellman key-exchange we do not support these.)
 
 **lgamma**(`+Expr`)  
-Return the natural logarithm of the absolute value of the Gamma function.^(132Some interfaces also provide the sign of the Gamma function. We cannot do that in an arithmetic function. Future versions may provide a *predicate* lgamma/3 that returns both the value and the sign.)
+Return the natural logarithm of the absolute value of the Gamma function.^(134Some interfaces also provide the sign of the Gamma function. We cannot do that in an arithmetic function. Future versions may provide a *predicate* lgamma/3 that returns both the value and the sign.)
 
 **erf**(`+Expr`)  
 [Wikipedia](https://en.wikipedia.org/wiki/Error_function): “In mathematics, the error function (also called the Gauss error function) is a special function (non-elementary) of sigmoid shape which occurs in probability, statistics and partial differential equations.”
@@ -507,7 +507,7 @@ Evaluate to *Not a Number*. See [section 2.15.1.7](syntax.html#sec:2.15.1.7) and
 Evaluate to a floating point number expressing the CPU time (in seconds) used by Prolog up till now. See also [statistics/2](builtin-statistics.html#statistics/2) and [time/1](statistics.html#time/1).
 
 **eval**(`+Expr`)  
-Evaluate `Expr`. Although ISO standard dictates that‘`A`=1+2, `B` is `A`’works and unifies `B` to 3, it is widely felt that source level variables in arithmetic expressions should have been limited to numbers. In this view the eval function can be used to evaluate arbitrary expressions.^(133The [eval/1](arith.html#f-eval/1) function was first introduced by ECLiPSe and is under consideration for YAP.)
+Evaluate `Expr`. Although ISO standard dictates that ‘`A`=1+2, `B` is `A`’ works and unifies `B` to 3, it is widely felt that source level variables in arithmetic expressions should have been limited to numbers. In this view the eval function can be used to evaluate arbitrary expressions.^(135The [eval/1](arith.html#f-eval/1) function was first introduced by ECLiPSe and is under consideration for YAP.)
 
 **Bitvector functions**
 
@@ -523,4 +523,4 @@ Return the smallest integer `N` such that `(IntExpr >> N) /\ 1 =:= 1`. This is t
 Return the number of 1s in the binary representation of the non-negative integer `IntExpr`.
 
 **getbit**(`+IntExprV, +IntExprI`)  
-Evaluates to the bit value (0 or 1) of the `IntExprI`-th bit of `IntExprV`. Both arguments must evaluate to non-negative integers. The result is equivalent to `(IntExprV >> IntExprI)/\1`, but more efficient because materialization of the shifted value is avoided. Future versions will optimise `(IntExprV >> IntExprI)/\1` to a call to [getbit/2](arith.html#f-getbit/2), providing both portability and performance.^(134This issue was fiercely debated at the ISO standard mailinglist. The name *getbit* was selected for compatibility with ECLiPSe, the only system providing this support. Richard O'Keefe disliked the name and argued that efficient handling of the above implementation is the best choice for this functionality.)
+Evaluates to the bit value (0 or 1) of the `IntExprI`-th bit of `IntExprV`. Both arguments must evaluate to non-negative integers. The result is equivalent to `(IntExprV >> IntExprI)/\1`, but more efficient because materialization of the shifted value is avoided. Future versions will optimise `(IntExprV >> IntExprI)/\1` to a call to [getbit/2](arith.html#f-getbit/2), providing both portability and performance.^(136This issue was fiercely debated at the ISO standard mailinglist. The name *getbit* was selected for compatibility with ECLiPSe, the only system providing this support. Richard O'Keefe disliked the name and argued that efficient handling of the above implementation is the best choice for this functionality.)

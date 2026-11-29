@@ -19,13 +19,13 @@ Some Prolog flags are not defined in all versions, which is normally indicated i
 
 Some Prolog flags are scoped to a source file. This implies that if they are set using a directive inside a file, the flag value encountered when loading of the file started is restored when loading of the file is completed. Currently, the following flags are scoped to the source file: [generate_debug_info](flags.html#flag:generate_debug_info) and [optimise](flags.html#flag:optimise).
 
-A new thread (see [section 10](threads.html#sec:10)) *copies* all flags from the thread that created the new thread (its *parent*).^(15This is implemented using the copy-on-write technique.) As a consequence, modifying a flag inside a thread does not affect other threads.
+A new thread (see [section 10](threads.html#sec:10)) *copies* all flags from the thread that created the new thread (its *parent*).^(15This is implemented using the copy-on-write technique.) As a consequence, modifying a flag inside a thread does not affect other threads. Flags created with the option `shared(true)` of [create_prolog_flag/3](flags.html#create_prolog_flag/3) are the exception: such a flag has a single value that is shared by all threads.
 
 **abi_version**(`dict`)  
 The flag value is a dict with keys that describe the version of the various Application Binary Interface (ABI) components. See [section 2.21](abi-versions.html#sec:2.21) for details.
 
 **access_level**(`atom`, changeable)  
-This flag defines a normal‘user’view (`user`, default) or a‘system’view. In system view all system code is fully accessible as if it was normal user code. In user view, certain operations are not permitted and some details are kept invisible. We leave the exact consequences undefined, but, for example, system code can be traced using system access and system predicates can be redefined.
+This flag defines a normal ‘user’ view (`user`, default) or a ‘system’ view. In system view all system code is fully accessible as if it was normal user code. In user view, certain operations are not permitted and some details are kept invisible. We leave the exact consequences undefined, but, for example, system code can be traced using system access and system predicates can be redefined.
 
 **address_bits**(`integer`)  
 Address size of the hosting machine. Typically 32 or 64. Except for the maximum stack limit, this has few implications to the user. See also the Prolog flag [arch](flags.html#flag:arch).
@@ -50,10 +50,12 @@ Note that closing I/O streams should not be left to the (atom) garbage collector
 Note that the setting for this flag in the `main` thread applies.
 
 **agc_margin**(`integer`, changeable)  
-If this amount of atoms possible garbage atoms exist perform atom garbage collection at the first opportunity. Initial value is 10,000. May be changed. A value of 0 (zero) disables atom garbage collection. See also [PL_register_atom()](foreigninclude.html#PL_register_atom()).^(17Given that SWI-Prolog has no limit on the length of atoms, 10,000 atoms may still occupy a lot of memory. Applications using extremely large atoms may wish to call [garbage_collect_atoms/0](memory.html#garbage_collect_atoms/0) explicitly or lower the margin.)
+If this amount of atoms possible garbage atoms exist perform atom garbage collection at the first opportunity. Initial value is 10,000. May be changed. A value of 0 (zero) disables atom garbage collection. See also [PL_register_atom()](foreigninclude.html#PL_register_atom()).
+
+Note that this counts atoms, which says nothing about how much they keep alive: SWI-Prolog places no limit on the length of an atom, and a blob costs one atom whatever it references. Applications using extremely large atoms may wish to call [garbage_collect_atoms/0](memory.html#garbage_collect_atoms/0) explicitly or lower the margin. A blob type can instead declare a budget measured in what its blobs retain; see [blob_type_property/2](memory.html#blob_type_property/2) and [section 12.4.10.3](foreigninclude.html#sec:12.4.10.3).
 
 **allow_dot_in_atom**(`bool`, changeable)  
-If `true` (default `false`), dots may be embedded into atoms that are not quoted and start with a letter. The embedded dot *must* be followed by an identifier continuation character (i.e., letter, digit or underscore). The dot is allowed in identifiers in many languages, which can make this a useful flag for defining DSLs. Note that this conflicts with cascading functional notation. For example, `Post.meta.author` is read as `.(Post,’meta.author’` if this flag is set to `true`.
+If `true` (default `false`), dots may be embedded into atoms that are not quoted and start with a letter. The embedded dot *must* be followed by an identifier continuation character (i.e., letter, digit or underscore). The dot is allowed in identifiers in many languages, which can make this a useful flag for defining DSLs. Note that this conflicts with cascading functional notation. For example, `Post.meta.author` is read as `.(Post, ’meta.author’` if this flag is set to `true`.
 
 **allow_variable_name_as_functor**(`bool`, changeable)  
 If true (default is false), `Functor(arg)` is read as if it were written `’Functor’(arg)`. Some applications use the Prolog [read/1](termrw.html#read/1) predicate for reading an application-defined script language. In these cases, it is often difficult to explain to non-Prolog users of the application that constants and functions can only start with a lowercase letter. Variables can be turned into atoms starting with an uppercase atom by calling [read_term/2](termrw.html#read_term/2) using the option `variable_names` and binding the variables to their name. Using this feature, F(x) can be turned into valid syntax for such script languages. Suggested by Robert van Engelen. SWI-Prolog specific.
@@ -80,7 +82,7 @@ If present and `true`, SWI-Prolog has been build as a *universal binary*. Univer
 Identifier for the hardware and operating system SWI-Prolog is running on. Used to select foreign files for the right architecture. See also [section 12.2.3](foreignlink.html#sec:12.2.3) and [file_search_path/2](consulting.html#file_search_path/2). For Apple, see also [apple_universal_binary](flags.html#flag:apple_universal_binary).
 
 **argv**(`list`, changeable)  
-List is a list of atoms representing the application command line arguments. Application command line arguments are those that have *not* been processed by Prolog during its initialization. Note that Prolog's argument processing stops at `--` or the first non-option argument. See also [os_argv](flags.html#flag:os_argv).^(18Prior to version 6.5.2, [argv](flags.html#flag:argv) was defined as [os_argv](flags.html#flag:os_argv) is now. The change was made for compatibility reasons and because the current definition is more practical.)
+List is a list of atoms representing the application command line arguments. Application command line arguments are those that have *not* been processed by Prolog during its initialization. Note that Prolog's argument processing stops at `--` or the first non-option argument. See also [os_argv](flags.html#flag:os_argv).^(17Prior to version 6.5.2, [argv](flags.html#flag:argv) was defined as [os_argv](flags.html#flag:os_argv) is now. The change was made for compatibility reasons and because the current definition is more practical.)
 
 **associated_file**(`atom`)  
 Set if Prolog was started with a prolog file as argument. Used by e.g., [edit/0](edit.html#edit/0) to edit the initial file.
@@ -104,7 +106,7 @@ Combines `explicit` with `user`, providing lazy loading of predicates imported u
 Provide full autoloading everywhere. This is the default.
 
 **back_quotes**(`codes,chars,string,symbol_char`, changeable)  
-Defines the term-representation for back-quoted material. The default is `codes`. If **--traditional** is given, the default is `symbol_char`, which allows using `` ` `` in operators composed of symbols.^(19Older versions had a boolean flag `backquoted_strings`, which toggled between `string` and `symbol_char`) See also [section 5.2](string.html#sec:5.2).
+Defines the term-representation for back-quoted material. The default is `codes`. If **--traditional** is given, the default is `symbol_char`, which allows using `` ` `` in operators composed of symbols.^(18Older versions had a boolean flag `backquoted_strings`, which toggled between `string` and `symbol_char`) See also [section 5.2](string.html#sec:5.2).
 
 **backtrace**(`bool`, changeable)  
 If `true` (default), print a backtrace on an uncaught exception.
@@ -113,7 +115,7 @@ If `true` (default), print a backtrace on an uncaught exception.
 If backtraces on errors are enabled, this flag defines the maximum number of frames that is printed (default 20).
 
 **backtrace_goal_depth**(`integer`, changeable)  
-The frame of a backtrace is printed after making a shallow copy of the goal. This flag determines the depth to which the goal term is copied. Default is‘3’.
+The frame of a backtrace is printed after making a shallow copy of the goal. This flag determines the depth to which the goal term is copied. Default is ‘3’.
 
 **backtrace_show_lines**(`bool`, changeable)  
 If `true` (default), try to reconstruct the line number at which the exception happened.
@@ -185,7 +187,7 @@ This flag is managed by library `library(ansi_term)`, which is loaded at startup
 - `\+ current_prolog_flag(color_term, false)`
 
 **compile_meta_arguments**(`atom`, changeable)  
-This flag controls compilation of arguments passed to meta-calls marked‘0’or‘`^`’(see [meta_predicate/1](metapred.html#meta_predicate/1)). Supported values are:
+This flag controls compilation of arguments passed to meta-calls marked ‘0’ or ‘`^`’ (see [meta_predicate/1](metapred.html#meta_predicate/1)). Supported values are:
 
 **false**  
 (default). Meta-arguments are passed verbatim. If the argument is a control structure ((A,B), (A;B), (A-\>B;C), etc.) it is compile to an temporary clause allocated on the environment stack when the meta-predicate is called.
@@ -194,7 +196,7 @@ This flag controls compilation of arguments passed to meta-calls marked‘0’or
 Compile meta-arguments that contain control structures to an auxiliary predicate. This generally improves performance as well as the debugging experience.
 
 **always**  
-Always create an intermediate clause, even for system predicates.^(20This may be used in the future for replacing the normal head of the generated predicate with a special reference (similar to database references as used by, e.g., [assert/2](db.html#assert/2)) that provides direct access to the executable code, thus avoiding runtime lookup of predicates for meta-calling.)
+Always create an intermediate clause, even for system predicates.^(19This may be used in the future for replacing the normal head of the generated predicate with a special reference (similar to database references as used by, e.g., [assert/2](db.html#assert/2)) that provides direct access to the executable code, thus avoiding runtime lookup of predicates for meta-calling.)
 
 **compiled_at**(`atom`)  
 Describes when the system has been compiled. Only available if the C compiler used to compile SWI-Prolog provides the \_\_DATE\_\_ and \_\_TIME\_\_ macros.
@@ -220,13 +222,16 @@ Disabling these optimisations can cause the system to run out of memory on progr
 If `true`, start the tracer after an error is detected. Otherwise just continue execution. The goal that raised the error will normally fail. See also the Prolog flag [report_error](flags.html#flag:report_error). Default is `true`.
 
 **debug_on_interrupt**(`bool`, changeable)  
-If `true`, start the debugger on Control-C.^(21More precisely when receiving `SIGINT`). The initial value is `false` and the value is set to `true` when entering the interactive top level. See **--debug-on-interrupt** to start handling interrupts immediately.
+If `true`, start the debugger on Control-C.^(20More precisely when receiving `SIGINT`). The initial value is `false` and the value is set to `true` when entering the interactive top level. See **--debug-on-interrupt** to start handling interrupts immediately.
+
+**debugger_goal_links**(`atom`, changeable)  
+Controls whether the goals printed by the debugger are turned into a hyperlink to their source location, i.e., the place in the clause of the parent frame from which the goal is called. One of `true`, `false` or `auto` (default). Using `auto`, the links are created if the console can render them, which is the case if the Prolog flag [hyperlink_term](flags.html#flag:hyperlink_term) is `true` or an environment such as Epilog implements the hyperlink/2^(21Defined in library `library(ansi_term)`.) hook. Resolving the location requires the decompiler and reading the source file, which is why this is not done if the location cannot be used.
 
 **debugger_show_context**(`bool`, changeable)  
-If `true`, show the context module while printing a stack-frame in the tracer. Normally controlled using the‘C’option of the tracer.
+If `true`, show the context module while printing a stack-frame in the tracer. Normally controlled using the ‘C’ option of the tracer.
 
 **debugger_write_options**(`term`, changeable)  
-This argument is given as option-list to [write_term/2](termrw.html#write_term/2) for printing goals by the debugger. Modified by the‘w’,‘p’and‘\<`N`\> d’commands of the debugger. Default is `[quoted(true), portray(true), max_depth(10), attributes(portray)]`.
+This argument is given as option-list to [write_term/2](termrw.html#write_term/2) for printing goals by the debugger. Modified by the ‘w’, ‘p’ and ‘\<`N`\> d’ commands of the debugger. Default is `[quoted(true), portray(true), max_depth(10), attributes(portray)]`.
 
 **determinism_error**(`atom`, changeable)  
 This flag defines the behaviour when the predicate determinism is not according to its declaration. See [det/1](debug-determinism.html#det/1). Possible values are `error` (default), `warning` and `silent`.
@@ -266,14 +271,14 @@ True if engines are supported. This is always the case on the multi-threaded ver
 **exit_status**(`integer`)  
 Set by [halt/1](toplevel.html#halt/1) to its argument, making the exit status available to hooks registered with [at_halt/1](consulting.html#at_halt/1).
 
-**file_name_case_handling**(`atom`, changeable)  
-This flag defines how Prolog handles the case of file names. The flag is used for case normalization and to determine whether two names refer to the same file.^(bugNote that file name case handling is typically a properly of the filesystem, while Prolog only has a global flag to determine its file handling.) It has one of the following values:
+**file_name_case_handling**(`atom`)  
+This flag defines how Prolog handles the case of file names. The flag is used for case normalization and to determine whether two names refer to the same file. It is read-only because the normal form it selects is used to identify loaded source files: changing it at runtime would leave files loaded before and after the change under different names. Use **-Dfile_name_case_handling=`value`** to set it at startup.^(bugNote that file name case handling is typically a properly of the filesystem, while Prolog only has a global flag to determine its file handling.) It has one of the following values:
 
 **case_sensitive**  
 The filesystem is fully case sensitive. Prolog does not perform any case modification or case insensitive matching. This is the default on Unix systems.
 
 **case_preserving**  
-The filesystem is case insensitive, but it preserves the case with which the user has created a file. This is the default on Windows systems.
+The filesystem is case insensitive, but it preserves the case with which the user has created a file. Prolog maps a file name to the case with which it is stored on disk. This is the default on Windows systems.
 
 **case_insensitive**  
 The filesystem doesn't store or match case. In this scenario Prolog maps all file names to lower case.
@@ -311,6 +316,24 @@ One of `error` (default) or `infinity`. The first is ISO compliant. Using `infin
 **gc**(`bool`, changeable)  
 If true (default), the garbage collector is active. If false, neither garbage collection, nor stack shifts will take place, even not on explicit request. May be changed.
 
+**gc_code**(`atom`, changeable)  
+Determines which code is reclaimed by garbage collection. Each level includes the previous ones. May be changed.
+
+**false**  
+No garbage collection of code, even not on explicit request using [garbage_collect_clauses/0](memory.html#garbage_collect_clauses/0). Erased clauses are never reclaimed. This is intended for debugging.
+
+**clause**  
+Reclaim erased clauses (default).
+
+**procedure**  
+Also reclaim the predicates that call/N creates for undefined predicates and predicates created at runtime that are abolished using [abolish/1](db.html#abolish/1).
+
+**module**  
+Also reclaim modules that are empty and no longer referenced, e.g., modules created by calling or asserting into a new module, modules reset using [abolish_module/1](dynamic-modules.html#abolish_module/1) and temporary modules destroyed by in_temporary_module/3. Below this level, in_temporary_module/3 only abolishes the module, which leaves the module and its (undefined) predicates.
+
+**gc_generational**(`bool`, changeable)  
+If `true` (default), stack garbage collection is *generational*: data that survived a garbage collection is considered *old* and most collections (*minor* collections) only mark and compact the data created since the previous collection. This makes garbage collection much cheaper for programs that keep large amounts of data on the stacks, notably when stacks are *frozen* by non-backtrackable global variables (see [nb_setval/2](gvar.html#nb_setval/2)), [nb_setarg/3](manipterm.html#nb_setarg/3) or exceptions. Regularly, and if the old data has grown considerably, a full (*major*) collection is performed. [garbage_collect/0](memory.html#garbage_collect/0) always performs a major collection.
+
 **gc_thread**(`bool`)  
 If `true` (default if threading is enabled), atom and clause garbage collection are executed in a separate thread with the *alias* `gc`. Otherwise the thread that detected sufficient garbage executes the garbage collector. As running these global collectors may take relatively long, using a separate thread improves real time behaviour. The `gc` thread can be controlled using [set_prolog_gc_thread/1](memory.html#set_prolog_gc_thread/1), which either enables the gc thread or kills the gc thread and waits for it to die.
 
@@ -331,6 +354,12 @@ If not zero, call prolog:heartbeat/0 every `N` inferences. `N` is rounded to a m
 
 **home**(`atom`)  
 SWI-Prolog's notion of the home directory. SWI-Prolog uses its home directory to find its startup file as `<``home``>/boot.prc` and to find its library as `<``home``>/library`. Some installations may put architecture independent files in a *shared home* and also define [shared_home](flags.html#flag:shared_home). System files can be found using [absolute_file_name/3](files.html#absolute_file_name/3) as `swi(file)`. See [file_search_path/2](consulting.html#file_search_path/2). See [section 12.6](findhome.html#sec:12.6) for how this location is determined and **--home** for setting or reporting it from the command line.
+
+**hyperlink_term**(`bool`, changeable)  
+If `true`, messages printed to a terminal contain *OSC 8* hyperlinks, for example from a source location to the file. This flag is managed by library `library(ansi_term)`. As there is no way to ask a terminal whether it supports hyperlinks, the default is `true` if [color_term](flags.html#flag:color_term) would be `true` and the environment identifies a terminal known to support them: `TERM_PROGRAM` is one of `Epilog`, `iTerm.app`, `WezTerm`, `ghostty` or `vscode`; `TERM` is one of `xterm-kitty`, `xterm-ghostty`, `foot`, `foot-extra`, `wezterm` or `alacritty`; `VTE_VERSION` is at least 5000; or one of `KITTY_WINDOW_ID` and `WT_SESSION` is set. The default is `false` inside **tmux** or **screen**, which only pass hyperlinks on if configured to do so. Set the flag in the personal initialization file (see [section 2.2](initfile.html#sec:2.2)) to override the default. Like [color_term](flags.html#flag:color_term), this flag is not saved in a saved state (see [qsave_program/2](saved-states.html#qsave_program/2)).
+
+**incomparable**(`atom`, changeable)  
+Determines what happens if the standard order of terms is used to compare two cyclic terms that have no order (see [section 4.6.1](compare.html#sec:4.6.1)). Using `arbitrary` (default), the comparison returns `<` or `>`, but the result need not be consistent, e.g., [sort/2](builtinlist.html#sort/2) may return a list that is not ordered. Using `error`, [compare/3](compare.html#compare/3), [sort/2](builtinlist.html#sort/2), etc. raise the exception `representation_error(``standard_order(Sub1, Sub2)``)`, where `Sub1` and `Sub2` are the pair of subterms at which the comparison runs into a cycle. See also [partial_compare/3](compare.html#partial_compare/3). This flag is thread-specific; new threads inherit the value of the creating thread.
 
 **integer_rounding_function**(`down,toward_zero`)  
 ISO Prolog flag describing rounding by `//` and `rem` arithmetic functions. Value depends on the C compiler used.
@@ -383,8 +412,14 @@ The Unicode version of the data used to build the SWI-Prolog source syntax class
 **max_integer**(`integer`)  
 Maximum integer value if integers are *bounded*. See also the flag [bounded](flags.html#flag:bounded) and [section 4.27.2.1](arith.html#sec:4.27.2.1).
 
+**max_incomplete_subgoals**(`integer`, changeable)  
+Limit the number of incomplete tables of a thread. The atom `infinite` clears the flag. By default this flag is not defined. See [section 7.11.4](tabling-restraints.html#sec:7.11.4) for details.
+
+**max_incomplete_subgoals_action**(`atom`, changeable)  
+The action taken before a table is created that would exceed [max_incomplete_subgoals](flags.html#flag:max_incomplete_subgoals). Supported values are `error` (default), `warning` or `suspend`.
+
 **max_integer_size**(`integer`, changeable)  
-When this tripwire is set, memory allocation on behalf of big integers and rational numbers is limited to given number of bytes. The minimum value is 1,000. When unset, the allocation limit is determined by the stack limit as we cannot represent larger numbers or **malloc()** failures. Notably services that may process arbitrary arithmetic expressions on behalf of a client may set this limit to avoid resource exhaustion.
+When this tripwire is set, memory allocation on behalf of big integers and rational numbers is limited to given number of bytes. The minimum value is 1,000. When unset, the allocation limit is determined by the maximum size of an integer (see [section 2.19.2](limits.html#sec:2.19.2)) as we cannot represent larger numbers or **malloc()** failures. Notably services that may process arbitrary arithmetic expressions on behalf of a client may set this limit to avoid resource exhaustion.
 
 **max_procedure_arity**(`integer`)  
 Maximum arity for a predicate. An attempt to define or call such a predicate results in a `representation_error(max_procedure_arity)` exception. Currently set to 1024.
@@ -394,6 +429,12 @@ Limit the size in bytes for rational numbers. This *tripwire* can be used to ide
 
 **max_rational_size_action**(`atom`, changeable)  
 Action when the [max_rational_size](flags.html#flag:max_rational_size) tripwire is exceeded. Possible values are `error` (default), which throws a tripwire resource error and `float`, which converts the rational number into a floating point number. Note that rational numbers may exceed the range for floating point numbers.
+
+**max_scc_subgoals**(`integer`, changeable)  
+Limit the number of incomplete tables in a strongly connected component (SCC). The atom `infinite` clears the flag. By default this flag is not defined. See [section 7.11.4](tabling-restraints.html#sec:7.11.4) for details.
+
+**max_scc_subgoals_action**(`atom`, changeable)  
+The action taken when an SCC grows beyond [max_scc_subgoals](flags.html#flag:max_scc_subgoals). Supported values are `error` (default), `warning` or `suspend`.
 
 **max_table_answer_size**(`integer`, changeable)  
 Limit the size of an answer substitution for tabling. The atom `infinite` clears the flag. By default this flag is not defined. See [section 7.11](tabling-restraints.html#sec:7.11) for details.
@@ -408,7 +449,7 @@ Limit the size of a goal term accessing a table. The atom `infinite` clears the 
 The action taken if a tabled goal exceeds [max_table_subgoal_size](flags.html#flag:max_table_subgoal_size). Supported values are `error` (default), `abstract` and `suspend`.
 
 **max_tagged_integer**(`integer`)  
-Maximum integer value represented as a‘tagged’value. Tagged integers require one word storage. Larger integers are represented as‘indirect data’and require significantly more space.
+Maximum integer value represented as a ‘tagged’ value. Tagged integers require one word storage. Larger integers are represented as ‘indirect data’ and require significantly more space.
 
 **message_context**(`list(atom)`, changeable)  
 Context information to add to messages of the levels `error` and `warning`. The list may contain the elements `thread` to add the thread that generates the message to the message, `time` or `time(Format)` to add a time stamp. The default time format is `%T.%3f`. The default is `[thread]`. See also [format_time/3](system.html#format_time/3) and [print_message/2](printmsg.html#print_message/2).
@@ -569,7 +610,13 @@ Defines whether and how strictly the system validates that byte I/O should not b
 Maintenance for foreign language string management. Prints a warning if the string stack depth hits the tripwire value. See [section 12.4.14](foreigninclude.html#sec:12.4.14) for details.
 
 **system_thread_id**(`int`)  
-Available in multithreaded version (see [section 10](threads.html#sec:10)) where the operating system provides system-wide integer thread identifiers. The integer is the thread identifier used by the operating system for the calling thread. On Linux systems this is the PID of the thread.
+Available in multithreaded version (see [section 10](threads.html#sec:10)) where the operating system provides system-wide integer thread identifiers. The integer is the thread identifier used by the operating system for the calling thread. On Linux systems this is the PID of the thread. On macOS it is the system-wide unique identifier returned by **pthread_threadid_np()**.
+
+**table_compile_threshold**(`integer`, changeable)  
+Determines how the answers of a table are returned to the goal that created the table after the table is completed. If the answer trie has fewer than this number of nodes per answer, the answers are enumerated from the trie and the trie is only compiled into a clause if the complete table is called again. Otherwise the trie is compiled immediately. The compiled clause is about half the size of the trie and, if the table has no conditional answers and is private and not incremental, the trie nodes are discarded after compilation. Higher values thus avoid compiling tables that are never called again, while lower values reduce the memory used by tables with large answers. The value 0 always compiles the trie on completion. Default is 32.
+
+**table_drop_intermediate**(`integer`, changeable)  
+If non-zero, abolish tables that merely served the evaluation of the outermost tabled goal when this goal is completed. Each table that completes as a component of its own is considered. A table is kept if it is small, if it was called again after it was completed or if recomputing it, including the tables below it that are dropped, costs more inferences than the value of this flag times the cost of computing the table itself. Tables that are shared, incremental or have conditional answers are never dropped. This saves memory for chains of tables such as created by tabling naive reverse, where it typically keeps one in 10 tables if the value is 10. The default is 0, which keeps all tables. This flag is experimental.
 
 **table_incremental**(`bool`, changeable)  
 Set the default for whether to use incremental tabling or not. Initially set to `false`. See [table/1](tabling-preds.html#table/1).
@@ -578,10 +625,13 @@ Set the default for whether to use incremental tabling or not. Initially set to 
 Set the default for whether to use shared tabling or not. Initially set to `false`. See [table/1](tabling-preds.html#table/1).
 
 **table_space**(`integer`, changeable)  
-Space reserved for storing answer tables for *tabled predicates* (see [table/1](tabling-preds.html#table/1)).^(bugCurrently only counts the space occupied by the nodes in the answer tries.) When exceeded a `resource_error(table_space)` exception is raised.
+Space reserved for storing answer tables for *tabled predicates* (see [table/1](tabling-preds.html#table/1)).^(bugCurrently only counts the space occupied by the nodes in the answer tries.) When exceeded a `resource_error(private_table_space)` exception is raised. Abolished answer tables that are still referenced by a Prolog handle are reclaimed by (thread-local) atom garbage collection. Their space (see the statistics key `table_space_reclaimable`) does not count for this limit. Exceeding the limit using this space schedules atom garbage collection for the thread.
 
 **table_subsumptive**(`bool`, changeable)  
 Set the default choice between *variant* tabling and *subsumptive* tabling. Initially set to `false`. See [table/1](tabling-preds.html#table/1).
+
+**theme**(`atom`, changeable)  
+Name of the active theme (see [section 2.5](theme.html#sec:2.5)). The initial value is `default`, which uses the theme of a loaded theme file, if any. The value `auto` uses library(theme/auto) to select a theme that matches the terminal. This is a *shared* flag (see [create_prolog_flag/3](flags.html#create_prolog_flag/3)): it has one value for all threads. Changing the value loads library(theme/`Name`) if it exists and calls the hook [prolog:theme_hook/1](theme.html#prolog:theme_hook/1).
 
 **threads**(`bool`, changeable)  
 True when threads are supported. If the system is compiled without thread support the value is `false` and read-only. Otherwise the value is `true` unless the system was started with the **--no-threads**. Threading may be disabled only if no threads are running. See also the [gc_thread](flags.html#flag:gc_thread) flag.
@@ -642,6 +692,12 @@ Define the prompt that is used by the interactive top level. The following `~` (
 | `~`d | *Debugging state* if not normal execution (see [debug/0](debugger.html#debug/0), [trace/0](debugger.html#trace/0)) |
 | `~`! | *History event* if history is enabled (see flag **history**) |
 
+The prompt may contain ANSI escape sequences. These are not counted towards the prompt width. For example, this makes the prompt bold:
+
+``` code
+?- set_prolog_flag(toplevel_prompt, '\e[1m~m~d~l~! ?- \e[0m').
+```
+
 **toplevel_residue_vars**(`bool`, changeable)  
 When `true` (default `false`), print residual variables as detected by [call_residue_vars/2](coroutining.html#call_residue_vars/2) that do not appear in the bindings returned by the goal.
 
@@ -652,15 +708,15 @@ When `true`, this thread is running a toplevel REPL loop. See [prolog/0](topleve
 Maximum size counted in literals of a term returned as a binding for a variable in a top-level query that is saved for re-use using the `$` variable reference. When 0 (zero), the variable recording and reuse is disabled. See [section 2.9](topvars.html#sec:2.9).
 
 **trace_gc**(`bool`, changeable)  
-If `true` (default `false`), garbage collections and stack-shifts will be reported on the terminal. May be changed. Values are reported in bytes as `G`+`T`, where `G` is the global stack value and `T` the trail stack value.‘Gained’describes the number of bytes reclaimed.‘used’the number of bytes on the stack after GC and‘free’the number of bytes allocated, but not in use. Below is an example output.
+If `true` (default `false`), garbage collections and stack-shifts are reported as informational messages using [print_message/2](printmsg.html#print_message/2), i.e., on `user_error` of the thread that performed them. The message terms are `gc(done(GlobalGained, TrailGained, Time, GlobalUsed, TrailUsed, GlobalFree, TrailFree))` and `shift(done(Local, Global, Trail, Time))`. If the flag [gc_generational](flags.html#flag:gc_generational) is `true`, minor collections are reported as `gc(minor(GlobalGained, ...))` using the same arguments. The reports are printed at the next safe point after the GC or shift. May be changed. Values are reported in bytes as `G`+`T`, where `G` is the global stack value and `T` the trail stack value. ‘Gained’ describes the number of bytes reclaimed. ‘used’ the number of bytes on the stack after GC and ‘free’ the number of bytes allocated, but not in use. Below is an example output.
 
 ``` code
-% GC: gained 236,416+163,424 in 0.00 sec;
+% [Thread main] GC: gained (g+t) 236,416+163,424 in 0.000 sec;
       used 13,448+5,808; free 72,568+47,440
 ```
 
 **traditional**(`bool`)  
-Available in SWI-Prolog version 7. If `true`,‘traditional’mode has been selected using **--traditional**. Notice that some SWI7 features, like the functional notation on dicts, do not work in this mode. See also [section 5](extensions.html#sec:5).
+Available in SWI-Prolog version 7. If `true`, ‘traditional’ mode has been selected using **--traditional**. Notice that some SWI7 features, like the functional notation on dicts, do not work in this mode. See also [section 5](extensions.html#sec:5).
 
 **tty_control**(`bool`, changeable)  
 Determines whether the terminal is switched to raw mode for [get_single_char/1](chario.html#get_single_char/1), which also reads the user actions for the trace. May be set. If this flag is `false` at startup, command line editing is disabled. See also the **--no-tty** command line option.
@@ -687,8 +743,11 @@ If `true` (default `false`), unload all loaded foreign libraries. Default is `fa
 **user_flags**(`Atom`, changeable)  
 Define the behaviour of [set_prolog_flag/2](flags.html#set_prolog_flag/2) if the flag is not known. Values are `silent`, `warning` and `error`. The first two create the flag on-the-fly, where `warning` prints a message. The value `error` is consistent with ISO: it raises an existence error and does not create the flag. See also [create_prolog_flag/3](flags.html#create_prolog_flag/3). The default is `silent`, but future versions may change that. Developers are encouraged to use another value and ensure proper use of [create_prolog_flag/3](flags.html#create_prolog_flag/3) to create flags for their library.
 
-**var_prefix**(`bool`, changeable)  
-If `true` (default `false`), variables must start with an underscore (`_`). May be changed. This flag is local to the module in which it is changed. See [section 2.15.1.8](syntax.html#sec:2.15.1.8).
+**validate_api**(`bool`, changeable)  
+If `true` (default), the functions of the foreign language interface ([section 12](foreign.html#sec:12)) verify their `term_t`, `atom_t` and `functor_t` arguments. An invalid handle, notably a `term_t` that is used after the foreign frame or foreign predicate that created it has ended, terminates the process with a message that explains the problem. Without this check, such errors lead to undefined behaviour that is often hard to diagnose. The check costs a few nanoseconds per call, which can be significant for foreign code that makes many cheap calls. The initial value is `false` if Prolog was started with the **-O** option. If you suspect problems in foreign code, run without **-O** or set this flag to `true`. Like most flags, the value is local to a thread and inherited by threads it creates. The flag is read-only and `false` if the system was built without `VALIDATE_API`.
+
+**var_prefix**(`atom`, changeable)  
+If `false` (default), use standard variable syntax. Otherwise the value is a character and variables must start with this character. The character is either the underscore (`_`) or a symbol character other than `.` and `‘`. For compatibility, the value `true` is accepted as an alias for `_`. This flag is local to the module in which it is changed. See [section 2.15.1.8](syntax.html#sec:2.15.1.8).
 
 **var_tag**(`Atom`, changeable)  
 This flag controls the interpretation of `Tag`{...} if `Tag` is unbound. Possible values are:
@@ -828,5 +887,32 @@ If the flag has a value, but this value is incompatible with the specified type,
 **local**(`+Boolean`)  
 If `true` (default `false`), if the flag does not exist, create it *only* in the calling thread. The flag is only visible in the calling thread and threads that inherit from the calling thread.
 
+**shared**(`+Boolean`)  
+If `true` (default `false`), the flag has a single value for all threads. Setting it using [set_prolog_flag/2](flags.html#set_prolog_flag/2) changes the value for all threads rather than for the calling thread only. This is intended for settings of the process rather than of a thread, such as the [theme](flags.html#flag:theme). A shared flag cannot be used with [push_prolog_flag/2](flags.html#push_prolog_flag/2) and this option cannot be combined with `local(true)`. Applied to an existing flag, the flag becomes shared. Threads that already modified the flag keep their own value.
+
 **warn_not_accessed**(`+Boolean`)  
 If `true` and the flag is never read using [current_prolog_flag/2](flags.html#current_prolog_flag/2), print a warning. This option is used for options set using the commandline option `-D<flag>[=<value>]`.
+
+**push_prolog_flag**(`:Key, +Value`)  
+Save the current thread-local value of `Key` and set it to `Value`. Raises a permission error if `Key` is a shared flag (see [create_prolog_flag/3](flags.html#create_prolog_flag/3)). If `Key` does not exist, it is created (only in the calling thread) and the pushed state records its absence. Nestable and paired with [pop_prolog_flag/1](flags.html#pop_prolog_flag/1). These predicates have been designed with two main use cases in mind. First of all scoped compilation with different flags. For example, the code below keeps the clause as written. Without locally modifying this flag the `X = 42` is normally moved into the head.
+
+``` code
+:- push_prolog_flag(optimise_unify, false).
+p(X) :-
+    X = 42,
+    format('The answer to the ultimate question~n').
+:- pop_prolog_flag(optimise_unify).
+```
+
+Second, runtime scoping. For example, execute a goal with *occurs checking*:^(27Be aware that the “pop” happens when `Goal` has completed. Notably it is not immediately executed if `Goal` succeeds with a choice point.)
+
+``` code
+call_with_occurs_check(Goal) :-
+    setup_call_cleanup(
+        push_prolog_flag(occurs_check, true),
+        Goal,
+        pop_prolog_flag(occurs_check)).
+```
+
+**pop_prolog_flag**(`:Key`)  
+Restore the state saved by the matching [push_prolog_flag/2](flags.html#push_prolog_flag/2). If `Key` did not exist at the matching push, it is removed again. Raises `existence_error(pushed_flag, Key)` if no matching push exists on the current thread.

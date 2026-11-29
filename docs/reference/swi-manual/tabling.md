@@ -54,6 +54,8 @@ Tabling is particularly suited to simplify inference over a highly entangled set
 
 [7.11.3 Restraint answer count](tabling-restraints.html#sec:7.11.3)
 
+[7.11.4 Restraint incomplete tables](tabling-restraints.html#sec:7.11.4)
+
 [7.12 Tabling predicate reference](tabling-preds.html)
 
 [7.13 About the tabling implementation](tabling-about.html)

@@ -10,13 +10,13 @@ Each thread has a message queue attached to it that is identified by the thread.
 **thread_send_message**(`+QueueOrThreadId, +Term`)  
 Place `Term` in the given queue or default queue of the indicated thread (which can even be the message queue of itself, see [thread_self/1](threadcreate.html#thread_self/1)). Any term can be placed in a message queue, but note that the term is copied to the receiving thread and variable bindings are thus lost. This call returns immediately.
 
-If more than one thread is waiting for messages on the given queue and at least one of these is waiting with a partially instantiated `Term`, the waiting threads are *all* sent a wake-up signal, starting a rush for the available messages in the queue. This behaviour can seriously harm performance with many threads waiting on the same queue as all-but-the-winner perform a useless scan of the queue. If there is only one waiting thread or all waiting threads wait with an unbound variable, an arbitrary thread is restarted to scan the queue.^(201See the documentation for the POSIX thread functions **pthread_cond_signal()** v.s. **pthread_cond_broadcast()** for background information.)
+If more than one thread is waiting for messages on the given queue and at least one of these is waiting with a partially instantiated `Term`, the waiting threads are *all* sent a wake-up signal, starting a rush for the available messages in the queue. This behaviour can seriously harm performance with many threads waiting on the same queue as all-but-the-winner perform a useless scan of the queue. If there is only one waiting thread or all waiting threads wait with an unbound variable, an arbitrary thread is restarted to scan the queue.^(203See the documentation for the POSIX thread functions **pthread_cond_signal()** v.s. **pthread_cond_broadcast()** for background information.)
 
 \[semidet\]**thread_send_message**(`+Queue, +Term, +Options`)  
 As [thread_send_message/2](threadcom.html#thread_send_message/2), but providing additional `Options`. These are to deal with the case that the queue has a finite maximum size and is full: whereas [thread_send_message/2](threadcom.html#thread_send_message/2) will block until the queue has drained sufficiently to accept a new message, [thread_send_message/3](threadcom.html#thread_send_message/3) can accept a time-out or deadline analogously to [thread_get_message/3](threadcom.html#thread_get_message/3). The options are:
 
 **deadline**(`+AbsTime`)  
-The call fails (silently) if no space has become available before `AbsTime`. See [get_time/1](system.html#get_time/1) for the representation of absolute time. If `AbsTime` is earlier then the current time, [thread_send_message/3](threadcom.html#thread_send_message/3) fails immediately. Both resolution and maximum wait time is platform-dependent.^(202The implementation uses **MsgWaitForMultipleObjects()** on MS-Windows and **pthread_cond_timedwait()** on other systems.)
+The call fails (silently) if no space has become available before `AbsTime`. See [get_time/1](system.html#get_time/1) for the representation of absolute time. If `AbsTime` is earlier then the current time, [thread_send_message/3](threadcom.html#thread_send_message/3) fails immediately. Both resolution and maximum wait time is platform-dependent.^(204The implementation uses **MsgWaitForMultipleObjects()** on MS-Windows and **pthread_cond_timedwait()** on other systems.)
 
 **timeout**(`+Time`)  
 `Time` is a float or integer and specifies the maximum time to wait in seconds. This is a relative-time version of the `deadline` option. If both options are provided, the earlier time is effective.
@@ -69,7 +69,7 @@ Equivalent to `message_queue_create(Queue,[])`. For compatibility, calling `mess
 Create a message queue from `Options`. Defined options are:
 
 **alias**(`+Alias`)  
-Create a message queue that is identified by the atom `Alias`. Message queues created this way must be explicitly destroyed by the user. If the alias option is omitted, an *Anonymous* queue is created that is identified by a *blob* (see [section 12.4.10](foreigninclude.html#sec:12.4.10)) and subject to garbage collection.^(203Garbage collecting anonymous message queues is not part of the ISO proposal and most likely not a widely implemented feature.)
+Create a message queue that is identified by the atom `Alias`. Message queues created this way must be explicitly destroyed by the user. If the alias option is omitted, an *Anonymous* queue is created that is identified by a *blob* (see [section 12.4.10](foreigninclude.html#sec:12.4.10)) and subject to garbage collection.^(205Garbage collecting anonymous message queues is not part of the ISO proposal and most likely not a widely implemented feature.)
 
 **max_size**(`+Size`)  
 Maximum number of terms in the queue. If this number is reached, [thread_send_message/2](threadcom.html#thread_send_message/2) will suspend until the queue is drained. The option can be used if the source, sending messages to the queue, is faster than the drain, consuming the messages.
@@ -87,7 +87,7 @@ As [thread_get_message/1](threadcom.html#thread_get_message/1), operating on a g
 As [thread_get_message/2](threadcom.html#thread_get_message/2), but providing additional `Options`:
 
 **deadline**(`+AbsTime`)  
-The call fails (silently) if no message has arrived before `AbsTime`. See [get_time/1](system.html#get_time/1) for the representation of absolute time. If `AbsTime` is earlier then the current time, [thread_get_message/3](threadcom.html#thread_get_message/3) fails immediately. Both resolution and maximum wait time is platform-dependent.^(204The implementation uses **MsgWaitForMultipleObjects()** on MS-Windows and **pthread_cond_timedwait()** on other systems.)
+The call fails (silently) if no message has arrived before `AbsTime`. See [get_time/1](system.html#get_time/1) for the representation of absolute time. If `AbsTime` is earlier then the current time, [thread_get_message/3](threadcom.html#thread_get_message/3) fails immediately. Both resolution and maximum wait time is platform-dependent.^(206The implementation uses **MsgWaitForMultipleObjects()** on MS-Windows and **pthread_cond_timedwait()** on other systems.)
 
 **timeout**(`+Time`)  
 `Time` is a float or integer and specifies the maximum time to wait in seconds. This is a relative-time version of the `deadline` option. If both options are provided, the earlier time is effective.
@@ -162,7 +162,7 @@ While message queues realizes communicating *agents* sharing the same program an
 
 Waiting is implemented using a POSIX *condition variable* and matching *mutex*. On a matching database change the condition variable is signalled using a *broadcast*, unblocking all threads waiting in [thread_wait/2](threadcom.html#thread_wait/2). Multiple database updates can be grouped and cause a single unblock event using [thread_update/2](threadcom.html#thread_update/2). This predicate also allows signalling the module condition variable without updating the database and controlling whether all or a single thread is activated.
 
-The blackboard architecture is a good match for an intelligent agent system that has to react on a changing world. Input threads gather sensor data from the world and update a shared world view in a set of dynamic predicates in one or more modules. Agent threads listen to this data or a subset thereof and trigger actions. This is notably a good match with *tabling*, in particular incremental tabling (see [section 7.7](tabling-incremental.html#sec:7.7)) and *Well Founded Semantics* (see [section 7.6](WFS.html#sec:7.6)).^(205Future versions may provide additional triggers, for example to learn about invalidated tables. Please share your experience.)
+The blackboard architecture is a good match for an intelligent agent system that has to react on a changing world. Input threads gather sensor data from the world and update a shared world view in a set of dynamic predicates in one or more modules. Agent threads listen to this data or a subset thereof and trigger actions. This is notably a good match with *tabling*, in particular incremental tabling (see [section 7.7](tabling-incremental.html#sec:7.7)) and *Well Founded Semantics* (see [section 7.6](WFS.html#sec:7.6)).^(207Future versions may provide additional triggers, for example to learn about invalidated tables. Please share your experience.)
 
 **thread_wait**(`:Goal, :Options`)  
 Block execution of the calling thread until `Goal` becomes true. The application must be prepared to handle spurious calls to `Goal`, i.e., more calls than asked for based on the `Options` list. A possible exception in `Goal` is propagated and thus terminates [thread_wait/2](threadcom.html#thread_wait/2).
@@ -176,13 +176,16 @@ The `Options` list specifies when `Goal` is re-evaluated and optionally when the
 Timeout and deadline handling. See [thread_get_message/3](threadcom.html#thread_get_message/3) for details. This predicate fails when it terminates due to one of these options.
 
 **retry_every**(`+Time`)  
-Retry goal every `Time` seconds regardless of whether an event happened. The default is 1 second. This ensures that signals (see [thread_signal/2](threadcom.html#thread_signal/2)) and time limits are respected with an optional delay.^(206Some operating systems process such signals immediately, while others only check for such events synchronously.)
+Retry goal every `Time` seconds regardless of whether an event happened. The default is 1 second. This ensures that signals (see [thread_signal/2](threadcom.html#thread_signal/2)) and time limits are respected with an optional delay.^(208Some operating systems process such signals immediately, while others only check for such events synchronously.)
+
+**signals**(`+BoolOrTime`)  
+Whether or not signals (see [thread_signal/2](threadcom.html#thread_signal/2)) are processed while waiting. See [thread_get_message/3](threadcom.html#thread_get_message/3) for details on this option.
 
 **db**(`+Boolean`)  
 Wake up on arbitrary changes to any dynamic predicate that is defined in the associated module. This is the default if `wait_preds(+Preds)` is not provided.
 
 **wait_preds**(`+List`)  
-Only call `Goal` if at least one of the predicates in `List` has been modified. Each element of `List` is a *predicate indicator* (*Name/Arity* or *Name//Arity* that is resolved to a predicate in the module this wait is associated with. If the element is `+``(PI)`^(207Note that `+``p/1` is read as /(+(p),1).), `Goal` is only triggered if a clause was added ([assert/1](db.html#assert/1)). If the element is `-``(PI)`, `Goal` is only triggered if a clause was retracted ([retract/1](db.html#retract/1) or [erase/1](db.html#erase/1)). Default is to wake up on both assert and retract.
+Only call `Goal` if at least one of the predicates in `List` has been modified. Each element of `List` is a *predicate indicator* (*Name/Arity* or *Name//Arity* that is resolved to a predicate in the module this wait is associated with. If the element is `+``(PI)`^(209Note that `+``p/1` is read as /(+(p),1).), `Goal` is only triggered if a clause was added ([assert/1](db.html#assert/1)). If the element is `-``(PI)`, `Goal` is only triggered if a clause was retracted ([retract/1](db.html#retract/1) or [erase/1](db.html#erase/1)). Default is to wake up on both assert and retract.
 
 **modified**(`-List`)  
 The `List` variable normally also appears in `Goal` and is unified with a list of predicates from the `wait_preds` option that have been modified. `List` must be unbound at entry.
@@ -203,7 +206,7 @@ Determines the module to operate on. Default is the context module associated wi
 **notify**(`+Atom`)  
 Determines whether all waiting threads are activated (`broadcast`, default) or a single thread (`signal`).
 
-*Compatibility* The [thread_wait/2](threadcom.html#thread_wait/2) predicate is modelled after the [Qu-Prolog](http://staff.itee.uq.edu.au/pjr/HomePages/QuPrologHome.html) predicate thread_wait_on_goal/2. It is largely compatible. Our current implementation does not support predicate time stamps.^(208See [predicate_property/2](examineprog.html#predicate_property/2), property `generation`.) We made this predicate act on a specific module rather than the entire database. The timeout specification follows that of the other thread waiting predicates and may be combined with the `retry_every` option. The default retry-time is also 1 second rather than *infinite*.
+*Compatibility* The [thread_wait/2](threadcom.html#thread_wait/2) predicate is modelled after the [Qu-Prolog](http://staff.itee.uq.edu.au/pjr/HomePages/QuPrologHome.html) predicate thread_wait_on_goal/2. It is largely compatible. Our current implementation does not support predicate time stamps.^(210See [predicate_property/2](examineprog.html#predicate_property/2), property `generation`.) We made this predicate act on a specific module rather than the entire database. The timeout specification follows that of the other thread waiting predicates and may be combined with the `retry_every` option. The default retry-time is also 1 second rather than *infinite*.
 
 ### 10.3.3 Signalling threads
 
@@ -275,6 +278,8 @@ Besides shared predicates, dynamic predicates can be declared with the [thread_l
 This directive is related to the [dynamic/1](dynamic.html#dynamic/1) directive. It tells the system that the predicate may be modified using [assert/1](db.html#assert/1), [retract/1](db.html#retract/1), etc., during execution of the program. Unlike normal shared dynamic data, however, each thread has its own clause list for the predicate. As a thread starts, this clause list is empty. If there are still clauses when the thread terminates, these are automatically reclaimed by the system (see also [volatile/1](saved-states.html#volatile/1)). The thread_local property implies the properties *dynamic* and *volatile*.
 
 Thread-local dynamic predicates are intended for maintaining thread-specific state or intermediate results of a computation.
+
+The clauses of a thread-local predicate can only be accessed by the thread that owns them. If another thread gets hold of a clause reference to such a clause, e.g., because it was sent in a message, using it, for example with [clause/3](examineprog.html#clause/3), [clause_property/2](examineprog.html#clause_property/2), [nth_clause/3](examineprog.html#nth_clause/3) or [erase/1](db.html#erase/1), raises a `permission_error(access, thread_local_clause, Ref)`. Calling a continuation (see [section 4.9](delcont.html#sec:4.9)) that refers to such a clause in another thread raises a `permission_error(call, thread_local_clause, Continuation)`. This allows atoms that only appear in these clauses to be reclaimed by the thread, without global atom garbage collection (see [section 12.4.2.1](foreigninclude.html#sec:12.4.2.1)), and the thread to reclaim retracted clauses of these predicates itself, without global clause garbage collection.
 
 It is not recommended to put clauses for a thread-local predicate into a file, as in the example below, because the clause is only visible from the thread that loaded the source file. All other threads start with an empty clause list.
 

@@ -59,7 +59,7 @@ Macro expansion is realised by creating a clause for [term_expansion/2](consulti
 ### A.26.3 Predicates
 
 \[semidet\]**include_macros**(`+M, +Macro, -Expanded`)  
-Include macros from another module. This predicate is a helper for `#import(File)`. It calls’\$macro’/2 in `M`, but fails silently in case `Macro` is not defined in `M` as it may be defined in another imported macro file or further down in the current file.
+Include macros from another module. This predicate is a helper for `#import(File)`. It calls ’\$macro’/2 in `M`, but fails silently in case `Macro` is not defined in `M` as it may be defined in another imported macro file or further down in the current file.
 
 \[semidet\]**expand_macros**(`+Module, +TermIn, -TermOut, +PosIn, -PosOut`)  
 Perform macro expansion on `TermIn` with layout `PosIn` to produce `TermOut` with layout `PosOut`. The transformation is performed if the current load context module is `Module` (see [prolog_load_context/2](consulting.html#prolog_load_context/2)).

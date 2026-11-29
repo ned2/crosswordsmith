@@ -1,5 +1,5 @@
 
-## A.59 library(tableutil): Table inspection and statistics utilities
+## A.60 library(tableutil): Table inspection and statistics utilities
 
 This library provides tools intended to be used at the interactive toplevel for inspecting tables, table dependencies and table statistics.
 
@@ -12,14 +12,20 @@ The values for `Stat` are:
 **tables**  
 Total number of answer tries
 
+**dependency_nodes**  
+Number of variants of incremental dynamic predicates in the variant table. These are not tables, but nodes in the incremental dependency graph (IDG) that record which tables depend on the variant. They have no answers. Only present if there are such nodes.
+
+**dependency_space**  
+Memory used by the dependency nodes in bytes. Only present if there are such nodes.
+
 **answers**  
 Total number of answers in the combined tries
 
 **duplicate_ratio**  
-Ratio of generated (and thus ignored) duplicate answers. `1` means no duplicates. `2` means for every answer there was (on everage) a duplicate generated.
+Ratio of generated (and thus ignored) duplicate answers. `0.0` means no duplicates. `1.0` means for every answer there was (on average) a duplicate generated.
 
 **space_ratio**  
-Number of nodes with a value divided by the total number of nodes in a trie. The maximum is `1`. A low number implies that a large amount of differently shaped data is included in the answer tries.
+Number of nodes with a value divided by the total number of nodes in a trie. The maximum is `1`. A low number implies that a large amount of differently shaped data is included in the answer tries. Tables whose trie nodes have been discarded after compilation are not included (see the flag [table_compile_threshold](flags.html#flag:table_compile_threshold)).
 
 **complete_call**  
 Number of times answers are generated from a completed table, i.e., times answers are *reused*.

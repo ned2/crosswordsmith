@@ -4,7 +4,7 @@
 This library provides utilities that are primarily intended for interactive usage in a threaded Prolog environment. It allows for inspecting threads, manage I/O of background threads (depending on the environment) and manipulating the debug status of threads.
 
 **threads**  
-List currently known threads with their status. For each thread it lists the *id*, *class*, *status*, *debug status*, *CPU time* and current *stack usage*. If a thread is listed with *Debug* set to‘X’, it cannot be debugged. If the *Debug* is show as‘V’, it is running in debug mode (see [debug/0](debugger.html#debug/0)) and responds to *spy points* and *break points*.
+List currently known threads with their status. For each thread it lists the *id*, *class*, *status*, *debug status*, *CPU time* and current *stack usage*. If a thread is listed with *Debug* set to ‘X’, it cannot be debugged. If the *Debug* is show as ‘V’, it is running in debug mode (see [debug/0](debugger.html#debug/0)) and responds to *spy points* and *break points*.
 
 **join_threads**  
 Join all terminated threads. For normal applications, dealing with terminated threads must be part of the application logic, either detaching the thread before termination or making sure it will be joined. The predicate [join_threads/0](threadutil.html#join_threads/0) is intended for interactive sessions to reclaim resources from threads that died unexpectedly during development.

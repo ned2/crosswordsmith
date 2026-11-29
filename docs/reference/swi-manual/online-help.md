@@ -49,11 +49,16 @@ Give help on the matching C interface function
 **section**(`Label`)  
 Show the section from the manual with matching `Label`.
 
+**xpce**(`Class, Kind, Name`)  
+Show the documentation of an XPCE class member.
+
 [help/1](online-help.html#help/1) shows documentation from the manual as well as from loaded user code if the code is documented using PlDoc. To show only the documentatoion of the loaded predicate we may prefix predicate indicator with the module in which it is defined.
 
 If an exact match fails this predicates attempts fuzzy matching and, when successful, display the results headed by a warning that the matches are based on fuzzy matching.
 
 If possible, the results are sent through a *pager* such as the `less` program. This behaviour is controlled by the Prolog flag `help_pager`. See section level documentation.
+
+If the terminal supports hyperlinks (see the Prolog flag `hyperlink_term`), the manual references in the page are clickable. In an Epilog window, clicking one quits the pager and runs [help/1](online-help.html#help/1) on the linked object.
 
 See also  
 [apropos/1](online-help.html#apropos/1) for searching the manual names and summaries.
@@ -62,6 +67,7 @@ See also
 Hook called to display the extracted `HTML` document. If this hook fails the `HTML` is rendered to the console as plain text using html_text/2.
 
 \[det\]**apropos**(`+Query`)  
+\[det\]**apropos**(`+Query, +Options`)  
 Print objects from the manual whose name or summary match with `Query`. `Query` takes one of the following forms:
 
 `Type`**`:`**`Text`  
@@ -75,11 +81,24 @@ Find objects matching `Text` and filter the results by `Type`. `Type` matching i
 **`Text`**  
 `Text` is broken into tokens. A topic matches if all tokens appear in the name or summary of the topic. Matching is case insensitive. Results are ordered depending on the quality of the match.
 
+Only the best `limit` matches are shown. `Options`:
+
+**limit**(`+Count`)  
+Maximum number of matches to show. Default 20.
+
+**offset**(`+Skip`)  
+Ignore the `Skip` best matches. Default 0.
+
+If the terminal supports hyperlinks (see the Prolog flag `hyperlink_term`), the matches are clickable and so is the line that reports there are more matches. In an Epilog window, clicking these runs [help/1](online-help.html#help/1) on the match or [apropos/2](online-help.html#apropos/2) on the next page.
+
 \[nondet\]**help_apropos**(`+Query, -Obj, -Summary, -Score`)  
 Find matching documented objects in the help database. `Obj` is the formal object identifier, `Summary` its summary description and `Score` is a number indicating the quality of the match.
 
 \[semidet\]**help_text**(`+Predicate:term, -HelpText:string`)  
 When `Predicate` is a term of the form `Name/Arity` for which documentation exists, `HelpText` is the documentation in textual format (parsed from the HTML help).
+
+\[semidet,multifile\]epilog:**tty_link_hook**(`+Terminal, +Link, -Label, -Goal, +Options`)  
+Handle a `man:` or `apropos:` link in an Epilog `Terminal`. On a click we quit the pager if it is still showing the page the link was clicked in and let the terminal run [help/1](online-help.html#help/1) on the linked object or continue the [apropos/2](online-help.html#apropos/2) search.
 
 ### 2.7.2 library(explain): Describe Prolog Terms
 

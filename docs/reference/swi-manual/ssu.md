@@ -87,7 +87,7 @@ max(X,Y,M) :- ( X >= Y -> M = X ; M = Y ).
 As we have seen from these examples, writing procedural code in Prolog requires us to follow the two basic principles below. Both principles have been properly described in *The Craft of Prolog* [O'Keefe, 1990](Bibliography.html#Keefe:90).
 
 - Structure every clause as `Head :- Guard, !, Body`. Every clause has the cut as early as possible. `Guard` can be empty. The last clause often does not need a cut.
-- Avoid that the head unification binds values in the goal term. We see this may lead to undesirable results such as sum_list(L,S) binding `L` to‘\[\]\` and `S` to‘0\` as well as loss of *steadfastness*, causing max(5,2,2) to succeed. The first requires additional [var/1](typetest.html#var/1) or [nonvar/1](typetest.html#nonvar/1) tests. The second requires delaying unification until after the cut.
+- Avoid that the head unification binds values in the goal term. We see this may lead to undesirable results such as sum_list(L,S) binding `L` to ‘\[\]\` and `S` to ‘0\` as well as loss of *steadfastness*, causing max(5,2,2) to succeed. The first requires additional [var/1](typetest.html#var/1) or [nonvar/1](typetest.html#nonvar/1) tests. The second requires delaying unification until after the cut.
 
 [Picat](http://picat-lang.org/) provides the **=\>/2** alternative for the Prolog *neck* (**:-/2**) to force the above practices. A Picat rule has the following shape:
 
@@ -142,7 +142,7 @@ sum_list(_,_,_) => fail.
 
 Using the construction `Head, Guard => Body`, the `Guard` is executed *after* the single sided head unification. If the `Guard` succeeds the clause executes a cut ([!/0](control.html#!/0)) and proceeds normally. There are no restrictions on the guard code. A well behaved guard is a *test*. Notably:
 
-- Though not enforced^(182We do not know about an efficient way to enforce unification against head arguments), guard code shall not instantiate variables in the `Head` because this breaks the promise of SSU and may make the node non-steadfast.
+- Though not enforced^(184We do not know about an efficient way to enforce unification against head arguments), guard code shall not instantiate variables in the `Head` because this breaks the promise of SSU and may make the node non-steadfast.
 - It is bad style (but again, not enforced) to have any type of side effects (output, database change, etc.)
 - Typically, guard calls are `semidet`. Non-deterministic calls are allowed. If the guard succeeds with choicepoints these are pruned before the body is entered.
 
@@ -156,7 +156,7 @@ p(X), X = f(I), integer(I) => q(X).
 
 ### 5.6.2 Consequences of `=>` single sided unification rules
 
-The **=\>/2** construct is handled by the low-level compiler if no *guard* is present. If a guard is present it is currently compiled into the construct below. The Picat **?=\>/2** *neck* operator is like **=\>/2**, but does not *commit* to this rule. We are not yet sure whether or not SWI-Prolog will remain supporting **?=\>/2**.^(183**?=\>/2** is currently implemented but not defined as an operator.)
+The **=\>/2** construct is handled by the low-level compiler if no *guard* is present. If a guard is present it is currently compiled into the construct below. The Picat **?=\>/2** *neck* operator is like **=\>/2**, but does not *commit* to this rule. We are not yet sure whether or not SWI-Prolog will remain supporting **?=\>/2**.^(185**?=\>/2** is currently implemented but not defined as an operator.)
 
 ``` code
 Head ?=> Guard, !, Body.

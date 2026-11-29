@@ -16,7 +16,7 @@ Markup languages are an increasingly important method for data-representation an
 
 [2 Bluffer's Guide](#sec:2)
 
-[2.1 ‘Goodies’Predicates](#sec:2.1)
+[2.1 ‘Goodies’ Predicates](#sec:2.1)
 
 [3 Predicate Reference](#sec:3)
 
@@ -49,6 +49,8 @@ Markup languages are an increasingly important method for data-representation an
 [7 External entities](#sec:7)
 
 [8 library(pwp): Prolog Well-formed Pages](#sec:8)
+
+[8.1 Security](#sec:8.1)
 
 [9 Writing markup](#sec:9)
 
@@ -133,7 +135,7 @@ This is called `omitted-tag' handling.
 
 The document is represented as a list, each element being an atom to represent `CDATA` or a term `element(Name, Attributes, Content)`. Entities (e.g. `&lt;`) are expanded and included in the atom representing the element content or attribute value.^(1Up to SWI-Prolog 5.4.x, Prolog could not represent *wide* characters and entities that did not fit in the Prolog characters set were emitted as a term `number(+Code)`. With the introduction of wide characters in the 5.5 branch this is no longer needed.)
 
-### 2.1 ‘Goodies’Predicates
+### 2.1 ‘Goodies’ Predicates
 
 These predicates are for basic use of the library, converting entire and self-contained files in SGML, HTML, or XML into a structured term. They are based on [load_structure/3](#load_structure/3).
 
@@ -186,7 +188,7 @@ Specify the parsing dialect. Supported are `sgml` (default), `html4`, `html5`, `
 Define whether SHORTTAG abbreviation is accepted. The default is true for SGML mode and false for the XML modes. Without SHORTTAG, a `/` is accepted with warning as part of an unquoted attribute-value, though `/>` still closes the element-tag in XML mode. It may be set to false for parsing HTML documents to allow for unquoted URLs containing `/`.
 
 **space**(`+SpaceMode`)  
-Sets the‘space-handling-mode’for the initial environment. This mode is inherited by the other environments, which can override the inherited value using the XML reserved attribute `xml:space`. See [section 3.2](#sec:3.2).
+Sets the ‘space-handling-mode’ for the initial environment. This mode is inherited by the other environments, which can override the inherited value using the XML reserved attribute `xml:space`. See [section 3.2](#sec:3.2).
 
 **number**(`+NumberMode`)  
 Determines how attributes of type `NUMBER` and `NUMBERS` are handled. If `token` (default) they are passed as an atom. If `integer` the parser attempts to convert the value to an integer. If successful, the attribute is passed as a Prolog integer. Otherwise it is still passed as an atom. Note that SGML defines a numeric attribute to be a sequence of digits. The `-` sign is not allowed and `1` is different from `01`. For this reason the default is to handle numeric attributes as tokens. If conversion to integer is enabled, negative values are silently accepted.
@@ -198,7 +200,10 @@ Treat attribute values as case sensitive. The default is `true` for XML and `fal
 Treat attribute values as case insensitive but do not alter their case. The default is `false`. Setting this option sets the `case_sensitive_attributes` to the same value. This option was added to support HTML quasi quotations and most likely has little value in other contexts.
 
 **system_entities**(`+Boolean`)  
-Define whether SYSTEM entities are expanded. The default is `false`.
+Define whether SYSTEM entities are expanded. The default is `false`. If `false`, general entities in the content are not expanded. Other external resources --- parameter entities, entities used in attribute values and the external DTD subset (`<!DOCTYPE name SYSTEM "file">`) --- are only accessed if they are found through the catalog, are declared in a DTD file or the document is read from a file. Notably, a document read from a string or stream cannot access local files unless this option is `true`.
+
+**max_entity_expansion**(`+Max`)  
+Limit the number of characters produced by entities that are referenced from the value of other entities. The default is 10,000,000. Use `infinite` for no limit. This avoids excessive resource usage on documents with deeply nested entities.
 
 **defaults**(`+Bool`)  
 Determines how default and fixed values from the DTD are used. By default, defaults are included in the output if they do not appear in the source. If `false`, only the attributes occurring in the source are emitted.
@@ -244,7 +249,7 @@ White space is passed strictly to the application. This mode leaves all white sp
 In addition to `sgml` space-mode, all consequtive white-space is reduced to a single space-character. This mode canonicalises all white space.
 
 **space**(`remove`)  
-In addition to `default`, all leading and trailing white-space is removed from `CDATA` objects. If, as a result, the `CDATA` becomes empty, nothing is passed to the application. This mode is especially handy for processing‘data-oriented’documents, such as RDF. It is not suitable for normal text documents. Consider the HTML fragment below. When processed in this mode, the spaces between the three modified words are lost. This mode is not part of any standard; XML 1.0 allows only `default` and `preserve`.
+In addition to `default`, all leading and trailing white-space is removed from `CDATA` objects. If, as a result, the `CDATA` becomes empty, nothing is passed to the application. This mode is especially handy for processing ‘data-oriented’ documents, such as RDF. It is not suitable for normal text documents. Consider the HTML fragment below. When processed in this mode, the spaces between the three modified words are lost. This mode is not part of any standard; XML 1.0 allows only `default` and `preserve`.
 
 ``` code
 Consider adjacent <b>bold</b> <ul>and</ul> <it>italic</it> words.
@@ -370,6 +375,9 @@ This predicate is used to examine the content of a DTD. Property is one of:
 
 **doctype**(`DocType`)  
 An atom representing the document-type defined by this DTD.
+
+**internal_subset**(`Boolean`)  
+`true` if a document has added declarations to the DTD using its internal subset (`<!DOCTYPE name [...]>`). [load_html/3](#load_html/3) uses this to discard a cached DTD that was modified by a document.
 
 **elements**(`ListOfElements`)  
 A list of atoms representing the names of the elements in this DTD.
@@ -613,6 +621,8 @@ Parse an XML file. The parser can operate in two input and two output modes. Out
 
 Input is a stream. A full description of the option-list is below.
 
+Note that, because `call(Event, Pred)` is a two-argument option, these options are processed by a dedicated routine rather than the common option handling. As a result `Options` must be a list and cannot be given as a dict.
+
 **document**(`-Term`)  
 A variable that will be unified with a list describing the content of the document (see load_structure/2).
 
@@ -764,7 +774,7 @@ Match the root against Term.
 **Term**  
 Select the immediate children of the root matching Term.
 
-The Terms above are of type *callable*. The functor specifies the element name. The element name’\*’refers to any element. The name `self` refers to the top-element itself and is often used for processing matches of an earlier [xpath/3](#xpath/3) query. A term NS:Term refers to an XML name in the namespace NS. Optional arguments specify additional constraints and functions. The arguments are processed from left to right. Defined conditional argument values are:
+The Terms above are of type *callable*. The functor specifies the element name. The element name ’\*’ refers to any element. The name `self` refers to the top-element itself and is often used for processing matches of an earlier [xpath/3](#xpath/3) query. A term NS:Term refers to an XML name in the namespace NS. Optional arguments specify additional constraints and functions. The arguments are processed from left to right. Defined conditional argument values are:
 
 **index(?Index)**  
 True if the element is the Index-th child of its parent, where 1 denotes the first child. Index can be one of:
@@ -994,9 +1004,9 @@ PWP is an approach to server-side scripting using Prolog which is based on a sim
 
 Especially when generating XML rather than HTML, this is such an obvious thing to do. We have many kinds of XML checking tools.
 
-- We can tell whether an XML document is WELL FORMED (all the punctuation is right, all tags balance) using practically any decent parser, including SWI Prolog's’sgml’.
-- If we can write a Document Type Description then we can check that a document is VALID using tools like Open SP (formerly James Clark's SP) or SWI Prolog's’sgml’. This does not guarantee that the output will be valid, but it does catch a lot of errors very early.
-- If we can write an XML Schema then we can check that a document is schema-valid. (SWI Prolog's’sgml’does not yet come with a schema validator, but who knows what the future holds?).
+- We can tell whether an XML document is WELL FORMED (all the punctuation is right, all tags balance) using practically any decent parser, including SWI Prolog's ’sgml’.
+- If we can write a Document Type Description then we can check that a document is VALID using tools like Open SP (formerly James Clark's SP) or SWI Prolog's ’sgml’. This does not guarantee that the output will be valid, but it does catch a lot of errors very early.
+- If we can write an XML Schema then we can check that a document is schema-valid. (SWI Prolog's ’sgml’ does not yet come with a schema validator, but who knows what the future holds?).
 - Since an XML document is just a data structure, we can use any checking tool that we can write in Prolog, IF the input is well-formed so that we can load a template as a Prolog data structure.
 
 Having decided that the input should be well formed, that means **NO NEW SYNTAX**
@@ -1018,10 +1028,10 @@ The attributes are
 - pwp:ask = Query
 - pwp:use = Term
 - pwp:how = text `|` xml
-- pwp:tag = QName or’-’
-- pwp:att =” `|` ’one non-alphanumeric character’
+- pwp:tag = QName or ’-’
+- pwp:att = ” `|` ’one non-alphanumeric character’
 
-Here's what they mean. Each element is expanded in the context of a set of variable bindings. After expansion, if the tag is not mapped to’-’, all attributes in the pwp: namespace are removed and the children elements are recursively expanded.
+Here's what they mean. Each element is expanded in the context of a set of variable bindings. After expansion, if the tag is not mapped to ’-’, all attributes in the pwp: namespace are removed and the children elements are recursively expanded.
 
 - pwp:ask = Query
   - Query is a Prolog goal. For each solution of Query, the element is further processed with the new variables of Query added to the context.
@@ -1064,7 +1074,7 @@ Here's what they mean. Each element is expanded in the context of a set of varia
 
     The default value for pwp:how is text.
 
-- pwp:tag = QName or’-’
+- pwp:tag = QName or ’-’
 
   ``` code
   If pwp:tag is missing or the value is empty, the current element
@@ -1080,7 +1090,7 @@ Here's what they mean. Each element is expanded in the context of a set of varia
   A missing or empty pwp:ask is just like pwp:ask = 'true'.
   ```
 
-- pwp:att =” `|` ’one non-alphanumeric character’.
+- pwp:att = ” `|` ’one non-alphanumeric character’.
 
   ``` code
   Attributes in the pwp namespace are not affected by this attribute.
@@ -1196,7 +1206,7 @@ Examples:
     </html>
     ```
 
-5.  **If-then-else effect** A page that displays the value of the’SHELL’environment variable if it has one, otherwise displays’There is no default shell.’
+5.  **If-then-else effect** A page that displays the value of the ’SHELL’ environment variable if it has one, otherwise displays ’There is no default shell.’
 
     ``` code
     <html
@@ -1216,6 +1226,13 @@ Examples:
 
     This particular notation satisfies that criterion with the limitation that the conversion of a term to character data requires run-time traversal of terms (because the terms are not known until run time).
 
+### 8.1 Security
+
+A PWP template is a program. The values of `pwp:ask`, `pwp:use` and the ‘`c(...)`c` and `c\[...\]c\` parts of attribute values are read as Prolog terms and executed with full privileges, and the `text-file`, `xml-file` and `pwp-file` values of `pwp:how` read arbitrary files (`pwp-file` also executes the embedded queries). Templates must therefore be trusted in the same way as Prolog source code. Notably:
+
+- Never process PWP documents that may be supplied or modified by untrusted users, for example files in an upload directory that is served by pwp_handler/2.
+- Data that is substituted into a page is not interpreted as PWP, but do not use request data to construct goals, format strings or file names in templates.
+
 \[det\]**pwp_files**(`:In:atom, +Out:atom`)  
 loads an Xml document from the file named `In`, transforms it using the PWP attributes, and writes the transformed version to the new file named `Out`.
 
@@ -1223,7 +1240,7 @@ loads an Xml document from the file named `In`, transforms it using the PWP attr
 Loads an Xml document from the given `Input` stream, transforms it using the PWP attributes, and writes the transformed version to the given `Output` stream. `Context` provides initial contextual variables and is a list of Name=Value.
 
 **pwp_xml**(`:In:list(xml), -Out:list(xml), +Context`)  
-maps down a list of XML items, acting specially on elements and copying everything else unchanged, including white space. The `Context` is a list of’VariableName’=CurrentValue bindings.
+maps down a list of XML items, acting specially on elements and copying everything else unchanged, including white space. The `Context` is a list of ’VariableName’=CurrentValue bindings.
 
 ## 9 Writing markup
 
@@ -1290,7 +1307,7 @@ Backward compatibility version for [xml_name/2](#xml_name/2). Assumes `ascii` en
 The predicates in this section translate between values and their lexical forms for XML-Schema data types. They are implementated in C to achieve the best possible performance.
 
 \[det\]**xsd_number_string**(`?Number, ?String`)  
-This predicate is similar to number_string/2, but accepts floating point numbers according to the XML syntax rather than the Prolog syntax. In particular, XML does not require a‘0’(zero) before and after the decimal dot and accepts the constants `NaN` and `INF`. If a Prolog float is converted into a string it returns the XML canonical form. This form always has one digit before the decimal dot, at least one digit after it and an exponential component using the capital `E`. This predicate behaves as number_string/2 for integers.
+This predicate is similar to number_string/2, but accepts floating point numbers according to the XML syntax rather than the Prolog syntax. In particular, XML does not require a ‘0’ (zero) before and after the decimal dot and accepts the constants `NaN` and `INF`. If a Prolog float is converted into a string it returns the XML canonical form. This form always has one digit before the decimal dot, at least one digit after it and an exponential component using the capital `E`. This predicate behaves as number_string/2 for integers.
 
 Throws a `syntax_error(xsd_number)` if `String` is given and is not a well-formed XSD number.
 
@@ -1325,7 +1342,10 @@ C14n2 specifies a *canonical* XML document. This library writes such a document 
 - Call [xml_write/3](#xml_write/3) with appropriate flags
 
 \[det\]**xml_write_canonical**(`+Stream, +DOM, +Options`)  
-Write an XML `DOM` using the canonical conventions as defined by C14n2. Namespace declarations in the canonical document depend on the original namespace declarations. For this reason the input document must be parsed (see [load_structure/3](#load_structure/3)) using the dialect `xmlns` and the option `keep_prefix(true)`.
+Write an XML `DOM` using the canonical conventions as defined by C14n2. Namespace declarations in the canonical document depend on the original namespace declarations. For this reason the input document must be parsed (see [load_structure/3](#load_structure/3)) using the dialect `xmlns` and the option `keep_prefix(true)`. `Options`:
+
+**method**(`+URI`)  
+One of ‘[http://www.w3.org/TR/2001/REC-xml-c14n-20010315\`](http://www.w3.org/TR/2001/REC-xml-c14n-20010315%60) (inclusive, default), ‘[http://www.w3.org/2006/12/xml-c14n11\`](http://www.w3.org/2006/12/xml-c14n11%60) (handled as inclusive) or ‘[http://www.w3.org/2001/10/xml-exc-c14n\\\`](http://www.w3.org/2001/10/xml-exc-c14n\#%60) (exclusive).
 
 ## 10 Unsupported SGML features
 
@@ -1345,7 +1365,7 @@ The current parser is rather limited. While it is able to deal with many serious
   The SGML SHORTTAG syntax is only partially implemented. Currently, `<tag/content/` is a valid abbreviation for `<tag>content</tag>`, which can also be written as `<tag>content</>`. Empty start tags (`<>`), unclosed start tags (`<a<b</verb>`) and unclosed end tags (`<verb></a<b`) are not supported.
 
 - *SGML declaration*  
-  The‘SGML declaration’is fixed, though most of the parameters are handled through indirections in the implementation.
+  The ‘SGML declaration’ is fixed, though most of the parameters are handled through indirections in the implementation.
 
 - *The DATATAG feature*  
   It is regarded as superseeded by SHORTREF, which is supported. (SP does not support it either.)
@@ -1374,15 +1394,15 @@ current_atom/1
 [3.1](#idx:currentatom1:14)
 
 [dtd/2](#dtd/2)  
-[2.1](#idx:dtd2:5) [9.1](#idx:dtd2:50)
+[2.1](#idx:dtd2:5) [9.1](#idx:dtd2:51)
 
 [dtd_property/2](#dtd_property/2)  
-[3.6](#idx:dtdproperty2:29)
+[3.6](#idx:dtdproperty2:30)
 
 [free_dtd/1](#free_dtd/1)  
 [free_sgml_parser/1](#free_sgml_parser/1)  
 [get_sgml_parser/2](#get_sgml_parser/2)  
-[3.6](#idx:getsgmlparser2:33) [3.6](#idx:getsgmlparser2:37) [3.6](#idx:getsgmlparser2:38)
+[3.6](#idx:getsgmlparser2:34) [3.6](#idx:getsgmlparser2:38) [3.6](#idx:getsgmlparser2:39)
 
 [html_write/3](#html_write/3)  
 [iri_xml_namespace/2](#iri_xml_namespace/2)  
@@ -1396,6 +1416,8 @@ current_atom/1
 [3.4](#idx:loaddtd3:22)
 
 [load_html/3](#load_html/3)  
+[3.4](#idx:loadhtml3:26)
+
 load_html_file/2  
 [3.1](#idx:loadhtmlfile2:9)
 
@@ -1404,10 +1426,10 @@ load_sgml_file/2
 [3.1](#idx:loadsgmlfile2:7)
 
 load_structure/2  
-[3.6](#idx:loadstructure2:30) [3.6](#idx:loadstructure2:31) [3.6.1](#idx:loadstructure2:40)
+[3.6](#idx:loadstructure2:31) [3.6](#idx:loadstructure2:32) [3.6.1](#idx:loadstructure2:41)
 
 [load_structure/3](#load_structure/3)  
-[2.1](#idx:loadstructure3:1) [2.1](#idx:loadstructure3:2) [2.1](#idx:loadstructure3:3) [2.1](#idx:loadstructure3:4) [3.1](#idx:loadstructure3:6) [3.1](#idx:loadstructure3:11) [3.2](#idx:loadstructure3:16) [3.6](#idx:loadstructure3:32)
+[2.1](#idx:loadstructure3:1) [2.1](#idx:loadstructure3:2) [2.1](#idx:loadstructure3:3) [2.1](#idx:loadstructure3:4) [3.1](#idx:loadstructure3:6) [3.1](#idx:loadstructure3:11) [3.2](#idx:loadstructure3:16) [3.6](#idx:loadstructure3:33)
 
 [load_xml/3](#load_xml/3)  
 load_xml_file/2  
@@ -1416,7 +1438,7 @@ load_xml_file/2
 [new_dtd/2](#new_dtd/2)  
 [new_sgml_parser/2](#new_sgml_parser/2)  
 number_string/2  
-[9.3](#idx:numberstring2:58) [9.3](#idx:numberstring2:59)
+[9.3](#idx:numberstring2:59) [9.3](#idx:numberstring2:60)
 
 open/4  
 [3.4](#idx:open4:24)
@@ -1425,47 +1447,47 @@ open/4
 [3.4](#idx:opendtd3:23)
 
 print_message/2  
-[3.6](#idx:printmessage2:34) [3.6](#idx:printmessage2:35)
+[3.6](#idx:printmessage2:35) [3.6](#idx:printmessage2:36)
 
 print_message/3  
-[3.6](#idx:printmessage3:39)
+[3.6](#idx:printmessage3:40)
 
 [pwp_files/2](#pwp_files/2)  
 [pwp_stream/3](#pwp_stream/3)  
 [pwp_xml/3](#pwp_xml/3)  
 seek/4  
-[6](#idx:seek4:44)
+[6](#idx:seek4:45)
 
 set_prolog_stack/2  
 [3.1](#idx:setprologstack2:15)
 
 [set_sgml_parser/2](#set_sgml_parser/2)  
-[3.1](#idx:setsgmlparser2:10) [3.1](#idx:setsgmlparser2:13) [3.2](#idx:setsgmlparser2:17) [3.3.1](#idx:setsgmlparser2:18) [3.6](#idx:setsgmlparser2:28) [4](#idx:setsgmlparser2:43)
+[3.1](#idx:setsgmlparser2:10) [3.1](#idx:setsgmlparser2:13) [3.2](#idx:setsgmlparser2:17) [3.3.1](#idx:setsgmlparser2:18) [3.6](#idx:setsgmlparser2:29) [4](#idx:setsgmlparser2:44)
 
 [sgml_parse/2](#sgml_parse/2)  
-[3.1](#idx:sgmlparse2:12) [3.6](#idx:sgmlparse2:26) [3.6](#idx:sgmlparse2:27) [3.6](#idx:sgmlparse2:36) [3.6.1](#idx:sgmlparse2:41) [6](#idx:sgmlparse2:45)
+[3.1](#idx:sgmlparse2:12) [3.6](#idx:sgmlparse2:27) [3.6](#idx:sgmlparse2:28) [3.6](#idx:sgmlparse2:37) [3.6.1](#idx:sgmlparse2:42) [6](#idx:sgmlparse2:46)
 
 [sgml_register_catalog_file/2](#sgml_register_catalog_file/2)  
-[7](#idx:sgmlregistercatalogfile2:46)
+[7](#idx:sgmlregistercatalogfile2:47)
 
 [sgml_write/3](#sgml_write/3)  
-[9.1](#idx:sgmlwrite3:49)
+[9.1](#idx:sgmlwrite3:50)
 
 [xml_is_dom/1](#xml_is_dom/1)  
 [xml_name/1](#xml_name/1)  
 [xml_name/2](#xml_name/2)  
-[3.3.1](#idx:xmlname2:20) [9.2](#idx:xmlname2:56)
+[3.3.1](#idx:xmlname2:20) [9.2](#idx:xmlname2:57)
 
 [xml_quote_attribute/2](#xml_quote_attribute/2)  
 [xml_quote_attribute/3](#xml_quote_attribute/3)  
-[9.2](#idx:xmlquoteattribute3:53) [9.2](#idx:xmlquoteattribute3:54)
+[9.2](#idx:xmlquoteattribute3:54) [9.2](#idx:xmlquoteattribute3:55)
 
 [xml_quote_cdata/2](#xml_quote_cdata/2)  
 [xml_quote_cdata/3](#xml_quote_cdata/3)  
-[9.2](#idx:xmlquotecdata3:55)
+[9.2](#idx:xmlquotecdata3:56)
 
 [xml_write/3](#xml_write/3)  
-[3.7](#idx:xmlwrite3:42) [9.1](#idx:xmlwrite3:47) [9.1](#idx:xmlwrite3:48) [9.1](#idx:xmlwrite3:51) [9.2](#idx:xmlwrite3:52)
+[3.7](#idx:xmlwrite3:43) [9.1](#idx:xmlwrite3:48) [9.1](#idx:xmlwrite3:49) [9.1](#idx:xmlwrite3:52) [9.2](#idx:xmlwrite3:53)
 
 [xml_write_canonical/3](#xml_write_canonical/3)  
 [xpath/3](#xpath/3)  
@@ -1473,4 +1495,4 @@ set_prolog_stack/2
 [xsd_number_string/2](#xsd_number_string/2)  
 [xsd_time_string/3](#xsd_time_string/3)  
 XML-Schema,lexical forms  
-[9.3](#idx:XMLSchemalexicalforms:57)
+[9.3](#idx:XMLSchemalexicalforms:58)

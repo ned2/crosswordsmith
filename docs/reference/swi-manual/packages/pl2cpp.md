@@ -217,11 +217,23 @@ Here is the “simple example” in the [Foreign Language Interface](https://www
   swipl-ld -o calc -goal true calc.cpp calc.pl
 ```
 
+The Prolog file is simple:
+
+``` code
+calc(String) :-
+    term_string(Expr, String),
+    A is Expr,
+    writeln(A).
+```
+
+The C part of the application parses the command line options, initialises the Prolog engine, locates the `calc/1` predicate and calls it. The code is in [figure 1](#fig:calccpp).
+
 ``` code
 #include <string>
 #include <SWI-cpp2.h>
 
-int main(int argc, char **argv) {
+int
+main(int argc, char **argv) {
 
   PlEngine e(argv[0]);
 
@@ -243,6 +255,8 @@ int main(int argc, char **argv) {
   return PlWrap<int>(q.next_solution()) ? 0 : 1;
 }
 ```
+
+**Figure 1 :** C++ source for the calc application
 
 ## 1.3 Sample code
 
@@ -1243,7 +1257,7 @@ The methods are (in addition to, or overriding the methods in `PlTerm`):
 \- typically used in the context `t2.reset(t.`**`release()`**`)` to copy a `PlTermScoped`; this can also be written `t2=`**`std::move(t)`**.
 
 `void` **PlTermScoped::swap**(`PlTermScoped& src`)  
-\- swap two `PlTermScoped` objects’wrapped terms.
+\- swap two `PlTermScoped` objects’ wrapped terms.
 
 ### 1.6.8 Blobs
 
@@ -1794,9 +1808,9 @@ PREDICATE(my_file_close, 1)
 #### 1.6.8.8 Discussion of the sample PlBlob code (wrapping a pointer)
 
 - This code provides a simple wrapper for some of the C “stdio” functions defined in `<``cstdio``>`. The blob wraps the file pointer returned from **fopen()** and also keeps a few other values for debugging (the mode, flags, filename from the call to **fopen()**) plus a buffer for read operations.
-- A utility class‘PlOptionsFlag\` is defined in fileSWI-cpp2-flags.h, for mapping a list of atoms to a bit-field flag. For example, the list `[search,read]` would map to‘examPL_FILE_SEARCH\|PL_FILE_READ‘.
+- A utility class ‘PlOptionsFlag\` is defined in fileSWI-cpp2-flags.h, for mapping a list of atoms to a bit-field flag. For example, the list `[search,read]` would map to ‘examPL_FILE_SEARCH\|PL_FILE_READ‘.
 - The `MyFileBlob` struct defines the blob that wraps a `FILE*`. The constructor (which is called by predicate my_file_open/4) converts the `flags` term (a list of atoms or strings) to a flag that is passed to **PL_get_file_name()**, to convert the `filename` to a string containing the abslute file name. This is then passed to **fopen()**, together with the `mode`. If the call to **fopen()** fails, a C++ exception is thrown, to be handled by Prolog. Other errors, such as a wrong argument type to **PL_get_file_name()** can also cause an exception.
-- **MyFileBlob::read()** ensures that the buffer is big enough and then calls‘**fread()**‘to return the buffer's contents.
+- **MyFileBlob::read()** ensures that the buffer is big enough and then calls ‘**fread()**‘ to return the buffer's contents.
 - **MyFileBlob::eof()** and **MyFileBlob::error()** call **feof()** and **ferror()** respectively. They can be used to check the status of the call to **MyFileBlob::read()**.
 - The destructor calls **MyFileBlob::close()** and outputs a warning if it fails - a destructor is not allowed to throw a C++ exception, so this is the best we can do; it's better if the programmer explicitly closes the file rather than depending on the garbage collector to free the blob.
 - **MyFileBlob::close()** calls **fclose()**. It then sets the `FILE*` to null, so that close won't be done twice.
@@ -1935,7 +1949,7 @@ The utility program **swipl-ld** (Win32: swipl-ld.exe) works with both C and C++
 
 Your C++ compiler should support at least C++-17.
 
-To avoid incompatibilities amongst the various C++ compilers’ABIs, the object file from compiling `SWI-cpp2.cpp` is not included in the shared object `libswipl`; instead, it must be compiled along with any foreign predicate files. If the macro `_SWI_CPP2_CPP_SEPARATE` is defined before the include for `SWI-cpp2.h`, then `SWI-cpp2.cpp` is not automatically included and must be compiled separately - either by creating a `.a` file or by adding a `#include <SWI-cpp2.cpp>` to one of your source files.
+To avoid incompatibilities amongst the various C++ compilers’ ABIs, the object file from compiling `SWI-cpp2.cpp` is not included in the shared object `libswipl`; instead, it must be compiled along with any foreign predicate files. If the macro `_SWI_CPP2_CPP_SEPARATE` is defined before the include for `SWI-cpp2.h`, then `SWI-cpp2.cpp` is not automatically included and must be compiled separately - either by creating a `.a` file or by adding a `#include <SWI-cpp2.cpp>` to one of your source files.
 
 ## 1.7 Examples
 
@@ -2010,7 +2024,7 @@ X = 3.
 
 This example is a bit harder. The predicate average/3 is defined to take the template average(+Var, :Goal, -Average) , where `Goal` binds `Var` and will unify `Average` with average of the (integer) results.
 
-`PlQuery` takes the name of a predicate and the goal-argument vector as arguments. From this information it deduces the arity and glocates the predicate. The method [PlQuery::next_solution()](#PlQuery::next_solution()) yields `true` if there was a solution and `false` otherwise (other values are possible if the flag `PL_Q_EXT_STATUS` was specified in the constructor. If the goal yields a Prolog exception, you can handle this and convert the Prolog exception to a C++ exception using‘PlWrap\<`int`\>( ... )\`. A return to Prolog does an implicit “cut” (**PL_cut_query()**); this can also be done explicitly by the [PlQuery::cut()](#PlQuery::cut()) method.
+`PlQuery` takes the name of a predicate and the goal-argument vector as arguments. From this information it deduces the arity and glocates the predicate. The method [PlQuery::next_solution()](#PlQuery::next_solution()) yields `true` if there was a solution and `false` otherwise (other values are possible if the flag `PL_Q_EXT_STATUS` was specified in the constructor. If the goal yields a Prolog exception, you can handle this and convert the Prolog exception to a C++ exception using ‘PlWrap\<`int`\>( ... )\`. A return to Prolog does an implicit “cut” (**PL_cut_query()**); this can also be done explicitly by the [PlQuery::cut()](#PlQuery::cut()) method.
 
 ``` code
 PREDICATE(average, 3) /* average(+Templ, :Goal, -Average) */
@@ -2195,7 +2209,7 @@ If one of the C PL\_\*() functions in `SWI-Prolog.h` returns failure, this can b
 
 [PlEx()](#PlEx()) calls **PL_exception()** to see if there is a Prolog exception; if so, the Prolog exception is converted to a `PlException` object, which is then thrown. For more details on the C++ exceptions, see [section 1.15](#sec:1.15).
 
-PlWrap\<`int`\>() is similar to [PlEx()](#PlEx()) except that it returns the result of the call. This is useful for [PlQuery::next_solution()](#PlQuery::next_solution()), which doesn't do a check for whether the‘false\` return value is due to a failed query or an exception ([PlQuery::next_solution()](#PlQuery::next_solution()) can return values other than `true` or `false` if the [PlQuery](#class:PlQuery) object was created with the `PL_Q_EXT_STATUS` flag.
+PlWrap\<`int`\>() is similar to [PlEx()](#PlEx()) except that it returns the result of the call. This is useful for [PlQuery::next_solution()](#PlQuery::next_solution()), which doesn't do a check for whether the ‘false\` return value is due to a failed query or an exception ([PlQuery::next_solution()](#PlQuery::next_solution()) can return values other than `true` or `false` if the [PlQuery](#class:PlQuery) object was created with the `PL_Q_EXT_STATUS` flag.
 
 `void` **PlCheckFail**(`bool rc`)  
 If `rc` is `false`, throw `PlFail` to return control to Prolog with failure.
@@ -2389,7 +2403,7 @@ Below are some typical examples. See [section 1.11.13.2](#sec:1.11.13.2) for dir
 |  |  |
 |----|----|
 | `A1 ``<`` 0` | Test `A1` to hold a Prolog integer or float that can be transformed lossless to an integer less than zero. |
-| `A1 ``<`` `**`PlTerm(0)`**` ` | `A1` is before the term‘0’in the‘standard order of terms’. This means that if `A1` represents an atom, this test yields `true`. |
+| `A1 ``<`` `**`PlTerm(0)`**` ` | `A1` is before the term ‘0’ in the ‘standard order of terms’. This means that if `A1` represents an atom, this test yields `true`. |
 | `A1 == `**`PlCompound("a(1)")`**` ` | Test `A1` to represent the term `a(1)`. |
 | `A1 == "now"` | Test `A1` to be an atom or string holding the text “now” . |
 
@@ -3153,7 +3167,7 @@ try
 }
 ```
 
-The convenience functions are **PlTypeEror()** and **PlDomainError()**, **PlDomainError()**, **PlInstantiationError()**, **PlExistenceError()**, **PlUninstantiationError()**, **PlRepresentationError()**, **PlPermissionError()**, **PlResourceError()**, **PlUnknownError()**.
+The convenience functions are **PlTypeEror()** and **PlDomainError()**, **PlDomainError()**, **PlInstantiationError()**, **PlExistenceError()**, **PlUninstantiationError()**, **PlRepresentationError()**, **PlPermissionError()**, **PlResourceError()**, **PlUnknownError()**. **PlRepresentationError(resource, culprit)** creates `representation_error(resource(culprit))`, which includes the value that cannot be represented (see **PL_representation_error_culprit()**).
 
 There is also a **PlGeneralError(inside_term)** that creates `error(Inside_term,_)` terms and is used by the other error convience functions.
 
@@ -3265,7 +3279,7 @@ Creates an ISO standard Prolog error term expressing a the `expected` domain and
 
 ## 1.16 Embedded applications
 
-Most of the above assumes Prolog is‘in charge’of the application and C++ is used to add functionality to Prolog, either for accessing external resources or for performance reasons. In some applications, there is a *main-program* and we want to use Prolog as a *logic server*. For these applications, the class `PlEngine` has been defined.
+Most of the above assumes Prolog is ‘in charge’ of the application and C++ is used to add functionality to Prolog, either for accessing external resources or for performance reasons. In some applications, there is a *main-program* and we want to use Prolog as a *logic server*. For these applications, the class `PlEngine` has been defined.
 
 Only a single instance of this class can exist in a process. When used in a multi-threading application, only one thread at a time may have a running query on this engine. Applications should ensure this using proper locking techniques.^(32For Unix, there is a multi-threaded version of SWI-Prolog. In this version each thread can create and destroy a thread-engine. There is currently no C++ interface defined to access this functionality, though ---of course--- you can use the C-functions.)
 
