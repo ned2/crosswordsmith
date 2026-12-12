@@ -59,7 +59,7 @@ embedding in a web page, where the clues/solved words are links).
 Prolog, but the input and output paths are SWI-specific: clue metadata and
 the JSON output both use SWI dicts and `library(http/json)`, so porting to
 another Prolog would mean replacing those. It is developed and tested against
-the SWI development release currently on `PATH` as `swipl` (11.1.0 at the time
+the SWI development release currently on `PATH` as `swipl` (11.1.1 at the time
 of writing). The CLI goldens under `tests/golden/` are byte comparisons, so they
 also lock `json_write_dict`'s whitespace: SWI 10.1.x indents nested arrays
 differently and fails the golden check on otherwise identical output. The
@@ -615,9 +615,11 @@ separate empirical gate, not an assumption made by the ratchets.
 The persisted `swi_prolog` partition is the semantic `Major.Minor.Patch` value.
 When using a development build that shares that value with other commits,
 matching `version_git` is an operator precondition; the current baseline runtime
-is `11.1.0-31-g6429d4aca` (migrated from `10.1.10-17-gaa6289399` on 2026-11-28;
-all three baselines re-recorded together. Strict and greedy arrange counts fell
-about 8–10%; most fill rungs moved by under 1%, with `g17_50k` down 11%).
+is `11.1.1-133-g2ecdb58d4` (migrated from `11.1.0-31-g6429d4aca` on 2026-12-13,
+which replaced `10.1.10-17-gaa6289399` on 2026-11-28; each time all three
+baselines were re-recorded together. 11.1.0 cut strict and greedy arrange counts
+about 8–10%; 11.1.1 raised them about 6–11%, back to within ~1% of 10.1.10. Fill
+search counts moved under 0.1% at 11.1.1).
 A future full-build metadata migration must update
 all three accepted baselines and history schemas together, rather than silently
 relabeling them during an unrelated cleanup.

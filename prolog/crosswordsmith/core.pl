@@ -321,7 +321,8 @@ entry_to_word(Entry, [Answer, Meta]) :-
     ).
 
 % prolog:error_message//1 renders the formal term of an error(Formal, _). It is
-% verified working on SWI 10.1.10 and re-verified on 11.1.0 (2026-11-29) but is
+% verified working on SWI 10.1.10 and re-verified on 11.1.0 (2026-11-29) and
+% 11.1.1 (2026-12-13) but is
 % undocumented in the manual
 % (which documents prolog:message//1); do not migrate without re-checking.
 :- multifile prolog:error_message//1.
@@ -419,7 +420,8 @@ all_crossword(Strategy, GridLen, Words, StartLoc, Num) :-
 % subgoal form cost 70/74/16 inferences after a strict/greedy/no residue and
 % the module form a constant 67 (9 when empty). Re-probed on 11.1.0
 % (2026-11-29) on the bundled-17 fixture: module form 67/69/11, subgoal form
-% 72/75/17. So on 11.x neither form is constant: flush cost grows with the
+% 72/75/17; 11.1.1 (2026-12-13) gives identical numbers. So on 11.x neither
+% form is constant: flush cost grows with the
 % number of variant tables in the residue (a synthetic probe flushing 10 vs
 % 100 variants cost 28 vs 208 inferences). The +-2 difference between a
 % strict and a greedy predecessor is within the cross-history tolerance the
@@ -1529,7 +1531,8 @@ assign_letters([L|Ls], Num, Dir, GridLen, [Num|RestCells], Grid, GridOut) :-
 %
 % NB `M == 0` / `M == 1` (term comparison), NOT the arithmetic `=:=`, is
 % DELIBERATE and measured on this per-cell hot path: in compiled clauses SWI
-% (10.1.10; re-verified on 11.1.0, 2026-11-29: b_eq_vc vs i_call((=:=)/2))
+% (10.1.10; re-verified on 11.1.0, 2026-11-29, and 11.1.1, 2026-12-13:
+% b_eq_vc vs i_call((=:=)/2))
 % inlines the ==-against-constant condition to a VM instruction (zero
 % inferences) while `=:=` executes as a counted arithmetic call - swapping
 % these two tests (+ fits_on_grid's \==) to the arithmetic forms cost

@@ -144,6 +144,12 @@ Runtime moved from `10.1.10-17-gaa6289399` to `11.1.0-31-g6429d4aca`, natively a
 - **Benchmarks:** arrange, greedy and fill baselines plus the identity manifests re-recorded together. Strict and greedy counts fell 8–10%; most fill rungs moved <1% (`g17_50k` −11%). Layout identity is proven unchanged, not just inferred. Converting 11.x output back to 10.1.10 whitespace reproduces the pre-migration arrange rows and greedy digest (`ffc32b71…`) exactly. The rule: every line that is a tab, optional spaces, then `[` or `{` had one more space after the tab; this held for 562/562 such lines across the goldens. Fill identity matched unchanged. `make fuzz` (66 cases) and `make bench-fill-exact` pass.
 - **Docs:** the local SWI manual is regenerated for 11.1.0. Source comments that cited 10.1.10 behaviour were re-probed: three still hold. `abolish_module_tables/1` is no longer constant-cost, but it stays inside the C1 history-independence tolerance (see `reset_search_memos/0` in `core.pl`).
 - **xword:** `make test-xword` passes (311). `make xword-parity` gives the same result as before: exolve byte-identical, ipuz formatting-only diff (best-effort, §14).
+- **11.1.1 update (2026-12-13, branch `swi-11.1.1`):** native runtime moved to `11.1.1-133-g2ecdb58d4`; the WASM pin stays at `6429d4aca`.
+  - Goldens and all four identity manifests (arrange, greedy, fill CLI, fill artifact) pass unchanged, so output is byte-identical.
+  - Baselines re-recorded. Strict arrange counts rose 8–11% and greedy 4–10%, back to within ~1% of 10.1.10. Fill search counts rose under 0.1%.
+  - Arrange wall times are 8–18% higher, with about 100 ms more CLI startup. This is not attributed: the OS (kernel, toolchain) was upgraded between the two records.
+  - Source-comment claims re-probed with identical numbers.
+  - The manual is regenerated. `build-swi-manual.sh` now wraps `<pre>` bodies in `<code>`, because pandoc 3.11 otherwise drops every code block.
 - **Open:** the AC-FILL-12 fill-quality gate (`make bench-fill-quality-check STW=…`) has not been run under 11.x. It needs the external STW snapshot, which isn't on this machine; see [`../benchmarks/fill_quality/README.md`](../benchmarks/fill_quality/README.md) for the snapshot's provenance gap.
 
 ### De-accretion / retirement roadmap
