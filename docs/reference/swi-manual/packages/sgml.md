@@ -1,9 +1,9 @@
 SWI-Prolog SGML/XML parser
 
-Jan Wielemaker  
-VU University Amsterdam  
-University of Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+VU University Amsterdam\
+University of Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@vu.nl](mailto:J.Wielemaker@vu.nl)
 
 Abstract
@@ -80,7 +80,8 @@ The document output is equal to the output produced by *xml2pl*, an SP interface
 
 This package allows you to parse SGML, XML and HTML data into a Prolog data structure. The high-level interface defined in `library(sgml)` provides access at the file-level, while the low-level interface defined in the foreign module works with Prolog streams. Please use the source of `sgml.pl` as a starting point for dealing with data from other sources than files, such as SWI-Prolog resources, network-sockets, character strings, *etc.* The first example below loads an HTML file.
 
-``` code
+```
+
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
 
 <html>
@@ -98,7 +99,8 @@ This is called `omitted-tag' handling.
 </html>
 ```
 
-``` code
+```
+
 ?- load_html('test.html', Term, []),
    print_term(Term, []).
 
@@ -251,7 +253,8 @@ In addition to `sgml` space-mode, all consequtive white-space is reduced to a si
 **space**(`remove`)  
 In addition to `default`, all leading and trailing white-space is removed from `CDATA` objects. If, as a result, the `CDATA` becomes empty, nothing is passed to the application. This mode is especially handy for processing ‘data-oriented’ documents, such as RDF. It is not suitable for normal text documents. Consider the HTML fragment below. When processed in this mode, the spaces between the three modified words are lost. This mode is not part of any standard; XML 1.0 allows only `default` and `preserve`.
 
-``` code
+```
+
 Consider adjacent <b>bold</b> <ul>and</ul> <it>italic</it> words.
 ```
 
@@ -259,28 +262,30 @@ Consider adjacent <b>bold</b> <ul>and</ul> <it>italic</it> words.
 
 The parser can operate in two modes: `sgml` mode and `xml` mode, as defined by the `dialect(Dialect)` option. Regardless of this option, if the first line of the document reads as below, the parser is switched automatically into XML mode.
 
-``` code
+```
+
 <?xml ... ?>
 ```
 
 Currently switching to XML mode implies:
 
-- *XML empty elements*  
+- *XML empty elements*\
   The construct `<element [attribute...] />` is recognised as an empty element.
 
-- *Predefined entities*  
+- *Predefined entities*\
   The following entitities are predefined: `lt` (`<`), `gt` (`>`), `amp` (`&`), `apos` (`'`) and `quot` (`"`).
 
-- *Case sensitivity*  
+- *Case sensitivity*\
   In XML mode, names are treated case-sensitive, except for the DTD reserved names (i.e. `ELEMENT`, *etc.*).
 
-- *Character classes*  
+- *Character classes*\
   In XML mode, underscores (`_`) and colon (`:`) are allowed in names.
 
-- *White-space handling*  
+- *White-space handling*\
   White space mode is set to `preserve`. In addition to setting white-space handling at the toplevel the XML reserved attribute `xml:space` is honoured. It may appear both in the document and the DTD. The `remove` extension is honoured as `xml:space` value. For example, the DTD statement below ensures that the `pre` element preserves space, regardless of the default processing mode.
 
-  ``` code
+  ```
+
   <!ATTLIST pre xml:space nmtoken #fixed preserve>
   ```
 
@@ -298,7 +303,8 @@ In many cases, getting attribute-names as `url`:`name` is not desirable. Such te
 
 The call-back `xmlns` is called as XML namespaces are noticed. It can be used to extend a canonical mapping for later use by the `urlns` call-back. The following illustrates this behaviour. Any namespace containing `rdf-syntax` in its URL or that is used as `rdf` namespace is canonicalised to `rdf`. This implies that any attribute and element name from the RDF namespace appears as `rdf:<name>`
 
-``` code
+```
+
 :- dynamic
         xmlns/3.
 
@@ -321,7 +327,8 @@ The library provides [iri_xml_namespace/3](#iri_xml_namespace/3) to break down a
 \[det\]**iri_xml_namespace**(`+IRI, -Namespace, -Localname`)  
 Split an IRI (Unicode URI) into its `Namespace` (an IRI) and `Localname` (a Unicode XML name, see [xml_name/2](#xml_name/2)). The `Localname` is defined as the longest last part of the IRI that satisfies the syntax of an XML name. With IRI schemas that are designed to work with XML namespaces, this will typically break the IRI on the last `#` or `/`. Note however that this can produce unexpected results. E.g., in the example below, one might expect the namespace to be [http://example.com/images\\](http://example.com/images\#), but an XML name cannot start with a digit.
 
-``` code
+```
+
 ?- iri_xml_namespace('http://example.com/images#12345', NS, L).
 NS = 'http://example.com/images#12345',
 L = ''.
@@ -357,7 +364,8 @@ Define the DTD dialect. Default is `sgml`. Using `xml` or `xmlns` processes the 
 **dtd**(`+DocType, -DTD`)  
 Find the DTD representing the indicated *doctype*. This predicate uses a cache of DTD objects. If a doctype has no associated dtd, it searches for a file using the file search path `dtd` using the call:
 
-``` code
+```
+
 ...,
 absolute_file_name(dtd(Type),
                    [ extensions([dtd]),
@@ -460,7 +468,8 @@ If a document has no DOCTYPE declaraction, the parser returns a list holding all
 
 Some documents have no DTD. One of the neat facilities of this library is that it builds a DTD while parsing a document with an *implicit* DTD. The resulting DTD contains all elements encountered in the document. For each element the content model is a disjunction of elements and possibly `#PCDATA` that can be repeated. Thus, if we found element `y` and CDATA in element `x`, the model is:
 
-``` code
+```
+
 <!ELEMENT x - - (y|#PCDATA)*>
 ```
 
@@ -468,7 +477,8 @@ Any encountered attribute is added to the attribute list with the type `CDATA` a
 
 The example below extracts the elements used in an unknown XML document.
 
-``` code
+```
+
 elements_in_xml_document(File, Elements) :-
         load_structure(File, _,
                        [ dialect(xml),
@@ -513,14 +523,14 @@ Set the markup dialect. Known dialects:
 **sgml**  
 The default dialect is to process as SGML. This implies markup is case-insensitive and standard SGML abbreviation is allowed (abreviated attributes and omitted tags).
 
-**html**  
+**html**\
 **html4**  
 This is the same as `sgml`, but implies `shorttag(false)` and accepts XML empty element declarations (e.g., `<img src="..."/>`).
 
 **html5**  
 In addition to `html`, accept attributes named `data-` without warning. This value initialises the charset to UTF-8.
 
-**xhtml**  
+**xhtml**\
 **xhtml5**  
 These document types are processed as `xml`. Dialect `xhtml5` accepts attributes named `data-` without warning.
 
@@ -601,7 +611,8 @@ Determines which elements may be inserted at the current location. This informat
 
 This option is intended to support syntax-sensitive editors. Such an editor should load the DTD, find an appropriate starting point and then feed all data between the starting point and the caret into the parser. Next it can use this option to determine the elements allowed at this point. Below is a code fragment illustrating this use given a parser with loaded DTD, an input stream and a start-location.
 
-``` code
+```
+
         ...,
         seek(In, Start, bof, _),
         set_sgml_parser(Parser, charpos(Start)),
@@ -710,7 +721,8 @@ In some cases, part of a document needs to be parsed. One option is to use load_
 
 The SGML2PL library allows for a mixed approach. Consider the case where we want to process all descriptions from RDF elements in a document. The code below calls `process_rdf_description(Element)` on each element that is directly inside an RDF element.
 
-``` code
+```
+
 :- dynamic
         in_rdf/0.
 
@@ -855,13 +867,15 @@ Succeeds if Needle is a sub-string of Haystack.
 **XPath**  
 Succeeds if XPath matches in the currently selected sub-`DOM`. For example, the following expression finds an `h3` element inside a `div` element, where the `div` element itself contains an `h2` child with a `strong` child.
 
-``` code
+```
+
 //div(h2/strong)/h3
 ```
 
 This is equivalent to the conjunction of XPath goals below.
 
-``` code
+```
+
    ...,
    xpath(DOM, //(div), Div),
    xpath(Div, h2/strong, _),
@@ -872,26 +886,30 @@ This is equivalent to the conjunction of XPath goals below.
 
 Match each table-row in `DOM`:
 
-``` code
+```
+
 xpath(DOM, //tr, TR)
 ```
 
 Match the last cell of each tablerow in `DOM`. This example illustrates that a result can be the input of subsequent [xpath/3](#xpath/3) queries. Using multiple queries on the intermediate TR term guarantee that all results come from the same table-row:
 
-``` code
+```
+
 xpath(DOM, //tr, TR),
 xpath(TR,  /td(last), TD)
 ```
 
 Match each `href` attribute in an \<a\> element
 
-``` code
+```
+
 xpath(DOM, //a(@href), HREF)
 ```
 
 Suppose we have a table containing rows where each first column is the name of a product with a link to details and the second is the price (a number). The following predicate matches the name, URL and price:
 
-``` code
+```
+
 product(DOM, Name, URL, Price) :-
     xpath(DOM, //tr, TR),
     xpath(TR, td(1), C1),
@@ -902,26 +920,30 @@ product(DOM, Name, URL, Price) :-
 
 Suppose we want to select books with genre="thriller" from a tree containing elements `<book genre=...>`
 
-``` code
+```
+
 thriller(DOM, Book) :-
     xpath(DOM, //book(@genre=thiller), Book).
 ```
 
 Match the elements `<table align="center">` *and* `<table align="CENTER">`:
 
-``` code
+```
+
     //table(@align(lower) = center)
 ```
 
 Get the `width` and `height` of a `div` element as a number, and the `div` node itself:
 
-``` code
+```
+
     xpath(DOM, //div(@width(number)=W, @height(number)=H), Div)
 ```
 
 Note that `div` is an infix operator, so parentheses must be used in cases like the following:
 
-``` code
+```
+
     xpath(DOM, //(div), Div)
 ```
 
@@ -933,7 +955,8 @@ Using the `parse(element)` option, we open a file, seek (using seek/4) to the po
 
 The index can be built using the call-back interface of [sgml_parse/2](#sgml_parse/2). For example, the following code makes an index of the `structure.rdf` file of the OpenDirectory project:
 
-``` code
+```
+
 :- dynamic
         location/3.                     % Id, File, Offset
 
@@ -958,7 +981,8 @@ index_on_begin(_Element, Attributes, Parser) :-
 
 The following code extracts the RDF element with required id:
 
-``` code
+```
+
 rdf_element(Id, Term) :-
         location(Id, File, Offset),
         load_structure(File, Term,
@@ -981,7 +1005,7 @@ If no files are registered using this predicate, the first query on the catalog 
 
 Two types of lines are used by this package.
 
-> `DOCTYPE` `doctype` `file`  
+> `DOCTYPE` `doctype` `file`\
 > `PUBLIC` `"``Id``"` `file`
 
 The specified `file` path is taken relative to the location of the catolog file. For the `DOCTYPE` declaraction, `library(sgml)` first makes an attempt to resolve the `SYSTEM` or `PUBLIC` identifier. If this fails it tries to resolve the `doctype` using the provided catalog files.
@@ -1019,7 +1043,8 @@ That in turns means that PWP "markup" must be based on special elements or speci
 
 This description uses the following name space:
 
-``` code
+```
+
 xmlns:pwp='http://www.cs.otago.ac.nz/staffpriv/ok/pwp.pl'
 ```
 
@@ -1041,7 +1066,8 @@ Here's what they mean. Each element is expanded in the context of a set of varia
 
 - pwp:how = text `|` xml `|` text-file `|` xml-file `|` pwp-file
 
-  ``` code
+  ```
+
   Term is a Prolog term; variables in Term are bound by the context.
   An empty Term is regarded as a missing value for this attribute.
   The Prolog variable CONTEXT refers to the entire context, a list
@@ -1076,7 +1102,8 @@ Here's what they mean. Each element is expanded in the context of a set of varia
 
 - pwp:tag = QName or ’-’
 
-  ``` code
+  ```
+
   If pwp:tag is missing or the value is empty, the current element
   appears in the output (after further processing) with its present
   tag.  If pwp:tag is a QName, the current element appears (...)
@@ -1092,7 +1119,8 @@ Here's what they mean. Each element is expanded in the context of a set of varia
 
 - pwp:att = ” `|` ’one non-alphanumeric character’.
 
-  ``` code
+  ```
+
   Attributes in the pwp namespace are not affected by this attribute.
   Such attributes are always stripped out and never substituted into.
 
@@ -1118,7 +1146,8 @@ Examples:
 
 1.  **A "Hello World" like example**
 
-    ``` code
+    ```
+
     <html
       xmlns:pwp="http://www.cs.otago.ac.nz/staffpriv/ok/pwp.pl"
       pwp:ask = "ensure_loaded(msg), once(msg(Greeting))">
@@ -1133,7 +1162,8 @@ Examples:
 
     where `msg.pl` contains
 
-    ``` code
+    ```
+
     msg('Hello, World!').
     ```
 
@@ -1141,7 +1171,8 @@ Examples:
 
 2.  **Binding some variables and using them**
 
-    ``` code
+    ```
+
     <html
       xmlns:pwp="http://www.cs.otago.ac.nz/staffpriv/ok/pwp.pl">
       <head><title>Example 2</title></head>
@@ -1154,7 +1185,8 @@ Examples:
 
 3.  **Making a table** We are given a Prolog database `staff.pl` defining `staff(NickName, FullName, Office, Phone, E_Mail_Address)`. `status(NickName, full_time | part_time)`. We want to make a phone list of full time staff.
 
-    ``` code
+    ```
+
     <html
       xmlns:pwp="http://www.cs.otago.ac.nz/staffpriv/ok/pwp.pl"
       pwp:ask='ensure_loaded(staff)'>
@@ -1182,7 +1214,8 @@ Examples:
 
 4.  **Substituting into an attribute** Same data base as before, but now we want to make a mailing list page.
 
-    ``` code
+    ```
+
     <html
       xmlns:pwp="http://www.cs.otago.ac.nz/staffpriv/ok/pwp.pl"
       pwp:ask='ensure_loaded(staff)'>
@@ -1208,7 +1241,8 @@ Examples:
 
 5.  **If-then-else effect** A page that displays the value of the ’SHELL’ environment variable if it has one, otherwise displays ’There is no default shell.’
 
-    ``` code
+    ```
+
     <html
       xmlns:pwp="http://www.cs.otago.ac.nz/staffpriv/ok/pwp.pl">
       <head><title>$SHELL</title></head>
@@ -1351,32 +1385,32 @@ One of ‘[http://www.w3.org/TR/2001/REC-xml-c14n-20010315\`](http://www.w3.org/
 
 The current parser is rather limited. While it is able to deal with many serious documents, it omits several less-used features of SGML and XML. Known missing SGML features include
 
-- *NOTATION on entities*  
+- *NOTATION on entities*\
   Though notation is parsed, notation attributes on external entity declarations are not handed to the user.
 
-- *NOTATION attributes*  
+- *NOTATION attributes*\
   SGML notations may have attributes, declared using `<!ATTLIST #NOTATION name attributes>`. Those data attributes are provided when you declare an external CDATA, NDATA, or SDATA entity.
 
   XML does not include external CDATA, NDATA, or SDATA entities, nor any of the other uses to which data attributes are put in SGML, so it doesn't include data attributes for notations either.
 
   Sgml2pl does not support this feature and is unlikely to; you should be aware that SGML documents using this feature cannot be converted faithfully to XML.
 
-- *SHORTTAG*  
+- *SHORTTAG*\
   The SGML SHORTTAG syntax is only partially implemented. Currently, `<tag/content/` is a valid abbreviation for `<tag>content</tag>`, which can also be written as `<tag>content</>`. Empty start tags (`<>`), unclosed start tags (`<a<b</verb>`) and unclosed end tags (`<verb></a<b`) are not supported.
 
-- *SGML declaration*  
+- *SGML declaration*\
   The ‘SGML declaration’ is fixed, though most of the parameters are handled through indirections in the implementation.
 
-- *The DATATAG feature*  
+- *The DATATAG feature*\
   It is regarded as superseeded by SHORTREF, which is supported. (SP does not support it either.)
 
-- *The RANK feature*  
+- *The RANK feature*\
   It is regarded as obsolete.
 
-- *The LINK feature*  
+- *The LINK feature*\
   It is regarded as too complicated.
 
-- *The CONCUR feature*  
+- *The CONCUR feature*\
   Concurrent markup allows a document to be tagged according to more than one DTD at the same time. It is not supported.
 
 In XML mode the parser recognises SGML constructs that are not allowed in XML. Also various extensions of XML over SGML are not yet realised. In particular, XInclude is not implemented because the designers of XInclude can't make up their minds whether to base it on elements or attributes yet, let alone details.
@@ -1389,7 +1423,7 @@ Richard O'Keefe has put a lot of effort testing and providing bug reports consis
 
 # Index
 
-?  
+?\
 current_atom/1  
 [3.1](#idx:currentatom1:14)
 
@@ -1399,13 +1433,13 @@ current_atom/1
 [dtd_property/2](#dtd_property/2)  
 [3.6](#idx:dtdproperty2:30)
 
-[free_dtd/1](#free_dtd/1)  
-[free_sgml_parser/1](#free_sgml_parser/1)  
+[free_dtd/1](#free_dtd/1)\
+[free_sgml_parser/1](#free_sgml_parser/1)\
 [get_sgml_parser/2](#get_sgml_parser/2)  
 [3.6](#idx:getsgmlparser2:34) [3.6](#idx:getsgmlparser2:38) [3.6](#idx:getsgmlparser2:39)
 
-[html_write/3](#html_write/3)  
-[iri_xml_namespace/2](#iri_xml_namespace/2)  
+[html_write/3](#html_write/3)\
+[iri_xml_namespace/2](#iri_xml_namespace/2)\
 [iri_xml_namespace/3](#iri_xml_namespace/3)  
 [3.3.1](#idx:irixmlnamespace3:19) [3.3.1](#idx:irixmlnamespace3:21)
 
@@ -1421,7 +1455,7 @@ current_atom/1
 load_html_file/2  
 [3.1](#idx:loadhtmlfile2:9)
 
-[load_sgml/3](#load_sgml/3)  
+[load_sgml/3](#load_sgml/3)\
 load_sgml_file/2  
 [3.1](#idx:loadsgmlfile2:7)
 
@@ -1431,12 +1465,12 @@ load_structure/2
 [load_structure/3](#load_structure/3)  
 [2.1](#idx:loadstructure3:1) [2.1](#idx:loadstructure3:2) [2.1](#idx:loadstructure3:3) [2.1](#idx:loadstructure3:4) [3.1](#idx:loadstructure3:6) [3.1](#idx:loadstructure3:11) [3.2](#idx:loadstructure3:16) [3.6](#idx:loadstructure3:33)
 
-[load_xml/3](#load_xml/3)  
+[load_xml/3](#load_xml/3)\
 load_xml_file/2  
 [3.1](#idx:loadxmlfile2:8)
 
-[new_dtd/2](#new_dtd/2)  
-[new_sgml_parser/2](#new_sgml_parser/2)  
+[new_dtd/2](#new_dtd/2)\
+[new_sgml_parser/2](#new_sgml_parser/2)\
 number_string/2  
 [9.3](#idx:numberstring2:59) [9.3](#idx:numberstring2:60)
 
@@ -1452,9 +1486,9 @@ print_message/2
 print_message/3  
 [3.6](#idx:printmessage3:40)
 
-[pwp_files/2](#pwp_files/2)  
-[pwp_stream/3](#pwp_stream/3)  
-[pwp_xml/3](#pwp_xml/3)  
+[pwp_files/2](#pwp_files/2)\
+[pwp_stream/3](#pwp_stream/3)\
+[pwp_xml/3](#pwp_xml/3)\
 seek/4  
 [6](#idx:seek4:45)
 
@@ -1473,26 +1507,26 @@ set_prolog_stack/2
 [sgml_write/3](#sgml_write/3)  
 [9.1](#idx:sgmlwrite3:50)
 
-[xml_is_dom/1](#xml_is_dom/1)  
-[xml_name/1](#xml_name/1)  
+[xml_is_dom/1](#xml_is_dom/1)\
+[xml_name/1](#xml_name/1)\
 [xml_name/2](#xml_name/2)  
 [3.3.1](#idx:xmlname2:20) [9.2](#idx:xmlname2:57)
 
-[xml_quote_attribute/2](#xml_quote_attribute/2)  
+[xml_quote_attribute/2](#xml_quote_attribute/2)\
 [xml_quote_attribute/3](#xml_quote_attribute/3)  
 [9.2](#idx:xmlquoteattribute3:54) [9.2](#idx:xmlquoteattribute3:55)
 
-[xml_quote_cdata/2](#xml_quote_cdata/2)  
+[xml_quote_cdata/2](#xml_quote_cdata/2)\
 [xml_quote_cdata/3](#xml_quote_cdata/3)  
 [9.2](#idx:xmlquotecdata3:56)
 
 [xml_write/3](#xml_write/3)  
 [3.7](#idx:xmlwrite3:43) [9.1](#idx:xmlwrite3:48) [9.1](#idx:xmlwrite3:49) [9.1](#idx:xmlwrite3:52) [9.2](#idx:xmlwrite3:53)
 
-[xml_write_canonical/3](#xml_write_canonical/3)  
-[xpath/3](#xpath/3)  
-[xpath_chk/3](#xpath_chk/3)  
-[xsd_number_string/2](#xsd_number_string/2)  
-[xsd_time_string/3](#xsd_time_string/3)  
+[xml_write_canonical/3](#xml_write_canonical/3)\
+[xpath/3](#xpath/3)\
+[xpath_chk/3](#xpath_chk/3)\
+[xsd_number_string/2](#xsd_number_string/2)\
+[xsd_time_string/3](#xsd_time_string/3)\
 XML-Schema,lexical forms  
 [9.3](#idx:XMLSchemalexicalforms:58)

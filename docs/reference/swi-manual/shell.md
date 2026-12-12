@@ -1,5 +1,5 @@
 
-## A.54 library(shell): Elementary shell commands
+## A.56 library(shell): Elementary shell commands
 
 This library provides some basic (POSIX) shell commands defined in Prolog, such as `pwd` and `ls` for situations where there is no shell available or the shell output cannot be captured. Note that in recent versions (since 10.1.13) the GUI frontend `swipl-win` can capture process output on all supported platforms.
 
@@ -19,13 +19,13 @@ True when `Shell` is the preferred executable for running an interactive shell. 
 Errors  
 `existence_error(config, shell)` if no suitable shell can be found.
 
-**cd**  
+**cd**\
 **cd**(`Dir`)  
 Change working directory
 
-**pushd**  
-**pushd**(`+Dir`)  
-**popd**  
+**pushd**\
+**pushd**(`+Dir`)\
+**popd**\
 **dirs**  
 Manage the *directory stack*:
 
@@ -37,7 +37,7 @@ Manage the *directory stack*:
 **pwd**  
 Print current working directory
 
-**ls**  
+**ls**\
 **ls**(`+Pattern`)  
 Listing similar to Unix `ls -F`, flagging directories with `/`. If the terminal supports it, Prolog source files are rendered as links using the OSC 8 escape sequence. When using Epilog, clicking a Prolog file opens it in the editor.
 

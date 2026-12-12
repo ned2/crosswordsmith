@@ -11,7 +11,8 @@ Abort the Prolog execution and restart the top level. If the **-t** `toplevel` c
 
 Aborting is implemented by throwing the reserved exception `unwind(abort)`. This exception can be caught using [catch/3](exception.html#catch/3), but the recovery goal is wrapped with a predicate that prunes the choice points of the recovery goal (i.e., as [once/1](metacall.html#once/1)) and re-throws the exception. This is illustrated in the example below, where we press control-C and ‘a’. See also [section 4.10.2](exception.html#sec:4.10.2).
 
-``` code
+```
+
 ?- catch((repeat,fail), E, true).
 ^CAction (h for help) ? abort
 % Execution Aborted

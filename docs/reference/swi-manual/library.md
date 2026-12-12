@@ -636,7 +636,29 @@
 | [trap/1](prologdebug.html#trap/1) | Install a trap on error(Formal, Context) exceptions that unify. |
 | [trap_alias/2](prologdebug.html#trap_alias/2) | Define short hands for commonly used exceptions. |
 
-### F.2.39 library(prologjiti)
+### F.2.39 library(prologautotable)
+
+|  |  |
+|----|----|
+| [auto_table/0](prologautotable.html#auto_table/0) | Directive that tables predicates of the current file such that each loop in the static call graph of the file contains at least one tabled predicate. |
+| [auto_table/1](prologautotable.html#auto_table/1) | Directive that tables predicates of the current file such that each loop in the static call graph of the file contains at least one tabled predicate. |
+| [auto_table_analysis/3](prologautotable.html#auto_table_analysis/3) | Determine the predicates to table for Spec, which is one of file(File), module(Module) or goal(Goal). |
+| [auto_table_learn/2](prologautotable.html#auto_table_learn/2) | Run Goals (a goal or list of goals) to learn which predicates must be tabled. |
+| [auto_table_learn/3](prologautotable.html#auto_table_learn/3) | Run Goals (a goal or list of goals) to learn which predicates must be tabled. |
+| [observe_call/3](prologautotable.html#observe_call/3) | Wrapper body. |
+
+### F.2.40 library(prologcallcycles)
+
+|  |  |
+|----|----|
+| [call_graph/2](prologcallcycles.html#call_graph/2) | Compute the static call graph for the predicates selected by Options. |
+| [call_graph_sccs/2](prologcallcycles.html#call_graph_sccs/2) | Compute the strongly connected components of the call graph that contain at least one cycle, i.e., that have more than one member or a single member that calls itself. |
+| [call_graph_sccs/3](prologcallcycles.html#call_graph_sccs/3) | Compute the strongly connected components of the call graph that contain at least one cycle, i.e., that have more than one member or a single member that calls itself. |
+| [left_recursion/2](prologcallcycles.html#left_recursion/2) | Enumerate the left recursion in the call graph. |
+| [left_recursion/3](prologcallcycles.html#left_recursion/3) | Enumerate the left recursion in the call graph. |
+| [left_transparent/1](prologcallcycles.html#left_transparent/1) | Multifile hook that is true if a call to Goal does not end the left position of the calls that follow it. |
+
+### F.2.41 library(prologjiti)
 
 |  |  |
 |----|----|
@@ -646,7 +668,7 @@
 | [jiti_suggest_modes/0](prologjiti.html#jiti_suggest_modes/0) | Propose modes for the predicates referenced by Spec. |
 | [jiti_suggest_modes/1](prologjiti.html#jiti_suggest_modes/1) | Propose modes for the predicates referenced by Spec. |
 
-### F.2.40 library(prologpack)
+### F.2.42 library(prologpack)
 
 |  |  |
 |----|----|
@@ -667,7 +689,7 @@
 | [pack_upgrade/1](prologpack.html#pack_upgrade/1) | Upgrade Pack. |
 | [pack_url_file/2](prologpack.html#pack_url_file/2) | True if File is a unique id for the referenced pack and version. |
 
-### F.2.41 library(prologversions)
+### F.2.43 library(prologversions)
 
 |  |  |
 |----|----|
@@ -675,7 +697,7 @@
 | [require_prolog_version/2](prologversions.html#require_prolog_version/2) | Claim that the running Prolog version is at least version Required and provides the requested Features. |
 | [require_version/3](prologversions.html#require_version/3) | Require Component to have version CmpRequired, while Component is know to have version Available. |
 
-### F.2.42 library(prologtrace)
+### F.2.44 library(prologtrace)
 
 |  |  |
 |----|----|
@@ -685,7 +707,7 @@
 | [trace/2](prologtrace.html#trace/2) | Print passes through \_ports\_ of specified predicates. |
 | [tracing/2](prologtrace.html#tracing/2) | True if Spec is traced using Ports. |
 
-### F.2.43 library(prologxref)
+### F.2.45 library(prologxref)
 
 |  |  |
 |----|----|
@@ -699,7 +721,7 @@
 | [xref_module/2](prologxref.html#xref_module/2) | Module defined by source |
 | [xref_source/1](prologxref.html#xref_source/1) | Cross-reference analysis of source |
 
-### F.2.44 library(pairs)
+### F.2.46 library(pairs)
 
 |  |  |
 |----|----|
@@ -710,9 +732,9 @@
 | [pairs_values/2](pairs.html#pairs_values/2) | Remove the keys from a list of Key-Value pairs. |
 | [transpose_pairs/2](pairs.html#transpose_pairs/2) | Swap Key-Value to Value-Key. |
 
-### F.2.45 library(pio)
+### F.2.47 library(pio)
 
-#### F.2.45.1 library(pure_input)
+#### F.2.47.1 library(pure_input)
 
 |  |  |
 |----|----|
@@ -727,7 +749,7 @@
 | [lazy_list_location//1](pio.html#lazy_list_location//1) | Determine current (error) location in a lazy list. |
 | [syntax_error//1](pio.html#syntax_error//1) | Throw the syntax error Error at the current location of the input. |
 
-### F.2.46 library(random)
+### F.2.48 library(random)
 
 |  |  |
 |----|----|
@@ -748,7 +770,7 @@
 | [randset/3](random.html#randset/3) | S is a sorted list of K unique random integers in the range 1..N. |
 | [setrand/1](random.html#setrand/1) | Query/set the state of the random generator. |
 
-### F.2.47 library(rbtrees)
+### F.2.49 library(rbtrees)
 
 |  |  |
 |----|----|
@@ -782,7 +804,7 @@
 | [rb_visit/2](rbtrees.html#rb_visit/2) | Pairs is an infix visit of tree Tree, where each element of Pairs is of the form Key-Value. |
 | [rb_visit_range/4](rbtrees.html#rb_visit_range/4) | Retrieves a range of pairs with keys between ‘Min\` and ‘Max\` (inclusive) from a Tree using standard term comparison. |
 
-### F.2.48 library(readutil)
+### F.2.50 library(readutil)
 
 |  |  |
 |----|----|
@@ -795,13 +817,13 @@
 | [read_stream_to_codes/2](readutil.html#read_stream_to_codes/2) | Read input from Stream to a list of character codes. |
 | [read_stream_to_codes/3](readutil.html#read_stream_to_codes/3) | Read input from Stream to a list of character codes. |
 
-### F.2.49 library(record)
+### F.2.51 library(record)
 
 |                                  |                               |
 |----------------------------------|-------------------------------|
 | [record/1](record.html#record/1) | Define named fields in a term |
 
-### F.2.50 library(registry)
+### F.2.52 library(registry)
 
 This library is only available on Windows systems.
 
@@ -816,14 +838,14 @@ This library is only available on Windows systems.
 | [shell_register_dde/6](registry.html#shell_register_dde/6) | Register DDE action |
 | [shell_register_prolog/1](registry.html#shell_register_prolog/1) | Register Prolog |
 
-### F.2.51 library(rwlocks)
+### F.2.53 library(rwlocks)
 
 |  |  |
 |----|----|
 | [with_rwlock/3](rwlocks.html#with_rwlock/3) | Run Goal, synchronized with LockId in ModeSpec. |
 | [with_rwlock/4](rwlocks.html#with_rwlock/4) | Run Goal, synchronized with LockId in ModeSpec. |
 
-### F.2.52 library(settings)
+### F.2.54 library(settings)
 
 |  |  |
 |----|----|
@@ -844,7 +866,7 @@ This library is only available on Windows systems.
 | [setting/4](settings.html#setting/4) | Define a setting. |
 | [setting_property/2](settings.html#setting_property/2) | Query currently defined settings. |
 
-### F.2.53 library(shell)
+### F.2.55 library(shell)
 
 |  |  |
 |----|----|
@@ -864,7 +886,7 @@ This library is only available on Windows systems.
 | [shell/0](shell.html#shell/0) | Execute an interactive shell. |
 | [shell_command/1](shell.html#shell_command/1) | True when Shell is the preferred executable for running an interactive shell. |
 
-### F.2.54 library(simplex)
+### F.2.56 library(simplex)
 
 |  |  |
 |----|----|
@@ -880,7 +902,7 @@ This library is only available on Windows systems.
 | [transportation/4](simplex.html#transportation/4) | Solve transportation problem |
 | [variable_value/3](simplex.html#variable_value/3) | Fetch value of variable in solved state |
 
-### F.2.55 library(statistics)
+### F.2.57 library(statistics)
 
 |  |  |
 |----|----|
@@ -891,7 +913,7 @@ This library is only available on Windows systems.
 | [thread_statistics/2](statistics.html#thread_statistics/2) | Obtain statistical information about a single thread. |
 | [time/1](statistics.html#time/1) | Execute Goal, reporting statistics to the user. |
 
-### F.2.56 library(tableutils)
+### F.2.58 library(tableutils)
 
 |  |  |
 |----|----|
@@ -911,7 +933,7 @@ This library is only available on Windows systems.
 | [tstat/2](tableutil.html#tstat/2) | Print the top-N (for positive Top) or bottom-N (for negative Top) for ‘Stat\` for all tabled subgoals of Variant (or all tabled subgoals for tstat/2). |
 | [tstat/3](tableutil.html#tstat/3) | Print the top-N (for positive Top) or bottom-N (for negative Top) for ‘Stat\` for all tabled subgoals of Variant (or all tabled subgoals for tstat/2). |
 
-### F.2.57 library(terms)
+### F.2.59 library(terms)
 
 |  |  |
 |----|----|
@@ -929,7 +951,7 @@ This library is only available on Windows systems.
 | [term_subsumer/3](compare.html#term_subsumer/3) | General is the most specific term that is a generalisation of Special1 and Special2. |
 | [variant/2](terms.html#variant/2) | Same as SWI-Prolog =`|`Term1 `=@=` Term2`|`=. |
 
-### F.2.58 library(ugraphs)
+### F.2.60 library(ugraphs)
 
 |  |  |
 |----|----|
@@ -972,7 +994,7 @@ This library is only available on Windows systems.
 | [reachable/3](ugraphs.html#reachable/3) | Find all reachable vertices |
 | [ugraph_union/3](ugraphs.html#ugraph_union/3) | Union of two graphs |
 
-### F.2.59 library(url)
+### F.2.61 library(url)
 
 |  |  |
 |----|----|
@@ -987,7 +1009,7 @@ This library is only available on Windows systems.
 | [url_iri/2](url.html#url_iri/2) | Convert between a URL, encoding in US-ASCII and an IRI. |
 | [www_form_encode/2](url.html#www_form_encode/2) | En/decode to/from application/x-www-form-encoded. |
 
-### F.2.60 library(writef)
+### F.2.62 library(writef)
 
 |  |  |
 |----|----|
@@ -996,7 +1018,7 @@ This library is only available on Windows systems.
 | [writef/1](writef.html#writef/1) | Formatted write to the =current_output=. |
 | [writef/2](writef.html#writef/2) | Formatted write to the =current_output=. |
 
-### F.2.61 library(www_browser)
+### F.2.63 library(www_browser)
 
 |  |  |
 |----|----|
@@ -1004,7 +1026,7 @@ This library is only available on Windows systems.
 | [known_browser/2](wwwbrowser.html#known_browser/2) | True if browser FileBaseName has a remote protocol compatible to Compatible. |
 | [www_open_url/1](wwwbrowser.html#www_open_url/1) | Open URL in running version of the users’ browser or start a new browser. |
 
-### F.2.62 library(solution_sequences)
+### F.2.64 library(solution_sequences)
 
 |  |  |
 |----|----|
@@ -1018,7 +1040,7 @@ This library is only available on Windows systems.
 | [reduced/1](solutionsequences.html#reduced/1) | Similar to distinct/1, but does not guarantee unique results in return for using a limited amount of memory. |
 | [reduced/3](solutionsequences.html#reduced/3) | Similar to distinct/1, but does not guarantee unique results in return for using a limited amount of memory. |
 
-### F.2.63 library(thread)
+### F.2.65 library(thread)
 
 |  |  |
 |----|----|
@@ -1034,7 +1056,7 @@ This library is only available on Windows systems.
 | [concurrent_maplist/4](thread.html#concurrent_maplist/4) | Concurrent version of maplist/2. |
 | [first_solution/3](thread.html#first_solution/3) | Try alternative solvers concurrently, returning the first answer. |
 
-### F.2.64 library(thread_pool)
+### F.2.66 library(thread_pool)
 
 |  |  |
 |----|----|
@@ -1046,7 +1068,7 @@ This library is only available on Windows systems.
 | [thread_pool_property/2](threadpool.html#thread_pool_property/2) | True if Property is a property of thread pool Name. |
 | [worker_exitted/3](threadpool.html#worker_exitted/3) | It is possible that ’\_\_thread_pool_manager’ no longer exists while closing down the process because the manager was killed before the worker. |
 
-### F.2.65 library(varnumbers)
+### F.2.67 library(varnumbers)
 
 |  |  |
 |----|----|
@@ -1056,7 +1078,7 @@ This library is only available on Windows systems.
 | [varnumbers/3](varnumbers.html#varnumbers/3) | Inverse of numbervars/3. |
 | [varnumbers_names/3](varnumbers.html#varnumbers_names/3) | If Term is a term with numbered and named variables using the reserved term ’\$VAR’(X), Copy is a copy of Term where each ’\$VAR’(X) is consistently replaced by a fresh variable and Bindings is a list ‘X = Var\`, relating the ‘X\` terms with the variable it is mapped to. |
 
-### F.2.66 library(yall)
+### F.2.68 library(yall)
 
 |  |  |
 |----|----|

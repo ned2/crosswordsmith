@@ -3,7 +3,8 @@
 
 ### 9.2.1 Syntax of CHR rules
 
-``` code
+```
+
 rules --> rule, rules ; [].
 
 rule --> name, actual_rule, pragma, [atom('.')].
@@ -60,11 +61,11 @@ A suspended constraint is eligible as a passive constraint for an active constra
 
 **Rule Types** There are three different kinds of rules, each with its specific semantics:
 
-- *simplification*  
+- *simplification*\
   The simplification rule removes the constraints in its head and calls its body.
-- *propagation*  
+- *propagation*\
   The propagation rule calls its body exactly once for the constraints in its head.
-- *simpagation*  
+- *simpagation*\
   The simpagation rule removes the constraints in its head after the `\` and then calls its body. It is an optimization of simplification rules of the form: \[constraints_1, constraints_2 \<=\> constraints_1, body \] Namely, in the simpagation form: \[ constraints_1 `\`constraints_2 \<=\> body \] The *`constraints`*`_1` constraints are not called in the body.
 
 **Rule Names** Naming a rule is optional and has no semantic meaning. It only functions as documentation for the programmer.
@@ -74,13 +75,15 @@ A suspended constraint is eligible as a passive constraint for an active constra
 **passive**(`Identifier`)  
 The constraint in the head of a rule `Identifier` can only match a passive constraint in that rule. There is an abbreviated syntax for this pragma. Instead of:
 
-``` code
+```
+
                 ..., c # Id, ... <=> ... pragma passive(Id)
 ```
 
 you can also write
 
-``` code
+```
+
                 ..., c # passive, ... <=> ...
 ```
 
@@ -89,7 +92,8 @@ Additional pragmas may be released in the future.
 :- **chr_option**(`+Option, +Value`)  
 It is possible to specify options that apply to all the CHR rules in the module. Options are specified with the [`chr_option/2`](chr-syntaxandsemantics.html#chr_option/2) declaration:
 
-``` code
+```
+
 :- chr_option(Option,Value).
 ```
 

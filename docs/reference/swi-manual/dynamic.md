@@ -3,7 +3,8 @@
 
 This section describes directives which manipulate attributes of predicate definitions. The functors [dynamic/1](dynamic.html#dynamic/1), [multifile/1](dynamic.html#multifile/1), [discontiguous/1](dynamic.html#discontiguous/1) and [public/1](dynamic.html#public/1) are operators of priority 1150 (see [op/3](operators.html#op/3)), which implies that the list of predicates they involve can just be a comma-separated list:
 
-``` code
+```
+
 :- dynamic
         foo/0,
         baz/2.
@@ -34,13 +35,14 @@ Predicate clauses may not be contiguous in the file. See [discontiguous/1](dynam
 **shared**  
 Dynamic predicate is shared between all threads. This is currently the default.
 
-**local**  
+**local**\
 **private**  
 Dynamic predicate has distinct set of clauses in each thread. See [thread_local/1](threadcom.html#thread_local/1).
 
 Below are some examples, where the last two are semantically identical.
 
-``` code
+```
+
 :- dynamic person/2 as incremental.
 :- dynamic (person/2,organization/2) as (incremental, abstract(0)).
 :- dynamic([ person/2,
@@ -66,8 +68,8 @@ This option must be used together with `incremental`. The only supported value i
 **thread**(`+Local`)  
 `Local` is one of `shared` (default) or `local`. See also [thread_local/1](threadcom.html#thread_local/1).
 
-**multifile**(`+Boolean`)  
-**discontiguous**(`+Boolean`)  
+**multifile**(`+Boolean`)\
+**discontiguous**(`+Boolean`)\
 **volatile**(`+Boolean`)  
 Set the corresponding property. See [multifile/1](dynamic.html#multifile/1), [discontiguous/1](dynamic.html#discontiguous/1) and [volatile/1](saved-states.html#volatile/1).
 
@@ -76,7 +78,8 @@ Define the *modes* for the predicates referenced by the comma-separated list `He
 
 Several Prolog systems define `mode` as an operator using the declaration below. Currently we do not define the operator.
 
-``` code
+```
+
 :- op(1150, fx, mode).
 ```
 

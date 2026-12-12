@@ -15,7 +15,7 @@ Although lists are generally a much cleaner alternative for Prolog, real arrays 
 
 **Lambda expressions**
 
-Although many alternatives^(186See e.g., [http://www.complang.tuwien.ac.at/ulrich/Prolog-inedit/ISO-Hiord](http://www.complang.tuwien.ac.at/ulrich/Prolog-inedit/ISO-Hiord)) have been proposed, we still feel uneasy with them.
+Although many alternatives^(185See e.g., [http://www.complang.tuwien.ac.at/ulrich/Prolog-inedit/ISO-Hiord](http://www.complang.tuwien.ac.at/ulrich/Prolog-inedit/ISO-Hiord)) have been proposed, we still feel uneasy with them.
 
 **Loops**
 

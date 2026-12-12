@@ -23,7 +23,8 @@ Due to these two key advantages over plain Prolog, CLP has become an extremely i
 
 Among its most important and typical instances is CLP(FD), constraint logic programming over *integers*. For example, using constraints, you can state in the most general way that a variable `X` is an integer greater than 0. If, later, `X` is bound to a concrete integer, the constraint solver automatically ensures this. If you in addition constrain `X` to integers less than 3, the constraint solver combines the existing knowledge to infer that `X` is either 1 or 2 (see below). To obtain concrete values for `X`, you can ask the solver to *label* `X` and produce 1 and 2 on backtracking. See [section A.9](clpfd.html#sec:A.9).
 
-``` code
+```
+
 ?- use_module(library(clpfd)).
 ...
 true.

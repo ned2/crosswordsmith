@@ -19,7 +19,8 @@ Broadcast `Term`. There are no limitations to `Term`, though being a global serv
 **broadcast_request**(`+Term`)  
 Unlike [broadcast/1](broadcast.html#broadcast/1), this predicate stops if an associated goal succeeds. Backtracking causes it to try other listeners. A broadcast request is used to fetch information without knowing the identity of the agent providing it. C.f. “Is there someone who knows the age of John?” could be asked using
 
-``` code
+```
+
         ...,
         broadcast_request(age_of('John', Age)),
 ```
@@ -29,7 +30,8 @@ If there is an agent (*listener*) that registered an ‘age-of’ service and kn
 **listen**(`+Template, :Goal`)  
 Register a *listen* channel. Whenever a term unifying `Template` is broadcasted, call `Goal`. The following example traps all broadcasted messages as a variable unifies to any message. It is commonly used to debug usage of the library.
 
-``` code
+```
+
 ?- listen(Term, (writeln(Term),fail)).
 ?- broadcast(hello(world)).
 hello(world)
@@ -39,7 +41,8 @@ true.
 **listen**(`+Listener, +Template, :Goal`)  
 Declare `Listener` as the owner of the channel. Unlike a channel opened using [listen/2](broadcast.html#listen/2), channels that have an owner can terminate the channel. This is commonly used if an object is listening to broadcast messages. In the example below we define a ‘name-item’ displaying the name of an identifier represented by the predicate name_of/2.
 
-``` code
+```
+
 :- pce_begin_class(name_item, text_item).
 
 variable(id,    any,    get, "Id visualised").

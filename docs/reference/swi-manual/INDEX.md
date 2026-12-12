@@ -1,6 +1,6 @@
 # SWI-Prolog reference manual - topic index
 
-Version **11.1.0** (matches the installed `swipl`). Generated from
+Version **11.1.1** (matches the installed `swipl`). Generated from
 `/home/ned/opt/swipl-devel/lib/swipl/doc/{Manual,packages}/*.html` by `docs/reference/build-swi-manual.sh`.
 Grep across this directory to find a predicate; open a topic file to read it.
 
@@ -123,7 +123,7 @@ Grep across this directory to find a predicate; open a topic file to read it.
 - [import.md](import.md) - 6.3 Importing Predicates into a Module
 - [importmodule.md](importmodule.md) - 6.10 Dynamic importing using import modules
 - [increval.md](increval.md) - A.21 library(increval): Incremental dynamic predicate modification
-- [index.md](index.md) - SWI-Prolog 11.1.0 Reference Manual
+- [index.md](index.md) - SWI-Prolog 11.1.1 Reference Manual
 - [initfile.md](initfile.md) - 2.2 The user's initialisation file
 - [initgoal.md](initgoal.md) - 2.3 Initialisation files and goals
 - [intercept.md](intercept.md) - A.22 library(intercept): Intercept and signal interface
@@ -190,50 +190,53 @@ Grep across this directory to find a predicate; open a topic file to read it.
 - [profile.md](profile.md) - 4.42 Execution profiling
 - [program-resources.md](program-resources.md) - 14.4 Using program resources
 - [projectfiles.md](projectfiles.md) - 3.1 The project source files
-- [prologcoverage.md](prologcoverage.md) - A.40 library(prolog_coverage): Coverage analysis tool
-- [prologdebug.md](prologdebug.md) - A.41 library(prolog_debug): User level debugging tools
+- [prologautotable.md](prologautotable.md) - A.40 library(prolog_auto_table): Automatic tabling
+- [prologcallcycles.md](prologcallcycles.md) - A.41 library(prolog_call_cycles): Find recursion in the static call graph
+- [prologcoverage.md](prologcoverage.md) - A.42 library(prolog_coverage): Coverage analysis tool
+- [prologdebug.md](prologdebug.md) - A.43 library(prolog_debug): User level debugging tools
 - [prolog-event.md](prolog-event.md) - B.8 Prolog events
-- [prologjiti.md](prologjiti.md) - A.42 library(prolog_jiti): Just In Time Indexing (JITI) utilities
+- [prologjiti.md](prologjiti.md) - A.44 library(prolog_jiti): Just In Time Indexing (JITI) utilities
 - [prologpack.md](prologpack.md) - 15.3 library(prolog_pack): A package manager for Prolog
-- [prologtrace.md](prologtrace.md) - A.43 library(prolog_trace): Print access to predicates
-- [prologversions.md](prologversions.md) - A.44 library(prolog_versions): Demand specific (Prolog) versions
-- [prologxref.md](prologxref.md) - A.45 library(prolog_xref): Prolog cross-referencer data collection
+- [prologtrace.md](prologtrace.md) - A.45 library(prolog_trace): Print access to predicates
+- [prologversions.md](prologversions.md) - A.46 library(prolog_versions): Demand specific (Prolog) versions
+- [prologxref.md](prologxref.md) - A.47 library(prolog_xref): Prolog cross-referencer data collection
 - [protect-code.md](protect-code.md) - 14.6 Protecting your code
 - [protocol.md](protocol.md) - 4.38 Creating a Protocol of the User Interaction
-- [quasiquotations.md](quasiquotations.md) - A.46 library(quasi_quotations): Define Quasi Quotation syntax
+- [quasiquotations.md](quasiquotations.md) - A.48 library(quasi_quotations): Define Quasi Quotation syntax
 - [quickstart.md](quickstart.md) - 2.1 Getting started quickly
-- [random.md](random.md) - A.47 library(random): Random numbers
-- [rbtrees.md](rbtrees.md) - A.48 library(rbtrees): Red black trees
-- [readutil.md](readutil.md) - A.49 library(readutil): Read utilities
-- [record.md](record.md) - A.50 library(record): Access named fields in a term
+- [random.md](random.md) - A.49 library(random): Random numbers
+- [rbtrees.md](rbtrees.md) - A.50 library(rbtrees): Red black trees
+- [readutil.md](readutil.md) - A.51 library(readutil): Read utilities
+- [record.md](record.md) - A.52 library(record): Access named fields in a term
 - [reexport.md](reexport.md) - 6.8 Composing modules from other modules
-- [registry.md](registry.md) - A.51 library(registry): Manipulating the Windows registry
+- [registry.md](registry.md) - A.53 library(registry): Manipulating the Windows registry
 - [resmodules.md](resmodules.md) - 6.11 Reserved Modules and using the ‘user’ module
 - [runtime.md](runtime.md) - 14 Deploying applications
-- [rwlocks.md](rwlocks.md) - A.52 library(rwlocks): Read/write locks
+- [rwlocks.md](rwlocks.md) - A.54 library(rwlocks): Read/write locks
 - [saved-states.md](saved-states.md) - 14.2 Understanding saved states
-- [settings.md](settings.md) - A.53 library(settings): Setting management
-- [shell.md](shell.md) - A.54 library(shell): Elementary shell commands
+- [settings.md](settings.md) - A.55 library(settings): Setting management
+- [shell.md](shell.md) - A.56 library(shell): Elementary shell commands
 - [signal.md](signal.md) - 4.12 Handling signals
-- [simplex.md](simplex.md) - A.57 library(simplex): Solve linear programming problems
+- [simplex.md](simplex.md) - A.59 library(simplex): Solve linear programming problems
 - [softlicense.md](softlicense.md) - E.2 Software support to keep track of license conditions
-- [solutionsequences.md](solutionsequences.md) - A.58 library(solution_sequences): Modify solution sequences
+- [solutionsequences.md](solutionsequences.md) - A.60 library(solution_sequences): Modify solution sequences
 - [sponsor.md](sponsor.md) - 1.4 Support the SWI-Prolog project
 - [ssu.md](ssu.md) - 5.6 Single Sided Unification rules
 - [state-initialization.md](state-initialization.md) - 14.3 State initialization
-- [statistics.md](statistics.md) - A.55 library(statistics): Get information about resource usage
+- [statistics.md](statistics.md) - A.57 library(statistics): Get information about resource usage
 - [status.md](status.md) - 1.2 Status and releases
 - [streamstat.md](streamstat.md) - 4.18 Status of streams
 - [string.md](string.md) - 5.2 The string type and its double quoted syntax
-- [strings.md](strings.md) - A.56 library(strings): String utilities
+- [strings.md](strings.md) - A.58 library(strings): String utilities
 - [summary.md](summary.md) - F Summary
 - [swiorother.md](swiorother.md) - 1.3 Should I be using SWI-Prolog?
 - [swiprolog.md](swiprolog.md) - 1.1 Positioning SWI-Prolog
 - [syntax.md](syntax.md) - 2.15 The SWI-Prolog syntax
 - [system.md](system.md) - 4.35 Operating System Interaction
-- [tables.md](tables.md) - A.59 library(tables): XSB interface to tables
-- [tableutil.md](tableutil.md) - A.60 library(tableutil): Table inspection and statistics utilities
-- [tabling-about.md](tabling-about.md) - 7.13 About the tabling implementation
+- [tables.md](tables.md) - A.61 library(tables): XSB interface to tables
+- [tableutil.md](tableutil.md) - A.62 library(tableutil): Table inspection and statistics utilities
+- [tabling-about.md](tabling-about.md) - 7.14 About the tabling implementation
+- [tabling-auto.md](tabling-auto.md) - 7.12 Automatic tabling
 - [tabling-constraints.md](tabling-constraints.md) - 7.10 Tabling and constraints
 - [tabling-incremental.md](tabling-incremental.md) - 7.7 Incremental tabling
 - [tabling.md](tabling.md) - 7 Tabled execution (SLG resolution)
@@ -241,18 +244,18 @@ Grep across this directory to find a predicate; open a topic file to read it.
 - [tabling-mode-directed.md](tabling-mode-directed.md) - 7.3 Answer subsumption or mode directed tabling
 - [tabling-monotonic.md](tabling-monotonic.md) - 7.8 Monotonic tabling
 - [tabling-non-termination.md](tabling-non-termination.md) - 7.2 Example 2: avoiding non-termination
-- [tabling-preds.md](tabling-preds.md) - 7.12 Tabling predicate reference
+- [tabling-preds.md](tabling-preds.md) - 7.13 Tabling predicate reference
 - [tabling-restraints.md](tabling-restraints.md) - 7.11 Tabling restraints: bounded rationality and tripwires
 - [tabling-shared.md](tabling-shared.md) - 7.9 Shared tabling
 - [tabling-subsumptive.md](tabling-subsumptive.md) - 7.5 Variant and subsumptive tabling
 - [termrw.md](termrw.md) - 4.20 Term reading and writing
-- [terms.md](terms.md) - A.61 library(terms): Term manipulation
+- [terms.md](terms.md) - A.63 library(terms): Term manipulation
 - [theme.md](theme.md) - 2.5 UI Themes
 - [thmonitor.md](thmonitor.md) - 10.2 Monitoring threads
 - [threadcom.md](threadcom.md) - 10.3 Thread communication
 - [threadcreate.md](threadcreate.md) - 10.1 Creating and destroying Prolog threads
-- [thread.md](thread.md) - A.62 library(thread): High level thread primitives
-- [threadpool.md](threadpool.md) - A.63 library(thread_pool): Resource bounded thread management
+- [thread.md](thread.md) - A.64 library(thread): High level thread primitives
+- [threadpool.md](threadpool.md) - A.65 library(thread_pool): Resource bounded thread management
 - [threads.md](threads.md) - 10 Multithreaded applications
 - [threadsync.md](threadsync.md) - 10.4 Thread synchronisation
 - [threadutil.md](threadutil.md) - 10.5 library(threadutil): Interactive thread utilities
@@ -262,10 +265,10 @@ Grep across this directory to find a predicate; open a topic file to read it.
 - [tracehook.md](tracehook.md) - B.3 Intercepting the Tracer
 - [tty.md](tty.md) - 4.34 Terminal Control
 - [typetest.md](typetest.md) - 4.5 Verify Type of a Term
-- [ugraphs.md](ugraphs.md) - A.64 library(ugraphs): Graph manipulation library
-- [url.md](url.md) - A.65 library(url): Analysing and constructing URL
+- [ugraphs.md](ugraphs.md) - A.66 library(ugraphs): Graph manipulation library
+- [url.md](url.md) - A.67 library(url): Analysing and constructing URL
 - [usingmodules.md](usingmodules.md) - 3.2 Using modules
-- [varnumbers.md](varnumbers.md) - A.66 library(varnumbers): Utilities for numbered terms
+- [varnumbers.md](varnumbers.md) - A.68 library(varnumbers): Utilities for numbered terms
 - [wasm-calling.md](wasm-calling.md) - 13.2 Calling Prolog from JavaScript
 - [wasm-js-call.md](wasm-js-call.md) - 13.3 Accessing JavaScript from Prolog
 - [wasm-loading.md](wasm-loading.md) - 13.1 Loading and initializing Prolog
@@ -276,7 +279,7 @@ Grep across this directory to find a predicate; open a topic file to read it.
 - [writef.md](writef.md) - A.29 library(writef): Old-style formatted write
 - [wwwbrowser.md](wwwbrowser.md) - A.30 library(www_browser): Open a URL in the users browser
 - [xref.md](xref.md) - 3.7 Cross-referencer
-- [yall.md](yall.md) - A.67 library(yall): Lambda expressions
+- [yall.md](yall.md) - A.69 library(yall): Lambda expressions
 
 ## Packages
 - [packages/archive.md](packages/archive.md) - SWI-Prolog binding to libarchive

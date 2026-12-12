@@ -3,7 +3,8 @@
 
 As of version 7, SWI-Prolog lists can be distinguished unambiguously at runtime from `.``/2` terms and the atom `’[]’`.
 
-``` code
+```
+
    Traditional list               SWI-Prolog 7 list
 
        '.'                              '[|]'
@@ -21,7 +22,8 @@ As of version 7, SWI-Prolog lists can be distinguished unambiguously at runtime
 
 The constant `[]` is special constant that is not an atom. It has the following properties:
 
-``` code
+```
+
 atom([]).        fails
 atomic([]).      succeeds
 [] == '[]'.      fails

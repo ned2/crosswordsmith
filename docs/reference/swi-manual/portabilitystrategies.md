@@ -5,7 +5,8 @@ The traditional way to write portable code is to define custom predicates for al
 
 - Probably the best reason for this is that it allows to define minimal semantics required by the application for the portability predicates. Such functionality can often be mapped efficiently to the target dialect. Contrary, if code was written for dialect `X`, the defined semantics are those of dialect `X`. Emulating all extreme cases and full error handling compatibility may be tedious and result in a much slower implementation than needed. Take for example [call_cleanup/2](metacall.html#call_cleanup/2). The SICStus definition is fundamentally different from the SWI definition, but 99% of the applications just want to make calls like below to guarantee `StreamIn` is closed, even if process/1 misbehaves.
 
-  ``` code
+  ```
+
           call_cleanup(process(StreamIn), close(In))
   ```
 
@@ -19,7 +20,8 @@ The important lesson learned from GNU autoconf is that the *last* resort for con
 
 We must learn from the distinction to test for features instead of platform (dialect), as this makes the platform-specific code robust for future changes of the dialect. Suppose we need [compare/3](compare.html#compare/3) as defined in this manual. The [compare/3](compare.html#compare/3) predicate is not part of the ISO standard, but many systems support it and it is not unlikely it will become ISO standard or the intended dialect will start supporting it. GNU autoconf strongly advises to test for the availability:
 
-``` code
+```
+
 :- if(\+current_predicate(_, compare(_,_,_))).
 compare(<, Term1, Term2) :-
         Term1 @< Term2, !.
@@ -34,7 +36,8 @@ This code is **much** more robust against changes to the intended dialect and, p
 
 In a more challenging case, the target Prolog has [compare/3](compare.html#compare/3), but the semantics are different. What to do? One option is to write a my_compare/3 and change all occurrences in the code. Alternatively you can rename calls using [goal_expansion/2](consulting.html#goal_expansion/2) like below. This construct will not only deal with Prolog dialects lacking [compare/3](compare.html#compare/3) as well as those that only implement it for numeric comparison or have changed the argument order. Of course, writing rock-solid code would require a complete test-suite, but this example will probably cover all Prolog dialects that allow for conditional compilation, have core ISO facilities and provide [goal_expansion/2](consulting.html#goal_expansion/2), the things we claim a Prolog dialect should have to start writing portable code for it.
 
-``` code
+```
+
 :- if(\+catch(compare(<,a,b), _, fail)).
 compare_standard_order(<, Term1, Term2) :-
         Term1 @< Term2, !.

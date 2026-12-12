@@ -65,7 +65,8 @@ Finally, an attempt will be made to unify `V` with the retrieved value or object
 
 Examples
 
-``` code
+```
+
 jpl_get('java.awt.Cursor', 'NE_RESIZE_CURSOR', Q).
 Q = 7.
 
@@ -110,7 +111,8 @@ It should exactly match the version identifiers of JPL's C (jpl.c) and Java (jpl
 
 Example
 
-``` code
+```
+
 ?- jpl_pl_lib_version(V).
 V = '7.6.1'.
 ```
@@ -122,7 +124,8 @@ It should exactly match the version identifiers of JPL's Prolog (`jpl.pl`) and J
 
 Example
 
-``` code
+```
+
 ?- jpl_c_lib_version(V).
 V = '7.4.0-alpha'.
 ```
@@ -163,7 +166,8 @@ The Java type in question may be a reference type (class, abstract class, interf
 
 Examples:
 
-``` code
+```
+
 int                       int
 integer                   class([],[integer])
 void                      void
@@ -221,7 +225,8 @@ NB what's the point of caching the type if we don't look there first?
 \[nondet\]**jpl_primitive_type**(`-Type:atom`)  
 `Type` is an atomic JPL representation of one of Java's primitive types. N.B: `void` is not included.
 
-``` code
+```
+
 ?- setof(Type, jpl_primitive_type(Type), Types).
 Types = [boolean, byte, char, double, float, int, long, short].
 ```
@@ -298,7 +303,8 @@ See also
 
 `Length` is the length of that array. This is a utility predicate, defined thus:
 
-``` code
+```
+
 jpl_array_to_length(A, N) :-
     (   jpl_ref_to_type(A, array(_))
     ->  jGetArrayLength(A, N)
@@ -310,7 +316,8 @@ jpl_array_to_length(A, N) :-
 
 `Elements` is a Prolog list of JPL representations of the array's elements (values or references, as appropriate). This is a utility predicate, defined thus:
 
-``` code
+```
+
 jpl_array_to_list(A, Es) :-
     jpl_array_to_length(A, Len),
     (   Len > 0
@@ -341,7 +348,8 @@ Generates each `Element` from `Enumeration`.
 
 `Elements` is a Prolog list of JPL references to the enumerated objects. This is a utility predicate, defined thus:
 
-``` code
+```
+
 jpl_enumeration_to_list(Enumeration, Es) :-
     (   jpl_call(Enumeration, hasMoreElements, [], @(true))
     ->  jpl_call(Enumeration, nextElement, [], E),
@@ -363,7 +371,8 @@ NB this is anachronistic: the Map interface is preferred.
 
 `Element` is the JPL representation of the next element in the iteration. This is a utility predicate, defined thus:
 
-``` code
+```
+
 jpl_iterator_element(I, E) :-
     (   jpl_call(I, hasNext, [], @(true))
     ->  (   jpl_call(I, next, [], E)
@@ -390,7 +399,8 @@ If `Datums` have a most specific common supertype, then `Array` is a JPL referen
 
 This generates each Key-Value pair from the `Map`, e.g.
 
-``` code
+```
+
 ?- jpl_call('java.lang.System', getProperties, [], Map), jpl_map_element(Map, E).
 Map = @<jref>(0x20b5c38),
 E = 'java.runtime.name'-'Java(TM) SE Runtime Environment' ;
@@ -401,7 +411,8 @@ etc.
 
 This is a utility predicate, defined thus:
 
-``` code
+```
+
 jpl_map_element(Map, K-V) :-
     jpl_call(Map, entrySet, [], ES),
     jpl_set_element(ES, E),
@@ -414,7 +425,8 @@ jpl_map_element(Map, K-V) :-
 
 On backtracking, `Element` is bound to a JPL representation of each element of `Set`. This is a utility predicate, defined thus:
 
-``` code
+```
+
 jpl_set_element(S, E) :-
     jpl_call(S, iterator, [], I),
     jpl_iterator_element(I, E).
@@ -434,54 +446,54 @@ Unifies `Syntax` with ’traditional’ or ’modern’ according to the mode in
 
 # Index
 
-?  
-[jpl_array_to_length/2](#jpl_array_to_length/2)  
-[jpl_array_to_list/2](#jpl_array_to_list/2)  
-[jpl_array_to_terms/2](#jpl_array_to_terms/2)  
-[jpl_c_lib_version/1](#jpl_c_lib_version/1)  
-[jpl_call/4](#jpl_call/4)  
-[jpl_class_to_classname/2](#jpl_class_to_classname/2)  
-[jpl_class_to_type/2](#jpl_class_to_type/2)  
-[jpl_classname_to_class/2](#jpl_classname_to_class/2)  
-[jpl_classname_to_type/2](#jpl_classname_to_type/2)  
-[jpl_datum_to_type/2](#jpl_datum_to_type/2)  
-[jpl_datums_to_array/2](#jpl_datums_to_array/2)  
-[jpl_entityname_to_type/2](#jpl_entityname_to_type/2)  
-[jpl_enumeration_element/2](#jpl_enumeration_element/2)  
-[jpl_enumeration_to_list/2](#jpl_enumeration_to_list/2)  
-[jpl_false/1](#jpl_false/1)  
-[jpl_get/3](#jpl_get/3)  
-[jpl_get_actual_jvm_opts/1](#jpl_get_actual_jvm_opts/1)  
-[jpl_get_default_jvm_opts/1](#jpl_get_default_jvm_opts/1)  
-[jpl_hashtable_pair/2](#jpl_hashtable_pair/2)  
-[jpl_is_class/1](#jpl_is_class/1)  
-[jpl_is_false/1](#jpl_is_false/1)  
-[jpl_is_null/1](#jpl_is_null/1)  
-[jpl_is_object/1](#jpl_is_object/1)  
-[jpl_is_object_type/1](#jpl_is_object_type/1)  
-[jpl_is_ref/1](#jpl_is_ref/1)  
-[jpl_is_true/1](#jpl_is_true/1)  
-[jpl_is_type/1](#jpl_is_type/1)  
-[jpl_is_void/1](#jpl_is_void/1)  
-[jpl_iterator_element/2](#jpl_iterator_element/2)  
-[jpl_list_to_array/2](#jpl_list_to_array/2)  
-[jpl_map_element/2](#jpl_map_element/2)  
-[jpl_new/3](#jpl_new/3)  
-[jpl_null/1](#jpl_null/1)  
-[jpl_object_to_class/2](#jpl_object_to_class/2)  
-[jpl_object_to_type/2](#jpl_object_to_type/2)  
-[jpl_pl_lib_version/1](#jpl_pl_lib_version/1)  
-[jpl_pl_syntax/1](#jpl_pl_syntax/1)  
-[jpl_primitive_type/1](#jpl_primitive_type/1)  
-[jpl_ref_to_type/2](#jpl_ref_to_type/2)  
-[jpl_servlet_byref/3](#jpl_servlet_byref/3)  
-[jpl_servlet_byval/3](#jpl_servlet_byval/3)  
-[jpl_set/3](#jpl_set/3)  
-[jpl_set_default_jvm_opts/1](#jpl_set_default_jvm_opts/1)  
-[jpl_set_element/2](#jpl_set_element/2)  
-[jpl_terms_to_array/2](#jpl_terms_to_array/2)  
-[jpl_true/1](#jpl_true/1)  
-[jpl_type_to_class/2](#jpl_type_to_class/2)  
-[jpl_type_to_classname/2](#jpl_type_to_classname/2)  
-[jpl_type_to_entityname/2](#jpl_type_to_entityname/2)  
+?\
+[jpl_array_to_length/2](#jpl_array_to_length/2)\
+[jpl_array_to_list/2](#jpl_array_to_list/2)\
+[jpl_array_to_terms/2](#jpl_array_to_terms/2)\
+[jpl_c_lib_version/1](#jpl_c_lib_version/1)\
+[jpl_call/4](#jpl_call/4)\
+[jpl_class_to_classname/2](#jpl_class_to_classname/2)\
+[jpl_class_to_type/2](#jpl_class_to_type/2)\
+[jpl_classname_to_class/2](#jpl_classname_to_class/2)\
+[jpl_classname_to_type/2](#jpl_classname_to_type/2)\
+[jpl_datum_to_type/2](#jpl_datum_to_type/2)\
+[jpl_datums_to_array/2](#jpl_datums_to_array/2)\
+[jpl_entityname_to_type/2](#jpl_entityname_to_type/2)\
+[jpl_enumeration_element/2](#jpl_enumeration_element/2)\
+[jpl_enumeration_to_list/2](#jpl_enumeration_to_list/2)\
+[jpl_false/1](#jpl_false/1)\
+[jpl_get/3](#jpl_get/3)\
+[jpl_get_actual_jvm_opts/1](#jpl_get_actual_jvm_opts/1)\
+[jpl_get_default_jvm_opts/1](#jpl_get_default_jvm_opts/1)\
+[jpl_hashtable_pair/2](#jpl_hashtable_pair/2)\
+[jpl_is_class/1](#jpl_is_class/1)\
+[jpl_is_false/1](#jpl_is_false/1)\
+[jpl_is_null/1](#jpl_is_null/1)\
+[jpl_is_object/1](#jpl_is_object/1)\
+[jpl_is_object_type/1](#jpl_is_object_type/1)\
+[jpl_is_ref/1](#jpl_is_ref/1)\
+[jpl_is_true/1](#jpl_is_true/1)\
+[jpl_is_type/1](#jpl_is_type/1)\
+[jpl_is_void/1](#jpl_is_void/1)\
+[jpl_iterator_element/2](#jpl_iterator_element/2)\
+[jpl_list_to_array/2](#jpl_list_to_array/2)\
+[jpl_map_element/2](#jpl_map_element/2)\
+[jpl_new/3](#jpl_new/3)\
+[jpl_null/1](#jpl_null/1)\
+[jpl_object_to_class/2](#jpl_object_to_class/2)\
+[jpl_object_to_type/2](#jpl_object_to_type/2)\
+[jpl_pl_lib_version/1](#jpl_pl_lib_version/1)\
+[jpl_pl_syntax/1](#jpl_pl_syntax/1)\
+[jpl_primitive_type/1](#jpl_primitive_type/1)\
+[jpl_ref_to_type/2](#jpl_ref_to_type/2)\
+[jpl_servlet_byref/3](#jpl_servlet_byref/3)\
+[jpl_servlet_byval/3](#jpl_servlet_byval/3)\
+[jpl_set/3](#jpl_set/3)\
+[jpl_set_default_jvm_opts/1](#jpl_set_default_jvm_opts/1)\
+[jpl_set_element/2](#jpl_set_element/2)\
+[jpl_terms_to_array/2](#jpl_terms_to_array/2)\
+[jpl_true/1](#jpl_true/1)\
+[jpl_type_to_class/2](#jpl_type_to_class/2)\
+[jpl_type_to_classname/2](#jpl_type_to_classname/2)\
+[jpl_type_to_entityname/2](#jpl_type_to_entityname/2)\
 [jpl_void/1](#jpl_void/1)  

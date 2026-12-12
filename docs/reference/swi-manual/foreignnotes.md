@@ -17,7 +17,8 @@ Dump a Prolog backtrace to the `user_error` stream. `Depth` is the number of fra
 `char *` **PL_backtrace_string**(`int depth, int flags`)  
 As [PL_backtrace()](foreignnotes.html#PL_backtrace()), but returns the stack as a string. The string uses UTF-8 encoding. The returned string must be freed using [PL_free()](foreignnotes.html#PL_free()). This function is was added to get stack traces from running servers where I/O is redirected or discarded. For example, using **gdb**, a stack trace is printed in the gdb console regardless of Prolog I/O redirection using the following command:
 
-``` code
+```
+
 (gdb) printf "%s", PL_backtrace_string(25,0)
 ```
 
@@ -31,11 +32,12 @@ Check the consistency of the runtime stacks of the calling thread. Returns `TRUE
 
 The Prolog kernel sources use the macro **DEBUG(Topic, Code)**. These macros are disabled in the production version and must be enabled by recompiling the system as described above. Specific topics can be enabled and disabled using the predicates [prolog_debug/1](foreignnotes.html#prolog_debug/1) and [prolog_nodebug/1](foreignnotes.html#prolog_nodebug/1). In addition, they can be activated from the commandline using commandline option `-d topics`, where `topics` is a comma-separated list of debug topics to enable. For example, the code below adds many consistency checks and prints messages if the Prolog signal handler dispatches signals.
 
-``` code
+```
+
 $ swipl -d chk_secure,msg_signal
 ```
 
-**prolog_debug**(`+Topic`)  
+**prolog_debug**(`+Topic`)\
 **prolog_nodebug**(`+Topic`)  
 Enable/disable a debug topic. `Topic` is an atom that identifies the desired topic. The available topics are defined in `src/pl-debug.h`. Please search the sources to find out what is actually printed and when. We highlight one topic here:
 
@@ -44,7 +46,7 @@ dd many expensive consistency checks to the system. This should typically be use
 
 These predicates require the system to be compiled for debugging using `cmake -DCMAKE_BUILD_TYPE=Debug`.
 
-`int` **PL_prolog_debug**(`const char *topic`)  
+`int` **PL_prolog_debug**(`const char *topic`)\
 `int` **PL_prolog_nodebug**(`const char *topic`)  
 (De)activate debug topics. The `topics` argument is a comma-separated string of topics to enable or disable. Matching is case-insensitive. See also [prolog_debug/1](foreignnotes.html#prolog_debug/1) and [prolog_nodebug/1](foreignnotes.html#prolog_nodebug/1).
 
@@ -108,9 +110,10 @@ Get the next key-value pair from a cursor.
 
 This section is only relevant for Unix users on platforms supported by [valgrind](http://valgrind.org/). Valgrind is an excellent binary instrumentation platform. Unlike many other instrumentation platforms, valgrind can deal with code loaded through **dlopen()**.
 
-The **callgrind** tool can be used to profile foreign code loaded under SWI-Prolog. Compile the foreign library adding **-g** option to **gcc** or **swipl-ld**. By setting the environment variable `VALGRIND` to `yes`, SWI-Prolog will *not* release loaded shared objects using **dlclose()**. This trick is required to get source information on the loaded library. Without, valgrind claims that the shared object has no debugging information.^(244Tested using valgrind version 3.2.3 on x64.) Here is the complete sequence using **bash** as login shell:
+The **callgrind** tool can be used to profile foreign code loaded under SWI-Prolog. Compile the foreign library adding **-g** option to **gcc** or **swipl-ld**. By setting the environment variable `VALGRIND` to `yes`, SWI-Prolog will *not* release loaded shared objects using **dlclose()**. This trick is required to get source information on the loaded library. Without, valgrind claims that the shared object has no debugging information.^(243Tested using valgrind version 3.2.3 on x64.) Here is the complete sequence using **bash** as login shell:
 
-``` code
+```
+
 % VALGRIND=yes valgrind --tool=callgrind pl <args>
 <prolog interaction>
 % kcachegrind callgrind.out.<pid>
@@ -118,7 +121,8 @@ The **callgrind** tool can be used to profile foreign code loaded under SWI-Prol
 
 Instead of **valgrind**, you can use [AddressSanitizer](https://github.com/google/sanitizers/wiki/AddressSanitizer). Here is a short example for building with *asan* enabled and then running the resulting binary. When you exit **swipl**, a message is printed and any leaks are printed. During execution, other messages may be printed out, such as freeing an address twice or using freed or unallocated memory.
 
-``` code
+```
+
 % cd build.sanitize
 % cmake -G Ninja -DCMAKE_BUILD_TYPE=Sanitize ..
 % ninja
@@ -133,7 +137,8 @@ No leaks detected
 
 In the current version of the system all public C functions of SWI-Prolog are in the symbol table. This can lead to name clashes with foreign code. Someday I should write a program to strip all these symbols from the symbol table (why does Unix not have that?). For now I can only suggest you give your function another name. You can do this using the C preprocessor. If---for example---your foreign package uses a function **warning()**, which happens to exist in SWI-Prolog as well, the following macro should fix the problem:
 
-``` code
+```
+
 #define warning warning_
 ```
 
@@ -143,7 +148,8 @@ Note that shared libraries do not have this problem as the shared library loader
 
 The term reference mechanism was first used by Quintus Prolog version 3. SICStus Prolog version 3 is strongly based on the Quintus interface. The described SWI-Prolog interface is similar to using the Quintus or SICStus interfaces, defining all foreign-predicate arguments of type `+term`. SWI-Prolog explicitly uses type `functor_t`, while Quintus and SICStus use \<`name`\> and \<`arity`\>. As the names of the functions differ from Prolog to Prolog, a simple macro layer dealing with the names can also deal with this detail. For example:
 
-``` code
+```
+
 #define QP_put_functor(t, n, a) \
         PL_put_functor(t, PL_new_functor(n, a))
 ```

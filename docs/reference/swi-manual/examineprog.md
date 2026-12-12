@@ -10,7 +10,8 @@ Examine the type or enumerate blobs of the given `Type`. Typed blobs are support
 **current_functor**(`?Name, ?Arity`)  
 True when `Name`/`Arity` is a known functor. This means that at some point in time a term with name `Name` and `Arity` arguments was created. Functors are garbage collected by atom garbage collection (see [garbage_collect_atoms/0](memory.html#garbage_collect_atoms/0)) if they are created from data, e.g., by [=../2](manipterm.html#=../2), [functor/3](manipterm.html#functor/3) or [read/1](termrw.html#read/1), and no longer used by a term, a clause or a record. So, a functor may disappear. Due to timing, t/2 below with instantiated `Name` and `Arity` can theoretically fail, i.e., a functor may be visible in instantiated mode while it is not yet visible in unbound mode. Considering that the only practical value of [current_functor/2](examineprog.html#current_functor/2) we are aware of is to analyse resource usage we accept this impure behaviour.
 
-``` code
+```
+
 t(Name, Arity) :-
     (   current_functor(Name, Arity)
     ->  current_functor(N, A), N == Name, A == Arity
@@ -32,7 +33,8 @@ If `PredicateIndicator` is not fully specified, the predicate only generates val
 **current_predicate**(`?Name, :Head`)  
 Classical pre-ISO implementation of [current_predicate/1](examineprog.html#current_predicate/1), where the predicate is represented by the head term. The advantage is that this can be used for checking the existence of a predicate before calling it without the need for [functor/3](manipterm.html#functor/3):
 
-``` code
+```
+
 call_if_exists(G) :-
         current_predicate(_, G),
         call(G).
@@ -43,7 +45,8 @@ Because of this intended usage, [current_predicate/2](examineprog.html#current_p
 **predicate_property**(`:Head, ?Property`)  
 True when `Head` refers to a predicate that has property `Property`. With sufficiently instantiated `Head`, [predicate_property/2](examineprog.html#predicate_property/2) tries to resolve the predicate the same way as calling it would do: if the predicate is not defined it scans the default modules (see [default_module/2](importmodule.html#default_module/2)) and finally tries the autoloader. Unlike calling, failure to find the target predicate causes [predicate_property/2](examineprog.html#predicate_property/2) to fail silently. If `Head` is not sufficiently bound, only currently locally defined and already imported predicates are enumerated. See [current_predicate/1](examineprog.html#current_predicate/1) for enumerating all predicates. A common issue concerns *generating* all built-in predicates. This can be achieved using the code below:
 
-``` code
+```
+
 generate_built_in(Name/Arity) :-
     predicate_property(system:Head, built_in),
     functor(Head, Name, Arity),
@@ -167,6 +170,9 @@ Predicate is declared public using [public/1](dynamic.html#public/1). Note that 
 **quasi_quotation_syntax**  
 The predicate (with arity 4) is declared to provide quasi quotation syntax with [quasi_quotation_syntax/1](quasiquotations.html#quasi_quotation_syntax/1).
 
+**shift_barrier**  
+The continuation of a goal called by this predicate cannot be captured using [shift/1](delcont.html#shift/1), so a tabled goal called from it cannot wait for an incomplete table that was created outside it. This property is true for [findall/3](allsolutions.html#findall/3) and the other predicates that collect all solutions, [aggregate_all/3](aggregate.html#aggregate_all/3), [foldall/4](aggregate.html#foldall/4) and for predicates defined in C that are declared as meta-predicate with an argument that is called (`0`..`9`, `^` or `//`), such as [with_output_to/2](IO.html#with_output_to/2). Note that any predicate defined in C acts as a barrier if it calls Prolog. See [shift/1](delcont.html#shift/1).
+
 **size**(`Bytes`)  
 Memory used for this predicate. This includes the memory of the predicate header, the combined memory of all clauses including erased but not yet garbage collected clauses (see [garbage_collect_clauses/0](memory.html#garbage_collect_clauses/0) and [clause_property/2](examineprog.html#clause_property/2)) and the memory used by clause indexes (see the `indexed(Indexes)` property. *Excluded* are *lingering* data structures. These are garbage data structures that have been detached from the predicate but cannot yet be reclaimed because they may be in use by some thread.
 
@@ -217,7 +223,8 @@ Equivalent to [clause/2](examineprog.html#clause/2), but unifies `Reference` wit
 **nth_clause**(`?Pred, ?Index, ?Reference`)  
 Provides access to the clauses of a predicate using their index number. Counting starts at 1. If `Reference` is specified it unifies `Pred` with the most general term with the same name/arity as the predicate and `Index` with the index number of the clause. Otherwise the name and arity of `Pred` are used to determine the predicate. If `Index` is provided, `Reference` will be unified with the clause reference. If `Index` is unbound, backtracking will yield both the indexes and the references of all clauses of the predicate. The following example finds the 2nd clause of [append/3](lists.html#append/3):
 
-``` code
+```
+
 ?- use_module(library(lists)).
 ...
 ?- nth_clause(append(_,_,_), 2, Ref), clause(Head, Body, Ref).

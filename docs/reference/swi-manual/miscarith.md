@@ -7,7 +7,8 @@ Controls the random number generator accessible through the *functions* [random/
 **seed**(`+Seed`)  
 Set the seed of the random generator for this thread. `Seed` is an integer or the atom `random`. If `random`, repeat the initialization procedure described with the function [random/1](arith.html#f-random/1). Here is an example:
 
-``` code
+```
+
 ?- set_random(seed(111)), A is random(6).
 A = 5.
 ?- set_random(seed(111)), A is random(6).
@@ -26,7 +27,8 @@ Describes the current state of the random generator. State is a normal Prolog te
 **current_arithmetic_function**(`?Head`)  
 True when `Head` is an evaluable function. For example:
 
-``` code
+```
+
 ?- current_arithmetic_function(sin(_)).
 true.
 ```

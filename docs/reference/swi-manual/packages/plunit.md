@@ -1,9 +1,9 @@
 Prolog Unit Tests
 
-Jan Wielemaker  
-University of Amsterdam  
-VU University Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+University of Amsterdam\
+VU University Amsterdam\
+The Netherlands\
 E-mail: [jan@swi-prolog.org](mailto:jan@swi-prolog.org)
 
 Abstract
@@ -64,7 +64,8 @@ Automatic testing of software during development is probably the most important 
 
 Tests are written in pure Prolog and enclosed within the directives [begin_tests/1](#begin_tests/1),2 and end_tests/1. They can be embedded inside a normal source module, or be placed in a separate test-file that loads the files to be tested. Code inside a test box is normal Prolog code. The entry points are defined by rules using the head `test(Name)` or `test(Name, Options)`, where `Name` is a ground term and `Options` is a list describing additional properties of the test. Here is a very simple example:
 
-``` code
+```
+
 :- begin_tests(lists).
 :- use_module(library(lists)).
 
@@ -88,7 +89,8 @@ Pre-condition for running the test. If the condition fails the test is skipped. 
 **cleanup**(`:Goal`)  
 `Goal` is always called after completion of the test-body, regardless of whether it fails, succeeds or throws an exception. This option or call_cleanup/2 must be used by tests that require side-effects that must be reverted after the test completes. `Goal` may share variables with the test body.
 
-``` code
+```
+
 create_file(Tmp) :-
         tmp_file(plunit, Tmp),
         open(Tmp, write, Out),
@@ -111,7 +113,8 @@ Run the same test for each solution of `Generator`. Each run invokes the setup a
 **true**(`AnswerTerm Cmp Value`)  
 Body should succeed deterministically. If a choicepoint is left open, a warning is printed to STDERR ("Test succeeded with choicepoint"). That warning can be suppressed by adding the `nondet` keyword. `AnswerTerm` is compared to `Value` using the comparison operator `Cmp`. `Cmp` is typically one of =/2, ==/2, =:=/2 or =@=/2,^(1The =@= predicate (denoted *structural equivalence*) is the same as variant/2 in SICStus.) but any test can be used. This is the same as inserting the test at the end of the conjunction, but it allows the test engine to distinguish between failure of copy_term/2 and producing the wrong value. Multiple variables must be combined in an arbitrary compound term. E.g. `A1-A2 == v1-v2`
 
-``` code
+```
+
 test(copy, [ true(Copy =@= hello(X,X))
            ]) :-
         copy_term(hello(Y,Y), Copy).
@@ -132,7 +135,8 @@ Body must throw `error(Error, _Context)`. See keyword `throws` (as well as predi
 **all**(`AnswerTerm Cmp Instances`)  
 Similar to `true(AnswerTerm Cmp Values)`, but used for non-deterministic predicates. Each element is compared using `Cmp`. Order matters. For example:
 
-``` code
+```
+
 test(or, all(X == [1,2])) :-
         ( X = 1 ; X = 2 ).
 ```
@@ -179,7 +183,8 @@ The test-body is ordinary Prolog code. Without any options, the body must be des
 
 Deterministic predicates are predicates that must succeed exactly once and, for well behaved predicates, leave no choicepoints. Typically they have zero or more input- and zero or more output arguments. The test goal supplies proper values for the input arguments and verifies the output arguments. Verification can use test-options or be explicit in the body. The tests in the example below are equivalent.
 
-``` code
+```
+
 test(add) :-
         A is 1 + 2,
         A =:= 3.
@@ -190,14 +195,16 @@ test(add, [true(A =:= 3)]) :-
 
 The test engine verifies that the test-body does not leave a choicepoint. We illustrate that using the test below:
 
-``` code
+```
+
 test(member) :-
         member(b, [a,b,c]).
 ```
 
 Although this test succeeds, member/2 leaves a choicepoint which is reported by the test subsystem. To make the test silent, use one of the alternatives below.
 
-``` code
+```
+
 test(member) :-
         member(b, [a,b,c]), !.
 
@@ -209,7 +216,8 @@ test(member, [nondet]) :-
 
 Semi-deterministic predicates are predicates that either fail or succeed exactly once and, for well behaved predicates, leave no choicepoints. Testing such predicates is the same as testing deterministic predicates. Negative tests must be specified using the option `fail` or by negating the body using `\+/1`.
 
-``` code
+```
+
 test(is_set) :-
         \+ is_set([a,a]).
 
@@ -221,7 +229,8 @@ test(is_set, [fail]) :-
 
 Non-deterministic predicates succeed zero or more times. Their results are tested either using findall/3 or setof/3 followed by a value-check or using the `all` or `set` options. The following are equivalent tests:
 
-``` code
+```
+
 test(member) :-
         findall(X, member(X, [a,b,c]), Xs),
         Xs == [a,b,c].
@@ -234,7 +243,8 @@ test(member, all(X == [a,b,c])) :-
 
 Error-conditions are tested using the option `throws(Error)` or by wrapping the test in a catch/3. The following tests are equivalent:
 
-``` code
+```
+
 test(div0) :-
      catch(A is 1/0, error(E, _), true),
      E =@= evaluation_error(zero_divisor).
@@ -252,7 +262,8 @@ PlUnit is designed to cooperate with the assertion/1 test provided by library(de
 
 Below is a simple example, showing two failing assertions. The first line of the failure message gives the test. The second reports the location of the assertion.^(4If known. The location is determined by analysing the stack. The second failure shows a case where this does not work because last-call optimization has already removed the context of the test-body.) If the assertion call originates from a different file this is reported appropriately. The last line gives the actually failed goal.
 
-``` code
+```
+
 :- begin_tests(test).
 
 test(a) :-
@@ -263,7 +274,8 @@ test(a) :-
 :- end_tests(test).
 ```
 
-``` code
+```
+
 ?- run_tests.
 % PL-Unit: test
 ERROR: /home/jan/src/pl-devel/linux/t.pl:5:
@@ -292,7 +304,8 @@ Run all test-units.
 **run_tests**(`+Spec`)  
 Run only the specified tests. `Spec` can be a list to run multiple tests. A single specification is either the name of a test unit or a term \<`Unit`\>:\<`Tests`\>, running only the specified test. \<`Tests`\> is either the name of a test or a list of names. Running particular tests is particularly useful for tracing a test:^(5Unfortunately the body of the test is called through meta-calling, so it cannot be traced. The called user-code can be traced normally though.)
 
-``` code
+```
+
 ?- gtrace, run_tests(lists:member).
 ```
 
@@ -302,7 +315,8 @@ To identify nonterminating tests, interrupt the looping process with *Control-C*
 
 To run a file's tests from the command line, run the following command, replacing `your/file.pl` with the path to your file.
 
-``` code
+```
+
 swipl -g run_tests -t halt your/file.pl
 ```
 
@@ -314,7 +328,8 @@ If you want to test multiple files, you can pass multiple `..pl` files.
 
 Most applications do not want the test-suite to end up in the final application. There are several ways to achieve this. One is to place all tests in separate files and not to load the tests when creating the production environment. Alternatively, use the directive below before loading the application.
 
-``` code
+```
+
 :- set_test_options([load(never)]).
 ```
 
@@ -365,14 +380,16 @@ Prolog is an interactive environment. Where users of non-interactive systems ten
 
 Auto-generating test cases is experimentally supported through the library `library(test_wizard)`. We briefly introduce the functionality using examples. First step is to log the queries into a file. This is accomplished with the commands below. `Queries.pl` is the name in which to store all queries. The user can choose any filename for this purpose. Multiple Prolog instances can share the same name, as data is appended to this file and write is properly locked to avoid file corruption.
 
-``` code
+```
+
 :- use_module(library(test_wizard)).
 :- set_prolog_flag(log_query_file, 'Queries.pl').
 ```
 
 Next, we will illustrate using the library by testing the predicates from library `library(lists)`. To generate test cases we just make calls on the terminal. Note that all queries are recorded and the system will select the appropriate ones when generating the test unit for a particular module.
 
-``` code
+```
+
 ?- member(b, [a,b]).
 Yes
 ?- reverse([a,b], [b|A]).
@@ -382,7 +399,8 @@ No
 
 Now we can generate the test-cases for the module list using make_tests/3:
 
-``` code
+```
+
 ?- make_tests(lists, 'Queries.pl', current_output).
 :- begin_tests(lists).
 
@@ -404,7 +422,8 @@ In the current system, test units are compiled into sub-modules of the module in
 
 The directory of `plunit.pl` and `swi.pl` must be in the `library` search-path. With PLUNITDIR replaced accordingly, add the following into your `.sicstusrc` or `sicstus.ini`.
 
-``` code
+```
+
 :- set_prolog_flag(language, iso). % for maximal compatibility
 library_directory('PLUNITDIR').
 ```
@@ -427,14 +446,14 @@ The body of the test appears at the position of a clause-body. This simplifies i
 
 # Index
 
-?  
+?\
 assertion/1  
 [2.2.5](#idx:assertion1:14) [2.2.5](#idx:assertion1:15)
 
 [begin_tests/1](#begin_tests/1)  
 [2](#idx:begintests1:1) [6](#idx:begintests1:18)
 
-[begin_tests/2](#begin_tests/2)  
+[begin_tests/2](#begin_tests/2)\
 call_cleanup/2  
 [2](#idx:callcleanup2:3)
 
@@ -468,8 +487,8 @@ member/2
 [run_tests/1](#run_tests/1)  
 [6](#idx:runtests1:21) [6](#idx:runtests1:23)
 
-[running_tests/0](#running_tests/0)  
-[set_test_options/1](#set_test_options/1)  
+[running_tests/0](#running_tests/0)\
+[set_test_options/1](#set_test_options/1)\
 setof/3  
 [2.2.3](#idx:setof3:12)
 
@@ -488,7 +507,7 @@ test/1
 test/2  
 [2.1](#idx:test2:9) [9](#idx:test2:28)
 
-[test_report/1](#test_report/1)  
+[test_report/1](#test_report/1)\
 throw/1  
 [2](#idx:throw1:7)
 

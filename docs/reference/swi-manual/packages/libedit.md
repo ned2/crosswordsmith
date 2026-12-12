@@ -1,8 +1,8 @@
 SWI-Prolog binding to BSD libedit
 
-Jan Wielemaker  
-SWI-Prolog Solutions b.v.  
-The Netherlands  
+Jan Wielemaker\
+SWI-Prolog Solutions b.v.\
+The Netherlands\
 E-mail: [jan@swi-prolog.org](mailto:jan@swi-prolog.org)
 
 Abstract
@@ -19,7 +19,7 @@ This library wraps the BSD libedit command line editor. The binding provides a h
 
 While reading a line, the binding surrounds the prompt and the input with the OSC 133 *semantic prompt* marks of FinalTerm: `ESC]133;A` before the prompt, `ESC]133;B` before the input, `ESC]133;C` after the line was entered and `ESC]133;D` where its output ends, which is just before the next line is asked for. A term that takes more than one line is read a line at a time; the prompt of each line after the first is marked `ESC]133;A;k=s`, which says it continues an input rather than starting one, so that a terminal can keep the whole term together. A terminal that understands them (Epilog, iTerm2, kitty, WezTerm, VS Code) can tell prompt, input and output apart, which is what lets it jump between prompts, act on the output of one command or, in Epilog, move the caret to a click in the line being edited. A read that asks for a single character, as get_single_char/1 and the debugger do, is not marked: there is no line being edited there. A terminal that does not know the marks ignores them; one that prints them instead can be spared them with [el_set/2](#el_set/2) using `prompt_marks(false)`.
 
-\[det\]**el_wrap**  
+\[det\]**el_wrap**\
 \[det\]**el_wrap**(`+Options`)  
 Enable using editline on the standard user streams if `user_input` is connected to a terminal. This is the high level predicate used for most purposes. The remainder of the library interface deals with low level predicates that allows for applying and programming libedit in non-standard situations.
 
@@ -36,7 +36,7 @@ Used by Epilog windows to indicate we are reading from a Windows named pipe in *
 **alert_signo**(`+Integer`)  
 Signal used for making thread_signal/2 work while the thread is in a blocking system call.
 
-\[det\]**el_wrap**(`+ProgName:atom, +In:stream, +Out:stream, +Error:stream`)  
+\[det\]**el_wrap**(`+ProgName:atom, +In:stream, +Out:stream, +Error:stream`)\
 \[det\]**el_wrap**(`+ProgName:atom, +In:stream, +Out:stream, +Error:stream, +Options`)  
 Enable editline on the stream-triple \<`In`,`Out`,`Error`\>. From this moment on `In` is a handle to the command line editor. `Options`:
 
@@ -65,7 +65,8 @@ Initialise editline by reading the contents of `File`. If `File` is unbound try 
 \[det\]**el_bind**(`+In:stream, +Args`)  
 Invoke the libedit `bind` command with the given arguments. The example below lists the current key bindings.
 
-``` code
+```
+
 ?- el_bind(user_input, ['-a']).
 ```
 
@@ -77,7 +78,8 @@ See also
 \[det\]**el_addfn**(`+Input:stream, +Command, +Help, :Goal`)  
 Add a new command to the command line editor associated with `Input`. `Command` is the name of the command, `Help` is the help string printed with e.g. `bind -a` (see [el_bind/2](#el_bind/2)) and `Goal` is called of the associated key-binding is activated. `Goal` is called as
 
-``` code
+```
+
 call(:Goal, +Input, +Char, -Continue)
 ```
 
@@ -148,17 +150,17 @@ Unify `Integer` with the maximum size of the history. Note that this is *not* th
 **setunique**(`+Boolean`)  
 Set flag that adjacent identical event strings should not be entered into the history.
 
-**first**(`-Num, -String`)  
-**last**(`-Num, -String`)  
-**curr**(`-Num, -String`)  
-**prev**(`-Num, -String`)  
+**first**(`-Num, -String`)\
+**last**(`-Num, -String`)\
+**curr**(`-Num, -String`)\
+**prev**(`-Num, -String`)\
 **next**(`-Num, -String`)  
 Retrieve an event. `Num` is the event number and `String` is the event string. Note that `first` is the most recent event and `last` the oldest.
 
 **set**(`Num`)  
 Set the notion of *current* to `Num`.
 
-**prev_str**(`+Search, -Num, -String`)  
+**prev_str**(`+Search, -Num, -String`)\
 **next_str**(`+Search, -Num, -String`)  
 Retrieve the previous or next event whose `String` starts with `Search`.
 
@@ -198,28 +200,28 @@ The toplevel calls this each time it builds a prompt, so a theme loaded at run t
 
 # Index
 
-?  
-[el_add_history/2](#el_add_history/2)  
-[el_addfn/4](#el_addfn/4)  
-[el_bind/2](#el_bind/2)  
-[el_cursor/2](#el_cursor/2)  
-[el_deletestr/2](#el_deletestr/2)  
-[el_get/2](#el_get/2)  
-[el_history/2](#el_history/2)  
-[el_history_events/2](#el_history_events/2)  
-[el_insertstr/2](#el_insertstr/2)  
-[el_line/2](#el_line/2)  
-[el_read_history/2](#el_read_history/2)  
-[el_set/2](#el_set/2)  
-[el_setup/1](#el_setup/1)  
-[el_source/2](#el_source/2)  
-[el_unwrap/1](#el_unwrap/1)  
-[el_version/1](#el_version/1)  
-[el_wrap/0](#el_wrap/0)  
-[el_wrap/1](#el_wrap/1)  
-[el_wrap/4](#el_wrap/4)  
-[el_wrap/5](#el_wrap/5)  
-[el_wrapped/1](#el_wrapped/1)  
-[el_write_history/2](#el_write_history/2)  
-[prolog:history/2](#prolog:history/2)  
+?\
+[el_add_history/2](#el_add_history/2)\
+[el_addfn/4](#el_addfn/4)\
+[el_bind/2](#el_bind/2)\
+[el_cursor/2](#el_cursor/2)\
+[el_deletestr/2](#el_deletestr/2)\
+[el_get/2](#el_get/2)\
+[el_history/2](#el_history/2)\
+[el_history_events/2](#el_history_events/2)\
+[el_insertstr/2](#el_insertstr/2)\
+[el_line/2](#el_line/2)\
+[el_read_history/2](#el_read_history/2)\
+[el_set/2](#el_set/2)\
+[el_setup/1](#el_setup/1)\
+[el_source/2](#el_source/2)\
+[el_unwrap/1](#el_unwrap/1)\
+[el_version/1](#el_version/1)\
+[el_wrap/0](#el_wrap/0)\
+[el_wrap/1](#el_wrap/1)\
+[el_wrap/4](#el_wrap/4)\
+[el_wrap/5](#el_wrap/5)\
+[el_wrapped/1](#el_wrapped/1)\
+[el_write_history/2](#el_write_history/2)\
+[prolog:history/2](#prolog:history/2)\
 [prolog:line_editor_attributes/2](#prolog:line_editor_attributes/2)  

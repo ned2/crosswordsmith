@@ -34,7 +34,8 @@ A [choice point](glossary.html#gloss:choice-point) represents a choice in the se
 **clause**  
 ‘Sentence’ of a Prolog program. A [clause](glossary.html#gloss:clause) consists of a [head](glossary.html#gloss:head) and [body](glossary.html#gloss:body) separated by the [neck](glossary.html#gloss:neck) operator (`:-`) or it is a [fact](glossary.html#gloss:fact). For example:
 
-``` code
+```
+
 parent(X) :-
         father(X, _).
 ```
@@ -71,7 +72,8 @@ A [predicate](glossary.html#gloss:predicate) is said to be [exported](glossary.h
 **fact**  
 [Clause](glossary.html#gloss:clause) without a [body](glossary.html#gloss:body). This is called a fact because, interpreted as logic, there is no condition to be satisfied. The example below states `john` is a person.
 
-``` code
+```
+
 person(john).
 ```
 
@@ -188,7 +190,8 @@ A [predicate](glossary.html#gloss:predicate) that is [semi deterministic](glossa
 **shared**  
 Two [variables](glossary.html#gloss:variable) are called [shared](glossary.html#gloss:shared) after they are [unified](glossary.html#gloss:unify). This implies if either of them is [bound](glossary.html#gloss:binding), the other is bound to the same value:
 
-``` code
+```
+
 ?- A = B, A = a.
 A = B, B = a.
 ```
@@ -217,7 +220,8 @@ See [module transparent](glossary.html#gloss:module-transparent).
 **unify**  
 Prolog process to make two terms equal by assigning variables in one term to values at the corresponding location of the other term. For example:
 
-``` code
+```
+
 ?- foo(a, B) = foo(A, b).
 A = a,
 B = b.
@@ -231,7 +235,8 @@ How Prolog behaves when a [dynamic](glossary.html#gloss:dynamic) [predicate](glo
 **variable**  
 A Prolog variable is a value that ‘is not yet bound’. After [binding](glossary.html#gloss:binding) a variable, it cannot be modified. [Backtracking](glossary.html#gloss:backtracking) to a point in the execution before the variable was bound will turn it back into a variable:
 
-``` code
+```
+
 ?- A = b, A = c.
 false.
 

@@ -17,14 +17,16 @@ Convert between an atom and a list of *character codes* (integers denoting chara
 - If `Atom` is instantiated, it will be translated into a list of character codes, which are unified with `CodeList`.
 - If `Atom` is uninstantiated and `CodeList` is a list of character codes, then `Atom` will be unified with an atom constructed from this list.
 
-``` code
+```
+
 ?- atom_codes(hello, X).
 X = [104, 101, 108, 108, 111].
 ```
 
 The ‘listwards’ call to [atom_codes/2](manipatom.html#atom_codes/2) can also be written (functionally) using backquotes instead:
 
-``` code
+```
+
 ?- Cs = `hello`.
 Cs = [104, 101, 108, 108, 111].
 ```
@@ -36,7 +38,8 @@ Note that this is the default interpretation for backquotes. It can be changed o
 \[ISO\]**atom_chars**(`?Atom, ?CharList`)  
 Similar to [atom_codes/2](manipatom.html#atom_codes/2), but `CharList` is a list of *character*s (atoms of length 1) rather than a list of *character codes* (integers denoting characters).
 
-``` code
+```
+
 ?- atom_chars(hello, X).
 X = [h, e, l, l, o]
 ```
@@ -85,7 +88,8 @@ Use `Atom` as input to [read_term/2](termrw.html#read_term/2) using the option `
 **atomic_concat**(`+Atomic1, +Atomic2, -Atom`)  
 `Atom` represents the text after converting `Atomic1` and `Atomic2` to text and concatenating the result:
 
-``` code
+```
+
 ?- atomic_concat(name, 42, X).
 X = name42.
 ```
@@ -96,7 +100,8 @@ X = name42.
 \[commons\]**atomic_list_concat**(`+List, +Separator, -Atom`)  
 Creates an atom just like [atomic_list_concat/2](manipatom.html#atomic_list_concat/2), but inserts `Separator` between each pair of inputs. For example:
 
-``` code
+```
+
 ?- atomic_list_concat([gnu, gnat], ', ', A).
 
 A = 'gnu, gnat'
@@ -106,7 +111,8 @@ The ‘atomwards\` transformation is usually called a *string join* operation in
 
 The SWI-Prolog version of this predicate can also be used to split atoms by instantiating `Separator` and `Atom` as shown below. We kept this functionality to simplify porting old SWI-Prolog code where this predicate was called concat_atom/3. When used in mode (-,+,+), `Separator` must be a non-empty atom. See also [split_string/4](string.html#split_string/4).
 
-``` code
+```
+
 ?- atomic_list_concat(L, -, 'gnu-gnat').
 
 L = [gnu, gnat]
@@ -123,7 +129,8 @@ ISO predicate for breaking atoms. It maintains the following relation: `SubAtom`
 
 Pick out a sub-atom of length 3 starting a 0-based index 2:
 
-``` code
+```
+
 ?- sub_atom(aaxyzbbb, 2, 3, After, SubAtom).
 After = 3,
 SubAtom = xyz.
@@ -131,7 +138,8 @@ SubAtom = xyz.
 
 The following example splits a string of the form \<`name`\>=\<`value`\> into the name part (an atom) and the value (a string).
 
-``` code
+```
+
 name_value(String, Name, Value) :-
     sub_atom(String, Before, _, After, "="),
     !,
@@ -141,7 +149,8 @@ name_value(String, Name, Value) :-
 
 This example defines a predicate that inserts a value at a position. Note that [sub_string/5](string.html#sub_string/5) is used here instead of [sub_atom/5](manipatom.html#sub_atom/5) to avoid the overhead of creating atoms for the intermediate results.
 
-``` code
+```
+
 atom_insert(Str, Val, At, NewStr) :-
     sub_string(Str, 0, At, A1, S1),
     sub_string(Str, At, A1, _, S2),
@@ -150,7 +159,8 @@ atom_insert(Str, Val, At, NewStr) :-
 
 On backtracking, matches are delivered in order left-to-right (i.e. `Before` increases monotonically):
 
-``` code
+```
+
 ?- sub_atom('xATGATGAxATGAxATGAx', Before, Length, After, 'ATGA').
 Before = 1, Length = 4, After = 14 ;
 Before = Length, Length = 4, After = 11 ;
@@ -162,4 +172,4 @@ false.
 See also [sub_string/5](string.html#sub_string/5), the corresponding predicate for SWI-Prolog strings.
 
 \[semidet\]**sub_atom_icasechk**(`+Haystack, ?Start, +Needle`)  
-True when `Needle` is a sub atom of `Haystack` starting at `Start`. The match is ‘half case insensitive’, i.e., uppercase letters in `Needle` only match themselves, while lowercase letters in `Needle` match case insensitively. `Start` is the first 0-based offset inside `Haystack` where `Needle` matches.^(122This predicate replaces \$apropos_match/2, used by the help system, while extending it with locating the (first) match and performing case insensitive prefix matching. We are still not happy with the name and interface.)
+True when `Needle` is a sub atom of `Haystack` starting at `Start`. The match is ‘half case insensitive’, i.e., uppercase letters in `Needle` only match themselves, while lowercase letters in `Needle` match case insensitively. Characters are compared using the Unicode simple case mapping, which does not depend on the locale. `Start` is the first 0-based offset in characters inside `Haystack` where `Needle` matches.^(122This predicate replaces \$apropos_match/2, used by the help system, while extending it with locating the (first) match and performing case insensitive prefix matching. We are still not happy with the name and interface.)

@@ -1,8 +1,8 @@
 SWI-Prolog Unicode library
 
-Jan Wielemaker  
-VU University, Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+VU University, Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@cs.vu.nl](mailto:J.Wielemaker@cs.vu.nl)
 
 Abstract
@@ -35,7 +35,8 @@ Three levels of API are provided:
 
     Lump handling:
 
-    ``` code
+    ```
+
     U+0020      <-- all space characters (general category Zs)
     U+0027  '   <-- left/right single quotation mark U+2018..2019,
                     modifier letter apostrophe U+02BC,
@@ -144,7 +145,8 @@ Supported properties:
 **category**(`Atom`)  
 Unicode general category. `Atom` is one of `Cc`, `Cf`, `Cn`, `Co`, `Cs`, `Ll`, `Lm`, `Lo`, `Lt`, `Lu`, `Mc`, `Me`, `Mn`, `Nd`, `Nl`, `No`, `Pc`, `Pd`, `Pe`, `Pf`, `Pi`, `Po`, `Ps`, `Sc`, `Sk`, `Sm`, `So`, `Zl`, `Zp`, `Zs`. When querying, the single capital letter of a subcategory stands for all its subcategories; e.g.
 
-``` code
+```
+
 ?- unicode_property(0'A, category('L')).
 true.
 ```
@@ -173,8 +175,8 @@ Display width in fixed-width cells, 0..3. Zero for combining marks and control c
 **ambiguous_width**(`Bool`)  
 `true` if the character has East-Asian Ambiguous width --- normally one column, but two in a legacy CJK context.
 
-**uppercase**(`Code`)  
-**lowercase**(`Code`)  
+**uppercase**(`Code`)\
+**lowercase**(`Code`)\
 **titlecase**(`Code`)  
 Single-code-point case mapping. Fails when the code point has no mapping of that kind (e.g. `unicode_property(0'A, uppercase(_))` fails because `'A'` is already upper-case). For characters whose case mapping produces more than one code point (e.g. U+00DF LATIN SMALL LETTER SHARP S maps to "SS"), use [unicode_map/3](#unicode_map/3) with the `[casefold]` option or [unicode_casefold/2](#unicode_casefold/2) for a full string-level transformation.
 
@@ -189,7 +191,8 @@ Relate `Atom` to a list of its grapheme clusters. Grapheme clusters are "user-pe
 
 In the forward mode (+`Atom`, ?`Graphemes`), `Atom` is decomposed into a list of atoms, each covering one cluster. In the reverse mode (?`Atom`, +`Graphemes`), the elements of `Graphemes` are concatenated into `Atom`. Both arguments instantiated means both modes run and the result must agree.
 
-``` code
+```
+
 ?- atom_codes(A, [0'c, 0'a, 0'f, 0'e, 0x0301]),
    atom_graphemes(A, Gs).
 Gs = [c, a, f, G],
@@ -286,25 +289,25 @@ Unicode and the Unicode logo are trademarks of Unicode, Inc., and may be registe
 
 # Index
 
-?  
-[atom_graphemes/2](#atom_graphemes/2)  
-[string_graphemes/2](#string_graphemes/2)  
-[unicode_casefold/2](#unicode_casefold/2)  
-[unicode_codepoint_valid/1](#unicode_codepoint_valid/1)  
-[unicode_confusable/2](#unicode_confusable/2)  
-[unicode_confusable/3](#unicode_confusable/3)  
-[unicode_identifier_status/2](#unicode_identifier_status/2)  
-[unicode_identifier_type/2](#unicode_identifier_type/2)  
-[unicode_map/3](#unicode_map/3)  
-[unicode_nfc/2](#unicode_nfc/2)  
-[unicode_nfd/2](#unicode_nfd/2)  
-[unicode_nfkc/2](#unicode_nfkc/2)  
-[unicode_nfkc_casefold/2](#unicode_nfkc_casefold/2)  
-[unicode_nfkd/2](#unicode_nfkd/2)  
-[unicode_property/2](#unicode_property/2)  
-[unicode_resolved_scripts/2](#unicode_resolved_scripts/2)  
-[unicode_restriction_level/2](#unicode_restriction_level/2)  
-[unicode_script/2](#unicode_script/2)  
-[unicode_script_extensions/2](#unicode_script_extensions/2)  
-[unicode_skeleton/2](#unicode_skeleton/2)  
+?\
+[atom_graphemes/2](#atom_graphemes/2)\
+[string_graphemes/2](#string_graphemes/2)\
+[unicode_casefold/2](#unicode_casefold/2)\
+[unicode_codepoint_valid/1](#unicode_codepoint_valid/1)\
+[unicode_confusable/2](#unicode_confusable/2)\
+[unicode_confusable/3](#unicode_confusable/3)\
+[unicode_identifier_status/2](#unicode_identifier_status/2)\
+[unicode_identifier_type/2](#unicode_identifier_type/2)\
+[unicode_map/3](#unicode_map/3)\
+[unicode_nfc/2](#unicode_nfc/2)\
+[unicode_nfd/2](#unicode_nfd/2)\
+[unicode_nfkc/2](#unicode_nfkc/2)\
+[unicode_nfkc_casefold/2](#unicode_nfkc_casefold/2)\
+[unicode_nfkd/2](#unicode_nfkd/2)\
+[unicode_property/2](#unicode_property/2)\
+[unicode_resolved_scripts/2](#unicode_resolved_scripts/2)\
+[unicode_restriction_level/2](#unicode_restriction_level/2)\
+[unicode_script/2](#unicode_script/2)\
+[unicode_script_extensions/2](#unicode_script_extensions/2)\
+[unicode_skeleton/2](#unicode_skeleton/2)\
 [unicode_version/1](#unicode_version/1)  

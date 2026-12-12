@@ -1,8 +1,8 @@
 SWI-Prolog Regular Expression library
 
-Jan Wielemaker and Peter Ludemann  
-VU University Amsterdam  
-The Netherlands  
+Jan Wielemaker and Peter Ludemann\
+VU University Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@vu.nl](mailto:J.Wielemaker@vu.nl)
 
 Abstract
@@ -32,7 +32,8 @@ Regular expressions are created from a pattern and options and represented as a 
 
 Most of the predicates in this library take both a regular expression represented as a string with optional flags, e.g., `'aap'/i` or a *compiled regular* expression. If a string (+flags) alternative is used, the library maintains a cache of compiled regular expressions. See also [re_flush/0](#re_flush/0). The library can be asked to rewrite the [re_match/2](#re_match/2) and [re_match/3](#re_match/3) goals to use inlined compiled regular expression objects using
 
-``` code
+```
+
 :- set_prolog_flag(re_compile, true).
 ```
 
@@ -42,11 +43,12 @@ This has some consequences:
 - Compiled regular expressions are currently incompatible with *Quick Load Files* (\`.qlf\`, see qcompile/1) and *Saved States* (see qsave_program/2 and the `-c` command line option.
 - Debugging may be harder.
 
-\[semidet\]**re_match**(`+Regex, +String`)  
+\[semidet\]**re_match**(`+Regex, +String`)\
 \[semidet\]**re_match**(`+Regex, +String, +Options`)  
 Succeeds if `String` matches `Regex`. For example:
 
-``` code
+```
+
 ?- re_match("^needle"/i, "Needle in a haystack").
 true.
 ```
@@ -72,13 +74,14 @@ If `Regex` is a text pattern (optionally with flags), then any of the `Options` 
 
 [TABLE]
 
-\[semidet\]**re_matchsub**(`+Regex, +String, -Sub:dict`)  
+\[semidet\]**re_matchsub**(`+Regex, +String, -Sub:dict`)\
 \[semidet\]**re_matchsub**(`+Regex, +String, -Sub:dict, +Options`)  
 Match `String` against `Regex`. On success, `Sub` is a dict containing integer keys for the numbered capture group and atom keys for the named capture groups. The entire match string has the key `0`. The associated value is determined by the `capture_type(Type)` option passed to [re_compile/3](#re_compile/3), or by flags if `Regex` is of the form Pattern/Flags; and may be specified at the level of individual captures using a naming convention for the caption name. See [re_compile/3](#re_compile/3) for details.
 
 The example below exploits the typed groups to parse a date specification:
 
-``` code
+```
+
 ?- re_matchsub("(?<date> (?<year_I>(?:\\d\\d)?\\d\\d) -
                 (?<month_I>\\d\\d) - (?<day_I>\\d\\d) )"/x,
                "2017-04-20", Sub, []).
@@ -94,7 +97,8 @@ Sub = re_match{0:"2017-04-20", date:"2017-04-20",
 \[semidet\]**re_foldl**(`:Goal, +Regex, +String, ?V0, ?V, +Options`)  
 Fold all matches of `Regex` on `String`. Each match is represented by a dict as specified for [re_matchsub/4](#re_matchsub/4). `V0` and `V` are related using a sequence of invocations of `Goal` as illustrated below.
 
-``` code
+```
+
 call(Goal, Dict1, V0, V1),
 call(Goal, Dict2, V1, V2),
 ...
@@ -103,7 +107,8 @@ call(Goal, Dictn, Vn, V).
 
 This predicate is used to implement [re_split/4](#re_split/4) and [re_replace/4](#re_replace/4). For example, we can count all matches of a `Regex` on `String` using this code:
 
-``` code
+```
+
 re_match_count(Regex, String, Count) :-
     re_foldl(increment, Regex, String, 0, Count, []).
 
@@ -113,14 +118,16 @@ increment(_Match, V0, V1) :-
 
 After which we can query
 
-``` code
+```
+
 ?- re_match_count("a", "aap", X).
 X = 2.
 ```
 
 Here is an example `Goal` for extracting all the matches with their offsets within the string:
 
-``` code
+```
+
 range_match(Dict, StringIndex-[MatchStart-Substring|List], StringIndex-List) :-
     Dict.(StringIndex.index) = MatchStart-MatchLen,
     sub_string(StringIndex.string, MatchStart, MatchLen, _, Substring).
@@ -128,7 +135,8 @@ range_match(Dict, StringIndex-[MatchStart-Substring|List], StringIndex-List) :-
 
 And can be used with this query (note the `capture_type(range)` option, which is needed by range_match/3, and `greedy(false)` to invert the meaning of `*?`):
 
-``` code
+```
+
 ?- String = "{START} Mary {END} had a {START} little lamb {END}",
    re_foldl(range_match,
             "{START} *?(?<piece>.*) *?{END}",
@@ -137,11 +145,12 @@ And can be used with this query (note the `capture_type(range)` option, which is
 Matches = [8-"Mary", 33-"little lamb"].
 ```
 
-\[det\]**re_split**(`+Pattern, +String, -Splits:list`)  
+\[det\]**re_split**(`+Pattern, +String, -Splits:list`)\
 \[det\]**re_split**(`+Pattern, +String, -Splits:list, +Options`)  
 Split `String` using the regular expression `Pattern`. `Splits` is a list of strings holding alternating matches of `Pattern` and skipped parts of the `String`, starting with a skipped part. The `Splits` lists ends with a string of the content of `String` after the last match. If `Pattern` does not appear in `String`, `Splits` is a list holding a copy of `String`. This implies the number of elements in `Splits` is *always* odd. For example:
 
-``` code
+```
+
 ?- re_split("a+", "abaac", Splits, []).
 Splits = ["","a","b","aa","c"].
 ?- re_split(":\\s*"/n, "Age: 33", Splits, []).
@@ -152,7 +161,7 @@ Splits = ['Age', ': ', 33].
 |----|----|
 | `Pattern` | is the pattern text, optionally follows by /Flags. Similar to [re_matchsub/4](#re_matchsub/4), the final output type can be controlled by a flag `a` (atom), `s` (string, default) or `n` (number if possible, atom otherwise). |
 
-\[det\]**re_replace**(`+Pattern, +With, +String, -NewString`)  
+\[det\]**re_replace**(`+Pattern, +With, +String, -NewString`)\
 \[det\]**re_replace**(`+Pattern, +With, +String, -NewString, +Options`)  
 Replace matches of the regular expression `Pattern` in `String` with `With` (possibly containing references to captured substrings).
 
@@ -293,16 +302,16 @@ Non-compatible changes between PCRE1 and PCRE2 because numeric values changed: `
 
 # Index
 
-?  
-[re_compile/3](#re_compile/3)  
-[re_config/1](#re_config/1)  
-[re_flush/0](#re_flush/0)  
-[re_foldl/6](#re_foldl/6)  
-[re_match/2](#re_match/2)  
-[re_match/3](#re_match/3)  
-[re_matchsub/3](#re_matchsub/3)  
-[re_matchsub/4](#re_matchsub/4)  
-[re_replace/4](#re_replace/4)  
-[re_replace/5](#re_replace/5)  
-[re_split/3](#re_split/3)  
+?\
+[re_compile/3](#re_compile/3)\
+[re_config/1](#re_config/1)\
+[re_flush/0](#re_flush/0)\
+[re_foldl/6](#re_foldl/6)\
+[re_match/2](#re_match/2)\
+[re_match/3](#re_match/3)\
+[re_matchsub/3](#re_matchsub/3)\
+[re_matchsub/4](#re_matchsub/4)\
+[re_replace/4](#re_replace/4)\
+[re_replace/5](#re_replace/5)\
+[re_split/3](#re_split/3)\
 [re_split/4](#re_split/4)  

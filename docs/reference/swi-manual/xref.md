@@ -3,7 +3,7 @@
 
 A cross-referencer is a tool that examines the caller-callee relation between predicates, and, using this information to explicate dependency relations between source files, finds calls to non-existing predicates and predicates for which no callers can be found. Cross-referencing is useful during program development, reorganisation, clean-up, porting and other program maintenance tasks. The dynamic nature of Prolog makes the task non-trivial. Goals can be created dynamically using [call/1](metacall.html#call/1) after construction of a goal term. Abstract interpretation can find some of these calls, but they can also come from external communication, making it impossible to predict the callee. In other words, the cross-referencer has only partial understanding of the program, and its results are necessarily incomplete. Still, it provides valuable information to the developer.
 
-SWI-Prolog's cross-referencer is split into two parts. The standard Prolog library `library(prolog_xref)` is an extensible library for information gathering described in [section A.45](prologxref.html#sec:A.45), and the XPCE library `library(pce_xref)` provides a graphical front-end for the cross-referencer described here. We demonstrate the tool on CHAT80, a natural language question and answer system by Fernando C.N. Pereira and David H.D. Warren.
+SWI-Prolog's cross-referencer is split into two parts. The standard Prolog library `library(prolog_xref)` is an extensible library for information gathering described in [section A.47](prologxref.html#sec:A.47), and the XPCE library `library(pce_xref)` provides a graphical front-end for the cross-referencer described here. We demonstrate the tool on CHAT80, a natural language question and answer system by Fernando C.N. Pereira and David H.D. Warren.
 
 **gxref**  
 Run cross-referencer on all currently loaded files and present a graphical overview of the result. As the predicate operates on the currently loaded application it must be run after loading the application.
@@ -21,6 +21,12 @@ The **Dependencies** (see [figure 3](xref.html#fig:xrefchatdep)) window displays
 ![](xrefchatdep.png)
 
 **Figure 3 :** Dependencies between source files of CHAT80
+
+**Call graph**
+
+The menu of a file offers **Show file call graph**, which opens a workspace that shows the predicates of the file and the calls between them. The same view is available without the cross-referencer using call_graph_view/1,2 from `library(swi/pce_call_graph)`. A file with many predicates is first shown as a *summary*: a predicate that can only be reached through another one is part of the *group* of that predicate, shown with the number of hidden predicates (e.g., `+3`). Clicking a group shows its predicates in a frame and clicking the label or frame hides them again. Clicking a predicate shows the graph around it, with its callers above and its callees below. Backspace or Alt-Left goes back to the previous view as it was left.
+
+The colours and shapes of the nodes and edges tell whether a predicate is exported, a hook, not called, dynamic, foreign or tabled, whether it is part of recursion and whether a call is left recursive or can be pruned by a cut. Hovering over a node or edge explains what it shows. *Utilities* are leaf predicates called from many places. Their calls are left out to keep the graph readable. The background menu includes them in the graph and the menu of a leaf predicate extracts it as a utility. The background, nodes and the labels of edges have a menu. The background menu also provides **Legend and help**, which shows a sample graph with all styles and a summary of the mouse and key bindings. The mouse wheel or a pinch gesture zooms, dragging moves the graph and Home fits it in the window again.
 
 **Module and non-module files**
 

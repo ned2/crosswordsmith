@@ -10,7 +10,8 @@ This predicate can be used to implement timeout while reading and to handle inpu
 
 The example below waits for input from the user and an explicitly opened secondary terminal stream. On return, `Inputs` may hold `user_input` or `P4` or both.
 
-``` code
+```
+
 ?- open('/dev/ttyp4', read, P4),
    wait_for_input([user_input, P4], Inputs, 0).
 ```
@@ -19,7 +20,8 @@ When available, the implementation is based on the **poll()** system call. The *
 
 Note that [wait_for_input/3](streamstat.html#wait_for_input/3) returns streams that have data waiting. This does not mean you can, for example, call [read/2](termrw.html#read/2) on the stream without blocking as the stream might hold an incomplete term. The predicate [set_stream/2](IO.html#set_stream/2) using the option `timeout(Seconds)` can be used to make the stream generate an exception if no new data arrives within the timeout period. Suppose two processes communicate by exchanging Prolog terms. The following code makes the server immune for clients that write an incomplete term:
 
-``` code
+```
+
     ...,
     tcp_accept(Server, Socket, _Peer),
     tcp_open(Socket, In, Out),

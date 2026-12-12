@@ -29,7 +29,8 @@ By default the new thread is created in *detached* mode. With this flag it is cr
 **PL_THREAD_CUR_STREAMS**  
 By default the `current_input` and `current_output` are set to `user_input` and `user_output` of the main thread. Using this flag, these streams are copied from the main thread. See also the `inherited_from` option of [thread_create/3](threadcreate.html#thread_create/3).
 
-``` code
+```
+
 typedef struct
 { size_t    stack_limit;                /* Total stack limit (bytes) */
   size_t    table_space;                /* Total tabling space limit (bytes) */
@@ -55,11 +56,11 @@ Register a handle to be called as the Prolog engine is destroyed. The handler fu
 
 Prolog engines live as entities that are independent from threads. They are always supported in the multi-threaded version and may be enabled in the single threaded version by providing `-DENGINES=ON` during the **cmake** configuration. Multiple threads may use a pool of engines for handling calls to Prolog. A single thread may use multiple engines to achieve *coroutining*. Engines are suitable in the following identified cases:
 
-- *Many native threads with infrequent Prolog work*  
+- *Many native threads with infrequent Prolog work*\
   Prolog threads are expensive in terms of memory and time to create and destroy them. For systems that use a large number of threads that only infrequently need to call Prolog, it is better to take an engine from a pool and return it there.
-- *Prolog status must be handed to another thread*  
+- *Prolog status must be handed to another thread*\
   This situation has been identified by Uwe Lesta when creating a .NET interface for SWI-Prolog. .NET distributes work for an active internet connection over a pool of threads. If a Prolog engine contains the state for a connection, it must be possible to detach the engine from a thread and re-attach it to another thread handling the same connection.
-- *Achieving coroutines*  
+- *Achieving coroutines*\
   A single thread may use engines to implement *coroutining*. This is notably interesting when combined with *yielding* as described in [section 12.4.1.2](foreigninclude.html#sec:12.4.1.2).
 
 `PL_engine_t` **PL_current_engine**()  

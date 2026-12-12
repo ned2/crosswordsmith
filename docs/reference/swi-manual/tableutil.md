@@ -1,9 +1,9 @@
 
-## A.60 library(tableutil): Table inspection and statistics utilities
+## A.62 library(tableutil): Table inspection and statistics utilities
 
 This library provides tools intended to be used at the interactive toplevel for inspecting tables, table dependencies and table statistics.
 
-\[nondet\]**table_statistics**(`?Stat, -Value`)  
+\[nondet\]**table_statistics**(`?Stat, -Value`)\
 \[nondet\]**table_statistics**(`?Variant, ?Stat, -Value`)  
 Give summary statistics for the tables associated with all subgoals of `Variant`. The [table_statistics/2](tableutil.html#table_statistics/2) version considers all tables.
 
@@ -51,7 +51,7 @@ See also
 **table_statistics**(`:Variant`)  
 Print a summary for the statistics of all tables for subgoals of `Variant`. See [table_statistics/2](tableutil.html#table_statistics/2) for an explanation.
 
-\[det\]**table_statistics_by_predicate**  
+\[det\]**table_statistics_by_predicate**\
 \[det\]**table_statistics_by_predicate**(`+Options`)  
 Print statistics on memory usage and lookups per predicate. The version without options dumps all predicates without ordering. `Options`:
 
@@ -64,15 +64,15 @@ Only show the top `N` predicates.
 **module**(`Module`)  
 Limit the results to predicates of the given module.
 
-**tstat**(`?Value, ?Top`)  
+**tstat**(`?Value, ?Top`)\
 **tstat**(`?Variant, ?Value, ?Top`)  
 Print the top-N (for positive `Top`) or bottom-N (for negative `Top`) for `Stat` for all tabled subgoals of `Variant` (or all tabled subgoals for [tstat/2](tableutil.html#tstat/2)). Stat is one of
 
-**answers**  
-**duplicate_ratio**  
-**space_ratio**  
-**gen**(`call`)  
-**space**  
+**answers**\
+**duplicate_ratio**\
+**space_ratio**\
+**gen**(`call`)\
+**space**\
 **compiled_space**  
 See [table_statistics/2](tableutil.html#table_statistics/2).
 
@@ -87,8 +87,8 @@ The number of variables in the variant. The tabling logic adds a term `ret(...)`
 
 Below are some examples
 
-\[det\]**tdump**  
-\[det\]**tdump**(`:Goal`)  
+\[det\]**tdump**\
+\[det\]**tdump**(`:Goal`)\
 \[det\]**tdump**(`:Goal, +Options`)  
 Dump all tables and their status that *unify* with `Goal`. `Options`:
 
@@ -101,10 +101,10 @@ Limit the number of answers displayed to `Count`
 **reset**(`Boolean`)  
 If `true`, also show reset (fresh) global tables. These are tables that have been abolished.
 
-\[det\]**tidg**  
+\[det\]**tidg**\
 \[det\]**tidg**(`:Goal`)  
 Dump the incremental dependency graph. idg/1 dumps the graph around a given node
 
-\[det\]**summarize_idg**  
+\[det\]**summarize_idg**\
 \[det\]**summarize_idg**(`+TopN`)  
 Implements XSB's `statistics(summarize_idg)`

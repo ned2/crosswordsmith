@@ -1,5 +1,5 @@
 
-SWI-Prolog 11.1.0 Reference Manual
+SWI-Prolog 11.1.1 Reference Manual
 
 SWI-Prolog development team
 

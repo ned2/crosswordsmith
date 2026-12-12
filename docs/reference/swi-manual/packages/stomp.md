@@ -1,8 +1,8 @@
 STOMP -- a SWI-Prolog STOMP client
 
-Hongxin Liang and Jan Wielemaker  
-SWI-Prolog Solutions b.v.  
-The Netherlands  
+Hongxin Liang and Jan Wielemaker\
+SWI-Prolog Solutions b.v.\
+The Netherlands\
 E-mail: [jan@swi-prolog.org](mailto:jan@swi-prolog.org)
 
 Abstract
@@ -25,7 +25,7 @@ author
 Hongxin Liang and Jan Wielemaker
 
 See also  
-\- [http://stomp.github.io/index.html](http://stomp.github.io/index.html)  
+\- [http://stomp.github.io/index.html](http://stomp.github.io/index.html)\
 - [https://github.com/jasonrbriggs/stomp.py](https://github.com/jasonrbriggs/stomp.py)
 
 license  
@@ -52,11 +52,12 @@ By default this library tries to establish the connection and the user gets noti
 
 The connection is a plain TCP connection. This implies that the `login` and `passcode` headers as well as all messages are sent unencrypted. Use a secured network or tunnel when connecting to a broker over an untrusted network.
 
-\[det\]**stomp_connection**(`+Address, +Host, +Headers, :Callback, -Connection`)  
+\[det\]**stomp_connection**(`+Address, +Host, +Headers, :Callback, -Connection`)\
 \[det\]**stomp_connection**(`+Address, +Host, +Headers, :Callback, -Connection, +Options`)  
 Create a connection reference. The connection is not set up yet by this predicate. `Callback` is called on any received frame except for *heart beat* frames as below.
 
-``` code
+```
+
 call(Callback, Command, Connection, Header, Body)
 ```
 
@@ -113,20 +114,20 @@ Both size limits accept `infinite` to remove the limit.
 \[nondet\]**stomp_connection_property**(`?Connection, ?Property`)  
 True when `Property`, is a property of `Connection`. Defined properties are:
 
-**address**(`Address`)  
-**callback**(`Callback`)  
-**host**(`Host`)  
-**headers**(`Headers`)  
-**reconnect**(`Bool`)  
-**connect_timeout**(`Seconds`)  
-**json_options**(`Options`)  
-**max_header_size**(`Size`)  
+**address**(`Address`)\
+**callback**(`Callback`)\
+**host**(`Host`)\
+**headers**(`Headers`)\
+**reconnect**(`Bool`)\
+**connect_timeout**(`Seconds`)\
+**json_options**(`Options`)\
+**max_header_size**(`Size`)\
 **max_body_size**(`Size`)  
 All the above properties result from the [stomp_connection/6](#stomp_connection/6) registration.
 
-**receiver_thread_id**(`Thread`)  
-**stream**(`Stream`)  
-**heartbeat_thread_id**(`Thread`)  
+**receiver_thread_id**(`Thread`)\
+**stream**(`Stream`)\
+**heartbeat_thread_id**(`Thread`)\
 **received_heartbeat**(`TimeStamp`)  
 These describe an active STOMP connection.
 
@@ -145,7 +146,7 @@ Tear down the socket connection, stop receiving thread and heartbeat thread (if 
 \[det\]**stomp_reconnect**(`+Connection`)  
 Teardown the connection and try to reconnect.
 
-\[det\]**stomp_connect**(`+Connection`)  
+\[det\]**stomp_connect**(`+Connection`)\
 \[det\]**stomp_connect**(`+Connection, +Options`)  
 Setup the connection. First ensures a socket connection and if this is new send a `CONNECT` frame. Protocol version and heartbeat negotiation will be handled. `STOMP` frame is not used for backward compatibility.
 
@@ -195,7 +196,7 @@ Send a `NACK` frame. See [stomp_nack/2](#stomp_nack/2) for simply passing the he
 See also  
 [http://stomp.github.io/stomp-specification-1.2.html\\NACK](http://stomp.github.io/stomp-specification-1.2.html\#NACK)
 
-\[det\]**stomp_ack**(`+Connection, +MsgHeader`)  
+\[det\]**stomp_ack**(`+Connection, +MsgHeader`)\
 \[det\]**stomp_nack**(`+Connection, +MsgHeader`)  
 Reply with an ACK or NACK based on the received message header. On a STOMP 1.1 request we get an `ack` field in the header and reply with an `id`. For STOMP 1.2 we reply with the `message-id` and `subscription` that we received with the message.
 
@@ -225,26 +226,26 @@ See also
 
 # Index
 
-?  
-[stomp_abort/2](#stomp_abort/2)  
-[stomp_ack/2](#stomp_ack/2)  
-[stomp_ack/3](#stomp_ack/3)  
-[stomp_begin/2](#stomp_begin/2)  
-[stomp_commit/2](#stomp_commit/2)  
-[stomp_connect/1](#stomp_connect/1)  
-[stomp_connect/2](#stomp_connect/2)  
-[stomp_connection/5](#stomp_connection/5)  
-[stomp_connection/6](#stomp_connection/6)  
-[stomp_connection_property/2](#stomp_connection_property/2)  
-[stomp_destroy_connection/1](#stomp_destroy_connection/1)  
-[stomp_disconnect/2](#stomp_disconnect/2)  
-[stomp_nack/2](#stomp_nack/2)  
-[stomp_nack/3](#stomp_nack/3)  
-[stomp_reconnect/1](#stomp_reconnect/1)  
-[stomp_send/4](#stomp_send/4)  
-[stomp_send_json/4](#stomp_send_json/4)  
-[stomp_setup/2](#stomp_setup/2)  
-[stomp_subscribe/4](#stomp_subscribe/4)  
-[stomp_teardown/1](#stomp_teardown/1)  
-[stomp_transaction/2](#stomp_transaction/2)  
+?\
+[stomp_abort/2](#stomp_abort/2)\
+[stomp_ack/2](#stomp_ack/2)\
+[stomp_ack/3](#stomp_ack/3)\
+[stomp_begin/2](#stomp_begin/2)\
+[stomp_commit/2](#stomp_commit/2)\
+[stomp_connect/1](#stomp_connect/1)\
+[stomp_connect/2](#stomp_connect/2)\
+[stomp_connection/5](#stomp_connection/5)\
+[stomp_connection/6](#stomp_connection/6)\
+[stomp_connection_property/2](#stomp_connection_property/2)\
+[stomp_destroy_connection/1](#stomp_destroy_connection/1)\
+[stomp_disconnect/2](#stomp_disconnect/2)\
+[stomp_nack/2](#stomp_nack/2)\
+[stomp_nack/3](#stomp_nack/3)\
+[stomp_reconnect/1](#stomp_reconnect/1)\
+[stomp_send/4](#stomp_send/4)\
+[stomp_send_json/4](#stomp_send_json/4)\
+[stomp_setup/2](#stomp_setup/2)\
+[stomp_subscribe/4](#stomp_subscribe/4)\
+[stomp_teardown/1](#stomp_teardown/1)\
+[stomp_transaction/2](#stomp_transaction/2)\
 [stomp_unsubscribe/2](#stomp_unsubscribe/2)  

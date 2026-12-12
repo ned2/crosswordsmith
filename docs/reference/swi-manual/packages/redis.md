@@ -1,8 +1,8 @@
 Redis -- a SWI-Prolog client for redis
 
-Jan Wielemaker  
-SWI-Prolog Solutions b.v.  
-The Netherlands  
+Jan Wielemaker\
+SWI-Prolog Solutions b.v.\
+The Netherlands\
 E-mail: [jan@swi-prolog.org](mailto:jan@swi-prolog.org)
 
 Abstract
@@ -48,7 +48,8 @@ At the moment, the following locking is in place.
 
 If SWI-Prolog includes the `ssl` library, the Redis client can connect to the server using TLS (SSL). Connecting requires the same three files as `redis-cli` requires: the root certificate file, a client certificate and the private key of the client certificate. Below is an example call to [redis_server/3](#redis_server/3):
 
-``` code
+```
+
 :- redis_server(swish, localhost:6379,
                 [ user(bob),
                   password("topsecret"),
@@ -64,7 +65,8 @@ If SWI-Prolog includes the `ssl` library, the Redis client can connect to the se
 
 Redis sentinels is one of the two options to create a high availability service. It consists of minimally three Redis servers and mininally three sentinel servers. The sentinel servers monitor the Redis servers and will initiate a fail-over when the master becomes disfunctional and certain safety constraints are satisfied. A client needs to be aware of this setup. It is given an initial list with (a subset of) the known sentinels. The client attempts to connect to one of the sentinels and ask it for the current Redis master server. Details are described in [Sentinel client spec](https://redis.io/docs/reference/sentinel-clients/). The SWI-Prolog client maintains the actual list of sentinels dynamically after successful discovery of the first sentinel. Below is an example [redis_server/3](#redis_server/3) to connect to a sentinel network. The *Address* specification `sentinel(swish)` tells the library we want to connect to a sentinel network that is monitored under the name `swish`.
 
-``` code
+```
+
 :- redis_server(swish_sentinel, sentinel(swish),
                 [ user(janbob),
                   password("topsecret"),
@@ -114,7 +116,8 @@ This library is a client to [Redis](https://redis.io), a popular key value store
 
 In the typical use case we register the details of one or more Redis servers using [redis_server/3](#redis_server/3). Subsequenly, [redis/2](#redis/2)-3 is used to issue commands on the server. For example:
 
-``` code
+```
+
 ?- redis_server(default, redis:6379, [password("secret")]).
 ?- redis(default, set(user, "Bob")).
 ?- redis(default, get(user), User).
@@ -126,8 +129,8 @@ Register a redis server without connecting to it. The `ServerName` acts as a laz
 
 Connections established this way are by default automatically reconnected if the connection is lost for some reason unless a `reconnect(false)` option is specified.
 
-\[det\]**redis_connect**(`-Connection`)  
-\[det\]**redis_connect**(`+Address, -Connection, +Options`)  
+\[det\]**redis_connect**(`-Connection`)\
+\[det\]**redis_connect**(`+Address, -Connection, +Options`)\
 \[det\]**redis_connect**(`-Connection, +Host, +Port`)  
 Connect to a redis server. The main mode is `redis_connect(+Address, -Connection, +Options)`. [redis_connect/1](#redis_connect/1) is equivalent to `redis_connect(localhost:6379, Connection, [])`. `Options`:
 
@@ -158,7 +161,7 @@ Private key file to authenticate with.
 **sentinels**(`+ListOfAddresses`)  
 Used together with an `Address` of the form `sentinel(MasterName)` to enable contacting a network of Redis servers guarded by a sentinel network.
 
-**sentinel_user**(`+User`)  
+**sentinel_user**(`+User`)\
 **sentinel_password**(`+Password`)  
 Authentication information for the senitels. When omitted we try to connect withour authentication.
 
@@ -177,11 +180,12 @@ Accept or reject the certificate verification. Similar to the Redis command line
 \[nondet\]**sentinel_slave**(`+ServerId, +Pool, -Slave, +Options`)  
 True when `Slave` is a slave server in the sentinel cluster. `Slave` is a dict holding the keys and values as described by the Redis command
 
-``` code
+```
+
 SENTINEL SLAVES mastername
 ```
 
-\[det\]**redis_disconnect**(`+Connection`)  
+\[det\]**redis_disconnect**(`+Connection`)\
 \[det\]**redis_disconnect**(`+Connection, +Options`)  
 Disconnect from a redis server. The second form takes one option, similar to close/2:
 
@@ -206,7 +210,8 @@ Procedurally, the process takes the following steps:
 
 Examples
 
-``` code
+```
+
 ?- redis(default,
          [ lpush(li,1),
            lpush(li,2),
@@ -234,25 +239,25 @@ Execute a redis `Command` on Connnection. Next, bind `Reply` to the returned res
 
 Redis *bulk* replies are translated depending on the `as` `Type` as explained above.
 
-**string**  
+**string**\
 **string**(`Encoding`)  
 Create a SWI-Prolog string object interpreting the blob as following `Encoding`. `Encoding` is a restricted set of SWI-Prolog's encodings: `bytes` (`iso_latin_1`), `utf8` and `text` (the current locale translation).
 
-**atom**  
+**atom**\
 **atom**(`Encoding`)  
 As above, producing an atom.
 
-**codes**  
+**codes**\
 **codes**(`Encoding`)  
 As above, producing a list of integers (Unicode code points)
 
-**chars**  
+**chars**\
 **chars**(`Encoding`)  
 As above, producing a list of one-character atoms.
 
-**integer**  
-**float**  
-**rational**  
+**integer**\
+**float**\
+**rational**\
 **number**  
 Interpret the bytes as a string representing a number. If the string does not represent a number of the requested type a `type_error(Type, String)` is raised.
 
@@ -279,7 +284,8 @@ Shorthand for `dict(dict_key, AsValue)`.
 
 Here are some simple examples
 
-``` code
+```
+
 ?- redis(default, set(a, 42), X).
 X = status("OK").
 ?- redis(default, get(a), X).
@@ -300,11 +306,11 @@ Errors
 **redis**(`+Request`)  
 Connect to the default redis server, call redist/3 using `Request`, disconnect and print the result. This predicate is intended for interactive usage.
 
-\[det\]**redis_write**(`+Redis, +Command`)  
+\[det\]**redis_write**(`+Redis, +Command`)\
 \[det\]**redis_read**(`+Redis, -Reply`)  
 Write command and read replies from a `Redis` server. These are building blocks for subscribing to event streams.
 
-\[det\]**redis_get_list**(`+Redis, +Key, -List`)  
+\[det\]**redis_get_list**(`+Redis, +Key, -List`)\
 \[det\]**redis_get_list**(`+Redis, +Key, +ChunkSize, -List`)  
 Get the content of a `Redis` list in `List`. If `ChunkSize` is given and smaller than the list length, `List` is returned as a *lazy list*. The actual values are requested using redis `LRANGE` requests. Note that this results in O(N`^`2) complexity. Using a lazy list is most useful for relatively short lists holding possibly large items.
 
@@ -318,7 +324,7 @@ lazy_list/2 for a discussion on the difference between lazy lists and normal lis
 \[det\]**redis_set_list**(`+Redis, +Key, +List`)  
 Associate a `Redis` key with a list. As `Redis` has no concept of an empty list, if `List` is `[]`, `Key` is *deleted*. Note that key values are always strings in `Redis`. The same conversion rules as for [redis/1](#redis/1)-3 apply.
 
-\[det\]**redis_get_hash**(`+Redis, +Key, -Data:dict`)  
+\[det\]**redis_get_hash**(`+Redis, +Key, -Data:dict`)\
 \[det\]**redis_set_hash**(`+Redis, +Key, +Data:dict`)  
 Put/get a `Redis` hash as a Prolog dict. Putting a dict first deletes `Key`. Note that in many cases applications will manage `Redis` hashes by key. [redis_get_hash/3](#redis_get_hash/3) is notably a user friendly alternative to the `Redis` `HGETALL` command. If the `Redis` hash is not used by other (non-Prolog) applications one may also consider using the `Term as prolog` syntax to store the Prolog dict as-is.
 
@@ -329,9 +335,9 @@ Translate a Redis reply representing hash data into a SWI-Prolog dict. `Array` i
 |-------|-----------------------------|
 | `Tag` | is the SWI-Prolog dict tag. |
 
-\[det\]**redis_scan**(`+Redis, -LazyList, +Options`)  
-\[det\]**redis_sscan**(`+Redis, +Set, -LazyList, +Options`)  
-\[det\]**redis_hscan**(`+Redis, +Hash, -LazyList, +Options`)  
+\[det\]**redis_scan**(`+Redis, -LazyList, +Options`)\
+\[det\]**redis_sscan**(`+Redis, +Set, -LazyList, +Options`)\
+\[det\]**redis_hscan**(`+Redis, +Hash, -LazyList, +Options`)\
 \[det\]**redis_zscan**(`+Redis, +Set, -LazyList, +Options`)  
 Map the `Redis` `SCAN`, `SSCAN`, `HSCAN` and `ZSCAN`‘ commands into a *lazy list*. For [redis_scan/3](#redis_scan/3) and [redis_sscan/4](#redis_sscan/4) the result is a list of strings. For [redis_hscan/4](#redis_hscan/4) and [redis_zscan/4](#redis_zscan/4), the result is a list of *pairs*. `Options` processed:
 
@@ -347,7 +353,7 @@ Adds the `TYPE` subcommand, only returning answers of the indicated type.
 See also  
 lazy_list/2.
 
-\[nondet\]**redis_current_command**(`+Redis, ?Command`)  
+\[nondet\]**redis_current_command**(`+Redis, ?Command`)\
 \[nondet\]**redis_current_command**(`+Redis, ?Command, -Properties`)  
 True when `Command` has `Properties`. Fails if `Command` is not defined. The [redis_current_command/3](#redis_current_command/3) version returns the command argument specification. See `Redis` documentation for an explanation.
 
@@ -357,7 +363,8 @@ True if `Property` is a property of the `Redis` server. Currently uses `redis(in
 \[det\]**redis_subscribe**(`+Redis, +Channels, -Id, +Options`)  
 Subscribe to one or more `Redis` PUB/SUB channels. This predicate creates a thread using thread_create/3 with the given `Options`. Once running, the thread listens for messages. The message content is a string or Prolog term as described in [redis/3](#redis/3). On receiving a message, the following message is broadcasted:
 
-``` code
+```
+
 redis(Id, Channel, Data)
 ```
 
@@ -365,7 +372,8 @@ If [redis_unsubscribe/2](#redis_unsubscribe/2) removes the last subscription, th
 
 To simply print the incomming messages use e.g.
 
-``` code
+```
+
 ?- listen(redis(_, Channel, Data),
           format('Channel ~p got ~p~n', [Channel,Data])).
 true.
@@ -381,7 +389,7 @@ true.
 |----|----|
 | `Id` | is the thread identifier of the listening thread. Note that the `Options` `alias(Name)` can be used to get a system wide name. |
 
-\[det\]**redis_subscribe**(`+Id, +Channels`)  
+\[det\]**redis_subscribe**(`+Id, +Channels`)\
 \[det\]**redis_unsubscribe**(`+Id, +Channels`)  
 Add/remove channels from for the subscription. If no subscriptions remain, the listening thread terminates.
 
@@ -421,7 +429,8 @@ Add a message to a the stream `Key` on `Redis`. The length of the stream can be 
 **xlisten**(`+Redis, +Streams, +Options`)  
 Listen using `XREAD` on one or more `Streams` on the server `Redis`. For each message that arrives, call broadcast/1, where Data is a dict representing the message.
 
-``` code
+```
+
 broadcast(redis(Redis, Stream, Id, Data))
 ```
 
@@ -438,7 +447,8 @@ May be used as an alternative to the start/1 option to specify the start for eac
 
 Note that this predicate does **not terminate**. It is normally executed in a thread. The following call listens to the streams `key1` and `key2` on the default `Redis` server. Using `reconnect(true)`, the client will try to re-establish a connection if the collection got lost.
 
-``` code
+```
+
 ?- redis_connect(default, C, [reconnect(true)]),
    thread_create(xlisten(C, [key1, key2], [start($)]),
                  _, [detached(true)]).
@@ -483,39 +493,39 @@ A message was delivered more than specified by max_deliveries/1 of [xlisten_grou
 
 # Index
 
-?  
-[redis/1](#redis/1)  
-[redis/2](#redis/2)  
-[redis/3](#redis/3)  
-[redis_array_dict/3](#redis_array_dict/3)  
-[redis_connect/1](#redis_connect/1)  
-[redis_connect/3](#redis_connect/3)  
-[redis_current_command/2](#redis_current_command/2)  
-[redis_current_command/3](#redis_current_command/3)  
-[redis_current_subscription/2](#redis_current_subscription/2)  
-[redis_disconnect/1](#redis_disconnect/1)  
-[redis_disconnect/2](#redis_disconnect/2)  
-[redis_get_hash/3](#redis_get_hash/3)  
-[redis_get_list/3](#redis_get_list/3)  
-[redis_get_list/4](#redis_get_list/4)  
-[redis_hscan/4](#redis_hscan/4)  
-[redis_property/2](#redis_property/2)  
-[redis_read/2](#redis_read/2)  
-[redis_scan/3](#redis_scan/3)  
-[redis_server/3](#redis_server/3)  
-[redis_set_hash/3](#redis_set_hash/3)  
-[redis_set_list/3](#redis_set_list/3)  
-[redis_sscan/4](#redis_sscan/4)  
-[redis_subscribe/2](#redis_subscribe/2)  
-[redis_subscribe/4](#redis_subscribe/4)  
-[redis_unsubscribe/2](#redis_unsubscribe/2)  
-[redis_write/2](#redis_write/2)  
-[redis_zscan/4](#redis_zscan/4)  
-[sentinel_slave/4](#sentinel_slave/4)  
-[tls_verify/5](#tls_verify/5)  
-[xadd/4](#xadd/4)  
-[xconsumer_stop/1](#xconsumer_stop/1)  
-[xhook/2](#xhook/2)  
-[xlisten/3](#xlisten/3)  
-[xlisten_group/5](#xlisten_group/5)  
+?\
+[redis/1](#redis/1)\
+[redis/2](#redis/2)\
+[redis/3](#redis/3)\
+[redis_array_dict/3](#redis_array_dict/3)\
+[redis_connect/1](#redis_connect/1)\
+[redis_connect/3](#redis_connect/3)\
+[redis_current_command/2](#redis_current_command/2)\
+[redis_current_command/3](#redis_current_command/3)\
+[redis_current_subscription/2](#redis_current_subscription/2)\
+[redis_disconnect/1](#redis_disconnect/1)\
+[redis_disconnect/2](#redis_disconnect/2)\
+[redis_get_hash/3](#redis_get_hash/3)\
+[redis_get_list/3](#redis_get_list/3)\
+[redis_get_list/4](#redis_get_list/4)\
+[redis_hscan/4](#redis_hscan/4)\
+[redis_property/2](#redis_property/2)\
+[redis_read/2](#redis_read/2)\
+[redis_scan/3](#redis_scan/3)\
+[redis_server/3](#redis_server/3)\
+[redis_set_hash/3](#redis_set_hash/3)\
+[redis_set_list/3](#redis_set_list/3)\
+[redis_sscan/4](#redis_sscan/4)\
+[redis_subscribe/2](#redis_subscribe/2)\
+[redis_subscribe/4](#redis_subscribe/4)\
+[redis_unsubscribe/2](#redis_unsubscribe/2)\
+[redis_write/2](#redis_write/2)\
+[redis_zscan/4](#redis_zscan/4)\
+[sentinel_slave/4](#sentinel_slave/4)\
+[tls_verify/5](#tls_verify/5)\
+[xadd/4](#xadd/4)\
+[xconsumer_stop/1](#xconsumer_stop/1)\
+[xhook/2](#xhook/2)\
+[xlisten/3](#xlisten/3)\
+[xlisten_group/5](#xlisten_group/5)\
 [xstream_set/3](#xstream_set/3)  

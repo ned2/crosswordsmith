@@ -5,17 +5,17 @@ This section describes the basic term reading and writing predicates. The predic
 
 Reading is sensitive to the Prolog flag [character_escapes](flags.html#flag:character_escapes), which controls the interpretation of the `\` character in quoted atoms and strings.
 
-**print**(`+Term`)  
-**print**(`+Stream, +Term`)  
-\[ISO\]**write**(`+Term`)  
-\[ISO\]**write**(`+Stream, +Term`)  
-\[ISO\]**write_canonical**(`+Term`)  
-\[ISO\]**write_canonical**(`+Stream, +Term`)  
-**writeln**(`+Term`)  
-**writeln**(`+Stream, +Term`)  
-\[ISO\]**writeq**(`+Term`)  
-\[ISO\]**writeq**(`+Stream, +Term`)  
-\[ISO\]**write_term**(`+Term, +Options`)  
+**print**(`+Term`)\
+**print**(`+Stream, +Term`)\
+\[ISO\]**write**(`+Term`)\
+\[ISO\]**write**(`+Stream, +Term`)\
+\[ISO\]**write_canonical**(`+Term`)\
+\[ISO\]**write_canonical**(`+Stream, +Term`)\
+**writeln**(`+Term`)\
+**writeln**(`+Stream, +Term`)\
+\[ISO\]**writeq**(`+Term`)\
+\[ISO\]**writeq**(`+Stream, +Term`)\
+\[ISO\]**write_term**(`+Term, +Options`)\
 \[ISO\]**write_term**(`+Stream, +Term, +Options`)  
 The predicate [write_term/3](termrw.html#write_term/3) is the most general form of all Prolog term-write predicates. Variations that lack the `Stream` argument write to the `current_output` stream. The options for variants that lack the `Options` argument depend on the predicate:
 
@@ -77,7 +77,8 @@ Print integers using [format/2](format.html#format/2) as `format(Atom, [Int])`. 
 **max_depth**(`Integer`)  
 If the term is nested deeper than `Integer`, print the remainder as ellipses ( ... ). A 0 (zero) value (default) imposes no depth limit. This option also delimits the number of printed items in a list. Example:
 
-``` code
+```
+
 ?- write_term(a(s(s(s(s(0)))), [a,b,c,d,e,f]),
               [max_depth(3)]).
 a(s(s(...)), [a, b|...])
@@ -110,7 +111,8 @@ The default for this flag is `false` unless the `portrayed` option is enabled. S
 **partial**(`Bool`)  
 If `true` (default `false`), do not reset the logic that inserts extra spaces that separate tokens where needed. This is intended to solve the problems with the code below. Calling `write_value(``.``)` writes `..`, which cannot be read. By adding `partial(true)` to the option list, it correctly emits `. .`. Similar problems appear when emitting operators using multiple calls to [write_term/3](termrw.html#write_term/3).
 
-``` code
+```
+
 write_value(Value) :-
         write_term(Value, [partial(true)]),
         write('.'), nl.
@@ -123,7 +125,8 @@ Similar to `ignore_ops(Bool)`, but when `true`, lists, *brace terms* and the inf
 
 For example:
 
-``` code
+```
+
 ?- write_term((a,b+c,[a],{d}), [portable]).
 a,+(b,c),[a],{d}
 ```
@@ -140,7 +143,8 @@ If `true`, the hook [portray/1](termrw.html#portray/1) is called before printing
 **priority**(`Integer`)  
 An integer between 0 and 1200 representing the ‘context priority’. Default is 1200. Can be used to write partial terms appearing as the argument to an operator. For example:
 
-``` code
+```
+
         format('~w = ', [VarName]),
         write_term(Value, [quoted(true), priority(699)])
 ```
@@ -170,16 +174,16 @@ Possible variable attributes (see [section 8.1](attvar.html#sec:8.1)) are ignore
 \[semidet\]**write_size**(`+Term, -Width, -Height, +Options`)  
 True when `Width` and `Height` describe the maximum line width and `Height` the number of lines for printing `Term` using `Options` using `write_term(Term, Options)`. The computed width is a count of display columns, as in [line_position/2](streamstat.html#line_position/2): it respects Unicode *combining* and *double width* characters and does not count ANSI escape sequences. In addition to qvalid options for [write_term/2](termrw.html#write_term/2), it processes the options:
 
-**max_width**(`+MaxWidth`)  
+**max_width**(`+MaxWidth`)\
 **max_height**(`+MaxHeight`)  
 If provided, fail if `Width` or `Height` would be larger than the specified maximum. The implementation ensures that the runtime is limited when computing the size of a huge term with a bounded maximum.
 
 **portray**(`+Term`)  
 A dynamic predicate, which can be defined by the user to change the behaviour of [print/1](termrw.html#print/1) on (sub)terms. For each subterm encountered that is not a variable [print/1](termrw.html#print/1) first calls [portray/1](termrw.html#portray/1) using the term as argument. For lists, only the list as a whole is given to [portray/1](termrw.html#portray/1). If [portray/1](termrw.html#portray/1) succeeds [print/1](termrw.html#print/1) assumes the term has been written.
 
-\[ISO\]**read**(`-Term`)  
-\[ISO\]**read**(`+Stream, -Term`)  
-\[ISO\]**read_term**(`-Term, +Options`)  
+\[ISO\]**read**(`-Term`)\
+\[ISO\]**read**(`+Stream, -Term`)\
+\[ISO\]**read_term**(`-Term, +Options`)\
 \[ISO\]**read_term**(`+Stream, -Term, +Options`)  
 The predicate [read_term/3](termrw.html#read_term/3) is the most general form of all Prolog term-read predicates. Variations that lack the `Stream` argument read from the `current_input` stream and variations that lack the `Options` argument read using an empty option list. On reaching end-of-file `Term` is unified with the atom `end_of_file`. Syntax errors are reported using exception handling (see [catch/3](exception.html#catch/3)) unless the `syntax_errors` option demands otherwise. The argument order is according to the ISO standard.
 
@@ -227,7 +231,7 @@ Defines how to read " ... " strings. See the Prolog flag [double_quotes](flags.h
 Specify `Module` for operators, [character_escapes](flags.html#flag:character_escapes) flag and [double_quotes](flags.html#flag:double_quotes) flag. The value of the latter two is overruled if the corresponding [read_term/3](termrw.html#read_term/3) option is provided. If no module is specified, the current ‘source module’ is used. If the options is provided but the target module does not exist, module `user` is used because new modules by default inherit from `user`
 
 **quasi_quotations**(`-List`)  
-If present, unify `List` with the quasi quotations (see [section A.46](quasiquotations.html#sec:A.46)) instead of evaluating quasi quotations. Each quasi quotation is a term `quasi_quotation(+Syntax, +Quotation, +VarDict, -Result)`, where `Syntax` is the term in `{|Syntax||..|}`, `Quotation` is a list of character codes that represent the quotation, `VarDict` is a list of `Name`=`Variable` and `Result` is a variable that shares with the place where the quotation must be inserted. This option is intended to support tools that manipulate Prolog source text.
+If present, unify `List` with the quasi quotations (see [section A.48](quasiquotations.html#sec:A.48)) instead of evaluating quasi quotations. Each quasi quotation is a term `quasi_quotation(+Syntax, +Quotation, +VarDict, -Result)`, where `Syntax` is the term in `{|Syntax||..|}`, `Quotation` is a list of character codes that represent the quotation, `VarDict` is a list of `Name`=`Variable` and `Result` is a variable that shares with the place where the quotation must be inserted. This option is intended to support tools that manipulate Prolog source text.
 
 **singletons**(`Vars`)  
 As `variable_names`, but only reports the variables occurring only once in the `Term` read (ISO). If `Vars` is the constant `warning`, singleton variables are reported using [print_message/2](printmsg.html#print_message/2). The variables appear in the order they have been read. The latter option provides backward compatibility and is used to read terms from source files. Not all singleton variables are reported as a warning. See [section 2.15.1.10](syntax.html#sec:2.15.1.10) for the rules that apply for warning about a singleton variable.^(115As of version 7.7.17, *all* variables starting with an underscore except for the truly anonymous variable are returned in `Vars`. Older versions only reported those that would have been reported if `warning` is used.)
@@ -346,7 +350,8 @@ Stream from which to read `Term`. Default is `user_input`.
 
 Most applications will use the [read_term/2](termrw.html#read_term/2) option `variable_names` to get access to the names of the variables in `Term`. SWI-Prolog calls [read_term_with_history/2](termrw.html#read_term_with_history/2) as follows:
 
-``` code
+```
+
     read_term_with_history(
         Goal,
         [ show(h),

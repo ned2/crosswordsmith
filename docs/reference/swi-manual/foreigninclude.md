@@ -7,13 +7,14 @@ If Prolog encounters a foreign predicate at run time it will call a function spe
 
 All the arguments to a foreign predicate must be of type `term_t`. The only operation that is allowed with an argument to a foreign predicate is unification; for anything that might over-write the term, you must use a copy created by [PL_copy_term_ref()](foreigntypes.html#PL_copy_term_ref()). For an example, see [PL_unify_list()](foreigninclude.html#PL_unify_list()).
 
-Deterministic foreign functions return with either `TRUE` (success) or `FALSE` (failure).^(217`SWI-Prolog.h` defines the macros `PL_succeed` and `PL_fail` to return with success or failure. These macros should be considered deprecated.) The foreign function may raise an exception using [PL_raise_exception()](foreigninclude.html#PL_raise_exception()) or one of the shorthands for commonly used exceptions such as [PL_type_error()](foreigninclude.html#PL_type_error()). Note that the C language does not provide exception handling and therefore the functions that raise an exception return (with the value `FALSE`). Functions that raise an exception *must* return `FALSE`.
+Deterministic foreign functions return with either `TRUE` (success) or `FALSE` (failure).^(216`SWI-Prolog.h` defines the macros `PL_succeed` and `PL_fail` to return with success or failure. These macros should be considered deprecated.) The foreign function may raise an exception using [PL_raise_exception()](foreigninclude.html#PL_raise_exception()) or one of the shorthands for commonly used exceptions such as [PL_type_error()](foreigninclude.html#PL_type_error()). Note that the C language does not provide exception handling and therefore the functions that raise an exception return (with the value `FALSE`). Functions that raise an exception *must* return `FALSE`.
 
 #### 12.4.1.1 Non-deterministic Foreign Predicates
 
 By default foreign predicates are deterministic. Using the `PL_FA_NONDETERMINISTIC` attribute (see [PL_register_foreign()](foreigninclude.html#PL_register_foreign())) it is possible to register a predicate as a non-deterministic predicate. Writing non-deterministic foreign predicates is slightly more complicated as the foreign function needs context information for generating the next solution. Note that the same foreign function should be prepared to be simultaneously active in more than one goal. Suppose the natural_number_below_n/2 is a non-deterministic foreign predicate, backtracking over all natural numbers lower than the first argument. Now consider the following predicate:
 
-``` code
+```
+
 quotient_below_n(Q, N) :-
         natural_number_below_n(N, N1),
         natural_number_below_n(N, N2),
@@ -24,11 +25,11 @@ In this predicate the function natural_number_below_n/2 simultaneously generates
 
 Non-deterministic foreign functions should be prepared to handle three different calls from Prolog:
 
-- *Initial call (`PL_FIRST_CALL`)*  
+- *Initial call (`PL_FIRST_CALL`)*\
   Prolog has just created a frame for the foreign function and asks it to produce the first answer.
-- *Redo call (`PL_REDO`)*  
+- *Redo call (`PL_REDO`)*\
   The previous invocation of the foreign function associated with the current goal indicated it was possible to backtrack. The foreign function should produce the next solution.
-- *Terminate call (`PL_PRUNED`)*  
+- *Terminate call (`PL_PRUNED`)*\
   The choice point left by the foreign function has been destroyed by a cut or exception. The foreign function is given the opportunity to clean the environment. The context handle is the only meaningful argument -- the term arguments to the call are `(term_t)0`.
 
 Both the context information and the type of call is provided by an argument of type `control_t` appended to the argument list for deterministic foreign functions. The macro [PL_foreign_control()](foreigninclude.html#PL_foreign_control()) extracts the type of call from the control argument. The foreign function can pass a context handle using the `PL_retry*()` macros and extract the handle from the extra argument using the `PL_foreign_context*()` macro.
@@ -55,7 +56,8 @@ Note: If a non-deterministic foreign function returns using **PL_succeed()** or 
 
 The code of [figure 5](foreigninclude.html#fig:nondetermf) shows a skeleton for a non-deterministic foreign predicate definition.
 
-``` code
+```
+
 typedef struct                  /* define a context structure */
 { ...
 } context;
@@ -111,9 +113,10 @@ As is, these features can only used through the foreign language interface. It w
 
 To prepare a query for asynchronous usage we first create an engine using [PL_create_engine()](foreignthread.html#PL_create_engine()). Next, we create a query in the engine using [PL_open_query()](foreigninclude.html#PL_open_query()) with the flags `PL_Q_ALLOW_YIELD` and `PL_Q_EXT_STATUS`. A foreign predicate that needs to be capable of suspending must be registered using [PL_register_foreign()](foreigninclude.html#PL_register_foreign()) and the flags `PL_FA_VARARGS` and `PL_FA_NONDETERMINISTIC`; i.e., only non-det predicates can yield. This is no restriction as non-det predicate can always return `TRUE` to indicate deterministic success. Finally, [PL_yield_address()](foreigninclude.html#PL_yield_address()) allows the predicate to yield control, preparing to resume similar to [PL_retry_address()](foreigninclude.html#PL_retry_address()) does for non-deterministic results. [PL_next_solution()](foreigninclude.html#PL_next_solution()) returns `PL_S_YIELD` if a predicate calls [PL_yield_address()](foreigninclude.html#PL_yield_address()) and may be resumed by calling [PL_next_solution()](foreigninclude.html#PL_next_solution()) using the same query id (`qid`). We illustrate the above using some example fragments.
 
-First, let us create a predicate that can read the available input from a Prolog stream and yield if it would block. Note that our predicate *must* the `PL_FA_VARARGS` interface, which implies the first argument is in `a0`, the second in `a0+1`, etc.^(218the other foreign interfaces do not support the yield API.)
+First, let us create a predicate that can read the available input from a Prolog stream and yield if it would block. Note that our predicate *must* the `PL_FA_VARARGS` interface, which implies the first argument is in `a0`, the second in `a0+1`, etc.^(217the other foreign interfaces do not support the yield API.)
 
-``` code
+```
+
 /** read_or_block(+Stream, -String) is det.
 */
 
@@ -157,14 +160,16 @@ read_or_block(term_t a0, int arity, void *context)
 
 This function must be registered using [PL_register_foreign()](foreigninclude.html#PL_register_foreign()):
 
-``` code
+```
+
   PL_register_foreign("read_or_block", 2, read_or_block,
                       PL_FA_VARARGS|PL_FA_NONDETERMINISTIC);
 ```
 
 Next, create an engine to run handle_connection/1 on a Prolog stream. Note that we omitted most of the error checking for readability. Also note that we must make our engine *current* using [PL_set_engine()](foreignthread.html#PL_set_engine()) before we can interact with it.
 
-``` code
+```
+
 qid_t
 start_connection(IOSTREAM *c)
 { predicate_t p = PL_predicate("handle_connection", 1, "user");
@@ -184,9 +189,10 @@ start_connection(IOSTREAM *c)
 }
 ```
 
-Finally, our foreign code must manage this engine. Normally it will do so together with many other engines. First, we write a function that runs a query in the engine to which it belongs.^(219Possibly, future versions of [PL_next_solution()](foreigninclude.html#PL_next_solution()) may do that although the value is in general limited because interacting with the arguments of the query requires the query's engine to be current anyway.)
+Finally, our foreign code must manage this engine. Normally it will do so together with many other engines. First, we write a function that runs a query in the engine to which it belongs.^(218Possibly, future versions of [PL_next_solution()](foreigninclude.html#PL_next_solution()) may do that although the value is in general limited because interacting with the arguments of the query requires the query's engine to be current anyway.)
 
-``` code
+```
+
 int
 PL_engine_next_solution(qid_t qid)
 { int rc = FALSE;
@@ -201,7 +207,8 @@ PL_engine_next_solution(qid_t qid)
 
 Now we can simply handle a connection using the loop below which restarts the query as long as it yields. Realistic code manages multiple queries and will (in this case) use the POSIX **poll()** or **select()** interfaces to activate the next query that can continue without blocking.
 
-``` code
+```
+
   int rc;
   do
   { rc = PL_engine_next_solution(qid);
@@ -228,7 +235,8 @@ One possible future direction is to allow all (possibly) blocking Prolog predica
 
 Starting with version 9.3.21, the SWI-Prolog foreign interface allows you to implement a debugger based on *yielding*, similar to [section 12.4.1.2](foreigninclude.html#sec:12.4.1.2). This implies that instead of using the built-in debugger or the [prolog_trace_interception/4](tracehook.html#prolog_trace_interception/4) hook that is used for e.g., driving the GUI debugger, [PL_next_solution()](foreigninclude.html#PL_next_solution()) returns when trace interaction is required. The embedding system can interact with the user and resume [PL_next_solution()](foreigninclude.html#PL_next_solution()). This is notably required by the WASM described in [section 13](wasm-version.html#sec:13) version, where we need to return to the browser event loop to interact with the user. Yielding on behalf of the debugger is enabled using the `PL_Q_TRACE_WITH_YIELD` flag of [PL_open_query()](foreigninclude.html#PL_open_query()). The skeleton or using these facilities is below. [PL_get_trace_context()](foreigninclude.html#PL_get_trace_context()) retrieves a Prolog term that provides information similar to [prolog_trace_interception/4](tracehook.html#prolog_trace_interception/4).
 
-``` code
+```
+
   qid_t qid = PL_open_query(module,
                             PL_Q_EXT_STATUS|
                             PL_Q_ALLOW_YIELD|PL_Q_TRACE_WITH_YIELD,
@@ -248,7 +256,8 @@ Starting with version 9.3.21, the SWI-Prolog foreign interface allows you to imp
 
 The **trace_reply()** is a user defined function that typically calls Prolog to display the current goal and requests the user how to continue. **PL_set_trace_action()** processes the same term as output argument of [prolog_trace_interception/4](tracehook.html#prolog_trace_interception/4), telling Prolog how to continue. One option for **trace_reply()** is to call a Prolog predicate. Below is a partial implementation for such a predicate. Here, trace_reply/3 uses the character typed by the user to derive the trace continuation action.
 
-``` code
+```
+
 read_trace_reply(Msg, Action) :-
     print_message(debug, Msg),
     format(user_error, '? ', []),
@@ -315,14 +324,15 @@ With the introduction of atom garbage collection in version 3.3.0, atoms no long
 For dealing with atom garbage collection, two additional functions are provided:
 
 `void` **PL_register_atom**(`atom_t atom`)  
-Increment the reference count of the atom by one. [PL_new_atom()](foreigninclude.html#PL_new_atom()) performs this automatically, returning an atom with a reference count of at least one.^(220Otherwise asynchronous atom garbage collection might destroy the atom before it is used.)
+Increment the reference count of the atom by one. [PL_new_atom()](foreigninclude.html#PL_new_atom()) performs this automatically, returning an atom with a reference count of at least one.^(219Otherwise asynchronous atom garbage collection might destroy the atom before it is used.)
 
 `void` **PL_unregister_atom**(`atom_t atom`)  
 Decrement the reference count of the atom. If the reference count drops below zero, an assertion error is raised.
 
 Please note that the following two calls are different with respect to atom garbage collection:
 
-``` code
+```
+
 PL_unify_atom_chars(t, "text");
 PL_unify_atom(t, PL_new_atom("text"));
 ```
@@ -352,7 +362,8 @@ Each argument of a foreign function (except for the control argument) is of type
 `int` **PL_term_type**(`term_t`)  
 Obtain the type of a term, which should be a term returned by one of the other interface predicates or passed as an argument. The function returns the type of the Prolog term. The type identifiers are listed below. Note that the extraction functions `PL_get_*()` also validate the type and thus the two sections below are equivalent.
 
-``` code
+```
+
         if ( PL_is_atom(t) )
         { char *s;
 
@@ -539,7 +550,7 @@ If `t` is a Prolog integer that can be represented as a `uint64_t`, assign its v
 `bool` **PL_get_intptr**(`term_t +t, intptr_t *i`)  
 Get an integer that is at least as wide as a pointer. On most platforms this is the same as [PL_get_long()](foreigninclude.html#PL_get_long()), but on Win64 pointers are 8 bytes and longs only 4. Unlike [PL_get_pointer()](foreigninclude.html#PL_get_pointer()), the value is not modified.
 
-`bool` **PL_get_bool**(`term_t +t, int *val`)  
+`bool` **PL_get_bool**(`term_t +t, int *val`)\
 `bool` **PL_get_stdbool**(`term_t +t, bool *val`)  
 If `t` has the value `true`, `false`, set `val` to the C constant `TRUE` or `FALSE` and return success, otherwise return failure. The values `on`, `1`, `off`, `0` and are also accepted. [PL_get_stdbool_ex()](foreigninclude.html#PL_get_stdbool_ex()) deals with the C11 `bool` type while [PL_get_bool_ex()](foreigninclude.html#PL_get_bool_ex()) targetted C standard versions before the introduction of `bool`.
 
@@ -570,7 +581,8 @@ Same as [PL_get_arg()](foreigninclude.html#PL_get_arg()), but no checking is per
 `bool` **PL_get_arg_values**(`term_t +t, size_t from, size_t count, pl_value_t *values, unsigned int flags`)  
 Fill `values` with the arguments `from` ... `from`+`count`-1 of the compound term `t`, where the first argument is 1. This is intended for C code that reads many small terms, for example coordinates, as it avoids creating a `term_t` and calling an API function for each argument. The type `pl_value_t` is defined as below.
 
-``` code
+```
+
 typedef struct pl_value
 { uint64_t type   : 8;          /* PL_VARIABLE, PL_ATOM, ... */
   uint64_t length : 56;         /* length of value.s */
@@ -667,7 +679,7 @@ Extract characters from a wide-character atom. Succeeds on any atom marked as �
 Wide-character version of [PL_get_chars()](foreigninclude.html#PL_get_chars()). The `flags` argument is the same as for [PL_get_chars()](foreigninclude.html#PL_get_chars()). Note that this operation may return a pointer into Prolog's ‘buffer stack’ (see [section 12.4.14](foreigninclude.html#sec:12.4.14)).
 
 `bool` **PL_put_wchars**(`term_t -t, int type, size_t len, const pl_wchar_t *s`)  
-*Put* text from a wide character array in `t`. Arguments are the same as [PL_unify_wchars()](foreigninclude.html#PL_unify_wchars()).^(221The current implementation uses [PL_put_variable()](foreigninclude.html#PL_put_variable()) followed by [PL_unify_wchars()](foreigninclude.html#PL_unify_wchars()).)
+*Put* text from a wide character array in `t`. Arguments are the same as [PL_unify_wchars()](foreigninclude.html#PL_unify_wchars()).^(220The current implementation uses [PL_put_variable()](foreigninclude.html#PL_put_variable()) followed by [PL_unify_wchars()](foreigninclude.html#PL_unify_wchars()).)
 
 `bool` **PL_unify_wchars**(`term_t +t, int type, size_t len, const pl_wchar_t *s`)  
 Unify `t` with a textual representation of the C wide-character array `s`. The `type` argument defines the Prolog representation and is one of `PL_ATOM`, `PL_STRING`, `PL_CODE_LIST` or `PL_CHAR_LIST`.
@@ -688,17 +700,18 @@ The result is locale-independent and identical on every supported platform. Widt
 
 The argument is a full 32-bit code point. Avoid casting to `wchar_t` before the call: `wchar_t` is 16-bit on Windows, and the cast silently drops non-BMP characters.
 
-`int` **PL_is_id_start**(`int chr`)  
-`int` **PL_is_id_continue**(`int chr`)  
-`int` **PL_is_uppercase**(`int chr`)  
-`int` **PL_is_decimal**(`int chr`)  
+`int` **PL_is_id_start**(`int chr`)\
+`int` **PL_is_id_continue**(`int chr`)\
+`int` **PL_is_uppercase**(`int chr`)\
+`int` **PL_is_decimal**(`int chr`)\
 `int` **PL_is_layout**(`int chr`)  
 Unicode classification predicates. Each returns non-zero iff the 32-bit code point `chr` carries the corresponding property as defined by the data files in `src/Unicode/` and consulted by the Prolog reader. Provided so foreign extensions and embedded toolkits (notably xpce) classify code points exactly as SWI-Prolog does, locale- independently. `id_start` and `id_continue` follow Prolog's identifier syntax (close to UAX #31 XID_Start / XID_Continue, adjusted for Prolog). `layout` matches the reader's whitespace set (white_space/1 in `src/Unicode/derived_core_properties.pl`).
 
 `unsigned int` **PL_ctype_flags**(`int chr`)  
 Returns the POSIX character classes of the 32-bit code point `chr` as the bitwise or of the constants below, e.g.
 
-``` code
+```
+
 if ( PL_ctype_flags(c) & PL_CTYPE_ALPHA )
   ...
 ```
@@ -718,8 +731,8 @@ if ( PL_ctype_flags(c) & PL_CTYPE_ALPHA )
 
 This is the classifier behind [code_type/2](chartype.html#code_type/2) and [char_type/2](chartype.html#char_type/2) and a locale-independent replacement for the `<wctype.h>` functions **iswalpha()**, **iswspace()**, ... Besides not varying with `LC_CTYPE`, it does not vary between C libraries (glibc and Darwin disagree on whether U+00A0 and U+0085 are white space, for example) and it answers for the full Unicode range also on Windows, where `wint_t` is 16 bits and the `<wctype.h>` functions silently fail for non-BMP code points.
 
-`int` **PL_toupper**(`int chr`)  
-`int` **PL_tolower**(`int chr`)  
+`int` **PL_toupper**(`int chr`)\
+`int` **PL_tolower**(`int chr`)\
 `int` **PL_totitle**(`int chr`)  
 Unicode *simple* case conversion of the 32-bit code point `chr`, replacing **towupper()**, **towlower()** and **towctrans()**. Code points that have no mapping are returned unchanged.
 
@@ -737,7 +750,8 @@ The functions from this section are intended to read a Prolog list from C. Suppo
 - The \***\_ex()** API functions are functionally the same as the ones without the `_ex` suffix, but they raise type, domain, or instantiation errors when the input is invalid; whereas the plain version may only raise resource exceptions if the request cannot be fulfilled due to resource exhaustion.
 - [PL_get_nil_ex()](foreigninclude.html#PL_get_nil_ex()) is designed to propagate an already raised exception.
 
-``` code
+```
+
 foreign_t
 pl_write_atoms(term_t l)
 { term_t head = PL_new_term_ref();   /* the elements */
@@ -790,7 +804,8 @@ It is allowed to pass 0 for `tail` and `NULL` for `len`.
 `bool` **PL_get_list_slice**(`term_t +list, size_t start, size_t length, pl_list_slice_f func, void *closure, size_t *count, unsigned int flags`)  
 Call `func` for the elements `start` ... `start`+`length`-1 of `list`, where the first element is 0. If `length` is `(size_t)-1`, call `func` for all elements from `start` to the end of the list. The type of `func` is below. The argument `index` is the index of the element in the slice, i.e., it starts at 0 for the element `start`.
 
-``` code
+```
+
 typedef int (*pl_list_slice_f)(term_t elem, size_t index, void *closure);
 ```
 
@@ -798,7 +813,8 @@ The term reference `elem` is reused for all elements and is only valid during th
 
 The function returns `FALSE` if the list is too short, if `length` is `(size_t)-1` and the list is partial, does not end in `[]` or is cyclic, or if the list is partial, not a list or cyclic before the end of the slice. If `flags` includes `CVT_EXCEPTION`, a partial list raises an instantiation error and a cyclic list or a term that is not a list raises a type error. A list that is too short does not raise an exception. Cycles are detected without extra cost for short lists. Below is the list example using this function:
 
-``` code
+```
+
 static int
 write_atom(term_t a, size_t index, void *closure)
 { int rc;
@@ -827,7 +843,8 @@ Process an *option list* as we find with, e.g., [write_term/2](termrw.html#write
 
 Below is an example. While `PL_option_t` is a struct, its members are initialised using the **PL_OPTION()** macro. The data structure is not constant because [PL_scan_options()](foreigninclude.html#PL_scan_options()) adds the option names as *atoms* to speed up option processing. The macro PL_OPTIONS_END terminates the option list.
 
-``` code
+```
+
 static PL_option_t mypred_options[] =
 { PL_OPTION("quoted",   OPT_BOOL),
   PL_OPTION("length",   OPT_SIZE),
@@ -853,14 +870,14 @@ The only defined value for `flags` is currently `OPT_ALL`, which causes this fun
 
 Defined option types and their corresponding pointer type are described below.
 
-**`OPT_BOOL` `int`**  
+**`OPT_BOOL` `int`**\
 **`OPT_STDBOOL` `bool`**  
 Convert the option value to a bool. This converts the values described by [PL_get_bool()](foreigninclude.html#PL_get_bool()). In addition, an option without a value (i.e., a plain atom that denotes the option name) can act as a boolean `TRUE`.
 
-**`OPT_INT` `int`**  
-**`OPT_INT64` `int64_t`**  
-**`OPT_UINT64` `uint64_t`**  
-**`OPT_SIZE` `size_t`**  
+**`OPT_INT` `int`**\
+**`OPT_INT64` `int64_t`**\
+**`OPT_UINT64` `uint64_t`**\
+**`OPT_SIZE` `size_t`**\
 **`OPT_DOUBLE` `double`**  
 Numeric values of various types. Raises an error if the Prolog value cannot be represented by the C type.
 
@@ -879,7 +896,8 @@ The ISO standard demands that if an option is repeated the *last* occurrence hol
 
 [Figure 6](foreigninclude.html#fig:pl-display) shows a simplified definition of [write/1](termrw.html#write/1) to illustrate the described functions. This simplified version does not deal with operators. It is called display/1, because it mimics closely the behaviour of this Edinburgh predicate.
 
-``` code
+```
+
 foreign_t
 pl_display(term_t t)
 { functor_t functor;
@@ -934,7 +952,7 @@ pl_display(term_t t)
 Terms can be constructed using functions from the `PL_put_*()` and `PL_cons_*()` families. This approach builds the term ‘inside-out’, starting at the leaves and subsequently creating compound terms. Alternatively, terms may be created ‘top-down’, first creating a compound holding only variables and subsequently unifying the arguments. This section discusses functions for the first approach. This approach is generally used for creating arguments for [PL_call()](foreigninclude.html#PL_call()) and [PL_open_query()](foreigninclude.html#PL_open_query()).
 
 `bool` **PL_put_variable**(`term_t -t`)  
-Put a fresh variable in the term, resetting the term reference to its initial state.^(222Older versions created a variable on the global stack.)
+Put a fresh variable in the term, resetting the term reference to its initial state.^(221Older versions created a variable on the global stack.)
 
 `bool` **PL_put_atom**(`term_t -t, atom_t a`)  
 Put an atom in the term reference from a handle. See also [PL_new_atom()](foreigninclude.html#PL_new_atom()) and [PL_atom_chars()](foreigninclude.html#PL_atom_chars()).
@@ -987,7 +1005,8 @@ Make `t1` point to the same term as `t2`. Under the unusual condition that `t2` 
 `bool` **PL_cons_functor**(`term_t -h, functor_t f, ...`)  
 Create a term whose arguments are filled from a variable argument list holding the same number of `term_t` objects as the arity of the functor. To create the term `animal(gnu, 50)`, use:
 
-``` code
+```
+
 { term_t a1 = PL_new_term_ref();
   term_t a2 = PL_new_term_ref();
   term_t t  = PL_new_term_ref();
@@ -1012,7 +1031,8 @@ Create a compound term like [PL_cons_functor()](foreigninclude.html#PL_cons_func
 `bool` **PL_cons_list**(`term_t -l, term_t +h, term_t +t`)  
 Create a list (cons-) cell in `l` from the head `h` and tail `t`. As with [PL_cons_functor()](foreigninclude.html#PL_cons_functor()), the term references `h` and `t` may be used for other purposes after the call to [PL_cons_list()](foreigninclude.html#PL_cons_list()). The code below creates a list of atoms from a `char **`. The list is built tail-to-head. The `PL_unify_*()` functions can be used instead to build a list head-to-tail.
 
-``` code
+```
+
 void
 put_list(term_t l, int n, char **words)
 { term_t a = PL_new_term_ref();
@@ -1026,13 +1046,14 @@ put_list(term_t l, int n, char **words)
 ```
 
 `bool` **PL_put_dict**(`term_t -h, atom_t tag, size_t len, const atom_t *keys, term_t values`)  
-Create a dict from a `tag` and vector of atom-value pairs and put the result in `h`. The dict's key is set by `tag`, which may be `0` to leave the tag unbound. The `keys` vector is a vector of atoms of at least `len` long. The `values` is a term vector allocated using [PL_new_term_refs()](foreigntypes.html#PL_new_term_refs()) of at least `len` long. This function returns `true` on success. On failure it returns `false` and leaves an exception in the environment. This is either a resource exception or a `duplicate_key(Key)` exception.^(223Versions up to 10.1.2 returned -1 if the `tag` or one of the `keys` was invalid and -2 if there are duplicate keys. Later versions terminate with a fatal ABI error if `tag` or one of the `keys` is invalid and raises a normal Prolog exception on duplicate keys.)
+Create a dict from a `tag` and vector of atom-value pairs and put the result in `h`. The dict's key is set by `tag`, which may be `0` to leave the tag unbound. The `keys` vector is a vector of atoms of at least `len` long. The `values` is a term vector allocated using [PL_new_term_refs()](foreigntypes.html#PL_new_term_refs()) of at least `len` long. This function returns `true` on success. On failure it returns `false` and leaves an exception in the environment. This is either a resource exception or a `duplicate_key(Key)` exception.^(222Versions up to 10.1.2 returned -1 if the `tag` or one of the `keys` was invalid and -2 if there are duplicate keys. Later versions terminate with a fatal ABI error if `tag` or one of the `keys` is invalid and raises a normal Prolog exception on duplicate keys.)
 
 ### 12.4.6 Unifying data
 
 The functions of this section *unify* terms with other terms or translated C data structures. Except for [PL_unify()](foreigninclude.html#PL_unify()), these functions are specific to SWI-Prolog. They have been introduced because they shorten the code for returning data to Prolog and at the same time make this more efficient by avoiding the need to allocate temporary term references and reduce the number of calls to the Prolog API. Consider the case where we want a foreign function to return the host name of the machine Prolog is running on. Using the `PL_get_*()` and `PL_put_*()` functions, the code becomes:
 
-``` code
+```
+
 foreign_t
 pl_hostname(term_t name)
 { char buf[100];
@@ -1050,7 +1071,8 @@ pl_hostname(term_t name)
 
 Using [PL_unify_atom_chars()](foreigninclude.html#PL_unify_atom_chars()), this becomes:
 
-``` code
+```
+
 foreign_t
 pl_hostname(term_t name)
 { char buf[100];
@@ -1065,13 +1087,14 @@ pl_hostname(term_t name)
 Note that unification functions that perform multiple bindings may leave part of the bindings in case of failure. See [PL_unify()](foreigninclude.html#PL_unify()) for details.
 
 `bool` **PL_unify**(`term_t ?t1, term_t ?t2`)  
-Unify two Prolog terms and return `TRUE` on success. [PL_unify()](foreigninclude.html#PL_unify()) does not evaluate *attributed variables* (see [section 8.1](attvar.html#sec:8.1)), it merely schedules the goals associated with the attributes to be executed *after* the foreign predicate succeeds.^(224Goal associated with attributes may be non-deterministic, which we cannot handle from a callback. A callback could also result in deeply nested mutual recursion between C and Prolog and eventually trigger a C stack overflow.)
+Unify two Prolog terms and return `TRUE` on success. [PL_unify()](foreigninclude.html#PL_unify()) does not evaluate *attributed variables* (see [section 8.1](attvar.html#sec:8.1)), it merely schedules the goals associated with the attributes to be executed *after* the foreign predicate succeeds.^(223Goal associated with attributes may be non-deterministic, which we cannot handle from a callback. A callback could also result in deeply nested mutual recursion between C and Prolog and eventually trigger a C stack overflow.)
 
 Care is needed if [PL_unify()](foreigninclude.html#PL_unify()) returns `FALSE` and the foreign function does not *immediately* return to Prolog with `FALSE`. Unification may perform multiple changes to either `t1` or `t2`. A failing unification may have created bindings before failure is detected. *Already created bindings are not undone*. For example, calling [PL_unify()](foreigninclude.html#PL_unify()) on `a(X, a)` and `a(c,b)` binds `X` to `c` and fails when trying to unify `a` to `b`. If control remains in C or if we want to return success to Prolog, we *must* undo such bindings. In addition, [PL_unify()](foreigninclude.html#PL_unify()) may have failed on an **exception**, typically a resource (stack) overflow. This can be tested using [PL_exception()](foreigninclude.html#PL_exception()), passing 0 (zero) for the query-id argument. Foreign functions that encounter an exception must return `FALSE` to Prolog as soon as possible or call [PL_clear_exception()](foreigninclude.html#PL_clear_exception()) if they wish to ignore the exception. Note that there can only be an exception if [PL_unify()](foreigninclude.html#PL_unify()) returned `FALSE`.
 
 In some scenarios we need to undo *partial unifications*. Suppose we have a database that contains Prolog terms and we run a query over this database. We must succeed on the first successful unification. If a unification is not successful, we must stop if there is an exception or undo the partial unification and try again. Suppose our database contains `f(a,1)` and `f(b,2)` and our query is `f(A,2)`. This should succeed with `A` = `b`, but the first unification binds `A` to `a` before failing to unify 1 with 2.
 
-``` code
+```
+
 static foreign_t
 find_in_db(term_t target)
 { fid_t fid = PL_open_foreign_frame();
@@ -1143,7 +1166,8 @@ Unify `l` with a list-cell (`./2`). If successful, write a reference to the head
 
 Note that [PL_unify_list()](foreigninclude.html#PL_unify_list()) is not used with `env` but with `tail`, which is a copy of `env`. [PL_copy_term_ref()](foreigntypes.html#PL_copy_term_ref()) creates a copy `term_t` holding the same Prolog term, i.e., *not* a copy of the Prolog term. The only thing that is allowed to be done with an argument to a foreign predicate (such as `env`) is unification; for anything that might over-write the term, you must use a copy created by [PL_copy_term_ref()](foreigntypes.html#PL_copy_term_ref()). The name [PL_unify_list()](foreigninclude.html#PL_unify_list()) is slightly misleading - it unifies the first argument (`l` but *overwrites* the second (`h`) and third (`t`) arguments.
 
-``` code
+```
+
 foreign_t
 pl_get_environ(term_t env)
 { term_t tail = PL_copy_term_ref(env);
@@ -1258,7 +1282,8 @@ Create a list of the indicated length. The remaining arguments contain the eleme
 
 For example, to unify an argument with the term `language(dutch)`, the following skeleton may be used:
 
-``` code
+```
+
 static functor_t FUNCTOR_language1;
 
 static void
@@ -1285,7 +1310,8 @@ Parse the string `chars` and put the resulting Prolog term into `t`. `chars` may
 
 The following example builds a goal term from a string and calls it.
 
-``` code
+```
+
 int
 call_chars(const char *goal)
 { fid_t fid = PL_open_foreign_frame();
@@ -1307,7 +1333,8 @@ call_chars(const char *goal)
 
 [PL_chars_to_term()](foreigninclude.html#PL_chars_to_term()) is defined using [PL_put_term_from_chars()](foreigninclude.html#PL_put_term_from_chars()) which can deal with not null-terminated strings as well as strings using different encodings:
 
-``` code
+```
+
 int
 PL_chars_to_term(const char *s, term_t t)
 { return PL_put_term_from_chars(t, REP_ISO_LATIN_1, (size_t)-1, s);
@@ -1329,7 +1356,8 @@ Iterates over `dict`, calling `func` for each item. In each call, `key` and `val
 
 The typical implementation of a foreign predicate first uses the PL_get\_\*() functions to extract C data types from the Prolog terms. Failure of any of these functions is normally because the Prolog term is of the wrong type. The \***\_ex()** family of functions are wrappers around (mostly) the PL_get\_\*() functions, such that we can write code in the style below and get proper exceptions if an argument is uninstantiated or of the wrong type. [Section 12.4.8](foreigninclude.html#sec:12.4.8) documents an alternative API to fetch values for the C basic types.
 
-``` code
+```
+
 /** set_size(+Name:atom, +Width:int, +Height:int) is det.
 
 static foreign_t
@@ -1368,7 +1396,7 @@ As [PL_get_intptr()](foreigninclude.html#PL_get_intptr()), but raises a type or 
 `bool` **PL_get_size_ex**(`term_t t, size_t *i`)  
 As [PL_get_intptr()](foreigninclude.html#PL_get_intptr()), but raises a type or instantiation error if `t` is not an integer, or a representation error if the Prolog integer does not fit in a C `size_t`.
 
-`bool` **PL_get_bool_ex**(`term_t t, int *i`)  
+`bool` **PL_get_bool_ex**(`term_t t, int *i`)\
 `bool` **PL_get_stdbool_ex**(`term_t t, bool *i`)  
 As [PL_get_bool()](foreigninclude.html#PL_get_bool()), but raises a type or instantiation error if `t` is not a valid boolean value (`true`, `false`, `on`, constoff, `1` or `0`). [PL_get_stdbool_ex()](foreigninclude.html#PL_get_stdbool_ex()) deals with the C11 `bool` type while [PL_get_bool_ex()](foreigninclude.html#PL_get_bool_ex()) targetted C standard versions before the introduction of `bool`.
 
@@ -1432,28 +1460,28 @@ Raise `syntax_error(message)`. If `in` is not `NULL`, add information about the 
 
 In addition to the functions described in [section 12.4.4.2](foreigninclude.html#sec:12.4.4.2), there is a family of functions that is used for automatic generation of wrapper functions, for example using the Prolog library `library(qpforeign)` that provides a Quintus/SICStus compatible foreign language interface.
 
-The PL_cvt_i\_\*() family of functions is suitable for use with a `_Generic` selector or C++ overloading.^(225`_Generic` needs to take into account that there's no `bool` type in C but there is in C++. An overloaded **integer()** method is provided in the C++ interface.)
+The PL_cvt_i\_\*() family of functions is suitable for use with a `_Generic` selector or C++ overloading.^(224`_Generic` needs to take into account that there's no `bool` type in C but there is in C++. An overloaded **integer()** method is provided in the C++ interface.)
 
 Note that the documentation on this API is incomplete. Also note that many of these functions are equivalent to the PL_get\_\***\_ex()** functions described in [section 12.4.7](foreigninclude.html#sec:12.4.7).
 
 `bool` **PL_cvt_i_bool**(`term_t p, int *c`)  
 Equivalent to [PL_get_bool_ex()](foreigninclude.html#PL_get_bool_ex()). Note that the pointer is to an `int` because C has no `bool` type. The return value is either `0` or `1`.
 
-`bool` **PL_cvt_i_char**(`term_t p, char *c`)  
-`bool` **PL_cvt_i_schar**(`term_t p, signed char *c`)  
-`bool` **PL_cvt_i_uchar**(`term_t p, unsigned char *c`)  
-`bool` **PL_cvt_i_short**(`term_t p, short *s`)  
-`bool` **PL_cvt_i_ushort**(`term_t p, unsigned short *s`)  
-`bool` **PL_cvt_i_int**(`term_t p, int *c`)  
-`bool` **PL_cvt_i_uint**(`term_t p, unsigned int *c`)  
-`bool` **PL_cvt_i_long**(`term_t p, long *c`)  
-`bool` **PL_cvt_i_ulong**(`term_t p, unsigned long *c`)  
-`bool` **PL_cvt_i_llong**(`term_t p, long long *c`)  
-`bool` **PL_cvt_i_ullong**(`term_t p, unsigned long long *c`)  
-`bool` **PL_cvt_i_int32**(`term_t p, int32_t *c`)  
-`bool` **PL_cvt_i_uint32**(`term_t p, uint32_t *c`)  
-`bool` **PL_cvt_i_int64**(`term_t p, int64_t *c`)  
-`bool` **PL_cvt_i_uint64**(`term_t p, uint64_t *c`)  
+`bool` **PL_cvt_i_char**(`term_t p, char *c`)\
+`bool` **PL_cvt_i_schar**(`term_t p, signed char *c`)\
+`bool` **PL_cvt_i_uchar**(`term_t p, unsigned char *c`)\
+`bool` **PL_cvt_i_short**(`term_t p, short *s`)\
+`bool` **PL_cvt_i_ushort**(`term_t p, unsigned short *s`)\
+`bool` **PL_cvt_i_int**(`term_t p, int *c`)\
+`bool` **PL_cvt_i_uint**(`term_t p, unsigned int *c`)\
+`bool` **PL_cvt_i_long**(`term_t p, long *c`)\
+`bool` **PL_cvt_i_ulong**(`term_t p, unsigned long *c`)\
+`bool` **PL_cvt_i_llong**(`term_t p, long long *c`)\
+`bool` **PL_cvt_i_ullong**(`term_t p, unsigned long long *c`)\
+`bool` **PL_cvt_i_int32**(`term_t p, int32_t *c`)\
+`bool` **PL_cvt_i_uint32**(`term_t p, uint32_t *c`)\
+`bool` **PL_cvt_i_int64**(`term_t p, int64_t *c`)\
+`bool` **PL_cvt_i_uint64**(`term_t p, uint64_t *c`)\
 `bool` **PL_cvt_i_size_t**(`term_t p, size_t *c`)  
 Convert a Prolog integer into a C integer of the specified size. Generate an exception and return `FALSE` if the conversion is impossible because the Prolog term is not an integer or the C type cannot represent the value of the Prolog integer.
 
@@ -1462,7 +1490,7 @@ Convert a Prolog integer into a C integer of the specified size. Generate an exc
 `bool` **PL_put_term_from_chars**(`term_t t, int flags, size_t len, const char *s`)  
 Parse the text from the C-string `s` holding `len` bytes and put the resulting term in `t`. `len` can be `(size_t)-1`, assuming a 0-terminated string. The `flags` argument controls the encoding and is currently one of `REP_UTF8` (string is UTF8 encoded), `REP_MB` (string is encoded in the current locale) or 0 (string is encoded in ISO latin 1). The string may, but is not required, to be closed by a full stop (.).
 
-If parsing produces an exception; the behaviour depends on the `CVT_EXCEPTION` flag. If present, the exception is propagated into the environment. Otherwise, the exception is placed in `t` and the return value is `FALSE`.^(226The `CVT_EXCEPTION` was added in version 8.3.12).
+If parsing produces an exception; the behaviour depends on the `CVT_EXCEPTION` flag. If present, the exception is propagated into the environment. Otherwise, the exception is placed in `t` and the return value is `FALSE`.^(225The `CVT_EXCEPTION` was added in version 8.3.12).
 
 ### 12.4.10 BLOBS: Using atoms to store arbitrary binary data
 
@@ -1480,7 +1508,8 @@ Note that during program shutdown using [PL_cleanup()](foreigninclude.html#PL_cl
 
 The type `PL_blob_t` represents a structure with the layout displayed below. The structure contains additional fields at the ... for internal bookkeeping as well as future extensions.
 
-``` code
+```
+
 typedef struct PL_blob_t
 { uintptr_t     magic;          /* PL_BLOB_MAGIC */
   uintptr_t     flags;          /* Bitwise or of PL_BLOB_* */
@@ -1532,7 +1561,7 @@ Blobs that require cleanup that is slow, blocking or requires calling Prolog mus
 
 As SWI-Prolog atom garbage collector is *conservative*, there is no guarantee that the [release()](foreigninclude.html#release()) function will ever be called. If it is important to clean up some resource, there should be an explicit predicate for doing that, and calling that predicate should be guaranteed by using [setup_call_cleanup/3](metacall.html#setup_call_cleanup/3) or some a process finalization hook such as [at_halt/1](consulting.html#at_halt/1).
 
-Normally, Prolog does not clean memory during shutdown. It does so on an explicit call to [PL_cleanup()](foreigninclude.html#PL_cleanup()).^(227Or if the system is compiled with the **cmake** *build type* `Debug`.) In such a situation, there is no guarantee of the order in which atoms are released; if a blob contains an atom (or another blob), those atoms (or blobs) may have already been released. See also [PL_blob_data()](foreigninclude.html#PL_blob_data()).
+Normally, Prolog does not clean memory during shutdown. It does so on an explicit call to [PL_cleanup()](foreigninclude.html#PL_cleanup()).^(226Or if the system is compiled with the **cmake** *build type* `Debug`.) In such a situation, there is no guarantee of the order in which atoms are released; if a blob contains an atom (or another blob), those atoms (or blobs) may have already been released. See also [PL_blob_data()](foreigninclude.html#PL_blob_data()).
 
 `int` **compare**(`atom_t a, atom_t b`)  
 Compare the blobs `a` and `b`, both of which are of the type associated to this blob type. Return values are as **memcmp()**: `< 0` if `a` is less than `b`, `= 0` if both are equal, and `> 0` otherwise. The default implementation is a bitwise comparison of the blobs’ contents. This default implementation suffices if `PL_BLOB_UNIQUE` is set and the blob follows the requirement that its contents do not change, although it might give an unexpected ordering, and the ordering may change if the blob is saved and restored using save_program/2.
@@ -1541,7 +1570,8 @@ If the [compare()](foreigninclude.html#compare()) function is defined, the [sort
 
 The following minimal compare function gives a stable total ordering:
 
-``` code
+```
+
 static int
 compare_my_blob(atom_t a, atom_t b)
 { const struct my_blob_data *blob_a = PL_blob_data(a, NULL, NULL);
@@ -1555,7 +1585,8 @@ Write the content of the blob `a` to the stream `s` respecting the `flags`. The 
 
 In general, the output from the [write()](foreigninclude.html#write()) callback should be minimal. If you wish to output more debug information, it is suggested that you either add a debug option to your "open" predicate to output more information, or provide a "properties" predicate. A typical implementation is:
 
-``` code
+```
+
 static int write_my_blob(IOSTREAM *s, atom_t symbol, int flags)
 { (void)flags; /* unused */
   Sfprintf(s, "<my_blob>(%p)", PL_blob_data(symbol, NULL, NULL));
@@ -1572,15 +1603,15 @@ This notation is claimed by the reader, so the [write()](foreigninclude.html#wri
 &nbsp;
 
 `int` **save**(`atom_t a, IOSTREAM *s`)  
-Write the blob to stream `s`, in an opaque form that is known only to the blob. If a “save” function is not provided (that is, the field is `NULL`), the default implementation saves and restores the blob as if it is an array of bytes which may contain null (`’`  
+Write the blob to stream `s`, in an opaque form that is known only to the blob. If a “save” function is not provided (that is, the field is `NULL`), the default implementation saves and restores the blob as if it is an array of bytes which may contain null (`’`\
 `0’`) bytes.
 
 `SWI-Stream.h` defines a number of PL_qlf_put\_\*() functions that write data in a machine-independent form that can be read by the corresponding PL_qlf_get\_\*() functions.
 
-If the “save” function encounters an error, it should call [PL_warning()](foreigninclude.html#PL_warning()), raise an exception (see [PL_raise_exception()](foreigninclude.html#PL_raise_exception())), and return `FALSE`.^(228Details are subject to change.) Note that failure to save/restore a blob makes it impossible to compile a file that contains such a blob using [qcompile/2](consulting.html#qcompile/2) as well as creating a *saved state* from a program that contains such a blob impossible. Here, *contains* means that the blob appears in a clause or directive.
+If the “save” function encounters an error, it should call [PL_warning()](foreigninclude.html#PL_warning()), raise an exception (see [PL_raise_exception()](foreigninclude.html#PL_raise_exception())), and return `FALSE`.^(227Details are subject to change.) Note that failure to save/restore a blob makes it impossible to compile a file that contains such a blob using [qcompile/2](consulting.html#qcompile/2) as well as creating a *saved state* from a program that contains such a blob impossible. Here, *contains* means that the blob appears in a clause or directive.
 
 `atom_t` **load**(`IOSTREAM *s`)  
-Read the blob from its saved form as written by the “save” function of the same blob type. If this cannot be done (e.g., a stream read failure or a corrupted external form), the “load” function should call [PL_warning()](foreigninclude.html#PL_warning()), then [PL_fatal_error()](foreigninclude.html#PL_fatal_error()), and return constFALSE.^(229Details are subject to change; see the “save” function.) If a “load” function is not provided (that is, the field is `NULL`, the default implementation assumes that the blob was written by the default “save” - that is, as an array of bytes
+Read the blob from its saved form as written by the “save” function of the same blob type. If this cannot be done (e.g., a stream read failure or a corrupted external form), the “load” function should call [PL_warning()](foreigninclude.html#PL_warning()), then [PL_fatal_error()](foreigninclude.html#PL_fatal_error()), and return constFALSE.^(228Details are subject to change; see the “save” function.) If a “load” function is not provided (that is, the field is `NULL`, the default implementation assumes that the blob was written by the default “save” - that is, as an array of bytes
 
 `SWI-Stream.h` defines a number of PL_qlf_get\_\*() functions that read data in a machine-independent form, as written by the by the corresponding PL_qlf_put\_\*() functions.
 
@@ -1623,7 +1654,7 @@ If `t` holds a blob or atom, get the data and type and return `TRUE`. Otherwise 
 Get the data and type associated to a blob. This function is mainly used from the callback functions described in [section 12.4.10.1](foreigninclude.html#sec:12.4.10.1). Note that if the [release()](foreigninclude.html#release()) hook is called from [PL_cleanup()](foreigninclude.html#PL_cleanup()), blobs are released regardless of whether or not they are referenced and the order in which blobs are released is undefined (the order depends on the ordering in the atom hash table). [PL_blob_data()](foreigninclude.html#PL_blob_data()) may be called safely on a blob that has already been released. If this happens during [PL_cleanup()](foreigninclude.html#PL_cleanup()) the return value is guaranteed to be `NULL`. During normal execution it may return the content of a newly allocated blob that reuses the released handle.
 
 `bool` **PL_free_blob**(`atom_t blob`)  
-New in 9.1.12. This function may be used on blobs with the `PL_BLOB_NOCOPY` flag set and the blob type implements the [release()](foreigninclude.html#release()) callback. It causes the [release()](foreigninclude.html#release()) callback to be called, after which the data and size are set to 0 if the [release()](foreigninclude.html#release()) returns `TRUE`. After this sequence, the [release()](foreigninclude.html#release()) for this blob is never called again. The related `atom_t` handle remains valid until it is no longer referenced and reclaimed by the atom garbage collector. If the blob data is accessed using e.g., [PL_get_blob()](foreigninclude.html#PL_get_blob()) it returns `NULL` for the data and 0 for the size.^(230This means that any predicates or callbacks that use the blob must check the result of [PL_blob_data()](foreigninclude.html#PL_blob_data()).) If the [release()](foreigninclude.html#release()) function is not called, or if it returns `FALSE`, `FALSE` is returned.
+New in 9.1.12. This function may be used on blobs with the `PL_BLOB_NOCOPY` flag set and the blob type implements the [release()](foreigninclude.html#release()) callback. It causes the [release()](foreigninclude.html#release()) callback to be called, after which the data and size are set to 0 if the [release()](foreigninclude.html#release()) returns `TRUE`. After this sequence, the [release()](foreigninclude.html#release()) for this blob is never called again. The related `atom_t` handle remains valid until it is no longer referenced and reclaimed by the atom garbage collector. If the blob data is accessed using e.g., [PL_get_blob()](foreigninclude.html#PL_get_blob()) it returns `NULL` for the data and 0 for the size.^(229This means that any predicates or callbacks that use the blob must check the result of [PL_blob_data()](foreigninclude.html#PL_blob_data()).) If the [release()](foreigninclude.html#release()) function is not called, or if it returns `FALSE`, `FALSE` is returned.
 
 A released blob keeps its type, so [blob/2](typetest.html#blob/2) still reports it, but it is recognised by [blob_released/1](typetest.html#blob_released/1). The system does not call the type's [write()](foreigninclude.html#write()) or [compare()](foreigninclude.html#compare()) callback for such a blob, as these would dereference the object that is gone; it writes as `<``Type``>(freed)` and is ordered by handle.
 
@@ -1635,7 +1666,8 @@ A blob is reclaimed by the atom garbage collector, which is normally requested o
 
 A blob type may declare a budget of its own in the `gc_margin` field of its `PL_blob_t`. A blob counts towards this budget with the `len` it was created with, so the unit is whatever `len` means for the type: bytes for text and for copied blobs, and for `PL_BLOB_NOCOPY` whatever the type chose to report (see [section 12.4.10.1](foreigninclude.html#sec:12.4.10.1)). A type for which the scarce resource is the number of live handles rather than their size, such as one wrapping a file descriptor, passes `1` as `len` and sets `gc_margin` to a number of instances.
 
-``` code
+```
+
 static PL_blob_t my_blob =
 { PL_BLOB_MAGIC,
   PL_BLOB_UNIQUE|PL_BLOB_NOCOPY,
@@ -1670,7 +1702,8 @@ If SWI-Prolog is linked with the GNU Multiple Precision Arithmetic Library (GMP,
 
 Here is an example exploiting the function **mpz_nextprime()**:
 
-``` code
+```
+
 #include <gmp.h>
 #include <SWI-Prolog.h>
 
@@ -1723,9 +1756,10 @@ Return a handle to a predicate for the specified name/arity in the given module.
 `predicate_t` **PL_predicate**(`const char *name, int arity, const char *module`)  
 Same as [PL_pred()](foreigninclude.html#PL_pred()), but provides a more convenient interface to the C programmer. If the module argument `module` is `NULL`, the current context module is used. Both `name` and `module` are encoded in UTF-8. If either `name` or `module` is not valid UTF-8, the process is terminated using [PL_api_error()](foreigninclude.html#PL_api_error()).
 
-The `predicate_t` handle may be stored as global data and reused for future queries^(231[PL_predicate()](foreigninclude.html#PL_predicate()) involves 5 hash lookups (two to get the atoms, one to get the module, one to get the functor and the final one to get the predicate associated with the functor in the module)) as illustrated below.
+The `predicate_t` handle may be stored as global data and reused for future queries^(230[PL_predicate()](foreigninclude.html#PL_predicate()) involves 5 hash lookups (two to get the atoms, one to get the module, one to get the functor and the final one to get the predicate associated with the functor in the module)) as illustrated below.
 
-``` code
+```
+
 static predicate_t p = 0;
 
   ...
@@ -1787,7 +1821,8 @@ Make [PL_next_solution()](foreigninclude.html#PL_next_solution()) return extende
 
 The example below opens a query to the predicate is_a/2 to find the ancestor of ‘me’. The reference to the predicate is valid for the duration of the process or until [PL_cleanup()](foreigninclude.html#PL_cleanup()) is called (see [PL_predicate()](foreigninclude.html#PL_predicate()) for details) and may be cached by the client.
 
-``` code
+```
+
 char *
 ancestor(const char *me)
 { term_t a0 = PL_new_term_refs(2);
@@ -1812,7 +1847,8 @@ Discards the query, but does not delete any of the data created by the query. It
 
 An example of a handler that can trigger an exception in [PL_cut_query()](foreigninclude.html#PL_cut_query()) is:
 
-``` code
+```
+
 test_setup_call_cleanup(X) :-
     setup_call_cleanup(
         true,
@@ -1834,7 +1870,7 @@ Return the engine to which `qid` belongs. Note that interacting with a query or 
 `term_t` **PL_query_arguments**(`qid_t qid`)  
 Return a `term_t` handle to the first argument of the main goal of the query `qid`. This allows for enumerating a query and acting on the binding of one of the arguments without additional context. Note that the returned `term_t` is *not* the same handle that was used in [PL_open_query()](foreigninclude.html#PL_open_query()) to pass the arguments. The content of the returned vector, however, is the same.
 
-`void*` **PL_set_query_data**(`qid_t qid, unsigned int offset, void* data`)  
+`void*` **PL_set_query_data**(`qid_t qid, unsigned int offset, void* data`)\
 `void*` **PL_query_data**(`qid_t qid, unsigned int offset`)  
 Associate user data with a query. `offset` must be smaller than `PL_MAX_QUERY_DATA` (currently 2). [PL_set_query_data()](foreigninclude.html#PL_set_query_data()) returns the old value.
 
@@ -1842,7 +1878,7 @@ Associate user data with a query. `offset` must be smaller than `PL_MAX_QUERY_DA
 Shorthand for [PL_open_query()](foreigninclude.html#PL_open_query()), [PL_next_solution()](foreigninclude.html#PL_next_solution()), [PL_cut_query()](foreigninclude.html#PL_cut_query()), generating a single solution. The arguments are the same as for [PL_open_query()](foreigninclude.html#PL_open_query()), the return value is the same as [PL_next_solution()](foreigninclude.html#PL_next_solution()).
 
 `bool` **PL_call**(`term_t t, module_t m`)  
-Call term `t` just like the Prolog predicate [once/1](metacall.html#once/1). `t` is called in the module `m`, or in the context module if `m` == NULL. Returns `TRUE` if the call succeeds, `FALSE` otherwise. If the goal raises an exception the return value is `FALSE` and the exception term is available using [PL_exception(0)](foreigninclude.html#PL_exception()).^(232Up to version 9.1.11 the debugger was started and the exception was not propagated.) [Figure 7](foreigninclude.html#fig:calling) shows an example to obtain the number of defined atoms.
+Call term `t` just like the Prolog predicate [once/1](metacall.html#once/1). `t` is called in the module `m`, or in the context module if `m` == NULL. Returns `TRUE` if the call succeeds, `FALSE` otherwise. If the goal raises an exception the return value is `FALSE` and the exception term is available using [PL_exception(0)](foreigninclude.html#PL_exception()).^(231Up to version 9.1.11 the debugger was started and the exception was not propagated.) [Figure 7](foreigninclude.html#fig:calling) shows an example to obtain the number of defined atoms.
 
 ### 12.4.13 Discarding Data
 
@@ -1855,7 +1891,7 @@ The user may create explicit foreign frames to undo (backtrack) changes to Prolo
 
 On success, the stack has room for at least 10 `term_t` handles. This implies that foreign predicates as well as code inside an explicitly created foreign frame may use [PL_new_term_ref()](foreigntypes.html#PL_new_term_ref()) to create up to 10 `term_t` handles without checking the return status.
 
-Returns `(fid_t)0` on failure. Failure is either lack of space on the stacks, in which case a resource exception is scheduled or atom-gc being in progress in the current thread, in which case no exception is scheduled. The latter is an exceptional case that prevents doing a callback on Prolog from *blob release handlers*.^(233Such a callback would *deadlock* if the callback creates new atoms or requires stack shifts or garbage collection.)
+Returns `(fid_t)0` on failure. Failure is either lack of space on the stacks, in which case a resource exception is scheduled or atom-gc being in progress in the current thread, in which case no exception is scheduled. The latter is an exceptional case that prevents doing a callback on Prolog from *blob release handlers*.^(232Such a callback would *deadlock* if the callback creates new atoms or requires stack shifts or garbage collection.)
 
 `void` **PL_close_foreign_frame**(`fid_t id`)  
 Discard all term references created after the frame was opened. Prolog data referenced by the discarded term references is not affected.
@@ -1868,7 +1904,8 @@ Undo all bindings and discard all term references created since the frame was cr
 
 It is obligatory to call either of the two closing functions to discard a foreign frame. Foreign frames may be nested.
 
-``` code
+```
+
 int
 count_atoms()
 { fid_t fid = PL_open_foreign_frame();
@@ -1893,13 +1930,14 @@ count_atoms()
 
 ### 12.4.14 String buffering
 
-Many of the functions of the foreign language interface involve strings. Some of these strings point into static memory like those associated with atoms. These strings are valid as long as the atom is protected against atom garbage collection, which generally implies the atom must be locked using [PL_register_atom()](foreigninclude.html#PL_register_atom()) or be part of an accessible term. Other strings are more volatile. Several functions provide a BUF\_\* flag that can be set to either `BUF_STACK` (default) or `BUF_MALLOC`.^(234`BUF_DISCARDABLE` is also defined - it can often avoid allocating a new string but in some situations it behaves the same as `BUF_STACK`.) Strings returned by a function accepting `BUF_MALLOC` **must** be freed using [PL_free()](foreignnotes.html#PL_free()). Strings returned using `BUF_STACK` are pushed on a stack that is cleared when a foreign predicate returns control back to Prolog More fine grained control may be needed if functions that return strings are called outside the context of a foreign predicate or a foreign predicate creates many strings during its execution. Temporary strings are scoped using these macros:
+Many of the functions of the foreign language interface involve strings. Some of these strings point into static memory like those associated with atoms. These strings are valid as long as the atom is protected against atom garbage collection, which generally implies the atom must be locked using [PL_register_atom()](foreigninclude.html#PL_register_atom()) or be part of an accessible term. Other strings are more volatile. Several functions provide a BUF\_\* flag that can be set to either `BUF_STACK` (default) or `BUF_MALLOC`.^(233`BUF_DISCARDABLE` is also defined - it can often avoid allocating a new string but in some situations it behaves the same as `BUF_STACK`.) Strings returned by a function accepting `BUF_MALLOC` **must** be freed using [PL_free()](foreignnotes.html#PL_free()). Strings returned using `BUF_STACK` are pushed on a stack that is cleared when a foreign predicate returns control back to Prolog More fine grained control may be needed if functions that return strings are called outside the context of a foreign predicate or a foreign predicate creates many strings during its execution. Temporary strings are scoped using these macros:
 
-`void` **PL_STRINGS_MARK**()  
+`void` **PL_STRINGS_MARK**()\
 `void` **PL_STRINGS_RELEASE**()  
 These macros must be paired and create a C *block* ({...}). Any string created using `BUF_STACK` after [PL_STRINGS_MARK()](foreigninclude.html#PL_STRINGS_MARK()) is released by the corresponding [PL_STRINGS_RELEASE()](foreigninclude.html#PL_STRINGS_RELEASE()). These macros should be used like below. Note that strings returned by any of the Prolog functions between this pair may be invalidated.
 
-``` code
+```
+
   ...
   PL_STRINGS_MARK();
     <operations involving strings>
@@ -1919,7 +1957,8 @@ Return the module identifier of the context module of the currently active forei
 `bool` **PL_strip_module**(`term_t +raw, module_t *m, term_t -plain`)  
 Utility function. If `raw` is a term, possibly holding the module construct \<`module`\>`:`\<`rest`\>, this function will make `plain` a reference to \<`rest`\> and fill `module *` with \<`module`\>. For further nested module constructs the innermost module is returned via `module *`. If `raw` is not a module construct, `raw` will simply be put in `plain`. The value pointed to by `m` must be initialized before calling [PL_strip_module()](foreigninclude.html#PL_strip_module()), either to the default module or to `NULL`. A `NULL` value is replaced by the current context module if `raw` carries no module. The following example shows how to obtain the plain term and module if the default module is the user module:
 
-``` code
+```
+
 { module m = PL_new_module(PL_new_atom("user"));
   term_t plain = PL_new_term_ref();
 
@@ -1953,7 +1992,8 @@ Generate an exception (as [throw/1](exception.html#throw/1)) and return `FALSE`.
 
 This function is rarely used directly. Instead, errors are typically raised using the functions in [section 12.4.7](foreigninclude.html#sec:12.4.7) or the C API functions that end in `_ex` such as [PL_get_atom_ex()](foreigninclude.html#PL_get_atom_ex()). Below we give an example returning an exception from a foreign predicate the verbose way. Note that the exception is raised in a sequence of actions connected using `&&`. This ensures that a proper exception is raised should any of the calls used to build or raise the exception themselves raise an exception. In this simple case [PL_new_term_ref()](foreigntypes.html#PL_new_term_ref()) is guaranteed to succeed because the system guarantees at least 10 available term references before entering the foreign predicate. [PL_unify_term()](foreigninclude.html#PL_unify_term()) however may raise a resource exception for the global stack.
 
-``` code
+```
+
 foreign_t
 pl_hello(term_t to)
 { char *s;
@@ -1975,7 +2015,8 @@ pl_hello(term_t to)
 
 For reference, the preferred implementation of the above is below. The `CVT_EXCEPTION` tells the system to generate an exception if the conversion fails. The other `CVT_` flags define the admissible types and `REP_MB` requests the string to be provided in the current *locale* representation. This implies that Unicode text is printed correctly if the current environment can represent it. If not, a `representation_error` is raised.
 
-``` code
+```
+
 foreign_t
 pl_hello(term_t to)
 { char *s;
@@ -1996,10 +2037,10 @@ Return the *pending exception*. Exceptions may be raised by most of the API call
 
 Normally `qid` should be `0`. An explicit `qid` must be used after a call to [PL_next_solution()](foreigninclude.html#PL_next_solution()) that returns `FALSE` when the query was created using the `PL_Q_PASS_EXCEPTION` flag (see [PL_open_query()](foreigninclude.html#PL_open_query())).
 
-Note that an API may only raise an exception when it fails; if the API call succeeds, the result of [`PL_exception(0)`](foreigninclude.html#PL_exception()) will be 0.^(235Provided no exception was pending before calling the API function. As clients must deal with exceptions immediately after an API call raises one, this can not happen in a well behaved client.) The implementation of a foreign predicate should normally cleanup and return `FALSE` after an exception is raised (and typically also after an API call failed for logical reasons; see [PL_unify()](foreigninclude.html#PL_unify()) for an elaboration on this topic). If the call to Prolog is not the implementation of a foreign predicate, e.g., when the overall process control is in some other language, exceptions may be printed by calling [print_message/2](printmsg.html#print_message/2) and should be discarded by calling [PL_clear_exception()](foreigninclude.html#PL_clear_exception()).
+Note that an API may only raise an exception when it fails; if the API call succeeds, the result of [`PL_exception(0)`](foreigninclude.html#PL_exception()) will be 0.^(234Provided no exception was pending before calling the API function. As clients must deal with exceptions immediately after an API call raises one, this can not happen in a well behaved client.) The implementation of a foreign predicate should normally cleanup and return `FALSE` after an exception is raised (and typically also after an API call failed for logical reasons; see [PL_unify()](foreigninclude.html#PL_unify()) for an elaboration on this topic). If the call to Prolog is not the implementation of a foreign predicate, e.g., when the overall process control is in some other language, exceptions may be printed by calling [print_message/2](printmsg.html#print_message/2) and should be discarded by calling [PL_clear_exception()](foreigninclude.html#PL_clear_exception()).
 
 `void` **PL_clear_exception**(`void`)  
-Tells Prolog that the encountered exception must be ignored. This function must be called if control remains in C after a previous API call fails with an exception.^(236This feature is non-portable. Other Prolog systems (e.g., YAP) have no facilities to ignore raised exceptions, and the design of YAP's exception handling does not support such a facility.) If there is no pending exception, [PL_clear_exception()](foreigninclude.html#PL_clear_exception()) does nothing.
+Tells Prolog that the encountered exception must be ignored. This function must be called if control remains in C after a previous API call fails with an exception.^(235This feature is non-portable. Other Prolog systems (e.g., YAP) have no facilities to ignore raised exceptions, and the design of YAP's exception handling does not support such a facility.) If there is no pending exception, [PL_clear_exception()](foreigninclude.html#PL_clear_exception()) does nothing.
 
 ### 12.4.17 Catching Signals (Software Interrupts)
 
@@ -2012,7 +2053,8 @@ Any handler that wishes to call one of the Prolog interface functions should cal
 `int` **PL_sigaction**(`int sig, pl_sigaction_t *act, pl_sigaction_t *oldact`)  
 Install or query the status for signal `sig`. The signal is an integer between 1 and 64, where the where the signals up to 32 are mapped to OS signals and signals above that are handled by Prolog's synchronous signal handling. The `pl_sigaction_t` is a struct with the following definition:
 
-``` code
+```
+
 typedef struct pl_sigaction
 { void        (*sa_cfunction)(int);     /* traditional C function */
   predicate_t sa_predicate;             /* call a predicate */
@@ -2029,7 +2071,7 @@ This function is equivalent to the BSD-Unix **signal()** function, regardless of
 
 After a signal handler is registered using this function, the native signal interface redirects the signal to a generic signal handler inside SWI-Prolog. This generic handler validates the environment, creates a suitable environment for calling the interface functions described in this chapter and finally calls the registered user-handler.
 
-By default, signals are handled asynchronously (i.e., at the time they arrive). It is inherently dangerous to call extensive code fragments, and especially exception related code from asynchronous handlers. The interface allows for *synchronous* handling of signals. In this case the native OS handler just schedules the signal using [PL_raise()](foreigninclude.html#PL_raise()), which is checked by [PL_handle_signals()](foreigninclude.html#PL_handle_signals()) at the call- and redo-port. This behaviour is realised by *or*-ing `sig` with the constant `PL_SIGSYNC`.^(237A better default would be to use synchronous handling, but this interface preserves backward compatibility.)
+By default, signals are handled asynchronously (i.e., at the time they arrive). It is inherently dangerous to call extensive code fragments, and especially exception related code from asynchronous handlers. The interface allows for *synchronous* handling of signals. In this case the native OS handler just schedules the signal using [PL_raise()](foreigninclude.html#PL_raise()), which is checked by [PL_handle_signals()](foreigninclude.html#PL_handle_signals()) at the call- and redo-port. This behaviour is realised by *or*-ing `sig` with the constant `PL_SIGSYNC`.^(236A better default would be to use synchronous handling, but this interface preserves backward compatibility.)
 
 Signal handling routines may raise exceptions using [PL_raise_exception()](foreigninclude.html#PL_raise_exception()). The use of [PL_throw()](foreigninclude.html#PL_throw()) is not safe. If a synchronous handler raises an exception, the exception is delayed to the next call to [PL_handle_signals()](foreigninclude.html#PL_handle_signals());
 
@@ -2076,17 +2118,17 @@ Remove the recorded term from the Prolog database, reclaiming all associated mem
 
 The second group (headed by [PL_record_external()](foreigninclude.html#PL_record_external())) provides the same functionality, but the returned data has properties that enable storing the data on an external device. It has been designed for fast and compact storage of Prolog terms in an external database. Here are the main features:
 
-- *Independent of session*  
+- *Independent of session*\
   Records can be communicated to another Prolog session and made visible using [PL_recorded_external()](foreigninclude.html#PL_recorded_external()).
-- *Binary*  
+- *Binary*\
   The representation is binary for maximum performance. The returned data may contain zero bytes.
-- *Byte-order independent*  
+- *Byte-order independent*\
   The representation can be transferred between machines with different byte order.
-- *No alignment restrictions*  
+- *No alignment restrictions*\
   There are no memory alignment restrictions and copies of the record can thus be moved freely. For example, it is possible to use this representation to exchange terms using shared memory between different Prolog processes.
-- *Compact*  
+- *Compact*\
   It is assumed that a smaller memory footprint will eventually outperform slightly faster representations.
-- *Stable*  
+- *Stable*\
   The format is designed for future enhancements without breaking compatibility with older records.
 
 `char *` **PL_record_external**(`term_t +t, size_t *len`)  
@@ -2130,7 +2172,8 @@ On success this function returns `TRUE`. On failure `FALSE` is returned and an e
 
 This predicate bypasses creating a Prolog callback environment and is faster than setting up a call to [assertz/1](db.html#assertz/1). It may be used together with [PL_chars_to_term()](foreigninclude.html#PL_chars_to_term()), but the typical use case will create a number of clauses for the same predicate. The fastest way to achieve this is by creating a term that represents the invariable structure of the desired clauses using variables for the variable sub terms. Now we can loop over the data, binding the variables, asserting the term and undoing the bindings. Below is an example loading words from a file that contains a word per line.
 
-``` code
+```
+
 #include <SWI-Prolog.h>
 #include <stdio.h>
 #include <string.h>
@@ -2256,7 +2299,8 @@ Retrieve a flag whose value is a `term`. The returned value is a term handle of 
 `bool` **PL_get_delay_list**(`term_t -dl`)  
 Fetch the current *delay list*. If this list is not empty, the current answer is *undefined*. In the logical sense, this function always succeeds and sets `dl` to the delay list. It returns `FALSE` if the delay list is empty (and answer is well defined) and `TRUE` if the delay list is not empty. If `dl` is 0 no list is instantiated, while the return value is the same. This allows for testing that an answer is undefined as below.
 
-``` code
+```
+
   if ( PL_get_delay_list(0) )
     <undefined>
   else
@@ -2273,7 +2317,7 @@ For now, we consider the content of the list elements opaque. See `boot/tabling.
 Print an error message starting with ‘`[WARNING: `’, followed by the output from `format`, followed by a ‘`]`’ and a newline. Then start the tracer. `format` and the arguments are the same as for **printf**(2). Always returns `FALSE`.
 
 `int` **PL_fatal_error**(`format, a1, ...`)  
-As [PL_warning()](foreigninclude.html#PL_warning()), but using `[FATAL ERROR: at <``time``> ...]` and terminates the process after cleanup using **abort()**. If the process is a Windows GUI application it uses a message box. This function should be used if an unrepairable error is detected. For example, Prolog uses it to signal it cannot find the compiled Prolog startup or memory allocation fails in a place from where we cannot gracefully generate an exception.^(238Currently most memory allocation except for most of the big allocations such as for the Prolog stacks.)
+As [PL_warning()](foreigninclude.html#PL_warning()), but using `[FATAL ERROR: at <``time``> ...]` and terminates the process after cleanup using **abort()**. If the process is a Windows GUI application it uses a message box. This function should be used if an unrepairable error is detected. For example, Prolog uses it to signal it cannot find the compiled Prolog startup or memory allocation fails in a place from where we cannot gracefully generate an exception.^(237Currently most memory allocation except for most of the big allocations such as for the Prolog stacks.)
 
 `int` **PL_system_error**(`format, a1, ...`)  
 As [PL_fatal_error()](foreigninclude.html#PL_fatal_error()), but using `[ERROR: system error:]` and provides additional technical details such as the thread that trapped the error and backtrace of the C and Prolog stacks. This function should be used to when an unexpected and unrepairable error is detected. For example, Prolog uses this after it finds an inconsistency in the data during garbage collection.
@@ -2352,7 +2396,7 @@ A hash that represents the names, arities and properties of all built-in predica
 ### 12.4.21 Querying Prolog
 
 `long` **PL_query**(`int`)  
-Obtain status information on the Prolog system. The actual argument type depends on the information required. `int` describes what information is wanted.^(239Returning pointers and integers as a long is bad style. The signature of this function should be changed.) The options are given in [table 10](foreigninclude.html#tab:query).
+Obtain status information on the Prolog system. The actual argument type depends on the information required. `int` describes what information is wanted.^(238Returning pointers and integers as a long is bad style. The signature of this function should be changed.) The options are given in [table 10](foreigninclude.html#tab:query).
 
 > |  |  |
 > |----|----|
@@ -2382,13 +2426,14 @@ When called in Prolog, Prolog will call `function`. `flags` form a bitwise *or*�
 | `PL_FA_NOTRACE` | Predicate cannot be seen in the tracer |
 | `PL_FA_VARARGS` | Use alternative calling convention. |
 
-If `PL_FA_META` is provided, [PL_register_foreign_in_module()](foreigninclude.html#PL_register_foreign_in_module()) takes one extra argument. This argument is of type `const char*`. This string must be exactly as long as the number of arguments of the predicate and filled with characters from the set `0-9:^-+?`. See [meta_predicate/1](metapred.html#meta_predicate/1) for details. `PL_FA_TRANSPARENT` is implied if at least one meta-argument is provided (`0-9:^`). Note that meta-arguments are *not always* passed as \<`module`\>:\<`term`\>. Always use [PL_strip_module()](foreigninclude.html#PL_strip_module()) to extract the module and plain term from a meta-argument.^(240It is encouraged to pass an additional `NULL` pointer for non-meta-predicates.)
+If `PL_FA_META` is provided, [PL_register_foreign_in_module()](foreigninclude.html#PL_register_foreign_in_module()) takes one extra argument. This argument is of type `const char*`. This string must be exactly as long as the number of arguments of the predicate and filled with characters from the set `0-9:^-+?`. See [meta_predicate/1](metapred.html#meta_predicate/1) for details. `PL_FA_TRANSPARENT` is implied if at least one meta-argument is provided (`0-9:^`). Note that meta-arguments are *not always* passed as \<`module`\>:\<`term`\>. Always use [PL_strip_module()](foreigninclude.html#PL_strip_module()) to extract the module and plain term from a meta-argument.^(239It is encouraged to pass an additional `NULL` pointer for non-meta-predicates.)
 
 Predicates may be registered either before or after [PL_initialise()](foreigninclude.html#PL_initialise()). When registered before initialisation the registration is recorded and executed after installing the system predicates and before loading the saved state.
 
 Default calling (i.e., without `PL_FA_VARARGS`) `function` is passed the same number of `term_t` arguments as the arity of the predicate and, if the predicate is non-deterministic, an extra argument of type `control_t` (see [section 12.4.1.1](foreigninclude.html#sec:12.4.1.1)). If `PL_FA_VARARGS` is provided, `function` is called with three arguments. The first argument is a `term_t` handle to the first argument. Further arguments can be reached by adding the offset (see also [PL_new_term_refs()](foreigntypes.html#PL_new_term_refs())). The second argument is the arity, which defines the number of valid term references in the argument vector. The last argument is used for non-deterministic calls. It is currently undocumented and should be defined of type `void*`. Here is an example:
 
-``` code
+```
+
 static foreign_t
 atom_checksum(term_t a0, int arity, void* context)
 { char *s;
@@ -2420,7 +2465,8 @@ Same as [PL_register_foreign_in_module()](foreigninclude.html#PL_register_foreig
 `void` **PL_register_extensions_in_module**(`const char *module, PL_extension *e`)  
 Register a series of predicates from an array of definitions of the type `PL_extension` in the given `module`. If `module` is `NULL`, the predicate is created in the module of the calling context, or if no context is present in the module `user`. The `PL_extension` type is defined as
 
-``` code
+```
+
 typedef struct PL_extension
 { char          *predicate_name; /* Name of the predicate */
   short         arity;           /* Arity of the predicate */
@@ -2431,7 +2477,8 @@ typedef struct PL_extension
 
 For details, see [PL_register_foreign_in_module()](foreigninclude.html#PL_register_foreign_in_module()). Here is an example of its usage:
 
-``` code
+```
+
 static PL_extension predicates[] = {
 { "foo",        1,      pl_foo, 0 },
 { "bar",        2,      pl_bar, PL_FA_NONDETERMINISTIC },
@@ -2458,14 +2505,16 @@ For various specific applications some hooks are provided.
 `PL_dispatch_hook_t` **PL_dispatch_hook**(`PL_dispatch_hook_t`)  
 If this hook is not NULL, this function is called when reading from the terminal. It is supposed to dispatch events when SWI-Prolog is connected to a window environment. It can return two values: `PL_DISPATCH_INPUT` indicates Prolog input is available on file descriptor 0 or `PL_DISPATCH_TIMEOUT` to indicate a timeout. The old hook is returned. The type `PL_dispatch_hook_t` is defined as:
 
-``` code
+```
+
 typedef int  (*PL_dispatch_hook_t)(void);
 ```
 
 `void` **PL_abort_hook**(`PL_abort_hook_t`)  
 Install a hook when [abort/0](toplevel.html#abort/0) is executed. SWI-Prolog [abort/0](toplevel.html#abort/0) is implemented using C **setjmp()**/**longjmp()** construct. The hooks are executed in the reverse order of their registration after the **longjmp()** took place and before the Prolog top level is reinvoked. The type `PL_abort_hook_t` is defined as:
 
-``` code
+```
+
 typedef void (*PL_abort_hook_t)(void);
 ```
 
@@ -2483,7 +2532,8 @@ Register a hook with the atom-garbage collector (see [garbage_collect_atoms/0](m
 
 The example below defines a foreign library for printing the garbage collected atoms for debugging purposes.
 
-``` code
+```
+
 #include <SWI-Stream.h>
 #include <SWI-Prolog.h>
 
@@ -2513,20 +2563,20 @@ When combining foreign code with Prolog, it can be necessary to make data repres
 
 This section provides some hints for handling foreign data in Prolog. There are four options for storing such data:
 
-- *Natural Prolog data*  
+- *Natural Prolog data*\
   Uses the representation one would choose if no foreign interface was required. For example, a bitvector representing a list of small integers can be represented as a Prolog list of integers.
-- *Opaque packed data on the stacks*  
+- *Opaque packed data on the stacks*\
   It is possible to represent the raw binary representation of the foreign object as a Prolog string (see [section 5.2](string.html#sec:5.2)). Strings may be created from foreign data using [PL_put_string_nchars()](foreigninclude.html#PL_put_string_nchars()) and retrieved using [PL_get_string_chars()](foreigninclude.html#PL_get_string_chars()). It is good practice to wrap the string in a compound term with arity 1, so Prolog can identify the type. The hook [portray/1](termrw.html#portray/1) rules may be used to streamline printing such terms during development.
-- *Opaque packed data in a blob*  
+- *Opaque packed data in a blob*\
   Similar to the above solution, binary data can be stored in an atom. The blob interface ([section 12.4.10](foreigninclude.html#sec:12.4.10)) provides additional facilities to assign a type and hook-functions that act on creation and destruction of the underlying atom.
-- *Natural foreign data, passed as a pointer*  
+- *Natural foreign data, passed as a pointer*\
   An alternative is to pass a pointer to the foreign data. Again, the pointer is often wrapped in a compound term.
 
 The choice may be guided using the following distinctions
 
-- *Is the data opaque to Prolog*  
+- *Is the data opaque to Prolog*\
   With ‘opaque’ data, we refer to data handled in foreign functions, passed around in Prolog, but where Prolog never examines the contents of the data itself. If the data is opaque to Prolog, the selection will be driven solely by simplicity of the interface and performance.
-- *What is the lifetime of the data*  
+- *What is the lifetime of the data*\
   With ‘lifetime’ we refer to how it is decided that the object is (or can be) destroyed. We can distinguish three cases:
   1.  The object must be destroyed on backtracking and normal Prolog garbage collection (i.e., it acts as a normal Prolog term). In this case, representing the object as a Prolog string (second option above) is the only feasible solution.
   2.  The data must survive Prolog backtracking. This leaves two options. One is to represent the object using a pointer and use explicit creation and destruction, making the programmer responsible. The alternative is to use the blob-interface, leaving destruction to the (atom) garbage collector.
@@ -2540,7 +2590,8 @@ In this section, we outline some examples, covering typical cases. In the first 
 
 For really demanding applications, foreign representation will perform better, especially time-wise. Bit-vectors are naturally expressed using string objects. If the string is wrapped in `bitvector/1`, the lower-bound of the vector is 0 and the upper-bound is not defined; an implementation for getting and putting the sets as well as the union predicate for it is below.
 
-``` code
+```
+
 #include <SWI-Prolog.h>
 
 #define max(a, b) ((a) > (b) ? (a) : (b))
@@ -2623,7 +2674,8 @@ With embedded Prolog we refer to the situation where the ‘main’ program is n
 
 The most simple embedded program is below. The interface function [PL_initialise()](foreigninclude.html#PL_initialise()) **must** be called before any of the other SWI-Prolog foreign language functions described in this chapter, except for **PL_initialise_hook()**, [PL_new_atom()](foreigninclude.html#PL_new_atom()), [PL_new_functor()](foreigninclude.html#PL_new_functor()) and [PL_register_foreign()](foreigninclude.html#PL_register_foreign()). [PL_initialise()](foreigninclude.html#PL_initialise()) interprets all the command line arguments, except for the **-t** `toplevel` flag that is interpreted by [PL_toplevel()](foreigninclude.html#PL_toplevel()).
 
-``` code
+```
+
 int
 main(int argc, char **argv)
 { if ( !PL_initialise(argc, argv) )
@@ -2645,7 +2697,8 @@ Special consideration is required for `argv[0]`. On **Unix**, this argument pass
 
 In most cases, `argc` and `argv` will be passed from the main program. It is allowed to create your own argument vector, provided `argv[0]` is constructed according to the rules above. For example:
 
-``` code
+```
+
 int
 main(int argc, char **argv)
 { char *av[10];
@@ -2673,25 +2726,28 @@ Wide character version of [PL_initialise()](foreigninclude.html#PL_initialise())
 Test whether the Prolog engine is already initialised. Returns `FALSE` if Prolog is not initialised and `TRUE` otherwise. If the engine is initialised and `argc` is not `NULL`, the argument count used with [PL_initialise()](foreigninclude.html#PL_initialise()) is stored in `argc`. Same for the argument vector `argv`.
 
 `bool` **PL_set_resource_db_mem**(`const unsigned char *data, size_t size`)  
-This function must be called at most once and *before* calling [PL_initialise()](foreigninclude.html#PL_initialise()). The memory area designated by `data` and `size` must contain the resource data and be in the format as produced by [qsave_program/2](saved-states.html#qsave_program/2). The memory area is accessed by [PL_initialise()](foreigninclude.html#PL_initialise()) as well as calls to [open_resource/3](program-resources.html#open_resource/3).^(241This implies that the data must remain accessible during the lifetime of the process if [open_resource/3](program-resources.html#open_resource/3) is used. Future versions may provide a function to detach the resource database and cause [open_resource/3](program-resources.html#open_resource/3) to raise an exception.)
+This function must be called at most once and *before* calling [PL_initialise()](foreigninclude.html#PL_initialise()). The memory area designated by `data` and `size` must contain the resource data and be in the format as produced by [qsave_program/2](saved-states.html#qsave_program/2). The memory area is accessed by [PL_initialise()](foreigninclude.html#PL_initialise()) as well as calls to [open_resource/3](program-resources.html#open_resource/3).^(240This implies that the data must remain accessible during the lifetime of the process if [open_resource/3](program-resources.html#open_resource/3) is used. Future versions may provide a function to detach the resource database and cause [open_resource/3](program-resources.html#open_resource/3) to raise an exception.)
 
 For example, we can include the bootstrap data into an embedded executable using the steps below. The advantage of this approach is that it is fully supported by any OS and you obtain a single file executable.
 
 1.  Create a saved state using [qsave_program/2](saved-states.html#qsave_program/2) or
 
-    ``` code
+    ```
+
     % swipl -o state -c file.pl ...
     ```
 
 2.  Create a C source file from the state using e.g., the Unix utility **xxd**(1):
 
-    ``` code
+    ```
+
     % xxd -i state > state.h
     ```
 
 3.  Embed Prolog as in the example below. Instead of calling the toplevel you probably want to call your application code.
 
-    ``` code
+    ```
+
     #include <SWI-Prolog.h>
     #include "state.h"
 
@@ -2707,7 +2763,8 @@ For example, we can include the bootstrap data into an embedded executable using
 
 Alternative to **xxd**, it is possible to use inline assembler, e.g. the **gcc** `incbin` instruction. Code for **gcc** was provided by Roberto Bagnara on the SWI-Prolog mailinglist. Given the state in a file `state`, create the following assembler program:
 
-``` code
+```
+
         .globl _state
         .globl _state_end
 _state:
@@ -2717,7 +2774,8 @@ _state_end:
 
 Now include this as follows:
 
-``` code
+```
+
 #include <SWI-Prolog.h>
 
 #if __linux
@@ -2773,7 +2831,8 @@ Cleanup failed. This happens if the user requested to reclaim all memory but thi
 `void` **PL_cleanup_fork**()  
 Stop intervaltimer that may be running on behalf of [profile/1](profile.html#profile/1). The call is intended to be used in combination with **fork()**:
 
-``` code
+```
+
     if ( (pid=fork()) == 0 )
     { PL_cleanup_fork();
       <some exec variation>
@@ -2800,7 +2859,7 @@ Never reclaim the memory, leaving this task to the OS. This is the default unles
 **PL_CLEANUP_NO_CANCEL**  
 Do not allow hooks to cancel halting the system.
 
-Unless `PL_HALT_WITH_EXCEPTION` was specified and effective, Clean up the Prolog environment using [PL_cleanup()](foreigninclude.html#PL_cleanup()) and if successful call **exit()** with the status argument. Returns `true` if exit was cancelled by [PL_cleanup()](foreigninclude.html#PL_cleanup()).^(242Versions up to 9.3.12 returned `false` on cancel. If necessary, the two behaviours can be distinguished based on the existence of the `PL_HALT_WITH_EXCEPTION` macro.)
+Unless `PL_HALT_WITH_EXCEPTION` was specified and effective, Clean up the Prolog environment using [PL_cleanup()](foreigninclude.html#PL_cleanup()) and if successful call **exit()** with the status argument. Returns `true` if exit was cancelled by [PL_cleanup()](foreigninclude.html#PL_cleanup()).^(241Versions up to 9.3.12 returned `false` on cancel. If necessary, the two behaviours can be distinguished based on the existence of the `PL_HALT_WITH_EXCEPTION` macro.)
 
 #### 12.4.25.1 Threading, Signals and embedded Prolog
 

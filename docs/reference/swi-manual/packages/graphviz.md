@@ -1,8 +1,8 @@
 SWI-Prolog Graphviz layout library
 
-Jan Wielemaker  
-SWI-Prolog Solutions b.v.  
-The Netherlands  
+Jan Wielemaker\
+SWI-Prolog Solutions b.v.\
+The Netherlands\
 E-mail: [jan@swi-prolog.org](mailto:jan@swi-prolog.org)
 
 Abstract
@@ -27,7 +27,8 @@ True if the library can use the layout engine `Engine`. If `Engine` is unbound, 
 \[det\]**graphviz_layout_dot**(`+Engine, +Dot, -Layout, -Messages`)  
 Lay out `Dot`, a graph in the DOT language as text, using the layout engine `Engine`, normally `dot`. `Layout` is a term
 
-``` code
+```
+
 layout(bb(X0,Y0,X1,Y1), Nodes, Edges, Clusters)
 ```
 
@@ -48,8 +49,8 @@ The Prolog and C sources of this package are licensed under the Simplified BSD l
 
 # Index
 
-?  
-[graphviz_engine/1](#graphviz_engine/1)  
-[graphviz_layout_dot/4](#graphviz_layout_dot/4)  
+?\
+[graphviz_engine/1](#graphviz_engine/1)\
+[graphviz_layout_dot/4](#graphviz_layout_dot/4)\
 license/0  
 [2](#idx:license0:1)

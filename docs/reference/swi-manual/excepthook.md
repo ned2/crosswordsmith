@@ -14,7 +14,8 @@ Applications that use exceptions as part of normal processing must do a quick te
 
 The hook can call [trace/0](debugger.html#trace/0) to enter trace mode immediately. For example, imagine an application performing an unwanted division by zero while all other errors are expected and handled. We can force the debugger using the hook definition below. Run the program in debug mode (see [debug/0](debugger.html#debug/0)) to preserve as much as possible of the error context.
 
-``` code
+```
+
 user:prolog_exception_hook(
          error(evaluation_error(zero_divisor), _),
          _, _, _) :-

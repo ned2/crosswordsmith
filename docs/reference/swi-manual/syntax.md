@@ -15,7 +15,8 @@ The processor character set specifies the class of each character used for parsi
 
 SWI-Prolog allows for nesting `/* ... */` comments. Where the ISO standard accepts `/* ... /* ... */` as a comment, SWI-Prolog will search for a terminating `*/`. This is useful if some code with `/* ... */` comment statements in it should be commented out. This modification also avoids unintended commenting in the example below, where the closing `*/` of the first comment has been forgotten.^(29Recent copies of GCC give a style warning if `/*` is encountered in a comment, which suggests that this problem has been recognised more widely.)
 
-``` code
+```
+
 /* comment
 
 code
@@ -38,7 +39,8 @@ Backspace character.
 `\c`  
 No output. All input characters up to but not including the first non-layout character are skipped. This allows for the specification of pretty-looking long lines. Not supported by ISO. Example:
 
-``` code
+```
+
 format('This is a long line that looks better if it was \c
        split across multiple physical lines in the input')
 ```
@@ -46,14 +48,16 @@ format('This is a long line that looks better if it was \c
 `\<``NEWLINE``>`  
 When in ISO mode (see the Prolog flag [iso](flags.html#flag:iso)), only skip this sequence. In native mode, white space that follows the newline is skipped as well and a warning is printed, indicating that this construct is deprecated and advising to use `\c`. We advise using `\c` or putting the layout *before* the `\`, as shown below. Using `\c` is supported by various other Prolog implementations and will remain supported by SWI-Prolog. The style shown below is the most compatible solution.^(31Future versions will interpret `\`\<`return`\> according to ISO.)
 
-``` code
+```
+
 format('This is a long line that looks better if it was \
 split across multiple physical lines in the input')
 ```
 
 instead of
 
-``` code
+```
+
 format('This is a long line that looks better if it was\
  split across multiple physical lines in the input')
 ```
@@ -115,7 +119,8 @@ SWI-Prolog implements both Edinburgh and ISO representations for non-decimal num
 
 SWI-Prolog supports splitting long integers into *digit groups*. Digit groups can be separated with the sequence \<`underscore`\>, \<`optional white space`\>. If the \<`radix`\> is 10 or lower, they may also be separated with exactly one space. The following all express the integer 1 million:
 
-``` code
+```
+
 1_000_000
 1 000 000
 1_000_/*more*/000
@@ -123,7 +128,8 @@ SWI-Prolog supports splitting long integers into *digit groups*. Digit groups ca
 
 Integers can be printed using this notation with [format/2](format.html#format/2), using the `~I` format specifier. For example:
 
-``` code
+```
+
 ?- format('~I', [1000000]).
 1_000_000
 ```
@@ -161,7 +167,8 @@ SWI-Prolog supports reading and printing ‘special’ floating point values acc
 
 - `NaN` (Not a Number) is printed as `1.xxxNaN`, where *1.xxx* is the float after replacing the exponent by ‘1’. Such numbers are read, resulting in the same `NaN`. The `NaN` constant can also be produced using the function [nan/0](arith.html#f-nan/0), e.g.,
 
-  ``` code
+  ```
+
   ?- A is nan.
   A = 1.5NaN.
   ```
@@ -190,42 +197,43 @@ The ISO standard specifies the Prolog syntax in ASCII characters. As SWI-Prolog 
 
 The SWI-Prolog Unicode character classification follows the Unicode release reported by the read-only Prolog flag [unicode_syntax_version](flags.html#flag:unicode_syntax_version). Note that [char_type/2](chartype.html#char_type/2) and friends, intended for processing arbitrary text rather than Prolog source code, are based on the C library locale-based classification routines, and that the predicates in `library(unicode)` report the version of the bundled *utf8proc* data, which may differ from the syntax classifier's version (see unicode_version/1).
 
-- *Quoted atoms and strings*  
+- *Quoted atoms and strings*\
   Any character of any script can be used in quoted atoms and strings. The escape sequences `\uXXXX` and `\UXXXXXXXX` (see [section 2.15.1.3](syntax.html#sec:2.15.1.3)) were introduced to specify Unicode code points in ASCII files.
 
-- *Atoms and Variables*  
+- *Atoms and Variables*\
   We handle them in one item as they are closely related. The Unicode standard defines a syntax for identifiers in computer languages.^(34[http://www.unicode.org/reports/tr31/](http://www.unicode.org/reports/tr31/)) SWI-Prolog uses the `XID_Start` and `XID_Continue` sets: identifiers start with an `XID_Start` code point followed by a sequence of `XID_Continue` code points. As a profile addition, the superscript digits (², ³, ¹, and ⁰--⁹, i.e. U+00B2, U+00B3, U+00B9, U+2070, U+2074..U+2079) and the subscript digits (₀--₉, U+2080..U+2089) are also accepted as `XID_Continue`, allowing variables such as X² and X₁. Such sequences are handled as a single token. The token is a *variable* iff it starts with an underscore (`_`) or with a code point in general category `Lu` (uppercase letter). Otherwise it is an atom. Note that titlecase letters (general category `Lt`, e.g. ǅ) start an atom, not a variable; this differs from earlier releases that used the broader derived `Uppercase` property. Many languages do not have the notion of character case; in such languages variables *must* be written as `_name`.
 
-- *Numbers*  
+- *Numbers*\
 
   In source code ([read_term/2](termrw.html#read_term/2)), numeric literals use ASCII digits `0`--`9` only. Conversion via [atom_number/2](manipatom.html#atom_number/2), [number_codes/2](manipatom.html#number_codes/2), and [number_chars/2](manipatom.html#number_chars/2) additionally accepts any Unicode `Nd` block for integers, rational numbers (see [section 2.15.1.6](syntax.html#sec:2.15.1.6)) and floating point numbers; in a single number all digits must come from the same block, i.e., if the numerator of a rational uses Indian script the denominator must too. The sign, rational separator, floating point `.`, and floating point exponent are always ASCII.
 
-- *White space*  
+- *White space*\
   The layout characters are exactly the Unicode `Pattern_White_Space` set defined by UAX #31: U+0009..U+000D, U+0020, U+0085, U+200E, U+200F, U+2028, and U+2029. NBSP (U+00A0) is deliberately excluded from `Pattern_White_Space`; appearing outside quoted material it raises a stray-character syntax error. Programs that paste from word processors will occasionally encounter NBSP in the wrong place, and reporting it explicitly is preferable to silently treating it as a separator.
 
-- *Line termination*  
+- *Line termination*\
   Seven of the Pattern_White_Space code points end a line: U+000A (LF), U+000B (VT), U+000C (FF), U+000D (CR), U+0085 (NEL), U+2028 (LINE SEPARATOR), and U+2029 (PARAGRAPH SEPARATOR). They terminate `%` line comments, drive the source-position line counter, and act as the *newline* for backslash-newline continuation inside quoted strings (`\<EOL>` followed by zero or more blanks is consumed). The same set is exposed to user code through `prolog_end_of_line` in [code_type/2](chartype.html#code_type/2) and [char_type/2](chartype.html#char_type/2); the unprefixed `end_of_line` stays restricted to the four ISO/POSIX control codes (LF, VT, FF, CR), and the eleven-member Pattern_White_Space set itself is `prolog_layout`.
 
-- *Stray characters in source text*  
+- *Stray characters in source text*\
   At token-start position (where layout is allowed), a code point that is not in any of the recognised syntax classes --- layout (see above), decimal digit, identifier-start, identifier-continue, solo, bracket open or quote open --- raises `syntax_error(illegal_character)`. This includes the C0 and C1 control range, unassigned and noncharacter code points, surrogates, the `Zs` / `Zl` / `Zp` separator classes that are not in `Pattern_White_Space` (NBSP, OGHAM SPACE MARK, NARROW NO-BREAK SPACE, IDEOGRAPHIC SPACE, ...), `Cf` format characters that are not in `Pattern_White_Space` and not in `Other_ID_Continue` (SOFT HYPHEN, ZERO WIDTH SPACE, ...), enclosing combining marks (`Me`), and other-number characters (`No`, e.g. the vulgar fractions and Roman-numeral form U+00BC..U+00BE) that are not in the explicit super- or subscript-digit profile.
 
   Non-spacing combining marks (`Mn`, `Mc`) are likewise rejected at token-start position --- they do not start an identifier --- but *are* in `XID_Continue` so they absorb into a preceding identifier (the sequence U+0061 followed by U+0300 COMBINING GRAVE reads as a single-token identifier two code points long).
 
-- *Inside quoted material*  
+- *Inside quoted material*\
   Inside single-quoted atoms (`'...'`), double-quoted strings (`"..."`), back-quoted text (`` `...` ``), Unicode quote pairs (see above), `%` comments, and `/* ... */` comments, *any* Unicode scalar value (U+0000 to U+10FFFF, excluding surrogates which UTF-8 cannot encode) is accepted verbatim. The escape sequences `\uXXXX` and `\UXXXXXXXX` ([section 2.15.1.3](syntax.html#sec:2.15.1.3)) are available for portability and explicit clarity, not as a gate. The single exception is the bidirectional override / isolate range (U+202A..U+202E and U+2066..U+2069), which is rejected as a Trojan-source defense (see [unicode_atoms](flags.html#flag:unicode_atoms)). Quoted writing (e.g. [writeq/1](termrw.html#writeq/1)) of an atom or string that contains a control or zero-width code point causes the atom or string to be quoted and the offending code points to be written using an escape sequence; see [section 2.15.1.3](syntax.html#sec:2.15.1.3).
 
-- *Other characters*  
+- *Other characters*\
   The first 128 characters follow the ISO Prolog standard. In particular, the ASCII symbol characters glue into compound atoms, giving the familiar operator tokens `==`, `=..`, `:-` and so on. Beyond ASCII, all Unicode symbol characters (general categories `Sm`, `Sc`, `Sk`, `So`) and the connector, dash, and other-punctuation classes (`Pc`, `Pd`, `Po`) are treated as *solo*: each forms an atom on its own and does not glue with adjacent symbols. This is a deliberate change from earlier releases, in which Unicode symbols glued into compound atoms in the same way as ASCII symbols; the change ensures that characters such as ≤, €, and · keep their per-character meaning. Operators built from Unicode symbols must be declared explicitly with [op/3](operators.html#op/3). Numeric characters of other type (general category `No`, e.g. fractions and circled digits) are not part of the identifier set; only the explicitly listed super- and subscript digits extend identifiers.
 
-- *Brackets (paired delimiters)*  
+- *Brackets (paired delimiters)*\
   The opening / closing punctuation classes `Ps` and `Pe` form *bracket pairs*: an opening character followed by a *Prolog term* and the matching closing character reads as a unary compound whose functor is the two delimiter characters joined. This is the same shape as `{Term}` becoming `'{}'(Term)`, generalised to the full Unicode `Ps`/`Pe` set (64 pairs, sourced from Unicode `BidiMirroring.txt` filtered by general category). Operators inside brackets are honoured; nesting works as expected. Mismatched or stray closes raise `syntax_error`. The analogy with `{}` is complete: an empty pair, optionally containing only layout, reads as the two-character atom rather than a compound; that atom followed by `(` is a functor; and on output `'<open><close>'(X)` is written as `<open>X<close>` and the bare atom unquoted, both subject to the `brace_terms(true)` write option.
 
-- *Quotes (paired literal-text delimiters)*  
+- *Quotes (paired literal-text delimiters)*\
   The initial / final quotation classes `Pi` and `Pf` form *quote pairs*: an opening character followed by literal text and the matching closing character reads as a unary compound whose functor is the two delimiter characters joined and whose argument is the contained text in the form selected by [double_quotes](flags.html#flag:double_quotes) (string by default; also atom, codes, or chars). The contained text is *not* parsed as a Prolog term; escape sequences (`\n`, `\uXXXX`, ...) are processed as in ASCII quoted strings. For example, with [double_quotes](flags.html#flag:double_quotes) set to `string`, the source text «hello, world» reads as a compound whose functor is the two-character atom «» and whose single argument is the string `"hello, world"`. The quote pairs come from `Pi`/`Pf` entries of `BidiMirroring.txt` (8 pairs) plus the standard left/right curly quote pairs U+2018/U+2019 and U+201C/U+201D, which are absent from `BidiMirroring.txt`. Mismatched closes and unmatched opens raise `syntax_error`.
 
 The features above let source text contain Unicode without escapes:
 
-``` code
+```
+
 p(X⁰, X) :-                   % Superscript variable profile for
     q(X⁰, X¹),                % threaded variables.
     r(X¹, X).
@@ -254,16 +262,17 @@ A *singleton variable* is a variable that appears only one time in a clause. It 
 
 As Unicode requires variables to start with an underscore in many languages, this schema has been extended.^(35After a proposal by Richard O'Keefe.) First we define the two classes of named variables.
 
-- *Named singleton variables*  
+- *Named singleton variables*\
   Named singletons start with a double underscore (`__`) or a single underscore followed by an uppercase letter, e.g., `__var` or `_Var`.
-- *Normal variables*  
+- *Normal variables*\
   All other variables are ‘normal’ variables. Note this makes `_var` a normal variable.^(36Some Prolog dialects write variables this way.)
 
 Any normal variable appearing exactly once in the clause *and* any named singleton variables appearing more than once are reported. Below are some examples with warnings in the right column. Singleton messages can be suppressed using the [style_check/1](debugger.html#style_check/1) directive.
 
 Finally, variables named `_<digit>` are never subject to style checking. These variable names are emitted by [write/1](termrw.html#write/1) and friends. This exception can also be used to pass singletons to [debug/3](debug.html#debug/3). Passing singletons to [debug/3](debug.html#debug/3) is otherwise problematic as using a normal variable results in a singleton warning when optimization removes the [debug/3](debug.html#debug/3) statement while using a named anonymous variable results in a *multiton* warning. For example:
 
-``` code
+```
+
 p(X) :-
     q(X,_0Y),
     debug(demo, 'q/2 says ~p', [_0Y]).
@@ -287,7 +296,8 @@ p(X) :-
 
 Starting with version 6.5.1, SWI-Prolog has *syntactic singletons* and *semantic singletons*. The first are checked by [read_clause/3](termrw.html#read_clause/3) (and [read_term/3](termrw.html#read_term/3) using the option `singletons(warning)`). The latter are generated by the compiler for variables that appear alone in a *branch*. For example, in the code below the variable `X` is not a *syntactic* singleton, but the variable `X` does not communicate any bindings and replacing `X` with `_` does not change the semantics.
 
-``` code
+```
+
 test :-
         (   test_1(X)
         ;   test_2(X)

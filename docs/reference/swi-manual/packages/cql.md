@@ -1,7 +1,7 @@
 Constraint Query Language A high level interface to SQL databases
 
-Mike Elston  
-Matt Lilley  
+Mike Elston\
+Matt Lilley\
 E-Mail: matt.s.lilley@gmail.com
 
 Abstract
@@ -148,7 +148,8 @@ CQL is a Prolog interface to SQL databases. There are two modes: *fully compiled
 
 CQLv2 correctly compiles equality comparisons with NULL into the appropriate expression at runtime. In CQLv1, executing
 
-``` code
+```
+
 A={null}, {[A], foo :: [a-A]}
 ```
 
@@ -169,7 +170,8 @@ In the course of executing a select query, the following rules are applied:
 
 This is so we can handle outer joins. Consider this:
 
-``` code
+```
+
 x :: [a-A] *== y :: [a-A]
 ```
 
@@ -179,7 +181,8 @@ Assume x.a binds A to a non-null value. If there is no matching row in `y`, then
 
 Here is a simple example of a SQL SELECT from the table `se_lt_x`
 
-``` code
+```
+
 test(A) :-
   format('About to call CQL with A=~w', [A]),
   {[],
@@ -194,13 +197,15 @@ test(A) :-
 
 Comparisons can be done in-line e.g.
 
-``` code
+```
+
 [a-'ELSTON_M']
 ```
 
 or with the `==` operator e.g.
 
-``` code
+```
+
 [a-A], A == 'ELSTON_M'.
 ```
 
@@ -214,14 +219,16 @@ The operators `=:=` and `\==` are also available for numerical value comparisons
 
 You can debug CQL using the meta-predicates ?/1, ??/2 and ???/3:
 
-``` code
+```
+
 ???{[], se_lt_x :: [a-A, b-_], A == 'ELSTON_M'}.
 ```
 
 **?/1**  
 Display a summary form of the generated SQL before and after the goal is called.
 
-``` code
+```
+
 [main]  CALL   SELECT slx_2.b, slx_2.a  FROM se_lt_x AS slx_2 WHERE slx_2.a = 'ELSTON_M'
 [main]  EXIT   SELECT slx_2.b, slx_2.a  FROM se_lt_x AS slx_2 WHERE slx_2.a = 'ELSTON_M' (0.006963s, 0.01cpu, 3,899 inferences)
 ```
@@ -229,7 +236,8 @@ Display a summary form of the generated SQL before and after the goal is called.
 **??/1**  
 Display the exact query (and results) in a format which can be executed directly by the DBMS (In this case, SQL Server) The generated SQL may be significantly more complicated than expected, and this can be used to debug the CQL compiler itself
 
-``` code
+```
+
 [main]  CALL
 DECLARE @P0 VARCHAR(50);
 SET @P0 = 'ELSTON_M';
@@ -245,7 +253,8 @@ Result: se_lt_x.b = {null}
 **???/1**  
 Display simplified SQL before the goal is called and display the results afterwards
 
-``` code
+```
+
 [main]  CALL
 SELECT slx_450.b,
        slx_450.a
@@ -260,7 +269,8 @@ Result: se_lt_x.b = {null}
 
 A Prolog variable can be simultaneously a *SELECT* variable, a *JOIN* variable and a *WHERE* variable as A is in the following example:
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-A, c-C]
  =*=
@@ -270,7 +280,8 @@ A Prolog variable can be simultaneously a *SELECT* variable, a *JOIN* variable a
 
 which generates the following SQL
 
-``` code
+```
+
 SELECT
   x_192.a, x_192.c, y_73.d, y_73.f
  FROM
@@ -284,7 +295,8 @@ There is one notable exception however: **WHERE variables and JOIN variables are
 
 FIXME: Is this still the case?
 
-``` code
+```
+
 sum_test :-
   {[],
    #se_lt_x :: [a-ValueA,
@@ -299,7 +311,8 @@ sum_test :-
   writeln(ValueA-ValueB-Summation).
 ```
 
-``` code
+```
+
 'ELSTON_M'-_G375971-99450
 true ;
 ```
@@ -323,14 +336,16 @@ Rather than provide an abstract description of CQL syntax here is a set of examp
 
 #### 1.7.1 CQL Simple INSERT
 
-``` code
+```
+
 {[],
  insert(se_lt_x, [a-'A', b-'B', c-100])}
 ```
 
 #### 1.7.2 CQL Simple INSERT with retrieval of identity of the inserted
 
-``` code
+```
+
 {[],
  insert(se_lt_x, [a-'A', b-'B', c-100]),
  identity(I)}
@@ -338,7 +353,8 @@ Rather than provide an abstract description of CQL syntax here is a set of examp
 
 #### 1.7.3 CQL Simple DELETE
 
-``` code
+```
+
 {[],
  delete(se_lt_x, [x_pk-I])}
 ```
@@ -347,7 +363,8 @@ Note that the WHERE clause is part of the delete/2 term unlike *update* where th
 
 #### 1.7.4 CQL Simple SELECT
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-A, b-B]}
 ```
@@ -361,7 +378,8 @@ This query will either:
 
 #### 1.7.5 CQL Simple UPDATE
 
-``` code
+```
+
 {[],
  update(se_lt_x, [c-100]),
  @ :: [a-'A1'],
@@ -372,7 +390,8 @@ This corresponds to `UPDATE se_lt_x SET c=100 WHERE se_lt_x.a='A1'`. The’@’i
 
 #### 1.7.6 CQL WHERE with arithmetic comparison
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-A, c-C],
  C > 10}
@@ -380,7 +399,8 @@ This corresponds to `UPDATE se_lt_x SET c=100 WHERE se_lt_x.a='A1'`. The’@’i
 
 #### 1.7.7 CQL Simple INNER JOIN
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-J1, c-C]
   =*=
@@ -391,7 +411,8 @@ The join is `se_lt_x.a = se_lt_y.d` because of the shared variable `J1`. `se_lt_
 
 #### 1.7.8 CQL Arithmetic UPDATE with an INNER JOIN and a WHERE restriction
 
-``` code
+```
+
 {[],
  update(se_lt_x, [c-(C + 2 * F + 20)]),
  @ :: [a-A, c-C] =*= se_lt_y :: [d-A, f-F],
@@ -402,13 +423,15 @@ This joins the table being updated (table `se_lt_x`) on table `se_lt_y` where `s
 
 #### 1.7.9 CQL: Confirm row does not exist
 
-``` code
+```
+
 \+ exists {[], se_lt_x :: [a-'Z']}
 ```
 
 #### 1.7.10 CQL: Aggregation - Count
 
-``` code
+```
+
 {[],
  se_lt_x :: [count(c)-C]}
 ```
@@ -417,7 +440,8 @@ This will count the rows in table se_lt_x
 
 #### 1.7.11 CQL: Aggregation - Sum
 
-``` code
+```
+
 {[],
  se_lt_x :: [sum(c)-C]}
 ```
@@ -426,7 +450,8 @@ Sum the values of attribute c in table se_lt_x
 
 #### 1.7.12 CQL: Aggregation - Average
 
-``` code
+```
+
 {[],
  se_lt_x :: [avg(c)-C]}
 ```
@@ -435,7 +460,8 @@ Calculate the mean of the values of attribute c in table se_lt_x
 
 #### 1.7.13 CQL: Maximum Value
 
-``` code
+```
+
 {[],
  se_lt_x :: [max(c)-C]}
 ```
@@ -444,7 +470,8 @@ Calculate the maximum of the values of attribute c in table se_lt_x
 
 #### 1.7.14 CQL: Minimum Value
 
-``` code
+```
+
 {[],
  se_lt_x :: [min(c)-C]}
 ```
@@ -453,7 +480,8 @@ Calculate the minimum of the values of attribute c in table se_lt_x
 
 #### 1.7.15 CQL: Aggregation requiring GROUP BY
 
-``` code
+```
+
 {[],
  se_lt_z :: [g-G, sum(i)-I],
  group_by([G])}
@@ -463,7 +491,8 @@ This will generate the `GROUP BY SQL` and sum `se_lt_z.i` for each value of `se_
 
 #### 1.7.16 CQL: INNER JOIN with an aggregation sub-query where the sub-query is constrained by a shared variable from the main query
 
-``` code
+```
+
 {[],
  se_lt_x :: [b-J1, a-A]
    =*=
@@ -473,7 +502,8 @@ This will generate the `GROUP BY SQL` and sum `se_lt_z.i` for each value of `se_
 
 The main query and the sub-query share variable Z. The generated SQL is:
 
-``` code
+```
+
 SELECT
   x37.a, z4.i, z4.g
  FROM
@@ -484,7 +514,8 @@ SELECT
 
 #### 1.7.17 CQL: INNER JOIN in an aggregation sub-query
 
-``` code
+```
+
 {[],
  se_lt_y :: [d-D,f-F],
  F < sum(I,
@@ -495,7 +526,8 @@ SELECT
 
 #### 1.7.18 CQL: Negation
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-A, b-B],
  \+ exists se_lt_y :: [d-A]}
@@ -503,7 +535,8 @@ SELECT
 
 The generated SQL is:
 
-``` code
+```
+
 SELECT
   x39.a, x39.b
  FROM
@@ -517,7 +550,8 @@ An exists restriction translates to a `WHERE` sub-query and is used to say that 
 
 **Example**
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-A, b-B],
  exists se_lt_y :: [d-A]}
@@ -525,7 +559,8 @@ An exists restriction translates to a `WHERE` sub-query and is used to say that 
 
 compiles to:
 
-``` code
+```
+
 SELECT
   x.b, x.a
 FROM
@@ -536,7 +571,8 @@ WHERE
 
 #### 1.7.20 CQL: Left Outer Join
 
-``` code
+```
+
 se_lt_x :: [a-J1, b-B]
   *==
 se_lt_y :: [d-J1, e-E]}
@@ -548,13 +584,15 @@ CQL supports query restrictions based on lists. Note that in both cases **`\==` 
 
 FIXME: Can we make this behaviour be controlled by a flag? It IS quite useful, even if it is completely illogical
 
-``` code
+```
+
 {[], se_lt_x :: [a-Bar], Bar == []}
 ```
 
 and
 
-``` code
+```
+
 {[], se_lt_x :: [a-Bar], Bar \== []}
 ```
 
@@ -564,27 +602,31 @@ both do **exactly** the same thing - they will not restrict the query based on B
 
 If your list is bound at compile-time, you can simply use it as the attribute value in CQL, for example:
 
-``` code
+```
+
 {[], se_lt_x :: [a-['ELSTON_M', 'LILLEY_N']]}
 ```
 
 This does not require the list to be **ground**, merely **bound**. For example, this is not precluded:
 
-``` code
+```
+
 foo(V1, V2):-
     {[], se_lt_x :: [a-[V1, V2]]}.
 ```
 
 If, however, your list is not bound at compile-time, you must wrap the variable in list/1:
 
-``` code
+```
+
 Bar = [a,b,c],
 {[], se_lt_x :: [bar-list(Bar)]}
 ```
 
 If you write
 
-``` code
+```
+
 foo(V1):-
     {[], se_lt_x :: [a-V1]}.
 ```
@@ -593,7 +635,8 @@ and at runtime call `foo([value1])`, you will get a type error.
 
 *Remember:* If the list of IN values is *empty* then no restriction is generated i.e.
 
-``` code
+```
+
 {[], se_lt_x :: [a-[], b-B}
 
 is the exactly the same as
@@ -603,7 +646,8 @@ is the exactly the same as
 
 #### 1.7.23 CQL: Disjunction resulting in OR in WHERE clause
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-A, b-B, c-C],
  (C == 10 ; B == 'B2', C < 4)}
@@ -611,7 +655,8 @@ is the exactly the same as
 
 The generated SQL is:
 
-``` code
+```
+
 SELECT
   x.a, x.b, x.c
  FROM
@@ -622,7 +667,8 @@ SELECT
 
 #### 1.7.24 CQL: Disjunction resulting in different joins (implemented as a SQL UNION)
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-A, c-C]
  =*=
@@ -631,7 +677,8 @@ SELECT
 
 The generated SQL is:
 
-``` code
+```
+
 SELECT
   x43.c
  FROM
@@ -647,7 +694,8 @@ SELECT
 
 #### 1.7.25 CQL: Disjunction resulting in different SELECT attributes (implemented as separate ODBC queries)
 
-``` code
+```
+
 {[],
  (se_lt_x :: [a-A, c-10]
  ;
@@ -658,7 +706,8 @@ The output variable A is bound to the value from two different attributes and so
 
 #### 1.7.26 CQL: ORDER BY
 
-``` code
+```
+
 {[],
  se_lt_z :: [g-G, h-H],
  order_by([-G])}
@@ -670,7 +719,8 @@ The order_by specification is a list of "signed" variables. The example above wi
 
 Use `distinct(ListOfVars)` to specify which attributes you want to be distinct:
 
-``` code
+```
+
 test_distinct :-
   findall(UserName,
           {[],
@@ -689,7 +739,8 @@ EXIT  : user:test_distinct/0 (0.098133s, 0.00cpu, 1,488 inferences)
 
 #### 1.7.28 CQL: SELECT with NOT NULL restriction
 
-``` code
+```
+
 {[],
  se_lt_z :: [i-I, j-J],
  J \== {null}}
@@ -697,7 +748,8 @@ EXIT  : user:test_distinct/0 (0.098133s, 0.00cpu, 1,488 inferences)
 
 #### 1.7.29 CQL: First N
 
-``` code
+```
+
 {[],
  N = 3,
  se_lt_z :: [i-I],
@@ -709,7 +761,8 @@ This generates a TOP clause in SQL Server, and LIMIT clauses for PostgreSQL and 
 
 #### 1.7.30 CQL: Self JOIN
 
-``` code
+```
+
 {[],
  se_lt_z :: [h-H, i-I1]
   =*=
@@ -721,7 +774,8 @@ This generates a TOP clause in SQL Server, and LIMIT clauses for PostgreSQL and 
 
 Use the ignore_if_null wrapper in your CQL to’filter out’null input values. This is a useful extension for creating user-designed searches.
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-UserName,
              b-ignore_if_null(SearchKey),
@@ -734,7 +788,8 @@ At runtime, if SearchKey is bound to a value other than {null} then the query wi
 
 In general, don't use ignore_if_null in disjunctions. Consider this query:
 
-``` code
+```
+
 SearchKey = '%ELSTON%',
 {[],
  se_lt_x :: [a-UserName,
@@ -747,7 +802,8 @@ The query means "find a user where the UserName contains ELSTON OR the RealName 
 
 #### 1.7.32 CQL: Three table JOIN
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-A, c-C]
   =*=
@@ -760,7 +816,8 @@ The shared variable A joins `se_lt_x` and `se_lt_y`; the shared variable `F` joi
 
 #### 1.7.33 CQL: Three table JOIN with NOLOCK locking hint
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-A, c-C]
   =*=
@@ -773,7 +830,8 @@ The hash operator indicates the table that should be accessed WITH (NOLOCK)
 
 #### 1.7.34 CQL: SELECT with LIKE
 
-``` code
+```
+
 {[],
  se_lt_z :: [g-G, i-I],
  G =~ 'A_'}
@@ -785,7 +843,8 @@ The operator =`~` means LIKE. If you are using PostgreSQL, it means ILIKE.
 
 You can write an exception term directly to a varchar-type column in the database. Note that it will be rendered as text using `~`p, and truncated if necessary - so you certainly can't read it out again and expect to get an exception! Example code:
 
-``` code
+```
+
 catch(process_message(Message),
       Exception,
       {[],
@@ -800,7 +859,8 @@ FIXME: This code is specific to my usage of CQL
 
 You can pass the "N" is TOP N as a parameter (Subject to DBMS compatibility. This works in SQL Server 2005 and later, and PostgreSQL 9 (possibly earlier versions) and SQLite3.
 
-``` code
+```
+
 N = 3,
 findall(I,
         {[],
@@ -814,7 +874,8 @@ You can include `compile_time_goal(Goal)` in your CQL. If you specify a module, 
 
 **Example 1**
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-UserName,
              b-RealName,
@@ -826,7 +887,8 @@ You can include `compile_time_goal(Goal)` in your CQL. If you specify a module, 
 
 **Example 2**
 
-``` code
+```
+
 excellent_colours(['RED', 'BLUE']).
 
 {[],
@@ -843,7 +905,8 @@ CQL supports both constant and shared variable join specifications. This is part
 
 **Example**
 
-``` code
+```
+
 {[],
  se_lt_x :: [a-UserNameA,
              b-RealName,
@@ -859,7 +922,8 @@ All the CQL comparison operators, `<, =<, ==, =~, \=~, \==, >=, >` can be used i
 
 For example:
 
-``` code
+```
+
 {[],
  se_lt_z :: [i-J1, k-K]
  *==
@@ -870,7 +934,8 @@ For example:
 
 Expressions in WHERE restrictions are supported, for example:
 
-``` code
+```
+
 {[],
  se_lt_n :: [i-I, j-J, k-K],
  J > 10 * (K / I) + 15},
@@ -884,7 +949,8 @@ Sometimes however you really do need to delete or update all rows in a table.
 
 To support this requirement in a disciplined way (and to avoid the creation of "dummy" WHERE restrictions) the keyword **absence_of_where_restriction_is_deliberate** has been added. For example:
 
-``` code
+```
+
 {[],
  update(se_lt_x, [c-10]),
         @ :: [],
@@ -895,7 +961,8 @@ To support this requirement in a disciplined way (and to avoid the creation of "
 
 HAVING restrictions can be specified. For example:
 
-``` code
+```
+
 {[],
  se_lt_z :: [sum(i)-I,
              g-G],
@@ -911,7 +978,8 @@ There is one important difference between SQL HAVING and SQL WHERE clauses. The 
 
 INSERT and UPDATE values can be formatted in-line at runtime. For example:
 
-``` code
+```
+
 Suffix = 'NOGG',
 cql_transaction(Schema, UserId,
                 {[],
@@ -924,7 +992,8 @@ will insert’EGG_NOGG’into attribute’d’.
 
 You can specify negations in CQL WHERE clauses e.g.
 
-``` code
+```
+
 {[],
  se_lt_z :: [g-G, h-H, i-I],
  \+((G == 'A1', H == 'B1' ; G == 'D1', H == 'B3'))},
@@ -942,7 +1011,8 @@ The predicate must return the value you want as its last argument. You specify t
 
 In the following CQL statement the predicate cql_domain_allowed_value/3 is called within findall/3 **at compile time** to generate a list of domain values that restrict favourite_colour to be’ORANGE’or’PINK’or’BLUE’, or’GREEN’.
 
-``` code
+```
+
 colour('ORANGE').
 colour('PINK').
 colour('BLUE').
@@ -962,7 +1032,8 @@ There is not much point using predicate-generated attribute values in compile-at
 
 INSERT from SELECT is supported:
 
-``` code
+```
+
 Constant = 'MIKE',
 {[],
  insert(se_lt_x1, [x_pk-Pk, a-A, b-B, c-C, d-Constant]),
@@ -971,7 +1042,8 @@ Constant = 'MIKE',
 
 which generates the following SQL:
 
-``` code
+```
+
 INSERT INTO se_lt_x1 (x_pk, a, b, c, d)
 SELECT se_lt_x_955.x_pk, se_lt_x_955.a, se_lt_x_955.b, se_lt_x_955.c, ? AS d
   FROM se_lt_x lt_x_955
@@ -1052,7 +1124,8 @@ Event Processing and History recording can be suppressed for a particular update
 
 For example
 
-``` code
+```
+
 {[],
  update(se_lt_x, [f-'LILAC']
  @ :: [a-'ELSTON_M'],
@@ -1068,7 +1141,8 @@ Often the kind of statistics of interest are’how many rows in this table are i
 
 To ensure that all (CQL-originated) updates to statuses are captured, it's possible to use the CQL hook system to update them automatically. Define add a fact like:
 
-``` code
+```
+
 cql_statistic_monitored_attribute_hook(my_schema, my_table,
                                        my_table_status_column).
 ```
@@ -1159,24 +1233,24 @@ C. Draxler. Accessing relational and `NF^2` databases through database set pred
 
 # Index
 
-?  
-[attribute_domain/4](#attribute_domain/4)  
-[cql_event_notification_table/2](#cql_event_notification_table/2)  
-[cql_get_module_default_schema/2](#cql_get_module_default_schema/2)  
-[cql_goal_expansion/3](#cql_goal_expansion/3)  
-[cql_history_attribute/3](#cql_history_attribute/3)  
-[cql_normalize_name/3](#cql_normalize_name/3)  
-[cql_runtime/7](#cql_runtime/7)  
-[cql_set_module_default_schema/1](#cql_set_module_default_schema/1)  
-[cql_show/2](#cql_show/2)  
-[cql_temporary_column_name/4](#cql_temporary_column_name/4)  
-[database_constraint/4](#database_constraint/4)  
-[database_identity/3](#database_identity/3)  
-[database_key/5](#database_key/5)  
-[dbms/2](#dbms/2)  
-[odbc_data_type/4](#odbc_data_type/4)  
-[primary_key_column_name/3](#primary_key_column_name/3)  
-[register_database_connection_details/2](#register_database_connection_details/2)  
-[routine_return_type/3](#routine_return_type/3)  
-[sql_gripe_hook/3](#sql_gripe_hook/3)  
+?\
+[attribute_domain/4](#attribute_domain/4)\
+[cql_event_notification_table/2](#cql_event_notification_table/2)\
+[cql_get_module_default_schema/2](#cql_get_module_default_schema/2)\
+[cql_goal_expansion/3](#cql_goal_expansion/3)\
+[cql_history_attribute/3](#cql_history_attribute/3)\
+[cql_normalize_name/3](#cql_normalize_name/3)\
+[cql_runtime/7](#cql_runtime/7)\
+[cql_set_module_default_schema/1](#cql_set_module_default_schema/1)\
+[cql_show/2](#cql_show/2)\
+[cql_temporary_column_name/4](#cql_temporary_column_name/4)\
+[database_constraint/4](#database_constraint/4)\
+[database_identity/3](#database_identity/3)\
+[database_key/5](#database_key/5)\
+[dbms/2](#dbms/2)\
+[odbc_data_type/4](#odbc_data_type/4)\
+[primary_key_column_name/3](#primary_key_column_name/3)\
+[register_database_connection_details/2](#register_database_connection_details/2)\
+[routine_return_type/3](#routine_return_type/3)\
+[sql_gripe_hook/3](#sql_gripe_hook/3)\
 [statistic_monitored_attribute/3](#statistic_monitored_attribute/3)  

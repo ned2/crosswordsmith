@@ -5,7 +5,8 @@ UI (colour) themes play a role in two parts: when writing to the *console* and f
 
 The current theme is the value of the Prolog flag [theme](flags.html#flag:theme). This flag is shared by all threads. Setting it loads the theme file, a Prolog file in the file search path library/theme, and calls the hook [prolog:theme_hook/1](theme.html#prolog:theme_hook/1), which allows, for example, xpce to switch the theme of the IDE. A theme can be selected using the command line option `-Dtheme=dark` or the directive below in the user's initialization file (see [section 2.2](initfile.html#sec:2.2)).
 
-``` code
+```
+
 :- set_prolog_flag(theme, dark).
 ```
 

@@ -1,8 +1,8 @@
 SWI-Prolog Natural Language Processing Primitives
 
-Jan Wielemaker  
-VU University Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+VU University Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@cs.vu.nl](mailto:J.Wielemaker@cs.vu.nl)
 
 Abstract
@@ -86,7 +86,8 @@ This module encapsulates "The C version of the libstemmer library" from the Snow
 
 Here is an example:
 
-``` code
+```
+
 ?- snowball(english, walking, S).
 S = walk.
 ```
@@ -102,8 +103,8 @@ The implementation maintains a cache of stemmers for each thread that accesses [
 | `Input` | is the word to be stemmed. It is either an atom, string or list of chars/codes. The library accepts Unicode characters. `Input` must be *lowercase*. See downcase_atom/2. |
 
 Errors  
-\- `domain_error(snowball_algorithm, Algorithm)`  
-- `type_error(atom, Algorithm)`  
+\- `domain_error(snowball_algorithm, Algorithm)`\
+- `type_error(atom, Algorithm)`\
 - `type_error(text, Input)`
 
 \[nondet\]**snowball_current_algorithm**(`?Algorithm`)  
@@ -122,7 +123,8 @@ The `library(isub)` implements a similarity measure between strings, i.e., somet
 \[det\]**isub**(`+Text1:text, +Text2:text, -Similarity:float, +Options:list`)  
 `Similarity` is a measure of the similarity/dissimilarity between `Text1` and `Text2`. E.g.
 
-``` code
+```
+
 ?- isub('E56.Language', 'languange', D, [normalize(true)]).
 D = 0.4226950354609929.                       % [-1,1] range
 
@@ -152,22 +154,22 @@ This is a new version of [isub/4](#isub/4) which replaces the old version while 
 
 # Index
 
-?  
-[atom_to_stem_list/2](#atom_to_stem_list/2)  
-[double_metaphone/2](#double_metaphone/2)  
+?\
+[atom_to_stem_list/2](#atom_to_stem_list/2)\
+[double_metaphone/2](#double_metaphone/2)\
 [double_metaphone/3](#double_metaphone/3)  
 [1](#idx:doublemetaphone3:1)
 
-[isub/4](#isub/4)  
+[isub/4](#isub/4)\
 [porter_stem/2](#porter_stem/2)  
 [2](#idx:porterstem2:2)
 
 read/1  
 [2](#idx:read1:4)
 
-[snowball/3](#snowball/3)  
-[snowball_current_algorithm/1](#snowball_current_algorithm/1)  
-[tokenize_atom/2](#tokenize_atom/2)  
+[snowball/3](#snowball/3)\
+[snowball_current_algorithm/1](#snowball_current_algorithm/1)\
+[tokenize_atom/2](#tokenize_atom/2)\
 tokenize_atom/3  
 [2](#idx:tokenizeatom3:5)
 

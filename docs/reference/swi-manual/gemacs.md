@@ -7,11 +7,11 @@ GNU Emacs ships with by default with a Prolog mode called `prolog.el`. Compared
 
 Other Emacs package that can be useful for working with SWI-Prolog are:
 
-- [https://www.metalevel.at/ediprolog/](https://www.metalevel.at/ediprolog/)  
+- [https://www.metalevel.at/ediprolog/](https://www.metalevel.at/ediprolog/)\
   Interact with SWI-Prolog directly in Emacs buffers.
-- [https://www.metalevel.at/etrace/](https://www.metalevel.at/etrace/)  
+- [https://www.metalevel.at/etrace/](https://www.metalevel.at/etrace/)\
   Trace Prolog code with Emacs.
-- [https://emacs-lsp.github.io/dap-mode/page/configuration/#swi-prolog](https://emacs-lsp.github.io/dap-mode/page/configuration/#swi-prolog)  
+- [https://emacs-lsp.github.io/dap-mode/page/configuration/#swi-prolog](https://emacs-lsp.github.io/dap-mode/page/configuration/#swi-prolog)\
   Debug Adapter Protocol (DAP) support for SWI-Prolog in Emacs via `dap-mode` and the `debug_adapter` pack from [https://github.com/eshelyaron/debug_adapter](https://github.com/eshelyaron/debug_adapter)
-- [https://emacs-lsp.github.io/lsp-mode/page/lsp-prolog/](https://emacs-lsp.github.io/lsp-mode/page/lsp-prolog/)  
+- [https://emacs-lsp.github.io/lsp-mode/page/lsp-prolog/](https://emacs-lsp.github.io/lsp-mode/page/lsp-prolog/)\
   Language Server Protocol (LSP) support for SWI-Prolog in Emacs via `lsp-mode` and the `lsp_server` pack from [https://github.com/jamesnvc/lsp_server](https://github.com/jamesnvc/lsp_server)

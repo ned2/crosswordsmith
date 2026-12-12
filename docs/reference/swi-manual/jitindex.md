@@ -5,13 +5,13 @@ SWI-Prolog provides ‘just-in-time’ indexing over multiple arguments. ‘Just
 
 The list below describes the clause selection process for various predicates and calls. The alternatives are considered in the order they are presented.
 
-- *Special purpose code*  
+- *Special purpose code*\
   Currently two special cases are recognised by the compiler: static code with exactly one clause and static code with two clauses, one where some argument is the empty list (`[]`) and one where the same argument is a non-empty list (`[_|_]`). Note that if this argument is an *output argument*, semantics are preserved, but efficiency suffers slightly. This slow-down can be avoided using [mode/1](dynamic.html#mode/1) to declare the argument as `-`.^(37Up to version 9.3.18, only the first argument was considered.)
 
-- *Linear scan on primary index argument*  
+- *Linear scan on primary index argument*\
   The principal clause list maintains a *key*, normally for the first argument. An indexing key is either a constant or a functor (name/arity reference). Calls with an instantiated primary index argument and less than 10 clauses perform a linear scan for a possible matching clause using this index key. If the result is deterministic it is used. Otherwise the system looks for better indexes.^(38Up to 7.7.2 this result was used also when non-deterministic.). The primary index argument is the first argument for which at least one of the clauses has an indexable (nonvar) value for that argument.^(39Up to version 9.3.18, the primary index was fixed to the first argument.)
 
-- *Hash lookup*  
+- *Hash lookup*\
   If none of the above applies, the system considers the available hash tables for which the corresponding argument is instantiated. If a table is found with acceptable characteristics, it is used. Otherwise it assesses the clauses for all instantiated arguments and selects the best candidate for creating a new hash table. If there is no single argument that provides an acceptable hash quality it will search for a combination of arguments.^(40The last step was added in SWI-Prolog 7.5.8.) Searching for index candidates is only performed on the first 254 arguments.
 
   If a single-argument index contains multiple compound terms with the same name and arity and at least one non-variable argument, a *list index* is created. A subsequent query where this argument is bound to a compound causes jiti indexing to be applied *recursively* on the arguments of the term. This is called *deep indexing*.^(41Deep indexing was added in version 7.7.4.) See also [section 2.17.1](jitindex.html#sec:2.17.1)
@@ -40,13 +40,15 @@ Deep indexing does not require this knowledge and leads to efficient lookup rega
 
 Note that, when compiling DCGs (see [section 4.13](DCG.html#sec:4.13)) and the first body term is a *literal*, it is included into the clause head. See for example the grammar and its plain Prolog representation below.
 
-``` code
+```
+
 det(det(a), sg)  --> "a".
 det(det(an), pl) --> "an".
 det(det(the), _) --> "the".
 ```
 
-``` code
+```
+
 ?- listing(det).
 det(det(a), sg, [97|A], A).
 det(det(an), pl, [97, 110|A], A).
@@ -65,20 +67,23 @@ Deep argument indexing will create indexes for the 3rd list argument, providing 
 
 The current SWI-Prolog versions only consider the head for generating clause indexing. This would make it impossible to examine a head argument and pass the argument in the body without copying the argument. Consider the two clauses below. Both have equal semantics under Prolog. The first version would loose clause indexing while the second creates a copy of the **f/1** argument. Neither is desirable.
 
-``` code
+```
+
 p(X) :- X = f(I), integer(I), q(X).
 p(f(I)) :- integer(I), q(f(X)).
 ```
 
 As of SWI-Prolog 8.3.21, unifications against head arguments that happen before anything else in the body are compiled special. Effectively, the term unified too is moved into the head (providing indexing) and places where this term is used simply use the corresponding argument. The explicit unification is removed. Decompilation ([clause/2](examineprog.html#clause/2)) reverses this process, but may not produce exactly the same term. The re-inserted unifications are ordered according to the argument position and the variable is always on the left hand of the [=/2](compare.html#=/2). Thus,
 
-``` code
+```
+
 p(X,Y) :- f(_) = Y, X = g(_), q(X,Y).
 ```
 
 Is decompiled into the following equivalent clause.
 
-``` code
+```
+
 p(X,Y) :- X = g(_), Y = f(_), q(X,Y).
 ```
 

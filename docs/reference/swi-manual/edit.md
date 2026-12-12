@@ -76,7 +76,8 @@ Please contribute your specifications to [bugs@swi-prolog.org](mailto:bugs@swi-p
 **prolog_edit:load**  
 Normally an undefined multifile predicate. This predicate may be defined to provide loading hooks for user extensions to the edit module. For example, XPCE provides the code below to load `library(swi_edit)`, containing definitions to locate classes and methods as well as to bind this package to the PceEmacs built-in editor.
 
-``` code
+```
+
 :- multifile prolog_edit:load/0.
 
 prolog_edit:load :-

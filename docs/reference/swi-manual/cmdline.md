@@ -3,9 +3,9 @@
 
 SWI-Prolog can be executed in one of the following modes:
 
-**`swipl --help`**  
-**`swipl --version`**  
-**`swipl --arch`**  
+**`swipl --help`**\
+**`swipl --version`**\
+**`swipl --arch`**\
 **`swipl --dump-runtime-variables`**  
 These options must appear as only option. They cause Prolog to print an informational message and exit. See [section 2.4.1](cmdline.html#sec:2.4.1).
 
@@ -29,7 +29,8 @@ When given as the only option, it prints the architecture identifier (see Prolog
 **--dump-runtime-variables** `[=format]`  
 When given as the only option, it prints a sequence of variable settings that can be used in shell scripts to deal with Prolog parameters. This feature is also used by **swipl-ld** (see [section 12.5](plld.html#sec:12.5)). Below is a typical example of using this feature.
 
-``` code
+```
+
 eval `swipl --dump-runtime-variables`
 cc -I$PLBASE/include -L$PLBASE/lib/$PLARCH ...
 ```
@@ -129,7 +130,8 @@ As of version 7.7.14 the stacks are no longer limited individually. Instead, onl
 
 For example, to limit the stacks to 32Gb use the command below. Note that the stack limits apply *per thread*. Individual threads may be controlled using the `stack_limit(+Bytes)` option of thread_create. Any thread can call `set_prolog_flag(stack_limit, Limit)` (see [stack_limit](flags.html#flag:stack_limit)) to adjust the stack limit. This limit is inherited by threads created from this thread.
 
-``` code
+```
+
 $ swipl --stack-limit=32g
 ```
 
@@ -147,7 +149,8 @@ Limit for the table space for *shared* tables. See [section 7.9](tabling-shared.
 **-g** `goal`  
 `Goal` is executed just before entering the top level. This option may appear multiple times. See [section 2.3](initgoal.html#sec:2.3) for details. If no initialization goal is present the system calls [version/0](printmsg.html#version/0) to print the welcome message. The welcome message can be suppressed with **--quiet**, but also with **-g** `true`. `goal` can be a complex term. In this case quotes are normally needed to protect it from being expanded by the shell. A safe way to run a goal non-interactively is below. If go/0 succeeds **-g** `halt` causes the process to stop with exit code 0. If it fails, the exit code is 1; and if it raises an exception, the exit code is 2.
 
-``` code
+```
+
 % swipl <options> -g go -g halt
 ```
 

@@ -5,7 +5,8 @@ Here are two example constraint solvers written in CHR.
 
 - The program below defines a solver with one constraint, leq/2 , which is a less-than-or-equal constraint, also known as a partial order constraint.
 
-  ``` code
+  ```
+
   :- module(leq,[leq/2]).
   :- use_module(library(chr)).
 
@@ -18,7 +19,8 @@ Here are two example constraint solvers written in CHR.
 
   When the above program is saved in a file and loaded in SWI-Prolog, you can call the leq/2 constraints in a query, e.g.:
 
-  ``` code
+  ```
+
   ?- leq(X,Y), leq(Y,Z).
   leq(_G23837, _G23841)
   leq(_G23838, _G23841)
@@ -30,7 +32,8 @@ Here are two example constraint solvers written in CHR.
 
 - The program below implements a simple finite domain constraint solver.
 
-  ``` code
+  ```
+
   :- module(dom,[dom/2]).
   :- use_module(library(chr)).
 
@@ -45,7 +48,8 @@ Here are two example constraint solvers written in CHR.
 
   When the above program is saved in a file and loaded in SWI-Prolog, you can call the dom/2 constraints in a query, e.g.:
 
-  ``` code
+  ```
+
   ?- dom(A,[1,2,3]), dom(A,[3,4,5]).
   A = 3.
   ```

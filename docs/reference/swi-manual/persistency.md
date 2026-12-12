@@ -2,10 +2,10 @@
 ## A.36 library(persistency): Provide persistent dynamic predicates
 
 To be done  
-\- Provide type safety while loading  
-- Thread safety must now be provided at the user-level. Can we provide generic thread safety? Basically, this means that we must wrap all exported predicates. That might better be done outside this library.  
-- Transaction management?  
-- Should assert\_\<name\> only assert if the database does not contain a variant?  
+\- Provide type safety while loading\
+- Thread safety must now be provided at the user-level. Can we provide generic thread safety? Basically, this means that we must wrap all exported predicates. That might better be done outside this library.\
+- Transaction management?\
+- Should assert\_\<name\> only assert if the database does not contain a variant?\
 - Since we have [prolog_listen/2](prolog-event.html#prolog_listen/2), we could use direct [assert/1](db.html#assert/1) and [retract/1](db.html#retract/1) and use the system hooks to deal with the updates.
 
 This module provides simple persistent storage for one or more dynamic predicates. A database is always associated with a module. A module that wishes to maintain a database must declare the terms that can be placed in the database using the directive [persistent/1](persistency.html#persistent/1).
@@ -24,7 +24,8 @@ This module requires the same thread-synchronization as the normal Prolog databa
 
 Below is a simple example, where adding a user does not need locking as it is a single *assert*, while modifying a user requires both a retract and assert and thus needs to be locked.
 
-``` code
+```
+
 :- module(user_db,
           [ attach_user_db/1,           % +File
             current_user_role/2,        % ?User, ?Role
@@ -58,7 +59,8 @@ set_user_role(Name, Role) :-
 **persistent** `+Spec`  
 Declare dynamic database terms. Declarations appear in a directive and have the following format:
 
-``` code
+```
+
 :- persistent
         <callable>,
         <callable>,
@@ -67,7 +69,8 @@ Declare dynamic database terms. Declarations appear in a directive and have the 
 
 Each specification is a callable term, following the conventions of `library(record)`, where each argument is of the form
 
-``` code
+```
+
 name:type
 ```
 
@@ -129,6 +132,8 @@ Remove all registered persistency for the calling module
 No-operation performed
 
 With unbound `What`, [db_sync/1](persistency.html#db_sync/1) reloads the database if it was modified on disk, gc it if it is dirty and close it if it is opened.
+
+This predicate is thread-safe: it uses the same lock as the generated assert and retract predicates. Without that lock, a modification by another thread during gc appends to the old file, which is then replaced, and all subsequent modifications are lost because they are written to the removed file.
 
 **db_sync_all**(`+What`)  
 Sync all registered databases.

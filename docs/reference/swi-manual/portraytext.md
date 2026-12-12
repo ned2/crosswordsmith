@@ -3,7 +3,8 @@
 
 SWI-Prolog has the special string data type. However, in Prolog, text may be represented more traditionally as a list of character-codes, i.e. (small) integers (in SWI-Prolog specifically, those are Unicode code points). This results in output like the following (here using the backquote notation which maps text to a list of codes):
 
-``` code
+```
+
 ?- writeln(`hello`).
 [104, 101, 108, 108, 111]
 
@@ -17,7 +18,8 @@ To be able to copy the printed representation and paste it back, printed text is
 
 The default heuristic only considers list of codes as text if the codes are all from the set of 7-bit ASCII without most of the control characters. A code is classified as text by text_code/1, which in turn calls [is_text_code/1](portraytext.html#is_text_code/1). Define portray_text:is_text_code/1 to succeed on additional codes for more flexibility (by default, that predicate succeeds nowhere). For example:
 
-``` code
+```
+
 ?- maplist([C,R]>>(portray_text:text_code(C)->R=y;R=n),
            `G\u00e9n\u00e9rateur`,Results).
 Results = [y,n,y,n,y,y,y,y,y,y].
@@ -25,7 +27,8 @@ Results = [y,n,y,n,y,y,y,y,y,y].
 
 Now make [is_text_code/1](portraytext.html#is_text_code/1) accept anything:
 
-``` code
+```
+
 ?- [user].
 |: portray_text:is_text_code(_).
 |: ^D
@@ -35,7 +38,8 @@ true.
 
 Then:
 
-``` code
+```
+
 ?- maplist([C,R]>>(portray_text:text_code(C)->R=y;R=n),
            `G\u00e9n\u00e9rateur`,Results).
 Results = [y,y,y,y,y,y,y,y,y,y].
@@ -44,11 +48,12 @@ Results = [y,y,y,y,y,y,y,y,y,y].
 \[det\]**portray_text**(`+OnOff:boolean`)  
 Switch portraying on or off. If `true`, consider lists of integers as list of Unicode code points and print them as corresponding text inside quotes: `` `text` `` or `"text"`. Quoting depends on the value of [current_prolog_flag/2](flags.html#current_prolog_flag/2) `back_quotes`. Same as
 
-``` code
+```
+
 ?- set_portray_text(enabled, true).
 ```
 
-\[det\]**set_portray_text**(`+Key, +Value`)  
+\[det\]**set_portray_text**(`+Key, +Value`)\
 \[det\]**set_portray_text**(`+Key, ?Old, +New`)  
 Set options for portraying. Defined Keys are:
 

@@ -17,14 +17,15 @@ By default the result of [help/1](online-help.html#help/1) is sent through a *pa
   **`Callable`**  
   A `Callable` term is interpreted as `program_name(Arg, ...)`. For example, `less('-r')` would be the default. Note that the program name can be an absolute path if single quotes are used.
 
-\[det\]**help**  
+\[det\]**help**\
 \[det\]**help**(`+What`)  
 Show help for `What`. `What` is a term that describes the `topics(s)` to give help for. Notations for `What` are:
 
 **`Atom`**  
 This ambiguous form is most commonly used and shows all matching documents. For example:
 
-``` code
+```
+
 ?- help(append).
 ```
 
@@ -66,14 +67,15 @@ See also
 \[semidet,multifile\]**show_html_hook**(`+HTML:string`)  
 Hook called to display the extracted `HTML` document. If this hook fails the `HTML` is rendered to the console as plain text using html_text/2.
 
-\[det\]**apropos**(`+Query`)  
+\[det\]**apropos**(`+Query`)\
 \[det\]**apropos**(`+Query, +Options`)  
 Print objects from the manual whose name or summary match with `Query`. `Query` takes one of the following forms:
 
 `Type`**`:`**`Text`  
 Find objects matching `Text` and filter the results by `Type`. `Type` matching is a case intensitive *prefix* match. Defined types are `section`, `cfunction`, `function`, `iso_predicate`, `swi_builtin_predicate`, `library_predicate`, `dcg` and aliases `chapter`, `arithmetic`, `c_function`, `predicate`, `nonterminal` and `non_terminal`. For example:
 
-``` code
+```
+
 ?- apropos(c:close).
 ?- apropos(f:min).
 ```
@@ -104,7 +106,8 @@ Handle a `man:` or `apropos:` link in an Epilog `Terminal`. On a click we quit t
 
 The `library(explain)` describes prolog-terms. The most useful functionality is its cross-referencing function.
 
-``` code
+```
+
 ?- explain(subset(_,_)).
 "subset(_, _)" is a compound term
     from 2-th clause of lists:subset/2

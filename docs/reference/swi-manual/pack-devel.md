@@ -3,7 +3,8 @@
 
 We recommend using GIT for developing SWI-Prolog packages. To start a new package, invent a name and verify that the name is not yet in use at The [pack landing page](https://www.swi-prolog.org/pack/list). Create a directory with this name, a sub-directory `prolog` and a the metadata file `pack.pl` that contains at least the name and version of the pack. Below is a simple example. See [section 15.5.1](pack-devel.html#sec:15.5.1) for all possible metadata fields.
 
-``` code
+```
+
 name(hello).
 version('1.0.0').
 title('Hello world').
@@ -16,18 +17,20 @@ Now, add the Prolog libraries provided to the `prolog` directory. While doing so
 
 - Only add *module* files to the `prolog` directory.
 - Be aware that the modules your pack provides are globally accessible as `library(File)`. Thus, make sure the name is fairly unique and the module name is typically the same as the *base name* of the file.
-- Modules that need not be immediately visible to the user should be placed in a subdirectory. Typically one uses the pack name to name the subdirectory.^(253Using e.g., `private` is not a good idea because the `private` directory of each pack using this would be available as `library(Pack/private)`.) Use e.g., pack\_\<`name`\> for the module names of the private files.
+- Modules that need not be immediately visible to the user should be placed in a subdirectory. Typically one uses the pack name to name the subdirectory.^(252Using e.g., `private` is not a good idea because the `private` directory of each pack using this would be available as `library(Pack/private)`.) Use e.g., pack\_\<`name`\> for the module names of the private files.
 - Consider documenting the files using PlDoc.
 
 Once the pack is ready for a very first test, we can make it accessible using the command below. On non-Windows systems, this makes the pack accessible using a *symbolic link* from your personal pack directory to this directory.
 
-``` code
+```
+
 swipl pack install .
 ```
 
 After this command the new libraries should be available when you start a new SWI-Prolog process. Another way to make the pack accessible is by using the `pack` search path (see [file_search_path/2](consulting.html#file_search_path/2)). The command (from the pack directory) is
 
-``` code
+```
+
 swipl -p pack=..
 ```
 
@@ -53,7 +56,7 @@ Current version of the pack. This is a list of integers separated by dots. There
 **author**(`atom, email_or_url_or_empty`)  
 Original author of the code. If the contact address is unknown it may be omitted (empty atom). Repeat this term for multiple authors.
 
-**maintainer**(`atom, email_or_url`)  
+**maintainer**(`atom, email_or_url`)\
 **packager**(`atom, email_or_url`)  
 As `author`, but the contact cannot be empty. May be repeated.
 
@@ -85,7 +88,8 @@ If `true`, add the library for the package as *autoload* library. This implies t
 
 The file `pack.pl` may contain `requires(Requirement)` statements. Normally, `Requirement` is a pack or token, optionally with a version requirement. The requirement `prolog` is reserved for requirements on the Prolog version while `prolog:``Feature` may be used to demand specific features. Feature matching is described with [require_prolog_version/2](prologversions.html#require_prolog_version/2). Multiple requirements on Prolog must all be true. Below are some examples
 
-``` code
+```
+
 requires(prolog >= '9.2').        % 9.2.0 or later
 requires(prolog:threads).         % flag threads = true
 requires(prolog:library(socket)). % library(socket) exists
@@ -190,7 +194,8 @@ Clean the package. This target disposes intermediate build products.
 **distclean**  
 Restore the package to its fully clean state. This implies that all built products and intermediate build products are removed. The `distclean` target is used by [pack_rebuild/1](prologpack.html#pack_rebuild/1).
 
-``` code
+```
+
 MODULE= $(SWIPL_MODULE_DIR)/environ.$(SOEXT)
 CFLAGS= $(SWIPL_CFLAGS)
 
@@ -221,7 +226,8 @@ As described in [section 15.4](pack-structure.html#sec:15.4), a pack is distribu
 
 3.  Run
 
-    ``` code
+    ```
+
     swipl pack publish .
     ```
 
@@ -237,7 +243,8 @@ This will
 
 Similarly, a pack can be published from a public archive using the command below. When using an archive, **never** change the content of the archive but, instead, create a new archive with a new version.
 
-``` code
+```
+
 swipl pack publish URL
 ```
 
@@ -247,7 +254,8 @@ If the package is more complicated, a simple Makefile typically does not suffice
 
 To use **cmake**, add the content below as the file `CMakeLists.txt` to the root directory of the pack. SWI-Prolog ships with a **cmake** *include* file named `swipl.cmake` that deals with most of the configuration issues. Comments in the file below explain the various steps of the process.
 
-``` code
+```
+
 cmake_minimum_required(VERSION 3.10)
 project(swipl-pack-environ)
 
@@ -295,7 +303,8 @@ If a package needs a revision to fix bugs or add functionality it needs to be up
 
 2.  Install the pack *as a link* using the command below. If the pack contains foreign build scripts, this creates a file `buildenv.sh` that contains the environment variables for building the pack.
 
-    ``` code
+    ```
+
     ?- pack_install(.).
     ```
 

@@ -5,18 +5,19 @@ In traditional (Edinburgh) Prolog, characters are represented using *character c
 
 ISO Prolog introduces three types, two of which are used for characters and one for accessing binary streams (see [open/4](IO.html#open/4)). These types are:
 
-- *code*  
+- *code*\
   A *character code* is an integer representing a single character. As files may use multi-byte encoding for supporting different character sets (utf-8 encoding for example), reading a code from a text file is in general not the same as reading a byte.
-- *char*  
+- *char*\
   Alternatively, characters may be represented as *one-character atoms*. This is a natural representation, hiding encoding problems from the programmer as well as providing much easier debugging.
-- *byte*  
+- *byte*\
   Bytes are used for accessing binary streams.
 
 In SWI-Prolog, character codes are *always* the Unicode equivalent of the encoding. That is, if [get_code/1](chario.html#get_code/1) reads from a stream encoded as `KOI8-R` (used for the Cyrillic alphabet), it returns the corresponding Unicode code points. Similarly, assembling or disassembling atoms using [atom_codes/2](manipatom.html#atom_codes/2) interprets the codes as Unicode points. See [section 2.18.1](widechars.html#sec:2.18.1) for details.
 
 To ease the pain of the two character representations (code and char), SWI-Prolog's built-in predicates dealing with character data work as flexible as possible: they accept data in any of these formats as long as the interpretation is unambiguous. In addition, for output arguments that are instantiated, the character is extracted before unification. This implies that the following two calls are identical, both testing whether the next input character is an `a`.
 
-``` code
+```
+
 peek_code(Stream, a).
 peek_code(Stream, 97).
 ```

@@ -1,8 +1,8 @@
 
-## A.44 library(prolog_versions): Demand specific (Prolog) versions
+## A.46 library(prolog_versions): Demand specific (Prolog) versions
 
 To be done  
-\- Not only provide a minimal version but a more version ranges, exclude certain versions, etc.  
+\- Not only provide a minimal version but a more version ranges, exclude certain versions, etc.\
 - More features and better messages to help the user resolving problems.
 
 This library is provided to make it easier to reason about software versions, in particular require that that hosting Prolog system is of the right version and provides the features required by the library or application.
@@ -10,7 +10,8 @@ This library is provided to make it easier to reason about software versions, in
 \[det\]**require_prolog_version**(`+Required, +Features:list`)  
 Claim that the running Prolog version is at least version `Required` and provides the requested `Features`. `Required` is an expression of versions. At the lowest level, a version is an atom or string that provides the version as
 
-``` code
+```
+
 Major.Minor[[.Patch][[-GitRev],-GitHash]]]
 ```
 
@@ -20,7 +21,8 @@ Versions may be embedded in a comparison operator (`<`, `=<`, `=`, `>=` or `>`),
 
 Version expressions can be constructed from the Prolog operators ’,’/2, ’;’/2 and ’`\+`’/1. An example of a complicated expression is below, which demands major version 9, but considers 9.1.2 not suitable.
 
-``` code
+```
+
 (>=('9'), \+(=('9.1.2')))
 ```
 
@@ -39,7 +41,7 @@ Demand `current_prolog_flag(Flag, true)` to be true.
 If `FlagValue` is Flag(Value), demand `current_prolog_flag(Flag, Value)` to be true.
 
 Errors  
-\- `version_error('SWI-Prolog', PrologVersion, Cmp, Required)`  
+\- `version_error('SWI-Prolog', PrologVersion, Cmp, Required)`\
 - `existence_error(prolog_feature, Feature)`
 
 \[det\]**require_version**(`+Component, +Available, +CmpRequired`)  

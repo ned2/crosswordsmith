@@ -2,12 +2,12 @@
 ## A.16 library(error): Error generating support
 
 author  
-\- Jan Wielemaker  
-- Richard O'Keefe  
+\- Jan Wielemaker\
+- Richard O'Keefe\
 - Ulrich Neumerkel
 
 See also  
-\- `library(debug)` and `library(prolog_stack)`.  
+\- `library(debug)` and `library(prolog_stack)`.\
 - [print_message/2](printmsg.html#print_message/2) is used to print (uncaught) error terms.
 
 This module provides predicates to simplify error generation and checking. It's implementation is based on a discussion on the SWI-Prolog mailinglist on best practices in error handling. The utility predicate [must_be/2](error.html#must_be/2) provides simple run-time type validation. The \*\_error predicates are simple wrappers around [throw/1](exception.html#throw/1) to simplify throwing the most common ISO error terms.

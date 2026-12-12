@@ -9,7 +9,8 @@ After the system initialisation, the system consults (see [consult/1](consulting
 
 The directory can be found using this call:
 
-``` code
+```
+
 ?- absolute_file_name(app_config(.), Dir, [file_type(directory)]).
 Dir = '/home/jan/.config/swi-prolog'.
 ```

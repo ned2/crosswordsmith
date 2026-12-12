@@ -27,27 +27,28 @@ True when the calling thread has an attached console.
 See also  
 [attach_console/0](threadutil.html#attach_console/0)
 
-\[det\]**attach_console**  
+\[det\]**attach_console**\
 \[det\]**attach_console**(`+Title`)  
 Create a new console and make the standard Prolog streams point to it. If not provided, the title is built using the thread id. Does nothing if the current thread already has a console attached.
 
-\[det\]**tspy**(`:Spec`)  
+\[det\]**tspy**(`:Spec`)\
 \[det\]**tspy**(`:Spec, +ThreadOrClass`)  
 Trap the graphical debugger on reaching `Spec`. The predicate tspy/0 enabled debug mode in all threads using [tdebug/0](threadutil.html#tdebug/0) while [tspy/1](threadutil.html#tspy/1) enables debug mode using [tdebug/1](threadutil.html#tdebug/1).
 
-\[det\]**tdebug**  
-\[det\]**tdebug**(`+ThreadOrClass`)  
-\[det\]**tnodebug**  
+\[det\]**tdebug**\
+\[det\]**tdebug**(`+ThreadOrClass`)\
+\[det\]**tnodebug**\
 \[det\]**tnodebug**(`+ThreadOrClass`)  
 Enable or disable a thread or group of threads for debugging using the graphical tracer. A group of threads is addressed based on the `class` property of a thread set by [thread_create/3](threadcreate.html#thread_create/3) or [set_thread/2](threadcreate.html#set_thread/2). This implies loading the graphical tracer and switching the thread to debug mode using [debug/0](debugger.html#debug/0). New threads created inherit their debug mode from the thread that created them.
 
 Thread classes have been introduced in SWI-Prolog 10.0.2/10.1.5. This allows for more selective debugging as well as ensuring debugging works in newly created threads. For example, the HTTP server creates all its *worker threads* in the class `http`. Using query below, we reliable make sure spy points are trapped in HTTP handler threads, regardless of whether the worker existed or is lazily created and regardless of whether the user switched to *nodebug* mode while tracing a previous event (see debug_reset_from_class/0).
 
-``` code
+```
+
 ?- tdebug(http).
 ```
 
-\[det\]**tbacktrace**(`+Thread`)  
+\[det\]**tbacktrace**(`+Thread`)\
 \[det\]**tbacktrace**(`+Thread, +Options`)  
 Print a backtrace for `Thread` to the stream `user_error` of the calling thread. This is achieved by inserting an interrupt into `Thread` using [call_in_thread/2](thread.html#call_in_thread/2). `Options`:
 

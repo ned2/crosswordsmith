@@ -5,7 +5,8 @@ SWI-Prolog represents characters using [Unicode](https://home.unicode.org). Unic
 
 SWI-Prolog has two representations for atoms and string objects (see [section 5.2](string.html#sec:5.2)). If the text fits in ISO Latin-1, it is represented as an array of 8-bit characters. Otherwise the text is represented as an array of `wchar_t` characters. On virtually all systems except for MS-Windows, `wchar_t` is a 32-bit unsigned integer and thus capable of representing all Unicode code points. On MS-Windows `wchar_t` is a 16-bit unsigned integer and thus only capable of representing the code points `0 ... 0xFFFF`. As of SWI-Prolog version 8.5.14, the `wchar_t` is (on Windows) interpreted as a UTF-16 string. The UTF-16 encoding uses *surrogate pairs* to represent the code points `0x10000 ... 0x10FFFF` as two *code units* in the `0xD800 ... 0xDFFF`. As Unicode *code points*, this range is *unassigned*. For consistency, SWI-Prolog does not accept integers in the surrogate pair range as valid code points, e.g.
 
-``` code
+```
+
 ?- char_code(X, 0xD800).
 ERROR: Type error: `character_code' expected, found `55296' (an integer)
 ```
@@ -39,7 +40,7 @@ C library default locale encoding for text files. Files are read and written usi
 **utf8**  
 Multi-byte encoding of full Unicode, compatible with `ascii`. See above. The above is the SWI-Prolog native name. This encoding may be specified using the official [IANA](https://www.iana.org) name `UTF-8`.
 
-**utf16be**  
+**utf16be**\
 **utf16le**  
 UTF-16 encoding. Reads input in pairs of bytes. `utf16be` is *Big Endian*, putting the most significant byte first and `utf16le` is *Little Endian*, putting the most significant byte second. UTF-16 can represent full Unicode using *surrogate pairs*. The above are the SWI-Prolog native names. These encodings may be specified using the official [IANA](https://www.iana.org) names `UTF-16BE` and `UTF-16LE`. For backward compatibility we also support `unicode_be` and `unicode_le`.
 

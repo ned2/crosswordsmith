@@ -87,63 +87,67 @@
 
 [F.2.38 library(prologdebug)](library.html#sec:F.2.38)
 
-[F.2.39 library(prologjiti)](library.html#sec:F.2.39)
+[F.2.39 library(prologautotable)](library.html#sec:F.2.39)
 
-[F.2.40 library(prologpack)](library.html#sec:F.2.40)
+[F.2.40 library(prologcallcycles)](library.html#sec:F.2.40)
 
-[F.2.41 library(prologversions)](library.html#sec:F.2.41)
+[F.2.41 library(prologjiti)](library.html#sec:F.2.41)
 
-[F.2.42 library(prologtrace)](library.html#sec:F.2.42)
+[F.2.42 library(prologpack)](library.html#sec:F.2.42)
 
-[F.2.43 library(prologxref)](library.html#sec:F.2.43)
+[F.2.43 library(prologversions)](library.html#sec:F.2.43)
 
-[F.2.44 library(pairs)](library.html#sec:F.2.44)
+[F.2.44 library(prologtrace)](library.html#sec:F.2.44)
 
-[F.2.45 library(pio)](library.html#sec:F.2.45)
+[F.2.45 library(prologxref)](library.html#sec:F.2.45)
 
-[F.2.45.1 library(pure_input)](library.html#sec:F.2.45.1)
+[F.2.46 library(pairs)](library.html#sec:F.2.46)
 
-[F.2.46 library(random)](library.html#sec:F.2.46)
+[F.2.47 library(pio)](library.html#sec:F.2.47)
 
-[F.2.47 library(rbtrees)](library.html#sec:F.2.47)
+[F.2.47.1 library(pure_input)](library.html#sec:F.2.47.1)
 
-[F.2.48 library(readutil)](library.html#sec:F.2.48)
+[F.2.48 library(random)](library.html#sec:F.2.48)
 
-[F.2.49 library(record)](library.html#sec:F.2.49)
+[F.2.49 library(rbtrees)](library.html#sec:F.2.49)
 
-[F.2.50 library(registry)](library.html#sec:F.2.50)
+[F.2.50 library(readutil)](library.html#sec:F.2.50)
 
-[F.2.51 library(rwlocks)](library.html#sec:F.2.51)
+[F.2.51 library(record)](library.html#sec:F.2.51)
 
-[F.2.52 library(settings)](library.html#sec:F.2.52)
+[F.2.52 library(registry)](library.html#sec:F.2.52)
 
-[F.2.53 library(shell)](library.html#sec:F.2.53)
+[F.2.53 library(rwlocks)](library.html#sec:F.2.53)
 
-[F.2.54 library(simplex)](library.html#sec:F.2.54)
+[F.2.54 library(settings)](library.html#sec:F.2.54)
 
-[F.2.55 library(statistics)](library.html#sec:F.2.55)
+[F.2.55 library(shell)](library.html#sec:F.2.55)
 
-[F.2.56 library(tableutils)](library.html#sec:F.2.56)
+[F.2.56 library(simplex)](library.html#sec:F.2.56)
 
-[F.2.57 library(terms)](library.html#sec:F.2.57)
+[F.2.57 library(statistics)](library.html#sec:F.2.57)
 
-[F.2.58 library(ugraphs)](library.html#sec:F.2.58)
+[F.2.58 library(tableutils)](library.html#sec:F.2.58)
 
-[F.2.59 library(url)](library.html#sec:F.2.59)
+[F.2.59 library(terms)](library.html#sec:F.2.59)
 
-[F.2.60 library(writef)](library.html#sec:F.2.60)
+[F.2.60 library(ugraphs)](library.html#sec:F.2.60)
 
-[F.2.61 library(www_browser)](library.html#sec:F.2.61)
+[F.2.61 library(url)](library.html#sec:F.2.61)
 
-[F.2.62 library(solution_sequences)](library.html#sec:F.2.62)
+[F.2.62 library(writef)](library.html#sec:F.2.62)
 
-[F.2.63 library(thread)](library.html#sec:F.2.63)
+[F.2.63 library(www_browser)](library.html#sec:F.2.63)
 
-[F.2.64 library(thread_pool)](library.html#sec:F.2.64)
+[F.2.64 library(solution_sequences)](library.html#sec:F.2.64)
 
-[F.2.65 library(varnumbers)](library.html#sec:F.2.65)
+[F.2.65 library(thread)](library.html#sec:F.2.65)
 
-[F.2.66 library(yall)](library.html#sec:F.2.66)
+[F.2.66 library(thread_pool)](library.html#sec:F.2.66)
+
+[F.2.67 library(varnumbers)](library.html#sec:F.2.67)
+
+[F.2.68 library(yall)](library.html#sec:F.2.68)
 
 [F.3 Arithmetic Functions](funcsummary.html)
 

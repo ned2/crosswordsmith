@@ -24,13 +24,15 @@ With the ability to open resources as if they were files we can use them for man
 
 - Add a clause as below before creating the state. This causes all icons to be become available as `res://app/icon/``file`.
 
-  ``` code
+  ```
+
   resource(app/icon, icon(.)).
   ```
 
 - Add a clause to [file_search_path/2](consulting.html#file_search_path/2) that make the icons available from the resource data. For example using the code below.
 
-  ``` code
+  ```
+
   :- asserta(user:file_search_path(icon, 'res://app/icon').
   ```
 
@@ -38,12 +40,12 @@ With the ability to open resources as if they were files we can use them for man
 
 Before the system had the ability to open resources as files, resources were opened using the predicates [open_resource/2](program-resources.html#open_resource/2) or [open_resource/3](program-resources.html#open_resource/3). These predicates provide somewhat better dynamic control over resources depending on whether the code is running from files or from a saved state. The main disadvantage is that having a separate open call requires rewriting code to make it work with resources rather than files.
 
-**open_resource**(`+Name, -Stream`)  
+**open_resource**(`+Name, -Stream`)\
 **open_resource**(`+Name, -Stream, +Options`)  
 Opens the resource specified by `Name`. If successful, `Stream` is unified with an input stream that provides access to the resource. The stream can be tuned using the `Options`, which is a subset of the options provided by [open/4](IO.html#open/4).
 
-**type**(`Type`)  
-**encoding**(`Encoding`)  
+**type**(`Type`)\
+**encoding**(`Encoding`)\
 **bom**(`Bool`)  
 Options that determine the binary/text type, encoding for text streams and whether or not the content should be checked for a BOM marker. The options have the same meaning as the corresponding options for [open/4](IO.html#open/4).
 
@@ -53,7 +55,7 @@ This way, the development environment uses the files (and modifications) to the 
 
 ### 14.4.3 Declaring resources
 
-**resource**(`:Name, +FileSpec`)  
+**resource**(`:Name, +FileSpec`)\
 **resource**(`:Name, +FileSpec, +Options`)  
 These predicates are defined as dynamic predicates in the module `user`. Clauses for them may be defined in any module, including the user module. `Name` is the name of the resource (an atom). A resource name may contain any character, except for \$ and :, which are reserved for internal usage by the resource library. `FileSpec` is a file specification that may exploit [file_search_path/2](consulting.html#file_search_path/2) (see [absolute_file_name/2](files.html#absolute_file_name/2)).
 

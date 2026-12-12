@@ -70,7 +70,8 @@ Skip to the parent goal (i.e., *up* in the command line debugger). This is the s
 
 Together with the predicates described in [section 4.39](debugger.html#sec:4.39) and the other predicates of this chapter, this predicate enables the Prolog user to define a complete new debugger in Prolog. Besides this, it enables the Prolog programmer to monitor the execution of a program. The example below records all goals trapped by the tracer in the database.
 
-``` code
+```
+
 prolog_trace_interception(Port, Frame, _PC, continue) :-
         prolog_frame_attribute(Frame, goal, Goal),
         prolog_frame_attribute(Frame, level, Level),
@@ -79,13 +80,15 @@ prolog_trace_interception(Port, Frame, _PC, continue) :-
 
 To trace the execution of ‘go’ this way the following query should be given:
 
-``` code
+```
+
 ?- trace, go, notrace.
 ```
 
 As of version 9.1.12, unification against variables in the passed data as well as changes to backtrackable global variables persist. The hook should not unify variables in its arguments. One solution to this is to backtrace over the body of the interceptor. Note that the `Action` needs to be preserved.
 
-``` code
+```
+
 user:prolog_trace_interception(Port, Frame, Choice, Action) :-
     State = state(0),
     (   my_trace_interception(Port, Frame, Choice, Action),

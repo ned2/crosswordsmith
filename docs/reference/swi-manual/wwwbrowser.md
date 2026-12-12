@@ -3,7 +3,8 @@
 
 This library deals with the highly platform specific task of opening a web page. In addition, is provides a mechanism similar to [absolute_file_name/3](files.html#absolute_file_name/3) that expands compound terms to concrete URLs. For example, the SWI-Prolog home page can be opened using:
 
-``` code
+```
+
 ?- www_open_url(swipl(.)).
 ```
 

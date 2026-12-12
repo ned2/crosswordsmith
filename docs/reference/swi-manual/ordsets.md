@@ -93,7 +93,8 @@ True iff `ord_union(Set1, Set2, Union)` and `ord_subtract(Set2, Set1, New)`.
 \[det\]**ord_symdiff**(`+Set1, +Set2, ?Difference`)  
 Is true when `Difference` is the symmetric difference of `Set1` and `Set2`. I.e., `Difference` contains all elements that are not in the intersection of `Set1` and `Set2`. The semantics is the same as the sequence below (but the actual implementation requires only a single scan).
 
-``` code
+```
+
       ord_union(Set1, Set2, Union),
       ord_intersection(Set1, Set2, Intersection),
       ord_subtract(Union, Intersection, Difference).
@@ -101,7 +102,8 @@ Is true when `Difference` is the symmetric difference of `Set1` and `Set2`. I.e.
 
 For example:
 
-``` code
+```
+
 ?- ord_symdiff([1,2], [2,3], X).
 X = [1,3].
 ```

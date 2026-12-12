@@ -1,11 +1,11 @@
 
-## A.48 library(rbtrees): Red black trees
+## A.50 library(rbtrees): Red black trees
 
 author  
 Vitor Santos Costa, Jan Wielemaker, Samer Abdallah, Peter Ludemann.
 
 See also  
-\- `library(pairs)`, `library(assoc)`  
+\- `library(pairs)`, `library(assoc)`\
 - "Introduction to Algorithms", Second Edition Cormen, Leiserson, Rivest, and Stein, MIT Press
 
 Red-Black trees are balanced search binary trees. They are named because nodes can be classified as either red or black. The code we include is based on "Introduction to Algorithms", second edition, by Cormen, Leiserson, Rivest and Stein. The library includes routines to insert, lookup and delete elements in the tree.
@@ -58,7 +58,8 @@ If the value associated with key `Key` is Val0 in `Tree`, and if `call(G,Val0,Va
 \[nondet\]**rb_in**(`?Key, ?Value, +Tree`)  
 True when `Key`-`Value` is a key-value pair in red-black tree `Tree`. Same as below, but does not materialize the pairs.
 
-``` code
+```
+
 rb_visit(Tree, Pairs), member(Key-Value, Pairs)
 ```
 
@@ -100,7 +101,8 @@ True if `call(Goal, Value)` is true for all nodes in `T`.
 **rb_fold**(`:Goal, +Tree, +State0, -State`)  
 Fold the given predicate over all the key-value pairs in `Tree`, starting with initial state `State0` and returning the final state `State`. Pred is called as
 
-``` code
+```
+
 call(Pred, Key-Value, State1, State2)
 ```
 

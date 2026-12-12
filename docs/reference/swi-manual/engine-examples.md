@@ -12,7 +12,8 @@ We introduce engines by describing application areas and providing simple exampl
 
 Engines can be used to reason about solutions produced by a goal through backtracking. In this scenario we create an engine with the goal we wish to backtrack over and we enumerate all its solution using [engine_next/2](engine-predicates.html#engine_next/2). This usage scenario competes with the all solution predicates ([findall/3](allsolutions.html#findall/3), [bagof/3](allsolutions.html#bagof/3), etc.) and the predicates from library `library(aggregate)`. Below we implement [findall/3](allsolutions.html#findall/3) using engines.
 
-``` code
+```
+
 findall(Templ, Goal, List) :-
         setup_call_cleanup(
             engine_create(Templ, Goal, E),
@@ -25,11 +26,12 @@ get_answers(E, [H|T]) :-
 get_answers(_, []).
 ```
 
-The above is not a particularly attractive alternative for the built-in [findall/3](allsolutions.html#findall/3). It is mostly slower due to time required to create and destroy the engine as well as the (currently^(212The current implementation of engines is built on top of primitives that are not optimal for the engine use case. There is considerable opportunity to reduce the overhead.)) higher overhead of copying terms between engines than the overhead required by the dedicated representation used by [findall/3](allsolutions.html#findall/3).
+The above is not a particularly attractive alternative for the built-in [findall/3](allsolutions.html#findall/3). It is mostly slower due to time required to create and destroy the engine as well as the (currently^(211The current implementation of engines is built on top of primitives that are not optimal for the engine use case. There is considerable opportunity to reduce the overhead.)) higher overhead of copying terms between engines than the overhead required by the dedicated representation used by [findall/3](allsolutions.html#findall/3).
 
 It gets more interesting if we wish to combine answers from multiple backtracking predicates. Assume we have two predicates that, on backtracking, return ordered solutions and we wish to merge the two answer streams into a single ordered stream of answers. The solution in classical Prolog is below. It collects both answer sets, merges them using ordered set merging and extract the answers. The code is clean and short, but it doesn't produce any answers before both generators are fully enumerated and it uses memory that is proportional to the combined set of answers.
 
-``` code
+```
+
 :- meta_predicate merge(?,0, ?,0, -).
 
 merge_answers(T1,G1, T2,G2, A) :-
@@ -41,7 +43,8 @@ merge_answers(T1,G1, T2,G2, A) :-
 
 We can achieve the same using engines. We create two engines to generate the solutions to both our generators. Now, we can ask both for an answer, put the smallest in the answer set and ask the engine that created the smallest for its next answer, etc. This way we can create an ordered list of answers as above, but now without creating intermediate lists. We can avoid creating the intermediate list by introducing a third engine that controls the two generators and *yields* the answers rather than putting them in a list. This is a general example of turning a predicate that builds a set of terms into a non-deterministic predicate that produces the results on backtracking. The full code is below. Merging the answers of two generators, each generating a set of 10,000 integers is currently about 20% slower than the code above, but the engine-based solution runs in constant space and generates the first solution immediately after both our generators have produced their first solution.
 
-``` code
+```
+
 :- meta_predicate merge(?,0, ?,0, -).
 
 merge(T1,G1, T2,G2, A) :-
@@ -98,7 +101,8 @@ The example below implements a shared priority heap based on library `library(he
 
 The resulting heap is a global object with either a named or anonymous handle that evolves independently from the Prolog thread(s) that access it. If the heap is anonymous, it is subject to (atom) garbage collection.
 
-``` code
+```
+
 :- use_module(library(heaps)).
 
 create_heap(E) :-
@@ -133,4 +137,4 @@ The final application area we touch are agent systems were we wish to capture an
 
 Engines provide an alternative. A detached Prolog engine currently requires approximately 20 Kbytes memory on 64 bit hardware, growing with the size of the Prolog stacks. The Prolog stacks may be minimised by calling [garbage_collect/0](memory.html#garbage_collect/0) followed by [trim_stacks/0](memory.html#trim_stacks/0), providing a *deep sleep* mode. The set of agents, each represented by an engine can be controlled by a static or dynamic pool of threads. Scheduling the execution of agents and their communication is completely open and can be optimised to satisfy the requirements of the application.
 
-> This section needs an example. Preferably something that fits on one page and would not scale using threads. Engines might work nice to implement *Antrank: An ant colony algorithm for ranking web pages*.^(213[http://www.ijettcs.org/Volume3Issue2/IJETTCS-2014-04-23-113.pdf](http://www.ijettcs.org/Volume3Issue2/IJETTCS-2014-04-23-113.pdf))
+> This section needs an example. Preferably something that fits on one page and would not scale using threads. Engines might work nice to implement *Antrank: An ant colony algorithm for ranking web pages*.^(212[http://www.ijettcs.org/Volume3Issue2/IJETTCS-2014-04-23-113.pdf](http://www.ijettcs.org/Volume3Issue2/IJETTCS-2014-04-23-113.pdf))

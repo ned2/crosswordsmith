@@ -17,9 +17,10 @@ The foreign interface functions can either *read*, *unify* or *write* to term re
 > | `term_t -t` | Accessed in write-mode. |
 > | `term_t ?t` | Accessed in unify-mode. |
 
-**WARNING** Term references that are accessed in ‘write’ (-) mode will refer to an invalid term if the term is allocated on the global stack and backtracking takes us back to a point before the term was written.^(216This could have been avoided by *trailing* term references when data is written to them. This seriously hurts performance in some scenarios though. If this is desired, use [PL_put_variable()](foreigninclude.html#PL_put_variable()) followed by one of the PL_unify\_\*() functions.) Compound terms, dicts, large integers, rational numbers, floats and strings are all allocated on the global stack. Below is a typical scenario where this may happen. The first solution writes a term extracted from the solution into `a`. After the system backtracks due to [PL_next_solution()](foreigninclude.html#PL_next_solution()), `a` becomes a reference to a term that no longer exists.
+**WARNING** Term references that are accessed in ‘write’ (-) mode will refer to an invalid term if the term is allocated on the global stack and backtracking takes us back to a point before the term was written.^(215This could have been avoided by *trailing* term references when data is written to them. This seriously hurts performance in some scenarios though. If this is desired, use [PL_put_variable()](foreigninclude.html#PL_put_variable()) followed by one of the PL_unify\_\*() functions.) Compound terms, dicts, large integers, rational numbers, floats and strings are all allocated on the global stack. Below is a typical scenario where this may happen. The first solution writes a term extracted from the solution into `a`. After the system backtracks due to [PL_next_solution()](foreigninclude.html#PL_next_solution()), `a` becomes a reference to a term that no longer exists.
 
-``` code
+```
+
 term_t a = PL_new_term_ref();
 ...
 query = PL_open_query(...);
@@ -33,13 +34,13 @@ There are two solutions to this problem. One is to scope the term reference usin
 
 Term references are obtained in any of the following ways:
 
-- *Passed as argument*  
+- *Passed as argument*\
   The C functions implementing foreign predicates are passed their arguments as term references. These references may be read or unified. Writing to these variables causes undefined behaviour.
-- *Created by [PL_new_term_ref()](foreigntypes.html#PL_new_term_ref())*  
+- *Created by [PL_new_term_ref()](foreigntypes.html#PL_new_term_ref())*\
   A term created by [PL_new_term_ref()](foreigntypes.html#PL_new_term_ref()) is normally used to build temporary terms or to be written by one of the interface functions. For example, [PL_get_arg()](foreigninclude.html#PL_get_arg()) writes a reference to the term argument in its last argument.
-- *Created by [PL_new_term_refs(size_t n)](foreigntypes.html#PL_new_term_refs())*  
+- *Created by [PL_new_term_refs(size_t n)](foreigntypes.html#PL_new_term_refs())*\
   This function returns a set of term references with the same characteristics as [PL_new_term_ref()](foreigntypes.html#PL_new_term_ref()). See [PL_open_query()](foreigninclude.html#PL_open_query()).
-- *Created by [PL_copy_term_ref(term_t t)](foreigntypes.html#PL_copy_term_ref())*  
+- *Created by [PL_copy_term_ref(term_t t)](foreigntypes.html#PL_copy_term_ref())*\
   Creates a new term reference to the same term as the argument. The term may be written to. See [figure 6](foreigninclude.html#fig:pl-display).
 
 Term references can safely be copied to other C variables of type `term_t`, but all copies will always refer to the same term.
@@ -50,7 +51,8 @@ Return a fresh reference to a term. The reference is allocated on the *local* st
 `term_t` **PL_new_term_refs**(`size_t n`)  
 Return `n` new term references. The first term reference is returned. The others are `t``+1`, `t``+2`, etc. Raise a resource exception and returns `(term_t)0` on failure. There are two reasons for using this function. [PL_open_query()](foreigninclude.html#PL_open_query()) and [PL_cons_functor()](foreigninclude.html#PL_cons_functor()) expect the arguments as a set of consecutive term references, and *very* time-critical code requiring a number of term references can be written as:
 
-``` code
+```
+
 pl_mypredicate(term_t a0, term_t a1)
 { term_t t0 = PL_new_term_refs(2);
   term_t t1 = t0+1;
@@ -112,7 +114,8 @@ Actually part of the C99 standard rather than Prolog. As of version 5.5.6, Prolo
 
 As of SWI-Prolog 7.3.12, the arity of terms has changed from `int` to `size_t`. To deal with this transition, all affecting functions have two versions, where the old name exchanges the arity as `int` and a new function with name \***\_sz()** exchanges the arity as `size_t`. Up to 8.1.28, the default was to use the old `int` functions. As of 8.1.29/8.2.x, the default is to use `size_t` and the old behaviour can be restored by defining `PL_ARITY_AS_SIZE` to `0` (zero). This makes old code compatible, but the following warning is printed when compiling:
 
-``` code
+```
+
 #warning "Term arity has changed from int to size_t."
 #warning "Please update your code or use #define PL_ARITY_AS_SIZE 0."
 ```

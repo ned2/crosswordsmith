@@ -19,7 +19,8 @@ True if `Int3`` = ``Int1`` + ``Int2`. At least two of the three arguments must b
 **divmod**(`+Dividend, +Divisor, -Quotient, -Remainder`)  
 This predicate is a shorthand for computing both the `Quotient` and `Remainder` of two integers in a single operation. This allows for exploiting the fact that the low level implementation for computing the quotient also produces the remainder. Timing confirms that this predicate is almost twice as fast as performing the steps independently. Semantically, [divmod/4](arith.html#divmod/4) is defined as below.
 
-``` code
+```
+
 divmod(Dividend, Divisor, Quotient, Remainder) :-
         Quotient  is Dividend div Divisor,
         Remainder is Dividend mod Divisor.
@@ -30,7 +31,8 @@ Note that this predicate is only available if SWI-Prolog is compiled with unboun
 **nth_integer_root_and_remainder**(`+N, +I, -Root, -Remainder`)  
 True when `Root ** N + Remainder = I`. `N` and `I` must be integers.^(126This predicate was suggested by Markus Triska. The final name and argument order is by Richard O'Keefe. The decision to include the remainder is by Jan Wielemaker. Including the remainder makes this predicate about twice as slow if `Root` is not exact.) `N` must be one or more. If `I` is negative and `N` is *odd*, `Root` and `Remainder` are negative, i.e., the following holds for `I`` < 0`:
 
-``` code
+```
+
 %   I < 0,
 %   N mod 2 =\= 0,
     nth_integer_root_and_remainder(
@@ -76,15 +78,15 @@ True when `Number` is the value to which `Expr` evaluates. Typically, [is/2](ari
 
 SWI-Prolog defines the following numeric types:
 
-- *integer*  
+- *integer*\
   If SWI-Prolog is built using the *GNU multiple precision arithmetic library* (GMP), integer arithmetic is *unbounded*, which means that the size of integers is limited by available memory only. Without GMP, SWI-Prolog integers are 64-bits, regardless of the native integer size of the platform. The type of integer support can be detected using the Prolog flags [bounded](flags.html#flag:bounded), [min_integer](flags.html#flag:min_integer) and [max_integer](flags.html#flag:max_integer). As the use of GMP is default, most of the following descriptions assume unbounded integer arithmetic.
 
   Internally, SWI-Prolog has three integer representations. Small integers (defined by the Prolog flag [max_tagged_integer](flags.html#flag:max_tagged_integer)) are encoded directly. Larger integers are represented as 64-bit values on the global stack. Integers that do not fit in 64 bits are represented as serialised GNU MPZ structures on the global stack.
 
-- *rational number*  
+- *rational number*\
   Rational numbers (`Q`) are quotients of two integers (`N/M`). Rational arithmetic is only provided if GMP is used (see above). Rational numbers satisfy the type tests [rational/1](typetest.html#rational/1), [number/1](typetest.html#number/1) and [atomic/1](typetest.html#atomic/1) and may satisfy the type test [integer/1](typetest.html#integer/1), i.e., integers are considered rational numbers. Rational numbers are always kept in *canonical representation*, which means `M` is positive and `N` and `M` have no common divisors. Rational numbers are introduced into the computation using the functions [rational/1](arith.html#f-rational/1), [rationalize/1](arith.html#f-rationalize/1) or the [rdiv/2](arith.html#f-rdiv/2) (rational division) function. If the Prolog flag [prefer_rationals](flags.html#flag:prefer_rationals) is `true` (default), division ([//2](arith.html#f-//2)) and integer power ([^/2](arith.html#f-%5E/2)) also produce a rational number.
 
-- *float*  
+- *float*\
   Floating point numbers are represented using the C type `double`. On most of today's platforms these are 64-bit IEEE floating point numbers.
 
 Arithmetic functions that require integer arguments accept, in addition to integers, rational numbers with (canonical) denominator ‘1’. If the required argument is a float the argument is converted to float. Note that conversion of integers to floating point numbers may raise an overflow exception. In all other cases, arguments are converted to the same type using the order below.
@@ -106,7 +108,8 @@ Note that floats cannot represent all decimal numbers exactly. The function [rat
 
 Rational numbers can be printed as decimal numbers with arbitrary precision using the [format/3](format.html#format/3) floating point conversion:
 
-``` code
+```
+
 ?- A is 4/3 + rational(1.5),
    format('~50f~n', [A]).
 2.83333333333333333333333333333333333333333333333333
@@ -164,7 +167,8 @@ True if `Low` \< `Num` \< `High`. Raises a type error if `Num` is not a number. 
 
 If `Low` and/or `High` are variables they will be unified with *tightest* values that still meet the bounds criteria. The generated bounds will be integers if `Num` is an integer; otherwise they will be floats (also see [nexttoward/2](arith.html#f-nexttoward/2) for generating float bounds). Some examples:
 
-``` code
+```
+
 ?- bounded_number(0,10,1).
 true.
 
@@ -237,7 +241,8 @@ Integer division, defined as `Result` is `rnd_I`(`Expr1`/`Expr2`) . The function
 \[ISO\]**div**(`+IntExpr1, +IntExpr2`)  
 Integer division, defined as `Result` is (`IntExpr1` - `IntExpr1` `mod` `IntExpr2`) // `IntExpr2`. In other words, this is integer division that rounds towards -infinity. This function guarantees behaviour that is consistent with [mod/2](arith.html#f-mod/2), i.e., the following holds for every pair of integers `X,Y` where `Y =\= 0`.
 
-``` code
+```
+
         Q is div(X, Y),
         M is mod(X, Y),
         X =:= Y*Q+M.
@@ -269,7 +274,8 @@ Evaluate to `X`, where the absolute value of `X` equals the absolute value of `E
 **nexttoward**(`+Expr1, +Expr2`)  
 Evaluates to floating point number following `Expr1` in the direction of `Expr2`. This relates to [epsilon/0](arith.html#f-epsilon/0) in the following way:
 
-``` code
+```
+
 ?- epsilon =:= nexttoward(1,2)-1.
 true.
 ```
@@ -320,7 +326,8 @@ Translate the result to a floating point number. Normally, Prolog will use integ
 **rational**(`+Expr`)  
 Convert the `Expr` to a rational number or integer. The function returns the input on integers and rational numbers. For floating point numbers, the returned rational number *exactly* represents the float. As floats cannot exactly represent all decimal numbers the results may be surprising. In the examples below, doubles can represent 0.25 and the result is as expected, in contrast to the result of `rational(0.1)`. The function [rationalize/1](arith.html#f-rationalize/1) remedies this. See [section 4.27.2.2](arith.html#sec:4.27.2.2) for more information on rational number support.
 
-``` code
+```
+
 ?- A is rational(0.25).
 
 A is 1r4
@@ -335,7 +342,8 @@ This function raises an `evaluation_error(undefined)` if `Expr` is NaN and `eval
 **rationalize**(`+Expr`)  
 Convert the `Expr` to a rational number or integer. The function is similar to [rational/1](arith.html#f-rational/1), but the result is only accurate within the rounding error of floating point numbers, generally producing a much smaller denominator.^(131The names [rational/1](arith.html#f-rational/1) and [rationalize/1](arith.html#f-rationalize/1) as well as their semantics are inspired by Common Lisp.132The implementation of rationalize as well as converting a rational number into a float is copied from ECLiPSe and covered by the *Cisco-style Mozilla Public License Version 1.1*.)
 
-``` code
+```
+
 ?- A is rationalize(0.25).
 
 A = 1r4
@@ -351,14 +359,16 @@ This function raises the same exceptions as [rational/1](arith.html#f-rational/1
 **numerator**(`+RationalExpr`)  
 If `RationalExpr` evaluates to a rational number or integer, evaluate to the top/left value. Evaluates to itself if `RationalExpr` evaluates to an integer. See also [denominator/1](arith.html#f-denominator/1). The following is true for any rational `X`.
 
-``` code
+```
+
 X =:= numerator(X)/denominator(X).
 ```
 
 **denominator**(`+RationalExpr`)  
 If `RationalExpr` evaluates to a rational number or integer, evaluate to the bottom/right value. Evaluates to 1 (one) if `RationalExpr` evaluates to an integer. See also [numerator/1](arith.html#f-numerator/1). The following is true for any rational `X`.
 
-``` code
+```
+
 X =:= numerator(X)/denominator(X).
 ```
 

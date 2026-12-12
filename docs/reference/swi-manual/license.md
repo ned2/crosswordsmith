@@ -1,9 +1,10 @@
 
 # E SWI-Prolog License Conditions and Tools
 
-As of version 7.4.0^(261Actually pre-release 7.3.33), the SWI-Prolog source code is distributed under the [Simplified BSD](https://opensource.org/licenses/BSD-2-Clause) license:
+As of version 7.4.0^(260Actually pre-release 7.3.33), the SWI-Prolog source code is distributed under the [Simplified BSD](https://opensource.org/licenses/BSD-2-Clause) license:
 
-``` code
+```
+
     Redistribution and use in source and binary forms, with or without
     modification, are permitted provided that the following conditions
     are met:
@@ -34,7 +35,8 @@ This, unfortunately, **does not mean you can any version of SWI-Prolog under the
 
 The above implies you need to configure and recompile the system without these components. For this we provide options to the **configure** script:
 
-``` code
+```
+
 ./configure --without-gpl
 ./configure --without-lgpl
 ```

@@ -5,7 +5,7 @@ SWI-Prolog offers two comprehensive predicates for classifying characters and ch
 
 In addition, there is the library `library(ctypes)` providing compatibility with some other Prolog systems. The predicates of this library are defined in terms of [code_type/2](chartype.html#code_type/2).
 
-**code_type**(`?Code, ?Type`)  
+**code_type**(`?Code, ?Type`)\
 **char_type**(`?Char, ?Type`)  
 Tests or generates alternative `Type`s or `Char/Code`s. The character types are inspired by the standard C `<ctype.h>` primitives. Neither the classes nor the case conversions are sensitive to the active *locale*: they are derived from the Unicode Character Database at build time ([unicode_syntax_version](flags.html#flag:unicode_syntax_version)) rather than from the C library's `<wctype.h>`, so a program classifies text the same way regardless of `LC_CTYPE` and of the platform's C library. This also means the classes agree with the classification used by [read/1](termrw.html#read/1) and friends, which is where the types `prolog_var_start`, `prolog_atom_start`, `prolog_identifier_continue` and `prolog_symbol` come from. The case (`to_lower`, `to_upper`, `lower(Upper)` and `upper(Lower)`) still use the C library and are thus still locale conversions (`to_lower`, `to_upper`, `lower(Upper)` and `upper(Lower)`) use the Unicode *simple* case mapping, which is one code point to one code point and thus length preserving; `upcase_atom('straße', X)` yields `'STRAßE'` rather than `'STRASSE'`. Because the mapping is Unicode's rather than the C library's, it does not follow the Turkish and Azeri dotted/dotless `i` rules even under a `tr_TR` locale. Foreign code can reach the same classifier and the same case mapping through [PL_ctype_flags()](foreigninclude.html#PL_ctype_flags()), [PL_toupper()](foreigninclude.html#PL_toupper()), [PL_tolower()](foreigninclude.html#PL_tolower()) and [PL_totitle()](foreigninclude.html#PL_totitle()).
 
@@ -47,8 +47,8 @@ The types `prolog_var_start`, `prolog_atom_start`, `prolog_identifier_continue`,
 Note that the mode (-,+) is only efficient if the `Type` has a parameter, e.g., `char_type(C, digit(8))`. If `Type` is a atomic, the whole unicode range (0..0x1ffff) is generated and tested against the character classification function.
 
 **alnum**  
-`Char` is `alpha` or a numeric character (Unicode *general category* **Nd**, **Nl** or **No**). Note that this is wider than `digit`: e.g. `0’`  
-`u0660` (ARABIC-INDIC DIGIT ZERO) and `0’`  
+`Char` is `alpha` or a numeric character (Unicode *general category* **Nd**, **Nl** or **No**). Note that this is wider than `digit`: e.g. `0’`\
+`u0660` (ARABIC-INDIC DIGIT ZERO) and `0’`\
 `u00BD` (VULGAR FRACTION ONE HALF) are `alnum` but not `digit`.
 
 **alpha**  

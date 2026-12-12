@@ -165,7 +165,8 @@ Additional verification of the peer certificate as well as accepting certificate
 **cert_verify_hook**(`:Goal`)  
 The predicate [ssl_negotiate/5](#ssl_negotiate/5) calls `Goal` as follows:
 
-``` code
+```
+
 call(Goal, +SSL,
      +ProblemCertificate, +AllCertificates, +FirstCertificate,
      +Error)
@@ -178,6 +179,13 @@ Specify a cipher preference list (one or more cipher strings separated by colons
 
 **ecdh_curve**(`+Atom`)  
 Specify a curve for ECDHE ciphers. If this option is not specified, the OpenSSL default parameters are used. With OpenSSL prior to 1.1.0, `prime256v1` is used by default.
+
+**groups**(`+Groups`)  
+Specify the groups that can be used for the key exchange. `Groups` is an atom or string holding one or more group names separated by colons, for example `'X25519MLKEM768:X25519'`. It is passed to SSL_CTX_set1_groups_list() of OpenSSL, which defines the syntax and how a group is selected. This option generalizes ecdh_curve/1 to multiple groups and to groups that are not elliptic curves. If both options are specified, ecdh_curve/1 is ignored. If this option is not specified, the OpenSSL defaults are used.
+
+Notably, this option can ask for a *post-quantum* hybrid such as `X25519MLKEM768`. Such a group protects the connection against an attacker that records it now and decrypts it when a sufficiently large quantum computer becomes available. Specifying only such groups, as in `groups('X25519MLKEM768')`, makes the negotiation fail if the peer does not support them. Note that OpenSSL does not use the list as a strict order of preference: if `Groups` also holds a classical group, that group may be selected even if both peers support a post-quantum group that precedes it. The post-quantum groups require TLS 1.3 and are provided by OpenSSL 3.5 and later, which also uses `X25519MLKEM768` by default.
+
+The available groups depend on the version and configuration of OpenSSL. A domain error `ssl_groups` is raised if OpenSSL does not accept `Groups`, for example because it does not know one of the groups. As of OpenSSL 3.3, a group whose name is prefixed with `?` is ignored if it is unknown. A server uses the groups of the context that is passed to [ssl_negotiate/5](#ssl_negotiate/5): the groups of a context selected by sni_hook/1 or alpn_protocol_hook/1 are not used.
 
 **peer_cert**(`+Boolean`)  
 Trigger the request of our peer's certificate while establishing the `SSL` layer. This option is automatically turned on in a client `SSL` socket. It can be used in a server to ask the client to identify itself using an `SSL` certificate.
@@ -203,7 +211,8 @@ Specify the explicit `Method` to use when negotiating. For allowed values, see t
 **sni_hook**(`:Goal`)  
 This option provides Server Name Indication (SNI) for `SSL` servers. This means that depending on the host to which a client connects, different options (certificates etc.) can be used for the server. This TLS extension allows you to host different domains using the same IP address and physical machine. When a TLS connection is negotiated with a client that has provided a host name via SNI, the hook is called as follows:
 
-``` code
+```
+
 call(Goal, +SSL0, +HostName, -SSL)
 ```
 
@@ -233,7 +242,7 @@ Add an additional certificate/key pair to `SSL0`, yielding `SSL`. `Certificate` 
 This predicate allows dual-stack RSA and ECDSA servers (for example), and is an alternative for using the certificate_key_pairs/1 option. As of OpenSSL 1.0.2, multiple certificate types with completely independent certificate chains are supported. If a certificate of the same type is added repeatedly to a context, the result is undefined. Currently, up to 12 additional certificates of different types are admissible.
 
 **ssl_set_options**(`+SSL0, -SSL, +Options`)  
-`SSL` is the same as `SSL0`, except for the options specified in `Options`. The following options are supported: close_notify/1, close_parent/1, host/1, always_check_subject/1, peer_cert/1, ecdh_curve/1, min_protocol_version/1, max_protocol_version/1, disable_ssl_methods/1, sni_hook/1, cert_verify_hook/1, alpn_protocols/1, and alpn_protocol_hook/1. See [ssl_context/3](#ssl_context/3) for more information about these options. This predicate allows you to tweak existing `SSL` contexts, which can be useful in hooks when creating servers with the HTTP infrastructure.
+`SSL` is the same as `SSL0`, except for the options specified in `Options`. The following options are supported: close_notify/1, close_parent/1, host/1, always_check_subject/1, peer_cert/1, ecdh_curve/1, groups/1, min_protocol_version/1, max_protocol_version/1, disable_ssl_methods/1, sni_hook/1, cert_verify_hook/1, alpn_protocols/1, and alpn_protocol_hook/1. See [ssl_context/3](#ssl_context/3) for more information about these options. This predicate allows you to tweak existing `SSL` contexts, which can be useful in hooks when creating servers with the HTTP infrastructure.
 
 \[semidet\]**ssl_property**(`+SSL, ?Property`)  
 True when `Property` is a property of `SSL`. Defined properties are:
@@ -254,7 +263,8 @@ Errors
 \[semidet\]**ssl_peer_certificate**(`+Stream, -Certificate`)  
 True if the peer certificate is provided (this is always the case for a client connection) and `Certificate` unifies with the peer certificate. The example below uses this to obtain the *Common Name* of the peer after establishing an https client connection:
 
-``` code
+```
+
   http_open(HTTPS_url, In, []),
   ssl_peer_certificate(In, Cert),
   memberchk(subject(Subject), Cert),
@@ -296,7 +306,8 @@ Loads a certificate from a PEM- or DER-encoded stream, returning a certificate. 
 
 Note that the OpenSSL `CA.pl` utility creates certificates that have a human readable textual representation in front of the PEM representation. You can use the following to skip to the certificate if you know it is a PEM certificate:
 
-``` code
+```
+
 skip_to_pem_cert(In) :-
       repeat,
       (   peek_char(In, '-')
@@ -319,7 +330,8 @@ Loads a `CRL` from a PEM- or DER-encoded stream, returning a term containing ter
 
 - On Unix and macOS, certificates are loaded from a file defined by the Prolog flag **system_cacert_filename**. The initial value of this flag is established at build time and is `/etc/ssl/cert.pem` on macOS. For security reasons, the flag can only be set prior to using the SSL library. For example:
 
-  ``` code
+  ```
+
   :- use_module(library(ssl)).
   :- set_prolog_flag(system_cacert_filename,
                      '/home/jan/ssl/ca-bundle.crt').
@@ -345,7 +357,8 @@ Load a public key `PublicKey` from the given stream `Stream`. Supports loading b
 \[det\]**cert_accept_any**(`+SSL, +ProblemCertificate, +AllCertificates, +FirstCertificate, +Error`)  
 Implementation for the hook ‘cert_verify_hook(:Hook)\` that accepts *any* certificate. This is intended for http_open/3 if no certificate verification is desired as illustrated below.
 
-``` code
+```
+
   http_open('https:/...', In,
             [ cert_verify_hook(cert_accept_any)
             ])
@@ -416,7 +429,8 @@ This allows application programmers to inspect *which* algorithm was actually us
 
 For example:
 
-``` code
+```
+
 ?- crypto_data_hash(test, Hash, [algorithm(A)]).
 Hash = '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
 A = sha256.
@@ -435,7 +449,8 @@ Relation between a hexadecimal sequence and a list of bytes. `Hex` is an atom, s
 
 Example:
 
-``` code
+```
+
 ?- hex_bytes('501ACE', Bs).
 Bs = [80, 26, 206].
 ```
@@ -452,7 +467,8 @@ Almost all cryptographic applications require the availability of numbers that a
 
 One way to relate such a list of bytes to an *integer* is to use CLP(FD) constraints as follows:
 
-``` code
+```
+
 :- use_module(library(clpfd)).
 
 bytes_integer(Bs, N) :-
@@ -466,7 +482,8 @@ pow(B, N0-I0, N-I) :-
 
 With this definition, you can generate a random 256-bit integer *from* a list of 32 random *bytes*:
 
-``` code
+```
+
 ?- crypto_n_random_bytes(32, Bs),
    bytes_integer(Bs, I).
 Bs = [98, 9, 35, 100, 126, 174, 48, 176, 246|...],
@@ -505,7 +522,7 @@ If this option is specified, a *hash-based message authentication code* (HMAC) i
 | `Hash` | is an atom that represents the hash in hexadecimal encoding. |
 
 See also  
-\- [hex_bytes/2](#hex_bytes/2) for conversion between hexadecimal encoding and lists of bytes.  
+\- [hex_bytes/2](#hex_bytes/2) for conversion between hexadecimal encoding and lists of bytes.\
 - [crypto_password_hash/2](#crypto_password_hash/2) for the important use case of passwords.
 
 \[det\]**crypto_file_hash**(`+File, -Hash, +Options`)  
@@ -567,7 +584,7 @@ The info/1 option can be used to generate multiple keys from a single master key
 This predicate requires OpenSSL 1.1.0 or greater.
 
 See also  
-\- [crypto_n_random_bytes/2](#crypto_n_random_bytes/2) to obtain a suitable salt.  
+\- [crypto_n_random_bytes/2](#crypto_n_random_bytes/2) to obtain a suitable salt.\
 - [crypto_data_hash/3](#crypto_data_hash/3) to compute a HMAC signature.
 
 #### 3.5.4 Hashing incrementally
@@ -641,7 +658,8 @@ SHA algorithm used to compute the digest. Values are `sha1`, `sha224`, `sha256`,
 
 This predicate can be used to compute a `sha256WithRSAEncryption` signature as follows:
 
-``` code
+```
+
 sha256_with_rsa(PemKeyFile, Password, Data, Signature) :-
     Algorithm = sha256,
     read_key(PemKeyFile, Password, Key),
@@ -703,9 +721,9 @@ True iff `Signature` can be verified as the Ed25519 signature for `Data`, using 
 
 The following predicates provide *asymmetric* RSA encryption and decryption. This means that the key that is used for *encryption* is different from the one used to *decrypt* the data:
 
-\[det\]**rsa_private_decrypt**(`+PrivateKey, +CipherText, -PlainText, +Options`)  
-\[det\]**rsa_private_encrypt**(`+PrivateKey, +PlainText, -CipherText, +Options`)  
-\[det\]**rsa_public_decrypt**(`+PublicKey, +CipherText, -PlainText, +Options`)  
+\[det\]**rsa_private_decrypt**(`+PrivateKey, +CipherText, -PlainText, +Options`)\
+\[det\]**rsa_private_encrypt**(`+PrivateKey, +PlainText, -CipherText, +Options`)\
+\[det\]**rsa_public_decrypt**(`+PublicKey, +CipherText, -PlainText, +Options`)\
 \[det\]**rsa_public_encrypt**(`+PublicKey, +PlainText, -CipherText, +Options`)  
 RSA Public key encryption and decryption primitives. A string can be safely communicated by first encrypting it and have the peer decrypt it with the matching key and predicate. The length of the string is limited by the key length.
 
@@ -765,7 +783,8 @@ For authenticated encryption schemes, the desired length of the tag, specified a
 
 For example, with OpenSSL 1.1.0 and greater, we can use the ChaCha20 stream cipher with the Poly1305 authenticator. This cipher uses a 256-bit key and a 96-bit *nonce*, i.e., 32 and 12 *bytes*, respectively:
 
-``` code
+```
+
 ?- Algorithm = 'chacha20-poly1305',
    crypto_n_random_bytes(32, Key),
    crypto_n_random_bytes(12, IV),
@@ -784,7 +803,7 @@ RecoveredText = "this is some input".
 In this example, we use [crypto_n_random_bytes/2](#crypto_n_random_bytes/2) to generate a key and nonce from cryptographically secure random numbers. For repeated applications, you must ensure that a nonce is only used *once* together with the same key. Note that for *authenticated* encryption schemes, the *tag* that was computed during encryption is necessary for decryption. It is safe to store and transfer the tag in plain text.
 
 See also  
-\- [crypto_data_decrypt/6](#crypto_data_decrypt/6).  
+\- [crypto_data_decrypt/6](#crypto_data_decrypt/6).\
 - [hex_bytes/2](#hex_bytes/2) for conversion between bytes and hex encoding.
 
 **crypto_data_decrypt**(`+CipherText, +Algorithm, +Key, +IV, -PlainText, +Options`)  
@@ -834,7 +853,8 @@ Obtain a handle for a *named* elliptic curve. `Name` is an atom, and `Curve` is 
 
 If you have OpenSSL installed, you can get a list of supported curves via:
 
-``` code
+```
+
 $ openssl ecparam -list_curves
 ```
 
@@ -931,7 +951,7 @@ This library uses SAML to exchange messages with an Identity Provider to establi
 ### 4.2 library(xmlenc): XML encryption library
 
 See also  
-\- [https://www.w3.org/TR/xmlenc-core1/](https://www.w3.org/TR/xmlenc-core1/)  
+\- [https://www.w3.org/TR/xmlenc-core1/](https://www.w3.org/TR/xmlenc-core1/)\
 - [https://en.wikipedia.org/wiki/Security_Assertion_Markup_Language](https://en.wikipedia.org/wiki/Security_Assertion_Markup_Language)
 
 This library is a partial implementation of the XML encryption standard. It implements the *decryption* part, which is needed by SAML clients.
@@ -945,8 +965,8 @@ Loads a certificate from a string, adding newlines and header where appropriate 
 ### 4.3 library(xmldsig): XML Digital signature
 
 See also  
-\- [http://www.di-mgt.com.au/xmldsig.html](http://www.di-mgt.com.au/xmldsig.html)  
-- [https://www.bmt-online.org/geekisms/RSA_verify](https://www.bmt-online.org/geekisms/RSA_verify)  
+\- [http://www.di-mgt.com.au/xmldsig.html](http://www.di-mgt.com.au/xmldsig.html)\
+- [https://www.bmt-online.org/geekisms/RSA_verify](https://www.bmt-online.org/geekisms/RSA_verify)\
 - [http://stackoverflow.com/questions/5576777/whats-the-difference-between-nid-sha-and-nid-sha1-in-openssl](http://stackoverflow.com/questions/5576777/whats-the-difference-between-nid-sha-and-nid-sha1-in-openssl)
 
 This library deals with *XMLDSIG*, RSA signed XML documents.
@@ -981,7 +1001,8 @@ Using SSL (in this particular case based on the OpenSSL implementation) to conne
 
 Encryption is generally well arranged as long as you ensure that the underlying SSL library has all known security patches installed and you use an encryption that is not known to be weak. The Windows version and MacOS binaries of SWI-Prolog ships with its own binary of the OpenSSL library. Ensure this is up-to-date. On systems that ship with the OpenSSL library SWI-Prolog uses the system version. This applies notably for all Linux packages. Check the origin and version of the OpenSSL libraries and verify there are no more recent security patches regularly if security is important to you. The OpenSSL library version as reported by **SSLeay_version()** is available in the Prolog flag `ssl_library_version` as illustrated below on Ubuntu 14.04.
 
-``` code
+```
+
 ?- [library(ssl)].
 ?- current_prolog_flag(ssl_library_version, X).
 X = 'OpenSSL 1.0.1f 6 Jan 2014'.
@@ -1029,7 +1050,8 @@ Examples of a simple server and client (`server.pl` and `client.pl` as well as a
 
 Accessing an `https://` server can be achieved using the code skeleton below. The line `:- use_module(library(http/http_ssl_plugin)).` can actually be omitted because the plugin is dynamically loaded by http_open/3 if the `https` scheme is detected. See [section 5](#sec:5) for more information about security aspects.
 
-``` code
+```
+
 :- use_module(library(http/http_open)).
 :- use_module(library(http/http_ssl_plugin)).
 
@@ -1052,7 +1074,8 @@ Two items are typically specified as, respectively, options or additional comman
 
 Here is an example that uses the self-signed demo certificates distributed with the SSL package. As is typical for publicly accessible HTTPS servers, this version does *not* require a certificate from the client:
 
-``` code
+```
+
 :- use_module(library(http/thread_httpd)).
 :- use_module(library(http/http_ssl_plugin)).
 
@@ -1094,13 +1117,15 @@ Virtual hosts for HTTPS are available via *Server Name Indication* (SNI). This 
 
 Previous versions of the library used plain Prolog terms to represent the certificate objects as lists of fields. Newer versions of the library preserve the raw underlying structures as opaque handles to allow for more complicated operations to be performed on them. Any old code which obtains fields from the certificate using memberchk/2 should be modified to use [certificate_field/2](#certificate_field/2) instead. For example,
 
-``` code
+```
+
   memberchk(subject(Subject), Certificate)
 ```
 
 will instead need to be
 
-``` code
+```
+
   cerficate_field(Certificate, subject(Subject))
 ```
 
@@ -1112,7 +1137,7 @@ The development of the SWI-Prolog SSL interface has been sponsored by [Scientifi
 
 # Index
 
-?  
+?\
 cacerts/1  
 [6.2](#idx:cacerts1:12)
 
@@ -1131,37 +1156,37 @@ certificate_file/1
 crl/1  
 [6](#idx:crl1:6) [6](#idx:crl1:7)
 
-[crypto_context_hash/2](#crypto_context_hash/2)  
-[crypto_context_new/2](#crypto_context_new/2)  
-[crypto_curve_generator/2](#crypto_curve_generator/2)  
-[crypto_curve_order/2](#crypto_curve_order/2)  
-[crypto_curve_scalar_mult/4](#crypto_curve_scalar_mult/4)  
-[crypto_data_context/3](#crypto_data_context/3)  
-[crypto_data_decrypt/6](#crypto_data_decrypt/6)  
-[crypto_data_encrypt/6](#crypto_data_encrypt/6)  
-[crypto_data_hash/3](#crypto_data_hash/3)  
-[crypto_data_hkdf/4](#crypto_data_hkdf/4)  
-[crypto_file_hash/3](#crypto_file_hash/3)  
-[crypto_generate_prime/3](#crypto_generate_prime/3)  
-[crypto_is_prime/2](#crypto_is_prime/2)  
-[crypto_modular_inverse/3](#crypto_modular_inverse/3)  
-[crypto_n_random_bytes/2](#crypto_n_random_bytes/2)  
-[crypto_name_curve/2](#crypto_name_curve/2)  
-[crypto_open_hash_stream/3](#crypto_open_hash_stream/3)  
-[crypto_password_hash/2](#crypto_password_hash/2)  
-[crypto_password_hash/3](#crypto_password_hash/3)  
-[crypto_stream_hash/2](#crypto_stream_hash/2)  
-[curve25519_generator/1](#curve25519_generator/1)  
-[curve25519_scalar_mult/3](#curve25519_scalar_mult/3)  
-[decrypt_xml/4](#decrypt_xml/4)  
-[ecdsa_sign/4](#ecdsa_sign/4)  
-[ecdsa_verify/4](#ecdsa_verify/4)  
-[ed25519_keypair_public_key/2](#ed25519_keypair_public_key/2)  
-[ed25519_new_keypair/1](#ed25519_new_keypair/1)  
-[ed25519_seed_keypair/2](#ed25519_seed_keypair/2)  
-[ed25519_sign/4](#ed25519_sign/4)  
-[ed25519_verify/4](#ed25519_verify/4)  
-[hex_bytes/2](#hex_bytes/2)  
+[crypto_context_hash/2](#crypto_context_hash/2)\
+[crypto_context_new/2](#crypto_context_new/2)\
+[crypto_curve_generator/2](#crypto_curve_generator/2)\
+[crypto_curve_order/2](#crypto_curve_order/2)\
+[crypto_curve_scalar_mult/4](#crypto_curve_scalar_mult/4)\
+[crypto_data_context/3](#crypto_data_context/3)\
+[crypto_data_decrypt/6](#crypto_data_decrypt/6)\
+[crypto_data_encrypt/6](#crypto_data_encrypt/6)\
+[crypto_data_hash/3](#crypto_data_hash/3)\
+[crypto_data_hkdf/4](#crypto_data_hkdf/4)\
+[crypto_file_hash/3](#crypto_file_hash/3)\
+[crypto_generate_prime/3](#crypto_generate_prime/3)\
+[crypto_is_prime/2](#crypto_is_prime/2)\
+[crypto_modular_inverse/3](#crypto_modular_inverse/3)\
+[crypto_n_random_bytes/2](#crypto_n_random_bytes/2)\
+[crypto_name_curve/2](#crypto_name_curve/2)\
+[crypto_open_hash_stream/3](#crypto_open_hash_stream/3)\
+[crypto_password_hash/2](#crypto_password_hash/2)\
+[crypto_password_hash/3](#crypto_password_hash/3)\
+[crypto_stream_hash/2](#crypto_stream_hash/2)\
+[curve25519_generator/1](#curve25519_generator/1)\
+[curve25519_scalar_mult/3](#curve25519_scalar_mult/3)\
+[decrypt_xml/4](#decrypt_xml/4)\
+[ecdsa_sign/4](#ecdsa_sign/4)\
+[ecdsa_verify/4](#ecdsa_verify/4)\
+[ed25519_keypair_public_key/2](#ed25519_keypair_public_key/2)\
+[ed25519_new_keypair/1](#ed25519_new_keypair/1)\
+[ed25519_seed_keypair/2](#ed25519_seed_keypair/2)\
+[ed25519_sign/4](#ed25519_sign/4)\
+[ed25519_verify/4](#ed25519_verify/4)\
+[hex_bytes/2](#hex_bytes/2)\
 host/1  
 [6.2](#idx:host1:11)
 
@@ -1177,13 +1202,13 @@ http_server/2
 key_file/1  
 [6.2](#idx:keyfile1:15) [6.2](#idx:keyfile1:22)
 
-[load_certificate/2](#load_certificate/2)  
-[load_certificate_from_base64_string/2](#load_certificate_from_base64_string/2)  
+[load_certificate/2](#load_certificate/2)\
+[load_certificate_from_base64_string/2](#load_certificate_from_base64_string/2)\
 [load_crl/2](#load_crl/2)  
 [6](#idx:loadcrl2:8)
 
-[load_private_key/3](#load_private_key/3)  
-[load_public_key/2](#load_public_key/2)  
+[load_private_key/3](#load_private_key/3)\
+[load_public_key/2](#load_public_key/2)\
 memberchk/2  
 [8](#idx:memberchk2:35)
 
@@ -1193,20 +1218,20 @@ password/1
 pem_password_hook/1  
 [6.2](#idx:pempasswordhook1:17) [6.2](#idx:pempasswordhook1:24)
 
-[rsa_private_decrypt/4](#rsa_private_decrypt/4)  
-[rsa_private_encrypt/4](#rsa_private_encrypt/4)  
-[rsa_public_decrypt/4](#rsa_public_decrypt/4)  
-[rsa_public_encrypt/4](#rsa_public_encrypt/4)  
-[rsa_sign/4](#rsa_sign/4)  
-[rsa_verify/4](#rsa_verify/4)  
-[same_certificate/2](#same_certificate/2)  
+[rsa_private_decrypt/4](#rsa_private_decrypt/4)\
+[rsa_private_encrypt/4](#rsa_private_encrypt/4)\
+[rsa_public_decrypt/4](#rsa_public_decrypt/4)\
+[rsa_public_encrypt/4](#rsa_public_encrypt/4)\
+[rsa_sign/4](#rsa_sign/4)\
+[rsa_verify/4](#rsa_verify/4)\
+[same_certificate/2](#same_certificate/2)\
 sni_hook/1  
 [7.3](#idx:snihook1:33)
 
 ssl/1  
 [7.2](#idx:ssl1:26) [7.2](#idx:ssl1:28)
 
-[ssl_add_certificate_key/4](#ssl_add_certificate_key/4)  
+[ssl_add_certificate_key/4](#ssl_add_certificate_key/4)\
 [ssl_context/3](#ssl_context/3)  
 [5](#idx:sslcontext3:2) [6](#idx:sslcontext3:4) [6.2](#idx:sslcontext3:10) [6.2](#idx:sslcontext3:20) [7.2](#idx:sslcontext3:29) [7.3](#idx:sslcontext3:34)
 
@@ -1216,17 +1241,17 @@ ssl/1
 [ssl_peer_certificate/2](#ssl_peer_certificate/2)  
 [5](#idx:sslpeercertificate2:3)
 
-[ssl_peer_certificate_chain/2](#ssl_peer_certificate_chain/2)  
-[ssl_property/2](#ssl_property/2)  
-[ssl_secure_ciphers/1](#ssl_secure_ciphers/1)  
-[ssl_session/2](#ssl_session/2)  
+[ssl_peer_certificate_chain/2](#ssl_peer_certificate_chain/2)\
+[ssl_property/2](#ssl_property/2)\
+[ssl_secure_ciphers/1](#ssl_secure_ciphers/1)\
+[ssl_session/2](#ssl_session/2)\
 [ssl_set_options/3](#ssl_set_options/3)  
 [7.2](#idx:sslsetoptions3:30)
 
-[ssl_upgrade_legacy_options/2](#ssl_upgrade_legacy_options/2)  
-[system_root_certificates/1](#system_root_certificates/1)  
-[verify_certificate/3](#verify_certificate/3)  
-[verify_certificate_issuer/2](#verify_certificate_issuer/2)  
-[write_certificate/3](#write_certificate/3)  
-[xmld_verify_signature/4](#xmld_verify_signature/4)  
+[ssl_upgrade_legacy_options/2](#ssl_upgrade_legacy_options/2)\
+[system_root_certificates/1](#system_root_certificates/1)\
+[verify_certificate/3](#verify_certificate/3)\
+[verify_certificate_issuer/2](#verify_certificate_issuer/2)\
+[write_certificate/3](#write_certificate/3)\
+[xmld_verify_signature/4](#xmld_verify_signature/4)\
 [xmld_signed_DOM/3](#xmld_signed_DOM/3)  

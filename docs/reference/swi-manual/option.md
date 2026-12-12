@@ -2,14 +2,14 @@
 ## A.32 library(option): Option list processing
 
 See also  
-\- `library(record)`  
+\- `library(record)`\
 - Option processing capabilities may be declared using the directive [predicate_options/3](predicate_options.html#predicate_options/3).
 
 The `library(option)` provides some utilities for processing option lists. Option lists are commonly used as an alternative for many arguments. Examples of built-in predicates are [open/4](IO.html#open/4) and [write_term/3](termrw.html#write_term/3). Naming the arguments results in more readable code, and the list nature makes it easy to extend the list of options accepted by a predicate. Option lists come in two styles, both of which are handled by this library.
 
-- Name(Value)  
+- Name(Value)\
   This is the preferred style.
-- Name = Value  
+- Name = Value\
   This is often used, but deprecated.
 
 SWI-Prolog *dicts* provide a convenient and efficient alternative to option lists. For this reason, both built-in predicates and predicates that use this library support dicts transparantly.
@@ -32,7 +32,8 @@ Get an `Option` from `Options`. Fails silently if the option does not appear in 
 \[det\]**option**(`?Option, +Options, +Default`)  
 Get an `Option` from `Options`. If `Option` does not appear in `Options`, unify the value with `Default`. If `Option` appears multiple times in `Options`, the first value is used. For example
 
-``` code
+```
+
 ?- option(max_depth(D), [x(a), max_depth(20)], 10).
 D = 20.
 ?- option(max_depth(D), [x(a)], 10).
@@ -58,7 +59,8 @@ Multi-values options (e.g., `proxy(Host, Port)`) are allowed, where both option-
 \[det\]**meta_options**(`+IsMeta, :Options0, -Options`)  
 Perform meta-expansion on options that are module-sensitive. Whether an option name is module-sensitive is determined by calling `call(IsMeta, Name)`. Here is an example:
 
-``` code
+```
+
     meta_options(is_meta, OptionsIn, Options),
     ...
 

@@ -6,7 +6,8 @@ Although unification is mostly done implicitly while matching the head of a pred
 \[ISO\]`?Term1` **=** `?Term2`  
 Unify `Term1` with `Term2`. True if the unification succeeds. It acts as if defined by the following fact:
 
-``` code
+```
+
 =(Term, Term).
 ```
 
@@ -35,7 +36,8 @@ Although variables are ordered, there are some unexpected properties one should 
 
 As stated above, variables are sorted by address, which implies that they are sorted by ‘age’, where ‘older’ variables are ordered before ‘newer’ variables. If two variables are unified their ‘shared’ age is the age of oldest variable. This implies we can examine a list of sorted variables with ‘newer’ (fresh) variables without invalidating the order. Attaching an *attribute*, see [section 8.1](attvar.html#sec:8.1), turns an ‘old’ variable into a ‘new’ one as illustrated below. Note that the first always succeeds as the first argument of a term is always the oldest. This only applies for the *first* attribute, i.e., further manipulation of the attribute list does *not* change the ‘age’.
 
-``` code
+```
+
 ?- T = f(A,B), A @< B.
 T = f(A, B).
 
@@ -49,7 +51,8 @@ Note that the standard order is not well defined on *rational trees*, also known
 
 > Consider the terms `A` and `B` defined by the equations
 >
-> ``` code
+> ```
+>
 > [1] A = s(B,0).
 > [2] B = s(A,1).
 > ```
@@ -86,7 +89,8 @@ As [compare/3](compare.html#compare/3), but only decides the `Order` if this dec
 
 If the two terms are cyclic and have no order (see [section 4.6.1](compare.html#sec:4.6.1)), `Order` is unified with `incomparable(Sub1, Sub2)`, where `Sub1` and `Sub2` are a pair of subterms at which the lexicographic comparison runs into a cycle. Unlike `undecided(Sub1, Sub2)`, further instantiation cannot make the terms comparable.
 
-``` code
+```
+
 ?- partial_compare(Order, f(a,1), f(a,2)).
 Order = (<).
 ?- partial_compare(Order, f(a,X), f(a,b)).
@@ -110,7 +114,8 @@ This section describes special purpose variations on Prolog unification. The pre
 \[ISO\]**unify_with_occurs_check**(`+Term1, +Term2`)  
 As [=/2](compare.html#=/2), but using *sound unification*. That is, a variable only unifies to a term if this term does not contain the variable itself. To illustrate this, consider the two queries below.
 
-``` code
+```
+
 1 ?- A = f(A).
 A = f(A).
 2 ?- unify_with_occurs_check(A, f(A)).
@@ -121,7 +126,8 @@ The first statement creates a *cyclic term*, also called a *rational tree*. The 
 
 The SWI-Prolog implementation of [unify_with_occurs_check/2](compare.html#unify_with_occurs_check/2) is cycle-safe and only guards against *creating* cycles, not against cycles that may already be present in one of the arguments. This is illustrated in the following two queries:
 
-``` code
+```
+
 ?- X = f(X), Y = X, unify_with_occurs_check(X, Y).
 X = Y, Y = f(Y).
 ?- X = f(X), Y = f(Y), unify_with_occurs_check(X, Y).
@@ -130,7 +136,8 @@ X = Y, Y = f(Y).
 
 Some other Prolog systems interpret [unify_with_occurs_check/2](compare.html#unify_with_occurs_check/2) as if defined by the clause below, causing failure on the above two queries. Direct use of [acyclic_term/1](typetest.html#acyclic_term/1) is portable and more appropriate for such applications.
 
-``` code
+```
+
 unify_with_occurs_check(X,X) :- acyclic_term(X).
 ```
 
@@ -150,7 +157,8 @@ True if `Term1` is a *variant* of (or *structurally equivalent* to) `Term2`. Tes
 
 A term is always a variant of a copy of itself. Term copying takes place in, e.g., [copy_term/2](manipterm.html#copy_term/2), [findall/3](allsolutions.html#findall/3) or proving a clause added with [asserta/1](db.html#asserta/1). In the pure Prolog world (i.e., without attributed variables), [=@=/2](compare.html#=@=/2) behaves as if defined below. With attributed variables, variant of the attributes is tested rather than trying to satisfy the constraints.
 
-``` code
+```
+
 A =@= B :-
         copy_term(A, Ac),
         copy_term(B, Bc),

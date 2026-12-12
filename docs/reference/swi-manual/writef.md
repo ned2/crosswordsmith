@@ -12,7 +12,7 @@ The writef-family of predicates conflicts with the modern *character-escapes* fl
 2.  Double the `\` for conflicting interpretations
 3.  Use ISO compliant alternatives for conflicting interpretations
 
-\[det\]**writef**(`+Format`)  
+\[det\]**writef**(`+Format`)\
 \[det\]**writef**(`+Format, +Arguments`)  
 Formatted write to the `current_output`. `Format` is a format specifier. Some escape sequences require arguments that must be provided in the list `Arguments`. There are two types of escape sequences: special characters start with `\` and include arguments start with `%`. The special character sequences are:
 
@@ -45,7 +45,7 @@ Escape sequences to include arguments from `Arguments`. Each time a %-escape seq
 deprecated  
 New code should use [format/1](format.html#format/1), [format/2](format.html#format/2), etc.
 
-\[det\]**swritef**(`-String, +Format`)  
+\[det\]**swritef**(`-String, +Format`)\
 \[det\]**swritef**(`-String, +Format, +Arguments`)  
 Use [writef/1](writef.html#writef/1) or [writef/2](writef.html#writef/2) and write the result to a *string*. Note that this is a string in the sense of [string_codes/2](string.html#string_codes/2), *not* a list of `character(-code)`s.
 

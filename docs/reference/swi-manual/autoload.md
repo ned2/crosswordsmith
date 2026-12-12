@@ -5,7 +5,8 @@ If ---at runtime--- an undefined predicate is trapped, the system will first try
 
 Autoloading only handles (library) source files that use the module mechanism described in [chapter 6](modules.html#sec:6). The files are loaded with [use_module/2](import.html#use_module/2) and only the trapped undefined predicate is imported into the module where the undefined predicate was called. Each library directory must hold a file `INDEX.pl` that contains an index to all library files in the directory. This file consists of lines of the following format:
 
-``` code
+```
+
 index(Name, Arity, Module, File).
 ```
 
@@ -13,7 +14,8 @@ The predicate [make/0](consulting.html#make/0) updates the autoload index. It se
 
 Below is an example creating an indexed library directory.
 
-``` code
+```
+
 % mkdir ~/${XDG_DATA_HOME-.config}/swi-prolog/lib
 % cd ~/${XDG_DATA_HOME-.config}/swi-prolog/lib
 % swipl -g 'make_library_index(.)' -t halt
@@ -27,7 +29,8 @@ If there is more than one library file containing the desired predicate, the fol
 **autoload_path**(`+DirAlias`)  
 Add `DirAlias` to the libraries that are used by the autoloader. This extends the search path `autoload` and reloads the library index. For example:
 
-``` code
+```
+
 :- autoload_path(library(http)).
 ```
 
@@ -41,7 +44,8 @@ Normally used in `MKINDEX.pl`, this predicate creates `INDEX.pl` for `Directory`
 
 Sometimes library packages consist of one public load file and a number of files used by this load file, exporting predicates that should not be used directly by the end user. Such a library can be placed in a sub-directory of the library and the files containing public functionality can be added to the index of the library. As an example we give the XPCE library's `MKINDEX.pl`, including the public functionality of `trace/browse.pl` to the autoloadable predicates for the XPCE package.
 
-``` code
+```
+
 :- prolog_load_context(directory, Dir),
    make_library_index(Dir,
                       [ '*.pl',

@@ -1,9 +1,9 @@
 SWI-Prolog ODBC Interface
 
-Jan Wielemaker  
-SWI,  
-University of Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+SWI,\
+University of Amsterdam\
+The Netherlands\
 E-mail: [jan@swi-prolog.org](mailto:jan@swi-prolog.org)
 
 Abstract
@@ -104,7 +104,8 @@ Select the version of the ODBC connection. Default is `'3.0'`. The other support
 
 The following example connects to the WordNet^(1An SQL version of WordNet is available from [http://wordnet2sql.infocity.cjb.net/](http://wordnet2sql.infocity.cjb.net/)) [\[1\]](#miller1990) database, using the connection alias `wordnet` and opening the connection only once:
 
-``` code
+```
+
 open_wordnet :-
         odbc_connect('WordNet', _,
                      [ user(jan),
@@ -206,7 +207,8 @@ If the statement is a `SELECT` statement the result-set is returned in `RowOrAff
 
 Below is a small example using the connection created from [odbc_connect/3](#odbc_connect/3). Please note that the SQL-statement does not end in the ‘`;`’ character.
 
-``` code
+```
+
 lemma(Lemma) :-
         odbc_query(wordnet,
                    'SELECT (lemma) FROM word',
@@ -215,7 +217,8 @@ lemma(Lemma) :-
 
 The following example adds a name to a table with parent-relations, returning the number of rows affected by the statement. Note that the SQL quote character is the *ASCII single quote* and, as this SQL quote is embedded in a single quoted Prolog atom, it must be written as `\'` or `''` (*two* single quotes). We use the first alternative for better visibility.
 
-``` code
+```
+
 insert_child(Child, Mother, Father, Affected) :-
         odbc_query(parents,
                    'INSERT INTO parents (name,mother,father) \
@@ -230,7 +233,8 @@ Determine the Prolog type used to report the column-values. When omitted, defaul
 
 For example, in the table `word` the first column is defined with the SQL type `DECIMAL(6)`. Using this SQL-type, “001” is distinct from “1” , but using Prolog integers is a valid representation for Wordnet `wordno` identifiers. The following query extracts rows using Prolog integers:
 
-``` code
+```
+
 ?- odbc_query(wordnet,
               'select * from word', X,
               [ types([integer,default])
@@ -254,7 +258,8 @@ If `true` (default `false`), include the source-column with each result-value. W
 **findall**(`Template, row(Column, ... )`)  
 Instead of returning rows on backtracking this option makes [odbc_query/3](#odbc_query/3) return all rows in a list and close the statement. The option is named after the Prolog findall/3 predicate, as the it makes [odbc_query/3](#odbc_query/3) behave as the commonly used findall/3 construct below.
 
-``` code
+```
+
 lemmas(Lemmas) :-
         findall(Lemma,
                 odbc_query(wordnet,
@@ -265,7 +270,8 @@ lemmas(Lemmas) :-
 
 Using the `findall/2` option the above can be implemented as below. The number of argument of the `row` term must match the number of columns in the result-set.
 
-``` code
+```
+
 lemmas(Lemmas) :-
         odbc_query(wordnet,
                    'select (lemma) from word',
@@ -301,7 +307,8 @@ Declare the parameter to be of type `SqlType` with the given specifiers. Specifi
 **`PrologType` `>` `SqlType`**  
 As above, but supply values of the given `PrologType`, using the type-transformation defined by the database driver. For example, if the parameter is specified as
 
-``` code
+```
+
 atom > date
 ```
 
@@ -320,7 +327,8 @@ Execute a statement prepared with [odbc_prepare/4](#odbc_prepare/4) with the giv
 
 ODBC doesn't appear to allow for multiple cursors on the same result-set.^(5Is this right?) This would imply there can only be one active [odbc_execute/3](#odbc_execute/3) (i.e. with a choice-point) on a prepared statement. Suppose we have a table `age (name char(25), age integer)` bound to the predicate age/2 we cannot write the code below without special precautions. The ODBC interface therefore creates a clone of a statement if it discovers the statement is being executed, which is discarded after the statement is finished.^(6The code is prepared to maintain a cache of statements. Practice should tell us whether it is worthwhile activating this.)
 
-``` code
+```
+
 same_age(X, Y) :-
         age(X, AgeX),
         age(Y, AgeY),
@@ -370,7 +378,8 @@ In many cases, depending on the driver and RDBMS, the cursor-type must be change
 
 Here is example code each time skipping a row from a table ‘test’ holding a single column of integers that represent the row-number. This test was executed using unixODBC and MySQL on SuSE Linux.
 
-``` code
+```
+
 fetch(Options) :-
         odbc_set_connection(test, cursor_type(static)),
         odbc_prepare(test,
@@ -403,7 +412,8 @@ To retrieve data from a subsequent result set, [odbc_next_result_set/1](#odbc_ne
 **odbc_next_result_set**(`+Statement`)  
 Succeeds if there is another result set, and positions the cursor at the first row of the new result set. If there are no more result sets, the predicate fails.
 
-``` code
+```
+
 fetch(Options) :-
         odbc_prepare(test,
                      'select (testval) from test; select (anotherval)
@@ -447,8 +457,8 @@ Return on backtracking the names of all tables in the database identified by the
 **odbc_current_table**(`+Connection, ?Table, ?Facet`)  
 Enumerate properties of the tables. Defines facets are:
 
-**qualifier**(`Qualifier`)  
-**owner**(`Owner`)  
+**qualifier**(`Qualifier`)\
+**owner**(`Owner`)\
 **comment**(`Comment`)  
 These facets are defined by **SQLTables()**
 
@@ -461,18 +471,18 @@ On backtracking, enumerate all columns in all tables.
 **odbc_table_column**(`+Connection, ?Table, ?Column, ?Facet`)  
 Provides access to the properties of the table as defined by the ODBC call **SQLColumns()**. Defined facets are:
 
-**table_qualifier**(`Qualifier`)  
-**table_owner**(`Owner`)  
+**table_qualifier**(`Qualifier`)\
+**table_owner**(`Owner`)\
 **table_name**(`Table`)  
 See [odbc_current_table/3](#odbc_current_table/3).
 
-**data_type**(`DataType`)  
-**type_name**(`TypeName`)  
-**precision**(`Precision`)  
-**length**(`Length`)  
-**scale**(`Scale`)  
-**radix**(`Radix`)  
-**nullable**(`Nullable`)  
+**data_type**(`DataType`)\
+**type_name**(`TypeName`)\
+**precision**(`Precision`)\
+**length**(`Length`)\
+**scale**(`Scale`)\
+**radix**(`Radix`)\
+**nullable**(`Nullable`)\
 **remarks**(`Remarks`)  
 These facets are defined by **SQLColumns()**
 
@@ -626,7 +636,7 @@ George Miller. Wordnet: An on-line lexical database. *International Journal of L
 
 # Index
 
-?  
+?\
 call_cleanup/3  
 [2.10](#idx:callcleanup3:48)
 
@@ -639,22 +649,22 @@ format/2
 [odbc_cancel_thread/1](#odbc_cancel_thread/1)  
 [2.3.2](#idx:odbccancelthread1:30)
 
-[odbc_close_statement/1](#odbc_close_statement/1)  
+[odbc_close_statement/1](#odbc_close_statement/1)\
 odbc_connect/2  
 [2.2](#idx:odbcconnect2:4)
 
 [odbc_connect/3](#odbc_connect/3)  
 [2.2](#idx:odbcconnect3:3) [2.2](#idx:odbcconnect3:7) [2.3.1](#idx:odbcconnect3:11)
 
-[odbc_current_connection/2](#odbc_current_connection/2)  
-[odbc_current_table/2](#odbc_current_table/2)  
+[odbc_current_connection/2](#odbc_current_connection/2)\
+[odbc_current_table/2](#odbc_current_table/2)\
 [odbc_current_table/3](#odbc_current_table/3)  
 [2.5](#idx:odbccurrenttable3:43)
 
-[odbc_data_source/2](#odbc_data_source/2)  
-[odbc_debug/1](#odbc_debug/1)  
-[odbc_disconnect/1](#odbc_disconnect/1)  
-[odbc_driver_connect/3](#odbc_driver_connect/3)  
+[odbc_data_source/2](#odbc_data_source/2)\
+[odbc_debug/1](#odbc_debug/1)\
+[odbc_disconnect/1](#odbc_disconnect/1)\
+[odbc_driver_connect/3](#odbc_driver_connect/3)\
 [odbc_end_transaction/2](#odbc_end_transaction/2)  
 [2.4](#idx:odbcendtransaction2:42)
 
@@ -676,7 +686,7 @@ odbc_fetch/2
 [odbc_free_statement/1](#odbc_free_statement/1)  
 [2.6](#idx:odbcfreestatement1:44)
 
-[odbc_get_connection/2](#odbc_get_connection/2)  
+[odbc_get_connection/2](#odbc_get_connection/2)\
 [odbc_next_result_set/1](#odbc_next_result_set/1)  
 [2.3.4](#idx:odbcnextresultset1:40)
 
@@ -701,12 +711,12 @@ odbc_fetch/2
 [odbc_set_option/1](#odbc_set_option/1)  
 [2.2](#idx:odbcsetoption1:2)
 
-[odbc_statistics/1](#odbc_statistics/1)  
-[odbc_table_column/3](#odbc_table_column/3)  
-[odbc_table_column/4](#odbc_table_column/4)  
-[odbc_table_foreign_key/5](#odbc_table_foreign_key/5)  
-[odbc_table_primary_key/3](#odbc_table_primary_key/3)  
-[odbc_type/3](#odbc_type/3)  
+[odbc_statistics/1](#odbc_statistics/1)\
+[odbc_table_column/3](#odbc_table_column/3)\
+[odbc_table_column/4](#odbc_table_column/4)\
+[odbc_table_foreign_key/5](#odbc_table_foreign_key/5)\
+[odbc_table_primary_key/3](#odbc_table_primary_key/3)\
+[odbc_type/3](#odbc_type/3)\
 print_message/2  
 [2.8.1](#idx:printmessage2:47)
 

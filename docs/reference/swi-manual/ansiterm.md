@@ -19,18 +19,19 @@ Emit terminal hyperlinks for `url(Location)` and `url(URL, Label)` elements of P
 
 &nbsp;
 
-\[det\]**ansi_format**(`+ClassOrAttributes, +Format, +Args`)  
+\[det\]**ansi_format**(`+ClassOrAttributes, +Format, +Args`)\
 \[det\]**ansi_format**(`+Stream, +ClassOrAttributes, +Format, +Args`)  
 `Format` text with ANSI attributes. This predicate behaves as [format/2](format.html#format/2) using `Format` and `Args`, but if the `current_output` is a terminal, it adds ANSI escape sequences according to Attributes. For example, to print a text in bold cyan, do
 
-``` code
+```
+
 ?- ansi_format([bold,fg(cyan)], 'Hello ~w', [world]).
 ```
 
 Attributes is either a single attribute, a list thereof or a term that is mapped to concrete attributes based on the current theme (see [prolog:console_color/3](ansiterm.html#prolog:console_color/3)). The attribute names are derived from the ANSI specification. See the source for sgr_code/2 for details. Some commonly used attributes are:
 
-**bold**  
-**underline**  
+**bold**\
+**underline**\
 `fg(Color)`**`,`** `bg(Color)``, ``hfg(Color)``, ``hbg(Color)`  
 For `fg(Color)` and `bg(Color)`, the colour name can be `'#RGB'` or `'#RRGGBB'`
 
@@ -95,7 +96,8 @@ As [prolog:console_color/3](ansiterm.html#prolog:console_color/3), but for any t
 \[nondet,multifile\]prolog:**theme_base**(`?Theme, ?Base`)  
 Hook that makes `Theme` a variation of the theme `Base`. If `Theme` does not define the colours of a class ([prolog:console_color/3](ansiterm.html#prolog:console_color/3)), those of `Base` are used, and so on. The same applies to the styles of the online help and the theme colours of the development tools. The theme file of `Theme` must load the theme file of `Base`, e.g.
 
-``` code
+```
+
 :- module(prolog_theme_my_dark, []).
 :- use_module(library(theme/dark)).
 :- multifile prolog:theme/1, prolog:theme_base/2.
@@ -107,15 +109,15 @@ prolog:theme_base(my_dark, dark).
 \[semidet,multifile\]prolog:**message_line_element**(`+Stream, +Term`)  
 Hook implementation that colours the message elements produced by [print_message_lines/3](printmsg.html#print_message_lines/3). Handled elements are:
 
-**ansi**(`Class, Fmt, Args`)  
+**ansi**(`Class, Fmt, Args`)\
 **ansi**(`Class, Fmt, Args, Ctx`)  
 Write `Fmt`/`Args` using the attributes of `Class`. As the element ends with a full reset, the 4th argument version re-installs the decoration of the message as a whole afterwards.
 
-**url**(`Location`)  
+**url**(`Location`)\
 **url**(`URL, Label`)  
 Write a hyperlink. See [ansi_hyperlink/2](ansiterm.html#ansi_hyperlink/2),3. `Label` is an atom or string, a Format-Args pair or an ansi/3 or ansi/4 term. The latter combines a hyperlink with a style class.
 
-**begin**(`Class, Ctx`)  
+**begin**(`Class, Ctx`)\
 **end**(`Ctx`)  
 Decorate the message as a whole. See below.
 
@@ -127,13 +129,14 @@ As above, but also reset the attributes: this ends the decorated part of the lin
 
 Ctx is the message *context*. It is created by the handler for begin/2 as a term
 
-``` code
+```
+
 ansi(Reset, ReInstall, EraseEol)
 ```
 
 where Reset is the sequence written by end/1, ReInstall is a Format-Args pair that re-installs the attributes of the message and EraseEol is the sequence that paints the remainder of the line or the empty atom. Callers must treat Ctx as opaque. It is left unbound if `Stream` is not a terminal, if the `color_term` flag is `false` or if the message has no attributes. All handlers that use Ctx therefore fail if it is unbound, which makes [print_message_lines/3](printmsg.html#print_message_lines/3) fall back to writing plain text.
 
-\[det\]**ansi_hyperlink**(`+Stream, +Location`)  
+\[det\]**ansi_hyperlink**(`+Stream, +Location`)\
 \[det\]**ansi_hyperlink**(`+Stream, +Location, +Label`)  
 Create a hyperlink for a terminal emulator using the `OSC 8` escape sequence. `Location` is one of
 
@@ -144,7 +147,8 @@ Create a hyperlink for a terminal emulator using the `OSC 8` escape sequence. `L
 
 There is no official standard for encoding the `Line` and `Column`. We emit
 
-``` code
+```
+
 ``file://AbsFileName[#Line[:Column]]``
 ```
 

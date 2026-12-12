@@ -1,8 +1,8 @@
 SWI-Prolog BerkeleyDB interface
 
-Jan Wielemaker  
-VU university Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+VU university Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@vu.nl](mailto:J.Wielemaker@vu.nl)
 
 Abstract
@@ -50,7 +50,7 @@ Accessing a database consists of four steps:
 
 **Errors** reported by the underlying database are mapped to an exception of the form `error(bdb(Code,Message,Object), _)`, where `Code` is an atom for well known errors and an integer for less known ones. `Message` is the return from the `db_strerror()` function and `Object` is the most related Prolog object, typically a database or database environment handle. If `Code` is an atom, it is the lowercase version of the associated C macro after string the `DB_` prefix. Currently the following atom-typed codes are defined: `lock_deadlock`, `runrecovery`, `notfound`, `keyempty`, `keyexist`, `lock_notgranted` and `secondary_bad`.
 
-\[det\]**bdb_init**(`+Options`)  
+\[det\]**bdb_init**(`+Options`)\
 \[det\]**bdb_init**(`-Environment, +Options`)  
 Initialise a DB *environment*. The predicate [bdb_init/1](#bdb_init/1) initialises the *default* environment, while [bdb_init/2](#bdb_init/2) creates an explicit environment that can be passed to [bdb_open/4](#bdb_open/4) using the `environment(+Environment)` option. If [bdb_init/1](#bdb_init/1) is called, it must be called before the first call to [bdb_open/4](#bdb_open/4) that uses the default environment. If [bdb_init/1](#bdb_init/1) is not called, the default environment can only handle plain files and does not support multiple threads, locking, crash recovery, etc.
 
@@ -61,7 +61,7 @@ The currently supported options are listed below. The name of the boolean option
 **create**(`+Bool`)  
 If `true`, create any underlying file as required. By default, no new files are created. This option should be set for prograns that create new databases.
 
-**failchk**(`+Bool`)  
+**failchk**(`+Bool`)\
 **home**(`+Home`)  
 Specify the DB home directory, the directory holding the database files. The directory must exist prior to calling these predicates.
 
@@ -80,19 +80,19 @@ Init database replication. The rest of the replication logic is not yet supporte
 **init_txn**(`+Bool`)  
 Init transactions. Implies `init_log(true)`.
 
-**lockdown**(`+Bool`)  
-**mp_size**(`+Integer`)  
+**lockdown**(`+Bool`)\
+**mp_size**(`+Integer`)\
 **mp_mmapsize**(`+Integer`)  
 Control memory pool handling (`DB_INIT_MPOOL`). The `mp_size` option sets the memory-pool used for caching, while the `mp_mmapsize` controls the maximum size of a DB file mapped entirely into memory.
 
-**private**(`+Bool`)  
+**private**(`+Bool`)\
 **recover**(`+Bool`)  
 Perform recovery before opening the database.
 
 **recover_fatal**(`+Bool`)  
 Perform fatal recovery before opening the database.
 
-**register**(`+Bool`)  
+**register**(`+Bool`)\
 **server**(`+Host, [+ServerOptions]`)  
 Initialise the DB package for accessing a remote database. `Host` specifies the name of the machine running `berkeley_db_svc`. Optionally additional options may be specified:
 
@@ -102,7 +102,7 @@ Specify the timeout time the server uses to determine that the client has gone. 
 **client_timeout**(`+Seconds`)  
 Specify the time the client waits for the server to handle a request.
 
-**system_mem**(`+Bool`)  
+**system_mem**(`+Bool`)\
 **transactions**(`+Bool`)  
 Enable transactions, providing atomicy of changes and security. Implies logging and locking. See [bdb_transaction/1](#bdb_transaction/1).
 
@@ -112,8 +112,8 @@ Make the environment accessible from multiple threads.
 **thread_count**(`+Integer`)  
 Declare an approximate number of threads in the database environment. See `DB_ENV->set_thread_count()`.
 
-**use_environ**(`+Bool`)  
-**use_environ_root**(`+Bool`)  
+**use_environ**(`+Bool`)\
+**use_environ_root**(`+Bool`)\
 **config**(`+ListOfConfig`)  
 Specify a list of configuration options, each option is of the form Name(Value). Currently unused.
 
@@ -171,7 +171,7 @@ If `File` contains multiple databases, address the named database in the file. A
 **environment**(`+Environment`)  
 Specify a database environment created using [bdb_init/2](#bdb_init/2).
 
-**key**(`+Type`)  
+**key**(`+Type`)\
 **value**(`+Type`)  
 Specify the type of the key or value. Allowed values are:
 
@@ -228,11 +228,12 @@ True when `DB` is a handle to a currently open database.
 \[det\]**bdb_closeall**  
 Close all currently open databases and environments. This is called automatically after loading this library on process terminatation using at_halt/1.
 
-\[semidet\]**bdb_transaction**(`:Goal`)  
+\[semidet\]**bdb_transaction**(`:Goal`)\
 \[semidet\]**bdb_transaction**(`+Environment, :Goal`)  
 Start a transaction, execute `Goal` and terminate the transaction. Only if `Goal` succeeds, the transaction is commited. If `Goal` fails or raises an exception, the transaction is aborted and [bdb_transaction/1](#bdb_transaction/1) either fails or rethrows the exception. Of special interest is the exception
 
-``` code
+```
+
 error(package(db, deadlock), _)
 ```
 
@@ -240,7 +241,8 @@ This exception indicates a deadlock was raised by one of the DB predicates. Dead
 
 For example, a DB application may define `{Goal}` to realise transactions and restart these automatically is a deadlock is raised:
 
-``` code
+```
+
 {Goal} :-
     catch(bdb_transaction(Goal), E, true),
     (   var(E)
@@ -258,7 +260,8 @@ For example, a DB application may define `{Goal}` to realise transactions and re
 \[det\]**bdb_version**(`-Version:integer`)  
 True when `Version` identifies the database version. `Version` is an integer defined as:
 
-``` code
+```
+
 DB_VERSION_MAJOR*10000 +
 DB_VERSION_MINOR*100   +
 DB_VERSION_PATCH
@@ -270,7 +273,8 @@ The SWI-Prolog interface code is licensed under the same conditions as SWI-Prolo
 
 The following is the license that applies to this copy of the Berkeley DB software. For a license to use the Berkeley DB software under conditions other than those described here, or to purchase support for this software, please contact Oracle at berkeleydb-info_us@oracle.com.
 
-``` code
+```
+
 /*
  * Copyright (c) 1990, 2010 Oracle and/or its affiliates.  All rights reserved.
  *

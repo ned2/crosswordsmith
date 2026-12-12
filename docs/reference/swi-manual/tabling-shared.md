@@ -3,7 +3,8 @@
 
 Tables can both be *private* to a thread or *shared* between all threads. Private tables are used only by the calling threads and are discarded as the thread terminates. Shared tables are used by all threads and can only be discarded explicitly. Tables are declared as shared using, e.g.,
 
-``` code
+```
+
 :- table (p/1, q/2) as shared.
 ```
 
@@ -22,7 +23,7 @@ A thread that waits for a table may be faced with three results. If the table is
 
 ### 7.9.1 Abolishing shared tables
 
-This section briefly explains the interaction between deleting shared tables and running threads. The core rule is that *abolishing a shared table has no effect on the semantics of the tabled predicates.* An attempt to abolish an incomplete table results in the table to be marked for destruction on completion. The thread that is completing the table continues to do so and continues execution with the computed table answers. Any other thread blocks, waiting for the table to complete. Once completed, the table is destroyed and the waiting threads see a *fresh* table^(193Future versions may avoid waiting by converting the abolished shared table to a private table.).
+This section briefly explains the interaction between deleting shared tables and running threads. The core rule is that *abolishing a shared table has no effect on the semantics of the tabled predicates.* An attempt to abolish an incomplete table results in the table to be marked for destruction on completion. The thread that is completing the table continues to do so and continues execution with the computed table answers. Any other thread blocks, waiting for the table to complete. Once completed, the table is destroyed and the waiting threads see a *fresh* table^(192Future versions may avoid waiting by converting the abolished shared table to a private table.).
 
 The current implementation never reclaims shared tables. Instead, they remain part of the global variant table and only the answers of the shared table are reclaimed. Future versions may garbage collect such tables. See also [abolish_shared_tables/0](tabling-preds.html#abolish_shared_tables/0).
 
@@ -30,7 +31,7 @@ The current implementation never reclaims shared tables. Instead, they remain pa
 
 Currently, shared tabling has many restrictions. The implementation does not verify that the limitations are met and violating these restrictions may cause incorrect results or crashes. Future versions are expected to resolve these issues.
 
-- Shared tabling currently only handles the basic scenario and cannot yet deal with well formed semantics or incremental tabling.
+- Shared tabling currently only handles the basic scenario and cannot yet deal with well founded semantics. Shared incremental and monotonic tables are supported, including transactions (see [section 7.7.1](tabling-incremental.html#sec:7.7.1)).
 - As described in [section 7.9.1](tabling-shared.html#sec:7.9.1), abolishing shared tables may cause unnecessary waiting for threads to complete the table.
 - Only the answers of shared tables can be reclaimed, not the answer table itself.
 

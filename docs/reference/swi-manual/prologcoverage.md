@@ -1,5 +1,5 @@
 
-## A.40 library(prolog_coverage): Coverage analysis tool
+## A.42 library(prolog_coverage): Coverage analysis tool
 
 The purpose of this module is to find which part of the program has been used by a certain goal. Usage is defined in terms of clauses for which the *head unification* succeeded. For each clause we count how often it succeeded and how often it failed. In addition we track all *call sites*, creating goal-by-goal annotated clauses.
 
@@ -11,11 +11,11 @@ The typical usage is to load the program and run the query below to get a report
 
 `?-` `coverage(Goal, [dir(cov)])`.
 
-### A.40.1 Coverage collection and threads
+### A.42.1 Coverage collection and threads
 
 The coverage collect data structure is shared by threads created from the thread that is collecting coverage data. Currently, this thread should be *joined* before we can operate on the coverage data.
 
-### A.40.2 Combining coverage data from multiple runs
+### A.42.2 Combining coverage data from multiple runs
 
 The coverage tools allow both combining data from running multiple queries as combining data from multiple Prolog processes.
 
@@ -25,7 +25,7 @@ Coverage data may be saved to a file using [cov_save_data/2](prologcoverage.html
 
 Note that saving an loading the coverage data saves and restores references to the clauses as the Nth clause of a predicate defined in a specific file. This implies that the program must be loaded in exactly the same way, including optimization level, term/goal expansion and order of *multifile* predicates.
 
-### A.40.3 Predicate reference
+### A.42.3 Predicate reference
 
 **coverage**(`:Goal`)  
 As `call(Goal)`, collecting coverage information while `Goal` is running. If `Goal` succeeds with a choice point, coverage collection is suspended and resumed if we backtrack into `Goal`. Calls to [coverage/1](prologcoverage.html#coverage/1) may be nested.
@@ -78,7 +78,8 @@ Presumed width of the output window. A value of 40 is considered the minimum. Sm
 
 For example, run a goal and create annotated files in a directory `cov` using:
 
-``` code
+```
+
 ?- show_coverage([dir(cov)]).
 ```
 

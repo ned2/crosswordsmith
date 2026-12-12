@@ -3,7 +3,8 @@
 
 Bindings resulting from the successful execution of a top-level goal are asserted in a database *if they are not too large* (as defined by the Prolog flag [toplevel_var_size](flags.html#flag:toplevel_var_size)). These values may be reused in further top-level queries as \$Var. If the same variable name is used in a subsequent query the system associates the variable with the latest binding. Example:
 
-``` code
+```
+
 1 ?- maplist(plus(1), `hello`, X).
 X = [105,102,109,109,112].
 
@@ -18,7 +19,8 @@ true.
 
 Note that variables may be set by executing [=/2](compare.html#=/2):
 
-``` code
+```
+
 6 ?- X = statistics.
 X = statistics.
 

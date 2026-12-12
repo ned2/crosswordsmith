@@ -1,5 +1,5 @@
 
-## A.51 library(registry): Manipulating the Windows registry
+## A.53 library(registry): Manipulating the Windows registry
 
 The `library(registry)` is only available on the MS-Windows version of SWI-Prolog. It loads the foreign extension `plregtry.dll`, providing the predicates described below. This library only makes the most common operations on the registry available through the Prolog user. The underlying DLL provides a more complete coverage of the Windows registry API. Please consult the sources in `pl/src/win32/foreign/plregtry.c` for further details.
 
@@ -29,7 +29,8 @@ Associate DDE actions to a type. `Type` is the same type as used for the 2nd arg
 **shell_register_prolog**(`+Ext`)  
 Default registration of SWI-Prolog, which is invoked as part of the initialisation process on Windows systems. As the source also includes the above predicates, it is given as an example:
 
-``` code
+```
+
 shell_register_prolog(Ext) :-
         current_prolog_flag(argv, [Me|_]),
         atomic_list_concat(['"', Me, '" "%1"'], OpenCommand),

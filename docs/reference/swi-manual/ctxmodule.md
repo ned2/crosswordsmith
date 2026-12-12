@@ -9,7 +9,8 @@ Each predicate of the program is assigned a module, called its *definition modul
 
 The context module is used to find predicates for a Prolog term. By default, the context module is the definition module of the predicate running the goal. For transparent predicates, however, this is the context module of the goal inherited from the parent goal. Below, we implement [maplist/3](apply.html#maplist/3) using the transparent mechanism. The code of [maplist/3](apply.html#maplist/3) and maplist\_/3 is the same as in [section 6.5](metapred.html#sec:6.5), but now we must declare both the main predicate and the helper as transparent to avoid changing the context module when calling the helper.
 
-``` code
+```
+
 :- module(maplist, maplist/3).
 
 :- module_transparent
@@ -27,7 +28,8 @@ maplist_([H0|T0], [H|T], Goal) :-
 
 Note that *any* call that translates terms into predicates is subject to the transparent mechanism, not just the terms passed to module-sensitive arguments. For example, the module below counts the number of unique atoms returned as bindings for a variable. It works as expected. If we use the directive `:- module_transparent ``count_atom_results/3.` instead, atom_result/2 is called wrongly in the module *calling* count_atom_results/3 . This can be solved using [strip_module/3](ctxmodule.html#strip_module/3) to create a qualified goal and a non-transparent helper predicate that is defined in the same module.
 
-``` code
+```
+
 :- module(count_atom_results,
           [ count_atom_results/3
           ]).

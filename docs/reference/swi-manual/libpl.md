@@ -207,78 +207,82 @@ This chapter documents the SWI-Prolog library. As SWI-Prolog provides auto-loadi
 
 [A.39.3.2 Reflective access to options](predicate_options.html#sec:A.39.3.2)
 
-[A.40 library(prolog_coverage): Coverage analysis tool](prologcoverage.html)
+[A.40 library(prolog_auto_table): Automatic tabling](prologautotable.html)
 
-[A.40.1 Coverage collection and threads](prologcoverage.html#sec:A.40.1)
+[A.41 library(prolog_call_cycles): Find recursion in the static call graph](prologcallcycles.html)
 
-[A.40.2 Combining coverage data from multiple runs](prologcoverage.html#sec:A.40.2)
+[A.42 library(prolog_coverage): Coverage analysis tool](prologcoverage.html)
 
-[A.40.3 Predicate reference](prologcoverage.html#sec:A.40.3)
+[A.42.1 Coverage collection and threads](prologcoverage.html#sec:A.42.1)
 
-[A.41 library(prolog_debug): User level debugging tools](prologdebug.html)
+[A.42.2 Combining coverage data from multiple runs](prologcoverage.html#sec:A.42.2)
 
-[A.42 library(prolog_jiti): Just In Time Indexing (JITI) utilities](prologjiti.html)
+[A.42.3 Predicate reference](prologcoverage.html#sec:A.42.3)
 
-[A.43 library(prolog_trace): Print access to predicates](prologtrace.html)
+[A.43 library(prolog_debug): User level debugging tools](prologdebug.html)
 
-[A.44 library(prolog_versions): Demand specific (Prolog) versions](prologversions.html)
+[A.44 library(prolog_jiti): Just In Time Indexing (JITI) utilities](prologjiti.html)
 
-[A.45 library(prolog_xref): Prolog cross-referencer data collection](prologxref.html)
+[A.45 library(prolog_trace): Print access to predicates](prologtrace.html)
 
-[A.46 library(quasi_quotations): Define Quasi Quotation syntax](quasiquotations.html)
+[A.46 library(prolog_versions): Demand specific (Prolog) versions](prologversions.html)
 
-[A.47 library(random): Random numbers](random.html)
+[A.47 library(prolog_xref): Prolog cross-referencer data collection](prologxref.html)
 
-[A.48 library(rbtrees): Red black trees](rbtrees.html)
+[A.48 library(quasi_quotations): Define Quasi Quotation syntax](quasiquotations.html)
 
-[A.49 library(readutil): Read utilities](readutil.html)
+[A.49 library(random): Random numbers](random.html)
 
-[A.50 library(record): Access named fields in a term](record.html)
+[A.50 library(rbtrees): Red black trees](rbtrees.html)
 
-[A.51 library(registry): Manipulating the Windows registry](registry.html)
+[A.51 library(readutil): Read utilities](readutil.html)
 
-[A.52 library(rwlocks): Read/write locks](rwlocks.html)
+[A.52 library(record): Access named fields in a term](record.html)
 
-[A.53 library(settings): Setting management](settings.html)
+[A.53 library(registry): Manipulating the Windows registry](registry.html)
 
-[A.54 library(shell): Elementary shell commands](shell.html)
+[A.54 library(rwlocks): Read/write locks](rwlocks.html)
 
-[A.55 library(statistics): Get information about resource usage](statistics.html)
+[A.55 library(settings): Setting management](settings.html)
 
-[A.56 library(strings): String utilities](strings.html)
+[A.56 library(shell): Elementary shell commands](shell.html)
 
-[A.57 library(simplex): Solve linear programming problems](simplex.html)
+[A.57 library(statistics): Get information about resource usage](statistics.html)
 
-[A.57.1 Introduction](simplex.html#sec:A.57.1)
+[A.58 library(strings): String utilities](strings.html)
 
-[A.57.2 Delayed column generation](simplex.html#sec:A.57.2)
+[A.59 library(simplex): Solve linear programming problems](simplex.html)
 
-[A.57.3 Solving LPs with special structure](simplex.html#sec:A.57.3)
+[A.59.1 Introduction](simplex.html#sec:A.59.1)
 
-[A.57.4 Examples](simplex.html#sec:A.57.4)
+[A.59.2 Delayed column generation](simplex.html#sec:A.59.2)
 
-[A.57.4.1 Example 1](simplex.html#sec:A.57.4.1)
+[A.59.3 Solving LPs with special structure](simplex.html#sec:A.59.3)
 
-[A.57.4.2 Example 2](simplex.html#sec:A.57.4.2)
+[A.59.4 Examples](simplex.html#sec:A.59.4)
 
-[A.57.4.3 Example 3](simplex.html#sec:A.57.4.3)
+[A.59.4.1 Example 1](simplex.html#sec:A.59.4.1)
 
-[A.58 library(solution_sequences): Modify solution sequences](solutionsequences.html)
+[A.59.4.2 Example 2](simplex.html#sec:A.59.4.2)
 
-[A.59 library(tables): XSB interface to tables](tables.html)
+[A.59.4.3 Example 3](simplex.html#sec:A.59.4.3)
 
-[A.60 library(tableutil): Table inspection and statistics utilities](tableutil.html)
+[A.60 library(solution_sequences): Modify solution sequences](solutionsequences.html)
 
-[A.61 library(terms): Term manipulation](terms.html)
+[A.61 library(tables): XSB interface to tables](tables.html)
 
-[A.62 library(thread): High level thread primitives](thread.html)
+[A.62 library(tableutil): Table inspection and statistics utilities](tableutil.html)
 
-[A.63 library(thread_pool): Resource bounded thread management](threadpool.html)
+[A.63 library(terms): Term manipulation](terms.html)
 
-[A.64 library(ugraphs): Graph manipulation library](ugraphs.html)
+[A.64 library(thread): High level thread primitives](thread.html)
 
-[A.65 library(url): Analysing and constructing URL](url.html)
+[A.65 library(thread_pool): Resource bounded thread management](threadpool.html)
 
-[A.66 library(varnumbers): Utilities for numbered terms](varnumbers.html)
+[A.66 library(ugraphs): Graph manipulation library](ugraphs.html)
 
-[A.67 library(yall): Lambda expressions](yall.html)
+[A.67 library(url): Analysing and constructing URL](url.html)
+
+[A.68 library(varnumbers): Utilities for numbered terms](varnumbers.html)
+
+[A.69 library(yall): Lambda expressions](yall.html)

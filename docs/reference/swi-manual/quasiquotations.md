@@ -1,24 +1,26 @@
 
-## A.46 library(quasi_quotations): Define Quasi Quotation syntax
+## A.48 library(quasi_quotations): Define Quasi Quotation syntax
 
 author  
 Jan Wielemaker. Introduction of Quasi Quotation was suggested by Michael Hendricks.
 
 See also  
-\- [Why it's nice to be quoted: quasiquoting for haskell](http://www.cs.tufts.edu/comp/150FP/archive/geoff-mainland/quasiquoting.pdf)  
+\- [Why it's nice to be quoted: quasiquoting for haskell](http://www.cs.tufts.edu/comp/150FP/archive/geoff-mainland/quasiquoting.pdf)\
 - [Why it's nice to be quoted: quasiquoting for Prolog](https://www.swi-prolog.org/download/publications/quasiquoting.pdf)
 
 Inspired by [Haskell](http://www.haskell.org/haskellwiki/Quasiquotation), SWI-Prolog support *quasi quotation*. Quasi quotation allows for embedding (long) strings using the syntax of an external language (e.g., HTML, SQL) in Prolog text and syntax-aware embedding of Prolog variables in this syntax. At the same time, quasi quotation provides an alternative to represent long strings and atoms in Prolog.
 
 The basic form of a quasi quotation is defined below. Here, `Syntax` is an arbitrary Prolog term that must parse into a *callable* (atom or compound) term and Quotation is an arbitrary sequence of characters, not including the sequence `|}`. If this sequence needs to be embedded, it must be escaped according to the rules of the target language or the ‘quoter’ must provide an escaping mechanism.
 
-``` code
+```
+
 {|Syntax||Quotation|}
 ```
 
 While reading a Prolog term, and if the Prolog flag `quasi_quotations` is set to `true` (which is the case if this library is loaded), the parser collects quasi quotations. After reading the final full stop, the parser makes the call below. Here, `SyntaxName` is the functor name of `Syntax` above and `SyntaxArgs` is a list holding the arguments, i.e., `Syntax =.. [SyntaxName|SyntaxArgs]`. Splitting the syntax into its name and arguments is done to make the quasi quotation parser a predicate with a consistent arity 4, regardless of the number of additional arguments.
 
-``` code
+```
+
 call(+SyntaxName, +Content, +SyntaxArgs, +VariableNames, -Result)
 ```
 
@@ -30,7 +32,8 @@ The arguments are defined as
 
 - `SyntaxArgs` carries the additional arguments of the `Syntax`. These are commonly used to make the parameter passing between the clause and the quasi quotation explicit. For example:
 
-  ``` code
+  ```
+
       ...,
       {|html(Name, Address)||
        <tr><td>Name<td>Address</tr>

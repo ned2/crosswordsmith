@@ -47,7 +47,8 @@ This predicate is *undefined* in the sense of well founded semantics (see [secti
 
 Using the `subgoal_abstract(Size)` attribute, a tabled subgoal that that is too large is *abstracted* by replacing compound subterms of the goal with variables. In a nutshell, a goal `p(s(s(s(s(s(0))))))` is converted into the semantically equivalent subgoal if the subgoal size is limited to 3.
 
-``` code
+```
+
     ...,
     p(s(s(s(X)))), X = s(s(0)),
     ...,
@@ -70,7 +71,7 @@ In this mode, the large answer is *abstracted* in the same way as subgoals are a
 
 ### 7.11.3 Restraint answer count
 
-Finally, using “as `max_answers(Count)`” or the Prolog flag [max_answers_for_subgoal](flags.html#flag:max_answers_for_subgoal), the number of answers in a table is restrained. In addition to the tripwire actions this restraint supports the action `bounded_rationality`^(195The action `complete_soundly` is supported as a synonym for XSB compatibility). If the restraint is reached in the bounded rationality mode the system takes the following actions:
+Finally, using “as `max_answers(Count)`” or the Prolog flag [max_answers_for_subgoal](flags.html#flag:max_answers_for_subgoal), the number of answers in a table is restrained. In addition to the tripwire actions this restraint supports the action `bounded_rationality`^(194The action `complete_soundly` is supported as a synonym for XSB compatibility). If the restraint is reached in the bounded rationality mode the system takes the following actions:
 
 - Ignore the answer that triggered the restraint.
 - Prune the choice points of the tabled goal to avoid more answers.
@@ -81,14 +82,16 @@ This predicate is *undefined* in the sense of well founded semantics (see [secti
 
 The program and subsequent query below illustrate the behavior.
 
-``` code
+```
+
 :- table p/2 as max_answers(3).
 
 p(M,N) :-
     between(1,M,N).
 ```
 
-``` code
+```
+
 ?- p(1 000 000, X).
 X = 3 ;
 X = 2 ;

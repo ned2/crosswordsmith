@@ -1,7 +1,7 @@
 
 ## 4.41 Obtaining Runtime Statistics
 
-The predicate [statistics/2](builtin-statistics.html#statistics/2) is built-in. More high level predicates are available from library `library(statistics)`. See [section A.55](statistics.html#sec:A.55).
+The predicate [statistics/2](builtin-statistics.html#statistics/2) is built-in. More high level predicates are available from library `library(statistics)`. See [section A.57](statistics.html#sec:A.57).
 
 **statistics**(`+Key, -Value`)  
 Unify system statistics determined by `Key` with `Value`. The possible keys are given in the [table 7](builtin-statistics.html#tab:statistics). This predicate supports additional keys for compatibility reasons. These keys are described in [table 8](builtin-statistics.html#tab:qpstatistics). CPU time results are based on **clock_gettime()**, **times()** or wall time since the process was started (in that order of preference). On Windows **GetProcessTimes()** is used. Both **clock_gettime()** and **GetProcessTimes()** provide a nanosecond resolution interface. The actual resolution depends on the platform.

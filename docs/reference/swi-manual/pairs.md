@@ -25,7 +25,8 @@ Remove the values from a list of Key-Value pairs. Same as `pairs_keys_values(Pai
 \[det\]**group_pairs_by_key**(`+Pairs, -Joined:list(Key-Values)`)  
 Group values with equivalent ([==/2](compare.html#==/2)) consecutive keys. For example:
 
-``` code
+```
+
 ?- group_pairs_by_key([a-2, a-1, b-4, a-3], X).
 
 X = [a-[2,1], b-[4], a-[3]]
@@ -33,7 +34,8 @@ X = [a-[2,1], b-[4], a-[3]]
 
 Sorting the list of pairs before grouping can be used to group *all* values associated with a key. For example, finding all values associated with the largest key:
 
-``` code
+```
+
 ?- sort(1, @>=, [a-1, b-2, c-3, a-4, a-5, c-6], Ps),
    group_pairs_by_key(Ps, [K-Vs|_]).
 K = c,
@@ -53,6 +55,7 @@ Swap Key-Value to Value-Key. The resulting list is sorted using [keysort/2](buil
 \[det\]**map_list_to_pairs**(`:Function, +List, -Keyed`)  
 Create a Key-Value list by mapping each element of `List`. For example, if we have a list of lists we can create a list of Length-`List` using
 
-``` code
+```
+
     map_list_to_pairs(length, ListOfLists, Pairs),
 ```

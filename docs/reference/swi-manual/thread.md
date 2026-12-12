@@ -1,5 +1,5 @@
 
-## A.62 library(thread): High level thread primitives
+## A.64 library(thread): High level thread primitives
 
 author  
 Jan Wielemaker
@@ -35,7 +35,7 @@ Choosing the right number of threads is not always obvious. Here are some scenar
 See also  
 In many cases, [concurrent_maplist/2](thread.html#concurrent_maplist/2) and friends is easier to program and is tractable to program analysis.
 
-\[semidet\]**concurrent_forall**(`:Generate, :Action`)  
+\[semidet\]**concurrent_forall**(`:Generate, :Action`)\
 \[semidet\]**concurrent_forall**(`:Generate, :Action, +Options`)  
 True when `Action` is true for all solutions of `Generate`. This has the same semantics as [forall/2](forall2.html#forall/2), but the `Action` goals are executed in multiple threads. Notable a failing `Action` or a `Action` throwing an exception signals the calling thread which in turn aborts all workers and fails or re-throws the generated error. `Options`:
 
@@ -45,7 +45,7 @@ Number of threads to use. The default is determined by the Prolog flag [cpu_coun
 To be done  
 Ideally we would grow the set of workers dynamically, similar to dynamic scheduling of HTTP worker threads. This would avoid creating threads that are never used if `Generate` is too slow or does not provide enough answers and would further raise the number of threads if `Action` is I/O bound rather than CPU bound.
 
-**concurrent_and**(`:Generator, :Test`)  
+**concurrent_and**(`:Generator, :Test`)\
 **concurrent_and**(`:Generator, :Test, +Options`)  
 Concurrent version of `(Generator,Test)`. This predicate creates a thread providing solutions for `Generator` that are handed to a pool of threads that run `Test` for the different instantiations provided by `Generator` concurrently. The predicate is logically equivalent to a simple conjunction except for two aspects: (1) terms are *copied* from `Generator` to the test `Test` threads while answers are copied back to the calling thread and (2) answers may be produced out of order.
 
@@ -58,8 +58,8 @@ Create a worker pool holding `Count` threads. The default is the Prolog flag [cp
 
 This predicate was proposed by Jan Burse as `balance((Generator,Test))`.
 
-\[semidet\]**concurrent_maplist**(`:Goal, +List`)  
-\[semidet\]**concurrent_maplist**(`:Goal, +List1, +List2`)  
+\[semidet\]**concurrent_maplist**(`:Goal, +List`)\
+\[semidet\]**concurrent_maplist**(`:Goal, +List1, +List2`)\
 \[semidet\]**concurrent_maplist**(`:Goal, +List1, +List2, +List3`)  
 Concurrent version of [maplist/2](apply.html#maplist/2). This predicate uses [concurrent/3](thread.html#concurrent/3), using multiple *worker* threads. The number of threads is the minimum of the list length and the number of cores available. The number of cores is determined using the prolog flag `cpu_count`. If this flag is absent or 1 or `List` has less than two elements, this predicate calls the corresponding maplist/N version using a wrapper based on [once/1](metacall.html#once/1). Note that all goals are executed as if wrapped in [once/1](metacall.html#once/1) and therefore these predicates are *semidet*.
 
@@ -70,7 +70,8 @@ Try alternative solvers concurrently, returning the first answer. In a typical s
 
 For example, if it is unclear whether it is better to search a graph breadth-first or depth-first we can use:
 
-``` code
+```
+
 search_graph(Grap, Path) :-
          first_solution(Path, [ breadth_first(Graph, Path),
                                 depth_first(Graph, Path)
@@ -89,7 +90,7 @@ As above, re-throwing the error if an error appears.
 bug  
 [first_solution/3](thread.html#first_solution/3) cannot deal with non-determinism. There is no obvious way to fit non-determinism into it. If multiple solutions are needed wrap the solvers in [findall/3](allsolutions.html#findall/3).
 
-\[semidet\]**call_in_thread**(`+Thread, :Goal`)  
+\[semidet\]**call_in_thread**(`+Thread, :Goal`)\
 \[semidet\]**call_in_thread**(`+Thread, :Goal, +Options`)  
 Run `Goal` as an interrupt in the context of `Thread`. This is based on [thread_signal/2](threadcom.html#thread_signal/2). If waiting times out, we inject a `stop(Reason)` exception into `Goal`. Interrupts can be nested, i.e., it is allowed to run a [call_in_thread/2](thread.html#call_in_thread/2) while the target thread is processing such an interrupt.
 

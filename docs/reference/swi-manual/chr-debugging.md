@@ -44,7 +44,8 @@ When enabled the tracer will step through the `call`, `exit`, `fail`, `wake` and
 
 The following debug commands are currently supported:
 
-``` code
+```
+
         CHR debug options:
 
                 <cr>    creep           c       creep

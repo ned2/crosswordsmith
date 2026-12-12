@@ -9,7 +9,8 @@ The notion of *Well Founded Semantics* is only relevant if the program uses *neg
 
 Consider the following partial *body term*:
 
-``` code
+```
+
         ...,
         tnot(p),
         q.
@@ -28,7 +29,8 @@ The above process may complete without any remaining conditional answers, in whi
 **undefined**  
 Unknown represents neither `true` nor `false` in the well formed model. It is implemented as
 
-``` code
+```
+
 :- table undefined/0.
 
 undefined :- tnot(undefined).
@@ -36,7 +38,8 @@ undefined :- tnot(undefined).
 
 Solving a set of predicates under well formed semantics results in a *residual program*. This program contains clauses for all tabled predicates with condition answers where each clause head represents and answer and each clause body its condition. The condition is a disjunction of conjunctions where each literal is either a tabled goal or [tnot/1](tabling-preds.html#tnot/1) of a tabled goal. The remaining model has at least a cycle through a negative literal ([tnot/1](tabling-preds.html#tnot/1)) and has no single solution in the *stable model semantics*, i.e., it either expresses a contradiction (as [undefined/0](WFS.html#undefined/0), i.e., there is no stable model) or a multiple stable models as in the program below, where both {p} and {q} are stable models.
 
-``` code
+```
+
 :- table p/0, q/0.
 
 p :- tnot(q).
@@ -60,7 +63,8 @@ Program is a list of clauses that represents the connected program associated wi
 
 The toplevel supports two modes for reporting that it is undefined whether the current answer is true. The mode is selected by the Prolog flag [toplevel_list_wfs_residual_program](flags.html#flag:toplevel_list_wfs_residual_program). If `true`, the toplevel uses [call_delays/2](WFS.html#call_delays/2) and [delays_residual_program/2](WFS.html#delays_residual_program/2) to find the conditional answers used and the *residual* program associated with these answers. It then prints the residual program, followed by the answer and the conditional answers. For [undefined/0](WFS.html#undefined/0), this results in the following output:
 
-``` code
+```
+
 ?- undefined.
 % WFS residual program
     undefined :-
@@ -70,14 +74,16 @@ undefined.
 
 If the [toplevel_list_wfs_residual_program](flags.html#flag:toplevel_list_wfs_residual_program) is false, any undefined answer is a conjunction with [undefined/0](WFS.html#undefined/0). See the program and output below.
 
-``` code
+```
+
 :- table p/0, q/0.
 
 p :- tnot(q).
 q :- tnot(p).
 ```
 
-``` code
+```
+
 ?- p.
 % WFS residual program
     p :-

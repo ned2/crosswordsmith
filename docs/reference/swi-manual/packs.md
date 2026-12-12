@@ -5,7 +5,8 @@ SWI-Prolog has a mechanism for incorporating community extensions called *packs*
 
 Packs are installed as self-containing directories that provide additional Prolog libraries and *foreign modules*, compiled native code plugins. In addition, a pack can define *apps*, command line tools that can be started using `swipl app [args]` (see [section 2.11.1.5](compilation.html#sec:2.11.1.5)). Packs are searched as sub-directories of the Prolog search path `pack`. Initially, this search path is the user's *App data*, followed by the system's *App data*. The searched directories can be found using
 
-``` code
+```
+
 ?- absolute_file_name(pack(.), Path, [solutions(all)]).
 ```
 

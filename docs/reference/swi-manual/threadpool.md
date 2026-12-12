@@ -1,5 +1,5 @@
 
-## A.63 library(thread_pool): Resource bounded thread management
+## A.65 library(thread_pool): Resource bounded thread management
 
 See also  
 http_handler/3 and http_spawn/2.
@@ -61,7 +61,7 @@ Create a thread in `Pool`. `Options` overrule default thread creation options as
 If `true` (default) and the pool is full, wait until a member of the pool completes. If `false`, throw a resource_error.
 
 Errors  
-\- `resource_error(threads_in_pool(Pool))` is raised if wait is `false` or the backlog limit has been reached.  
+\- `resource_error(threads_in_pool(Pool))` is raised if wait is `false` or the backlog limit has been reached.\
 - `existence_error(thread_pool, Pool)` if `Pool` does not exist.
 
 **worker_exitted**(`+PoolName, +WorkerId, :AtExit`)  
@@ -73,7 +73,8 @@ Find a way to discover that we are terminating Prolog.
 \[semidet,multifile\]**create_pool**(`+PoolName`)  
 Hook to create a thread pool lazily. The hook is called if [thread_create_in_pool/4](threadpool.html#thread_create_in_pool/4) discovers that the thread pool does not exist. If the hook succeeds, [thread_create_in_pool/4](threadpool.html#thread_create_in_pool/4) retries creating the thread. For example, we can use the following declaration to create threads in the pool `media`, which holds a maximum of 20 threads.
 
-``` code
+```
+
 :- multifile thread_pool:create_pool/1.
 
 thread_pool:create_pool(media) :-

@@ -78,11 +78,11 @@ Read the current input stream and unify the next non-blank character with `Char`
 \[deprecated\]**get**(`+Stream, -Char`)  
 Read the next non-blank character from `Stream`. See also [get/1](chario.html#get/1), [get0/1](chario.html#get0/1) and [get0/2](chario.html#get0/2).
 
-\[ISO\]**peek_byte**(`-Byte`)  
-\[ISO\]**peek_byte**(`+Stream, -Byte`)  
-\[ISO\]**peek_code**(`-Code`)  
-\[ISO\]**peek_code**(`+Stream, -Code`)  
-\[ISO\]**peek_char**(`-Char`)  
+\[ISO\]**peek_byte**(`-Byte`)\
+\[ISO\]**peek_byte**(`+Stream, -Byte`)\
+\[ISO\]**peek_code**(`-Code`)\
+\[ISO\]**peek_code**(`+Stream, -Code`)\
+\[ISO\]**peek_char**(`-Char`)\
 \[ISO\]**peek_char**(`+Stream, -Char`)  
 Read the next byte/code/char from the input without removing it. These predicates do not modify the stream's position or end-of-file status. These predicates require a buffered stream (see [set_stream/2](IO.html#set_stream/2)) and raise a permission error if the stream is unbuffered or the buffer is too small to hold the longest multi-byte sequence that might need to be buffered.
 
@@ -126,7 +126,8 @@ This predicate is intended for efficient unbuffered copying and filtering of inp
 
 The following code fragment realises efficient non-blocking copying of data from an input to an output stream. The [at_end_of_stream/1](chario.html#at_end_of_stream/1) call checks for end-of-stream and fills the input buffer. Note that the use of a [get_code/2](chario.html#get_code/2) and [put_code/2](chario.html#put_code/2) based loop requires a [flush_output/1](chario.html#flush_output/1) call after *each* [put_code/2](chario.html#put_code/2). The [copy_stream_data/2](chario.html#copy_stream_data/2) does not allow for inspection of the copied data and suffers from the same buffering issues.
 
-``` code
+```
+
 copy(In, Out) :-
         repeat,
             fill_buffer(In),

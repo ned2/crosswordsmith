@@ -1,8 +1,8 @@
 SWI-Prolog Semantic Web Library 3.0
 
-Jan Wielemaker  
-University of Amsterdam/VU University Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+University of Amsterdam/VU University Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@vu.nl](mailto:J.Wielemaker@vu.nl)
 
 Abstract
@@ -161,7 +161,7 @@ The `library(semweb/rdf11)` provides a new interface to the SWI-Prolog RDF datab
 
 #### 3.1.1 Query the RDF database
 
-\[nondet\]**rdf**(`?S, ?P, ?O`)  
+\[nondet\]**rdf**(`?S, ?P, ?O`)\
 \[nondet\]**rdf**(`?S, ?P, ?O, ?G`)  
 True if an RDF triple \<`S`,`P`,`O`\> exists, optionally in the graph `G`. The object `O` is either a resource (atom) or one of the terms listed below. The described types apply for the case where `O` is unbound. If `O` is instantiated it is converted according to the rules described with [rdf_assert/3](#rdf_assert/3).
 
@@ -216,14 +216,14 @@ There is a fine distinction in how duplicate statements are handled in rdf/\[3,4
 | `G` | is the graph term. It is always an IRI. |
 
 See also  
-\- [Triple pattern querying](http://www.w3.org/TR/sparql11-query/\#sparqlTriplePatterns)  
+\- [Triple pattern querying](http://www.w3.org/TR/sparql11-query/\#sparqlTriplePatterns)\
 - xsd_number_string/2 and xsd_time_string/3 are used to convert between lexical representations and Prolog terms.
 
-\[nondet\]**rdf_has**(`?S, +P, ?O`)  
+\[nondet\]**rdf_has**(`?S, +P, ?O`)\
 \[nondet\]**rdf_has**(`?S, +P, ?O, -RealP`)  
 Similar to [rdf/3](#rdf/3) and [rdf/4](#rdf/4), but `P` matches all predicates that are defined as an rdfs:subPropertyOf of `P`. This predicate also recognises the predicate properties `inverse_of` and `symmetric`. See [rdf_set_predicate/2](#rdf_set_predicate/2).
 
-\[nondet\]**rdf_reachable**(`?S, +P, ?O`)  
+\[nondet\]**rdf_reachable**(`?S, +P, ?O`)\
 \[nondet\]**rdf_reachable**(`?S, +P, ?O, +MaxD, -D`)  
 True when `O` can be reached from `S` using the transitive closure of `P`. The predicate uses (the internals of) [rdf_has/3](#rdf_has/3) and thus matches both rdfs:subPropertyOf and the `inverse_of` and `symmetric` predicate properties. The version [rdf_reachable/5](#rdf_reachable/5) maximizes the steps considered and returns the number of steps taken.
 
@@ -231,11 +231,12 @@ If both `S` and `O` are given, these predicates are `semidet`. The number of ste
 
 **Constraints on literal values**
 
-\[semidet\]**{}**(`+Where`)  
+\[semidet\]**{}**(`+Where`)\
 \[semidet\]**rdf_where**(`+Where`)  
 Formulate constraints on RDF terms, notably literals. These are intended to be used as illustrated below. RDF constraints are pure: they may be placed before, after or inside a graph pattern and, provided the code contains no *commit* operations (!, `->`), the semantics of the goal remains the same. Preferably, constraints are placed *before* the graph pattern as they often help the RDF database to exploit its literal indexes. In the example below, the database can choose between using the subject and/or predicate hash or the ordered literal table.
 
-``` code
+```
+
     { Date >= "2000-01-01"^^xsd:date },
     rdf(S, P, Date)
 ```
@@ -245,10 +246,10 @@ The following constraints are currently defined:
 `>` **`,`** `>=``,``==``,``=<``,``<`  
 The comparison operators are defined between numbers (of any recognised type), typed literals of the same type and langStrings of the same language.
 
-**prefix**(`String, Pattern`)  
-**substring**(`String, Pattern`)  
-**word**(`String, Pattern`)  
-**like**(`String, Pattern`)  
+**prefix**(`String, Pattern`)\
+**substring**(`String, Pattern`)\
+**word**(`String, Pattern`)\
+**like**(`String, Pattern`)\
 **icase**(`String, Pattern`)  
 Text matching operators that act on both typed literals and langStrings.
 
@@ -372,7 +373,8 @@ Transform a relaxed literal specification as allowed for [rdf_assert/3](#rdf_ass
 
 For example:
 
-``` code
+```
+
 ?- rdf_canonical_literal(42, X).
 X = 42^^'http://www.w3.org/2001/XMLSchema#integer'.
 ```
@@ -401,19 +403,19 @@ Note that this ordering is a complete ordering of RDF terms that is consistent w
 
 #### 3.1.4 Accessing RDF graphs
 
-\[det\]**rdf_default_graph**(`-Graph`)  
+\[det\]**rdf_default_graph**(`-Graph`)\
 \[det\]**rdf_default_graph**(`-Old, +New`)  
 Query/set the notion of the default graph. The notion of the default graph is local to a thread. Threads created inherit the default graph from their creator. See set_prolog_flag/2.
 
 #### 3.1.5 Modifying the RDF store
 
-\[det\]**rdf_assert**(`+S, +P, +O`)  
+\[det\]**rdf_assert**(`+S, +P, +O`)\
 \[det\]**rdf_assert**(`+S, +P, +O, +G`)  
 Assert a new triple. If `O` is a literal, certain Prolog terms are translated to typed RDF literals. These conversions are described with [rdf_canonical_literal/2](#rdf_canonical_literal/2).
 
 If a type is provided using Value`^``^`Type syntax, additional conversions are performed. All types accept either an atom or Prolog string holding a valid RDF lexical value for the type and xsd:float and xsd:double accept a Prolog integer.
 
-\[nondet\]**rdf_retractall**(`?S, ?P, ?O`)  
+\[nondet\]**rdf_retractall**(`?S, ?P, ?O`)\
 \[nondet\]**rdf_retractall**(`?S, ?P, ?O, ?G`)  
 Remove all matching triples from the database. Matching is performed using the same rules as [rdf/3](#rdf/3). The call does not instantiate any of its arguments.
 
@@ -441,11 +443,11 @@ True when `Length` is the number of cells in `RDFList`. Note that a list cell ma
 \[nondet\]**rdf_member**(`?Member, +RDFList`)  
 True when `Member` is a member of `RDFList`
 
-\[nondet\]**rdf_nth0**(`?Index, +RDFList, ?X`)  
+\[nondet\]**rdf_nth0**(`?Index, +RDFList, ?X`)\
 \[nondet\]**rdf_nth1**(`?Index, +RDFList, ?X`)  
 True when `X` is the `Index`-th element (0-based or 1-based) of `RDFList`. This predicate is deterministic if `Index` is given and the list has no multiple rdf:first or rdf:rest values.
 
-\[det\]**rdf_assert_list**(`+PrologList, ?RDFList`)  
+\[det\]**rdf_assert_list**(`+PrologList, ?RDFList`)\
 \[det\]**rdf_assert_list**(`+PrologList, ?RDFList, +Graph`)  
 Create an RDF list from the given Prolog List. `PrologList` must be a proper Prolog list and all members of the list must be acceptable as object for [rdf_assert/3](#rdf_assert/3). If `RDFList` is unbound and `PrologList` is not empty, [rdf_create_bnode/1](#rdf_create_bnode/1) is used to create `RDFList`.
 
@@ -455,7 +457,7 @@ Retract the rdf:first, rdf:rest and rdf:type=rdf:'List’triples from all nodes 
 ### 3.2 library(semweb/rdf11_containers): RDF 1.1 Containers
 
 author  
-\- Wouter Beek  
+\- Wouter Beek\
 - Jan Wielemaker
 
 version  
@@ -480,7 +482,7 @@ Notice that this construct adds no machine-processable semantics but is conventi
 
 `Default` denotes the default option to take when choosing one of the alternatives container in Container. `Others` denotes the non-default options that can be chosen from.
 
-\[det\]**rdf_assert_alt**(`?Alt, +Default, +Others:list`)  
+\[det\]**rdf_assert_alt**(`?Alt, +Default, +Others:list`)\
 \[det\]**rdf_assert_alt**(`?Alt, +Default, +Others:list, +Graph`)  
 Create an rdf:`Alt` with the given `Default` and `Others`. `Default` and the members of `Others` must be valid object terms for [rdf_assert/3](#rdf_assert/3).
 
@@ -489,7 +491,7 @@ True when `Bag` is an rdf:`Bag` and set is the set values related through contai
 
 Notice that this construct adds no machine-processable semantics but is conventionally used to indicate to a human reader that the numerical ordering of the container membership properties of Container is intended to not be significant.
 
-\[det\]**rdf_assert_bag**(`?Bag, +Set:list`)  
+\[det\]**rdf_assert_bag**(`?Bag, +Set:list`)\
 \[det\]**rdf_assert_bag**(`?Bag, +Set:list, +Graph`)  
 Create an rdf:`Bag` from the given set of values. The members of `Set` must be valid object terms for [rdf_assert/3](#rdf_assert/3).
 
@@ -498,7 +500,7 @@ True when `Seq` is an instance of rdf:`Seq` and `List` is a list of associated v
 
 Notice that this construct adds no machine-processable semantics but is conventionally used to indicate to a human reader that the numerical ordering of the container membership properties of Container is intended to be significant.
 
-\[det\]**rdf_assert_seq**(`?Seq, +List`)  
+\[det\]**rdf_assert_seq**(`?Seq, +List`)\
 \[det\]**rdf_assert_seq**(`?Seq, +List, +Graph`)  
 
 \[nondet\]**rdfs_container**(`+Container, -List`)  
@@ -606,7 +608,8 @@ If used with either `Subject` or `Object` unbound, it first returns the origin, 
 
 With all arguments instantiated, it succeeds deterministically if a path can be found from `Subject` to `Object`. Searching starts at `Subject`, assuming the branching factor is normally lower. A call with both `Subject` and `Object` unbound raises an instantiation error. The following example generates all subclasses of rdfs:Resource:
 
-``` code
+```
+
 ?- rdf_reachable(X, rdfs:subClassOf, rdfs:'Resource').
 X = 'http://www.w3.org/2000/01/rdf-schema#Resource' ;
 X = 'http://www.w3.org/2000/01/rdf-schema#Class' ;
@@ -670,7 +673,7 @@ Remove all matching triples from the database. As [rdf_retractall/4](#rdf_retrac
 \[det\]**rdf_retractall**(`?Subject, ?Predicate, ?Object, ?Graph`)  
 As [rdf_retractall/3](#rdf_retractall/3), also matching `Graph`. This is particularly useful to remove all triples coming from a loaded file. See also [rdf_unload/1](#rdf_unload/1).
 
-\[det\]**rdf_update**(`+Subject, +Predicate, +Object, ++Action`)  
+\[det\]**rdf_update**(`+Subject, +Predicate, +Object, ++Action`)\
 \[det\]**rdf_update**(`+Subject, +Predicate, +Object, +Graph, ++Action`)  
 Replaces one of the three (four) fields on the matching triples depending on `Action`:
 
@@ -791,7 +794,8 @@ Indicate that the addressed graph may be populated with triples from multiple so
 
 Other options are forwarded to process_rdf/3. By default, [rdf_load/2](#rdf_load/2) only loads RDF/XML from files. It can be extended to load data from other formats and locations using plugins. The full set of plugins relevant to support different formats and locations is below:
 
-``` code
+```
+
 :- use_module(library(semweb/turtle)).        % Turtle and TriG
 :- use_module(library(semweb/rdf_ntriples)).
 :- use_module(library(semweb/rdf_zlib_plugin)).
@@ -884,8 +888,8 @@ Save the triples associated to `Subject` to `Out`. `Options`:
 **graph**(`+Graph`)  
 Only save properties from `Graph`.
 
-**base_uri**(`+URI`)  
-**convert_typed_literal**(`:Goal`)  
+**base_uri**(`+URI`)\
+**convert_typed_literal**(`:Goal`)\
 **document_language**(`+XMLLang`)  
 
 See also  
@@ -895,7 +899,7 @@ See also
 
 Loading and saving RDF format is relatively slow. For this reason we designed a binary format that is more compact, avoids the complications of the RDF parser and avoids repetitive lookup of (URL) identifiers. Especially the speed improvement of about 25 times is worth-while when loading large databases. These predicates are used for caching by [rdf_load/2](#rdf_load/2) under certain conditions as well as for maintaining persistent snapshots of the database using `library(semweb/rdf_persistency)`.
 
-\[det\]**rdf_save_db**(`+File`)  
+\[det\]**rdf_save_db**(`+File`)\
 \[det\]**rdf_save_db**(`+File, +Graph`)  
 Save triples into `File` in a quick-to-load binary format. If `Graph` is supplied only triples flagged to originate from that database are added. Files created this way can be loaded using [rdf_load_db/1](#rdf_load_db/1).
 
@@ -1013,12 +1017,13 @@ Prolog code often contains references to constant resources with a known *prefix
 \[nondet\]**rdf_current_prefix**(`:Alias, ?URI`)  
 Query predefined prefixes and prefixes defined with [rdf_register_prefix/2](#rdf_register_prefix/2) and local prefixes defined with rdf_prefix/2. If `Alias` is unbound and one `URI` is the prefix of another, the longest is returned first. This allows turning a resource into a prefix/local couple using the simple enumeration below. See [rdf_global_id/2](#rdf_global_id/2).
 
-``` code
+```
+
 rdf_current_prefix(Prefix, Expansion),
 atom_concat(Expansion, Local, URI),
 ```
 
-\[det\]**rdf_register_prefix**(`+Prefix, +URI`)  
+\[det\]**rdf_register_prefix**(`+Prefix, +URI`)\
 \[det\]**rdf_register_prefix**(`+Prefix, +URI, +Options`)  
 Register `Prefix` as an abbreviation for `URI`. `Options`:
 
@@ -1061,13 +1066,13 @@ Errors
 `existence_error(rdf_prefix, Prefix)`
 
 See also  
-\- [rdf_equal/2](#rdf_equal/2) provides a compile time alternative  
+\- [rdf_equal/2](#rdf_equal/2) provides a compile time alternative\
 - The rdf_meta/1 directive asks for compile time expansion of arguments.
 
 bug  
 Error handling is incomplete. In its current implementation the same code is used for compile-time expansion and to facilitate runtime conversion and checking. These use cases have different requirements.
 
-\[semidet\]**rdf_global_object**(`+Object, :GlobalObject`)  
+\[semidet\]**rdf_global_object**(`+Object, :GlobalObject`)\
 \[semidet\]**rdf_global_object**(`-Object, :GlobalObject`)  
 Same as [rdf_global_id/2](#rdf_global_id/2), but intended for dealing with the object part of a triple, in particular the type for typed literals. Note that the predicate is a meta-predicate on the output argument. This is necessary to get the module context while the first argument may be of the form (:)/2.
 
@@ -1083,7 +1088,8 @@ Terms of the form `Prefix:Local` that appear in `TermIn` for which `Prefix` is n
 
 If we implement a new predicate based on one of the predicates of the semweb libraries that expands namespaces, namespace expansion is not automatically available to it. Consider the following code computing the number of distinct objects for a certain property on a certain object.
 
-``` code
+```
+
 cardinality(S, P, C) :-
       (   setof(O, rdf_has(S, P, O), Os)
       ->  length(Os, C)
@@ -1093,23 +1099,26 @@ cardinality(S, P, C) :-
 
 Now assume we want to write labels/2 that returns the number of distinct labels of a resource:
 
-``` code
+```
+
 labels(S, C) :-
       cardinality(S, rdfs:label, C).
 ```
 
 This code will *not* work because `rdfs:label` is not expanded at compile time. To make this work, we need to add an rdf_meta/1 declaration.
 
-``` code
+```
+
 :- rdf_meta
       cardinality(r,r,-).
 ```
 
-- *\[rdf_meta/1\]*  
+- *\[rdf_meta/1\]*\
 
 The example below defines the rule concept/1.
 
-``` code
+```
+
 :- use_module(library(semweb/rdf_db)).  % for rdf_meta
 :- use_module(library(semweb/rdfs)).    % for rdfs_individual_of
 
@@ -1126,7 +1135,8 @@ concept(C) :-
 
 In addition to expanding *calls*, rdf_meta/1 also causes expansion of *clause heads* for predicates that match a declaration. This is typically used write Prolog statements about resources. The following example produces three clauses with expanded (single-atom) arguments:
 
-``` code
+```
+
 :- use_module(library(semweb/rdf_db)).
 
 :- rdf_meta
@@ -1213,7 +1223,8 @@ This predicate checks for active queries, but this check is not properly synchro
 \[det\]**rdf_version**(`-Version`)  
 True when `Version` is the numerical version-id of this library. The version is computed as
 
-``` code
+```
+
 Major*10000 + Minor*100 + Patch.
 ```
 
@@ -1230,7 +1241,8 @@ Storing RDF triples in main memory provides much better performance than using e
 
 The hash parameters can be controlled with [rdf_set/1](#rdf_set/1). Applications that are tight on memory and for which the query characteristics are more or less known can optimize performance and memory by fixing the hash-tables. By fixing the hash-tables we can tailor them to the frequent query patterns, we avoid the need for to check multiple hash buckets (see above) and we avoid memory fragmentation due to optimizing triples for resized hashes.
 
-``` code
+```
+
 set_hash_parameters :-
       rdf_set(hash(s,   size, 1048576)),
       rdf_set(hash(p,   size, 1024)),
@@ -1275,7 +1287,8 @@ The RDF store performs many operations lazily or in background threads. For maxi
 
 - Perform each of the indexed queries. The following call performs this. Note that it is irrelevant whether or not the query succeeds.
 
-  ``` code
+  ```
+
   warm_indexes :-
       ignore(rdf(s, _, _)),
       ignore(rdf(_, p, _)),
@@ -1476,7 +1489,8 @@ Matches all literals containing the given token. See tokenize_atom/2 of the NLP 
 **rdf_token_expansions**(`+Spec, -Expansions`)  
 Uses the same database as [rdf_find_literals/2](#rdf_find_literals/2) to find possible expansions of `Spec`, i.e. which words‘sound like’,‘have prefix’, etc. `Spec` is a compound expression as in [rdf_find_literals/2](#rdf_find_literals/2). `Expansions` is unified to a list of terms `sounds(Like, Words)`, `stem(Like, Words)` or `prefix(Prefix, Words)`. On compound expressions, only combinations that provide literals are returned. Below is an example after loading the ULAN^(2Unified List of Artist Names from the Getty Foundation.) database and showing all words that sounds like‘rembrandt’and appear together in a literal with the word‘Rijn’. Finding this result from the 228,710 literals contained in ULAN requires 0.54 milliseconds (AMD 1600+).
 
-``` code
+```
+
 ?- rdf_token_expansions(and('Rijn', sounds(rembrandt)), L).
 
 L = [sounds(rembrandt, ['Rambrandt', 'Reimbrant', 'Rembradt',
@@ -1486,7 +1500,8 @@ L = [sounds(rembrandt, ['Rambrandt', 'Reimbrant', 'Rembradt',
 
 Here is another example, illustrating handling of diacritics:
 
-> ``` code
+> ```
+>
 > ?- rdf_token_expansions(case(cafe), L).
 >
 > L = [case(cafe, [cafe, caf\'e])]
@@ -1495,7 +1510,8 @@ Here is another example, illustrating handling of diacritics:
 **rdf_tokenize_literal**(`+Literal, -Tokens`)  
 Tokenize a literal, returning a list of atoms and integers in the range `-1073741824 ... 1073741823`. As tokenization is in general domain and task-dependent this predicate first calls the hook `rdf_litindex:tokenization(Literal, -Tokens)`. On failure it calls tokenize_atom/2 from the NLP package and deletes the following: atoms of length 1, floats, integers that are out of range and the English words `and`, `an`, `or`, `of`, `on`, `in`, `this` and `the`. Deletion first calls the hook `rdf_litindex:exclude_from_index(token, X)`. This hook is called as follows:
 
-``` code
+```
+
 no_index_token(X) :-
         exclude_from_index(token, X), !.
 no_index_token(X) :-
@@ -1580,7 +1596,8 @@ If `true`, nested *log* transactions are added to the journal information. By de
 
 The database is locked against concurrent access using a file `lock` in `Directory`. An attempt to attach to a locked database raises a `permission_error` exception. The error context contains a term `rdf_locked(Args)`, where args is a list containing `time(Stamp)` and `pid(PID)`. The error can be caught by the application. Otherwise it prints:
 
-``` code
+```
+
 ERROR: No permission to lock rdf_db `/home/jan/src/pl/packages/semweb/DB'
 ERROR: locked at Wed Jun 27 15:37:35 2007 by process id 1748
 ```
@@ -1609,11 +1626,13 @@ The above predicates suffice for most applications. The predicates in this secti
 
 Using `rdf_transaction(Goal, log(Message))`, we can add additional records to enrich the journal of affected databases with `Term` and some additional bookkeeping information. Such a transaction adds a term `begin(Id, Nest, Time, Message)` before the change operations on each affected database and `end(Id, Nest, Affected)` after the change operations. Here is an example call and content of the journal file `mydb.jrn`. A full explanation of the terms that appear in the journal is in the description of [rdf_journal_file/2](#rdf_journal_file/2).
 
-``` code
+```
+
 ?- rdf_transaction(rdf_assert(s,p,o,mydb), log(by(jan))).
 ```
 
-``` code
+```
+
 start([time(1183540570)]).
 begin(1, 0, 1183540570.36, by(jan)).
 assert(s, p, o).
@@ -1668,7 +1687,8 @@ This module acts as a plugin to [rdf_load/2](#rdf_load/2), for processing files 
 **rdf_read_turtle**(`+Input, -Triples, +Options`)  
 Read a stream or file into a set of triples or quadruples (if faced with TriG input) of the format
 
-``` code
+```
+
 rdf(Subject, Predicate, Object [, Graph])
 ```
 
@@ -1712,7 +1732,8 @@ Use [rdf_read_turtle/3](#rdf_read_turtle/3)
 \[det\]**rdf_process_turtle**(`+Input, :OnObject, +Options`)  
 Streaming Turtle parser. The predicate [rdf_process_turtle/3](#rdf_process_turtle/3) processes Turtle data from `Input`, calling `OnObject` with a list of triples for every Turtle *statement* found in `Input`. `OnObject` is called as below, where `ListOfTriples` is a list of `rdf(S,P,O)` terms for a normal Turtle file or `rdf(S,P,O,G)` terms if the `GRAPH` keyword is used to associate a set of triples in the document with a particular graph. The `Graph` argument provides the default graph for storing the triples and *Line* is the line number where the statement started.
 
-``` code
+```
+
 call(OnObject, ListOfTriples, Graph:Line)
 ```
 
@@ -1828,7 +1849,8 @@ If `true` (default), use prefixes from [rdf_current_prefix/2](#rdf_current_prefi
 
 The option `expand` allows for serializing alternative graph representations. It is called through call/5, where the first argument is the expand-option, followed by S,P,O,G. G is the graph-option (which is by default a variable). This notably allows for writing RDF graphs represented as `rdf(S,P,O)` using the following code fragment:
 
-``` code
+```
+
 triple_in(RDF, S,P,O,_G) :-
     member(rdf(S,P,O), RDF).
 
@@ -1878,7 +1900,7 @@ Read the next triple or quad from `Stream` as `Tuple`. `Tuple` is one of the ter
 - `triple(Subject,Predicate,Object)`
 - `quad(Subject,Predicate,Object,Graph)`.
 
-\[det\]**rdf_read_ntriples**(`+Input, -Triples, +Options`)  
+\[det\]**rdf_read_ntriples**(`+Input, -Triples, +Options`)\
 \[det\]**rdf_read_nquads**(`+Input, -Quads, +Options`)  
 True when `Triples`/`Quads` is a list of triples/quads from `Input`. `Options`:
 
@@ -1918,7 +1940,7 @@ Bind the ntriples reader to files with the extensions `nt`, `ntriples` and `nqua
 ## 7 library(semweb/rdfa): Extract RDF from an HTML or XML DOM
 
 See also  
-\- [http://www.w3.org/TR/2013/REC-rdfa-core-20130822/](http://www.w3.org/TR/2013/REC-rdfa-core-20130822/)  
+\- [http://www.w3.org/TR/2013/REC-rdfa-core-20130822/](http://www.w3.org/TR/2013/REC-rdfa-core-20130822/)\
 - [http://www.w3.org/TR/html-rdfa/](http://www.w3.org/TR/html-rdfa/)
 
 This module implements extraction of RDFa triples from parsed XML or HTML documents. It has two interfaces: [read_rdfa/3](#read_rdfa/3) to read triples from some input (stream, file, URL) and [xml_rdfa/3](#xml_rdfa/3) to extract triples from an HTML or XML document that is already parsed with load_html/3 or load_xml/3.
@@ -2019,7 +2041,8 @@ Defines the base for processing the RDF data. If not provided this defaults to t
 **lib:Virtual**  
 Virtual ontologies do not refer to an RDF resource themselves. They only import other resources. For example the W3C WordNet manifest defines `wn-basic` and `wn-full` as virtual resources. The lib:Virtual resource is used as a second rdf:type:
 
-``` code
+```
+
 <wn-basic>
         a lib:Ontology ;
         a lib:Virtual ;
@@ -2032,7 +2055,8 @@ Used by ClioPatria to combine this ontology and all data it imports into a node 
 **lib:Namespace**  
 Defines a URL to be a namespace. The definition provides the preferred mnemonic and can be referenced in the lib:providesNamespace and lib:usesNamespace properties. The [rdf_load_library/2](#rdf_load_library/2) predicates registers encountered namespace mnemonics with rdf-db using rdf_register_ns/2. Typically namespace declarations use @prefix declarations. E.g.
 
-``` code
+```
+
 @prefix     lib: <http://www.swi-prolog.org/rdf/library/> .
 @prefix    rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
@@ -2063,7 +2087,8 @@ Load meta-data on RDF repositories from `FileOrDirectory`. If the argument is a 
 
 Declared namespaces are added to the rdf-db namespace list. Encountered ontologies are added to a private database of `rdf_list_library.pl`. Each ontology is given an *identifier*, derived from the basename of the URL without the extension. This, using the declaration below, the identifier of the declared ontology is `wn-basic`.
 
-``` code
+```
+
 <wn-basic>
         a void:Dataset ;
         dcterms:title "Basic WordNet" ;
@@ -2090,7 +2115,8 @@ Load the given library. First [rdf_load_library/2](#rdf_load_library/2) will est
 
 Typically, a project will use a single file using the same format as a manifest file that defines alternative configurations that can be loaded. This file is loaded at program startup using [rdf_attach_library/1](#rdf_attach_library/1). Users can now list the available libraries using [rdf_list_library/0](#rdf_list_library/0) and [rdf_list_library/1](#rdf_list_library/1):
 
-``` code
+```
+
 1 ?- rdf_list_library.
 ec-core-vocabularies E-Culture core vocabularies
 ec-all-vocabularies All E-Culture vocabularies
@@ -2104,7 +2130,8 @@ ec-all              E-Culture all data
 
 Now we can list a specific category using [rdf_list_library/1](#rdf_list_library/1). Note this loads two additional manifests referenced by resources encountered in `ec-mappings`. If a resource does not exist is is flagged using `[NOT FOUND]`.
 
-``` code
+```
+
 2 ?- rdf_list_library('ec-mappings').
 % Loaded RDF manifest /home/jan/src/eculture/vocabularies/mappings/Manifest.ttl
 % Loaded RDF manifest /home/jan/src/eculture/collections/aul/Manifest.ttl
@@ -2135,7 +2162,8 @@ The prefix notation is powerful as we can define multiple of them and define res
 
 Easily relocatable manifests must define all resources relative to the base URL. Relocation is automatic if the manifest remains in the same hierarchy as the resources it references. If the manifest is copied elsewhere (i.e. for creating a local version) it can use @base to refer to the resource hierarchy. We can point to directories holding manifest files using @prefix declarations. There, we can reference *Virtual* resources using prefix:name. Here is an example, were we first give some line from the initial manifest followed by the definition of the virtual RDFS resource.
 
-``` code
+```
+
 @base <http://gollem.science.uva.nl/e-culture/rdf/> .
 
 @prefix base:           <base_ontologies/> .
@@ -2152,7 +2180,8 @@ Easily relocatable manifests must define all resources relative to the base URL.
                 ...
 ```
 
-``` code
+```
+
 <rdfs>
         a lib:Schema ;
         a lib:Virtual ;
@@ -2165,7 +2194,8 @@ Easily relocatable manifests must define all resources relative to the base URL.
 
 In this section we provide skeleton code for filling the RDF database from a password protected HTTP repository. The first line loads the application. Next we include modules that enable us to manage the RDF library, RDF database caching and HTTP connections. Then we setup the HTTP authentication, enable caching of processed RDF files and load the initial manifest. Finally load_data/0 loads all our RDF data.
 
-``` code
+```
+
 :- use_module(server).
 
 :- use_module(library(http/http_open)).
@@ -2193,12 +2223,14 @@ load_data :-
 
 The VoID metadata below allows for loading WordNet in the two predefined versions using one of
 
-``` code
+```
+
 ?- rdf_load_library('wn-basic', []).
 ?- rdf_load_library('wn-full', []).
 ```
 
-``` code
+```
+
 @prefix    void: <http://rdfs.org/ns/void#> .
 @prefix    vann: <http://purl.org/vocab/vann/> .
 @prefix     lib: <http://www.swi-prolog.org/rdf/library/> .
@@ -2297,7 +2329,8 @@ The VoID metadata below allows for loading WordNet in the two predefined version
 
 This module provides a SPARQL client. For example:
 
-``` code
+```
+
 ?- sparql_query('select * where { ?x rdfs:label "Amsterdam" }', Row,
                 [ host('dbpedia.org'), path('/sparql/')]).
 
@@ -2307,7 +2340,8 @@ false.
 
 Or, querying a local server using an `ASK` query:
 
-``` code
+```
+
 ?- sparql_query('ask { owl:Class rdfs:label "Class" }', Row,
                 [ host('localhost'), port(3020), path('/sparql/')]).
 Row = true.
@@ -2315,7 +2349,8 @@ Row = true.
 
 HTTPS servers are supported using the `scheme(https)` option:
 
-``` code
+```
+
 ?- sparql_query('select * where { ?x rdfs:label "Amsterdam"@nl }',
                 Row,
                 [ scheme(https),
@@ -2332,9 +2367,9 @@ Variables that are unbound in SPARQL (e.g., due to SPARQL optional clauses), are
 **endpoint**(`+URL`)  
 May be used as alternative to Scheme, Host, Port and Path to specify the endpoint in a single option.
 
-**host**(`+Host`)  
-**port**(`+Port`)  
-**path**(`+Path`)  
+**host**(`+Host`)\
+**port**(`+Port`)\
+**path**(`+Path`)\
 **scheme**(`+Scheme`)  
 The above four options set the location of the server.
 
@@ -2348,7 +2383,8 @@ Remaining options are passed to http_open/3. The defaults for Host, Port and Pat
 
 For example, the ClioPatria server understands the parameter `entailment`. The code below queries for all triples using \_rdfs_entailment.
 
-``` code
+```
+
 ?- sparql_query('select * where { ?s ?p ?o }',
                 Row,
                 [ search([entailment=rdfs])
@@ -2357,7 +2393,8 @@ For example, the ClioPatria server understands the parameter `entailment`. The c
 
 Another useful option is the `request_header` which, for example, may be used to trick force a server to reply using a particular document format:
 
-``` code
+```
+
 ?- sparql_query(
        'select * where { ?s ?p ?o }',
         Row,
@@ -2371,7 +2408,8 @@ Another useful option is the `request_header` which, for example, may be used to
 **sparql_set_server**(`+OptionOrList`)  
 Set sparql server default options. Provided defaults are: host, port and repository. For example:
 
-``` code
+```
+
     sparql_set_server([ host(localhost),
                         port(8080)
                         path(world)
@@ -2422,8 +2460,8 @@ The current implementation is rather naive. After dealing with the subgraphs tha
 ## 12 library(semweb/rdf_portray): Portray RDF resources
 
 To be done  
-\- Define alternate predicate to use for providing a comment  
-- Use rdf:type if there is no meaningful label?  
+\- Define alternate predicate to use for providing a comment\
+- Use rdf:type if there is no meaningful label?\
 - Smarter guess whether or not the local identifier might be meaningful to the user without a comment. I.e. does it look‘word-like’?
 
 This module defines rules for user:portray/1 to help tracing and debugging RDF resources by printing them in a more concise representation and optionally adding comment from the label field to help the user interpreting the URL. The main predicates are:
@@ -2463,7 +2501,8 @@ Version 2 did not allow for modifications while read operations were in progres
 
 We illustrate the difference by writing a forwards entailment rule that adds a *sibling* relation. In **version 2**, we could perform this operation using one of the following:
 
-``` code
+```
+
 add_siblings_1 :-
         findall(S-O,
                 ( rdf(S, f:parent, P),
@@ -2484,7 +2523,8 @@ add_siblings_2 :-
 
 In **version 3**, we can write this in the natural Prolog style below. In itself, this may not seem a big advantage because wrapping such operations in a transaction is often a good style anyway. The story changes with more complicated control structures that combine iterations with steps that depend on triples asserted in previous steps. Such scenarios can be programmed naturally in the current version.
 
-``` code
+```
+
 add_siblings_3 :-
         forall(( rdf(S, f:parent, P),
                  rdf(O, f:parent, P),
@@ -2518,89 +2558,89 @@ This research was supported by the following projects: MIA and MultimediaN proje
 
 # Index
 
-?  
+?\
 compressed data  
 [4.2](#idx:compresseddata:23)
 
 concurrent/3  
 [4.6](#idx:concurrent3:37)
 
-[dc:title](#dc:title)  
+[dc:title](#dc:title)\
 gz, format  
 [4.2](#idx:gzformat:21)
 
 gzip  
 [4.2](#idx:gzip:22)
 
-[lang_equal/2](#lang_equal/2)  
-[lang_matches/2](#lang_matches/2)  
-[lib:source](#lib:source)  
+[lang_equal/2](#lang_equal/2)\
+[lang_matches/2](#lang_matches/2)\
+[lib:source](#lib:source)\
 load_data/0  
 [9.3](#idx:loaddata0:69)
 
-[owl:imports](#owl:imports)  
+[owl:imports](#owl:imports)\
 [rdf/3](#rdf/3)  
 [1](#idx:rdf3:1) [8](#idx:rdf3:46)
 
 [rdf/4](#rdf/4)  
 [4.6](#idx:rdf4:39)
 
-[rdf_active_transaction/1](#rdf_active_transaction/1)  
-[rdf_alt/3](#rdf_alt/3)  
-[rdf_assert/3](#rdf_assert/3)  
-[rdf_assert/4](#rdf_assert/4)  
-[rdf_assert_alt/3](#rdf_assert_alt/3)  
-[rdf_assert_alt/4](#rdf_assert_alt/4)  
-[rdf_assert_bag/2](#rdf_assert_bag/2)  
-[rdf_assert_bag/3](#rdf_assert_bag/3)  
-[rdf_assert_list/2](#rdf_assert_list/2)  
-[rdf_assert_list/3](#rdf_assert_list/3)  
-[rdf_assert_seq/2](#rdf_assert_seq/2)  
-[rdf_assert_seq/3](#rdf_assert_seq/3)  
+[rdf_active_transaction/1](#rdf_active_transaction/1)\
+[rdf_alt/3](#rdf_alt/3)\
+[rdf_assert/3](#rdf_assert/3)\
+[rdf_assert/4](#rdf_assert/4)\
+[rdf_assert_alt/3](#rdf_assert_alt/3)\
+[rdf_assert_alt/4](#rdf_assert_alt/4)\
+[rdf_assert_bag/2](#rdf_assert_bag/2)\
+[rdf_assert_bag/3](#rdf_assert_bag/3)\
+[rdf_assert_list/2](#rdf_assert_list/2)\
+[rdf_assert_list/3](#rdf_assert_list/3)\
+[rdf_assert_seq/2](#rdf_assert_seq/2)\
+[rdf_assert_seq/3](#rdf_assert_seq/3)\
 [rdf_attach_db/2](#rdf_attach_db/2)  
 [4.6](#idx:rdfattachdb2:38)
 
 [rdf_attach_library/1](#rdf_attach_library/1)  
 [9.1.2](#idx:rdfattachlibrary1:58) [9.1.2](#idx:rdfattachlibrary1:62) [9.2](#idx:rdfattachlibrary1:65)
 
-[rdf_bag/2](#rdf_bag/2)  
+[rdf_bag/2](#rdf_bag/2)\
 [rdf_bnode/1](#rdf_bnode/1)  
 [8.2](#idx:rdfbnode1:52)
 
-[rdf_cache_file/3](#rdf_cache_file/3)  
-[rdf_canonical_literal/2](#rdf_canonical_literal/2)  
-[rdf_compare/3](#rdf_compare/3)  
-[rdf_create_bnode/1](#rdf_create_bnode/1)  
-[rdf_create_graph/1](#rdf_create_graph/1)  
+[rdf_cache_file/3](#rdf_cache_file/3)\
+[rdf_canonical_literal/2](#rdf_canonical_literal/2)\
+[rdf_compare/3](#rdf_compare/3)\
+[rdf_create_bnode/1](#rdf_create_bnode/1)\
+[rdf_create_graph/1](#rdf_create_graph/1)\
 [rdf_current_db/1](#rdf_current_db/1)  
 [4.6.1](#idx:rdfcurrentdb1:44)
 
-[rdf_current_literal/1](#rdf_current_literal/1)  
+[rdf_current_literal/1](#rdf_current_literal/1)\
 rdf_current_ns/1  
 [14](#idx:rdfcurrentns1:76)
 
-[rdf_current_ns/2](#rdf_current_ns/2)  
-[rdf_current_predicate/1](#rdf_current_predicate/1)  
+[rdf_current_ns/2](#rdf_current_ns/2)\
+[rdf_current_predicate/1](#rdf_current_predicate/1)\
 rdf_current_prefix/1  
 [14](#idx:rdfcurrentprefix1:79)
 
-[rdf_current_prefix/2](#rdf_current_prefix/2)  
-[rdf_current_snapshot/1](#rdf_current_snapshot/1)  
-[rdf_db:rdf_file_type/2](#rdf_db:rdf_file_type/2)  
-[rdf_db:rdf_input_info/3](#rdf_db:rdf_input_info/3)  
-[rdf_db:rdf_load_stream/3](#rdf_db:rdf_load_stream/3)  
-[rdf_db:rdf_open_hook/3](#rdf_db:rdf_open_hook/3)  
-[rdf_db:url_protocol/1](#rdf_db:url_protocol/1)  
-[rdf_db_to_file/2](#rdf_db_to_file/2)  
-[rdf_default_graph/1](#rdf_default_graph/1)  
-[rdf_default_graph/2](#rdf_default_graph/2)  
-[rdf_delete_literal_map/2](#rdf_delete_literal_map/2)  
-[rdf_delete_snapshot/1](#rdf_delete_snapshot/1)  
-[rdf_destroy_literal_map/1](#rdf_destroy_literal_map/1)  
-[rdf_detach_db/0](#rdf_detach_db/0)  
-[rdf_equal/2](#rdf_equal/2)  
-[rdf_equal_graphs/3](#rdf_equal_graphs/3)  
-[rdf_estimate_complexity/4](#rdf_estimate_complexity/4)  
+[rdf_current_prefix/2](#rdf_current_prefix/2)\
+[rdf_current_snapshot/1](#rdf_current_snapshot/1)\
+[rdf_db:rdf_file_type/2](#rdf_db:rdf_file_type/2)\
+[rdf_db:rdf_input_info/3](#rdf_db:rdf_input_info/3)\
+[rdf_db:rdf_load_stream/3](#rdf_db:rdf_load_stream/3)\
+[rdf_db:rdf_open_hook/3](#rdf_db:rdf_open_hook/3)\
+[rdf_db:url_protocol/1](#rdf_db:url_protocol/1)\
+[rdf_db_to_file/2](#rdf_db_to_file/2)\
+[rdf_default_graph/1](#rdf_default_graph/1)\
+[rdf_default_graph/2](#rdf_default_graph/2)\
+[rdf_delete_literal_map/2](#rdf_delete_literal_map/2)\
+[rdf_delete_snapshot/1](#rdf_delete_snapshot/1)\
+[rdf_destroy_literal_map/1](#rdf_destroy_literal_map/1)\
+[rdf_detach_db/0](#rdf_detach_db/0)\
+[rdf_equal/2](#rdf_equal/2)\
+[rdf_equal_graphs/3](#rdf_equal_graphs/3)\
+[rdf_estimate_complexity/4](#rdf_estimate_complexity/4)\
 rdf_file_type/2  
 [4.1](#idx:rdffiletype2:16) [4.1](#idx:rdffiletype2:18)
 
@@ -2610,18 +2650,18 @@ rdf_file_type/2
 [rdf_find_literals/2](#rdf_find_literals/2)  
 [4.5](#idx:rdffindliterals2:27) [4.5](#idx:rdffindliterals2:28)
 
-[rdf_flush_journals/1](#rdf_flush_journals/1)  
-[rdf_gc/0](#rdf_gc/0)  
+[rdf_flush_journals/1](#rdf_flush_journals/1)\
+[rdf_gc/0](#rdf_gc/0)\
 [rdf_generation/1](#rdf_generation/1)  
 [14](#idx:rdfgeneration1:75)
 
-[rdf_global_id/2](#rdf_global_id/2)  
-[rdf_global_object/2](#rdf_global_object/2)  
-[rdf_global_term/2](#rdf_global_term/2)  
-[rdf_graph/1](#rdf_graph/1)  
-[rdf_graph_property/2](#rdf_graph_property/2)  
-[rdf_has/3](#rdf_has/3)  
-[rdf_has/4](#rdf_has/4)  
+[rdf_global_id/2](#rdf_global_id/2)\
+[rdf_global_object/2](#rdf_global_object/2)\
+[rdf_global_term/2](#rdf_global_term/2)\
+[rdf_graph/1](#rdf_graph/1)\
+[rdf_graph_property/2](#rdf_graph_property/2)\
+[rdf_has/3](#rdf_has/3)\
+[rdf_has/4](#rdf_has/4)\
 rdf_has/\[3,4\]  
 [8.1](#idx:rdfhas34:47) [8.1](#idx:rdfhas34:48)
 
@@ -2631,26 +2671,26 @@ rdf_input_info/3
 [rdf_insert_literal_map/3](#rdf_insert_literal_map/3)  
 [4.5.1](#idx:rdfinsertliteralmap3:32)
 
-[rdf_insert_literal_map/4](#rdf_insert_literal_map/4)  
-[rdf_iri/1](#rdf_iri/1)  
-[rdf_is_bnode/1](#rdf_is_bnode/1)  
-[rdf_is_iri/1](#rdf_is_iri/1)  
-[rdf_is_literal/1](#rdf_is_literal/1)  
-[rdf_is_name/1](#rdf_is_name/1)  
-[rdf_is_object/1](#rdf_is_object/1)  
-[rdf_is_predicate/1](#rdf_is_predicate/1)  
-[rdf_is_resource/1](#rdf_is_resource/1)  
-[rdf_is_subject/1](#rdf_is_subject/1)  
-[rdf_is_term/1](#rdf_is_term/1)  
+[rdf_insert_literal_map/4](#rdf_insert_literal_map/4)\
+[rdf_iri/1](#rdf_iri/1)\
+[rdf_is_bnode/1](#rdf_is_bnode/1)\
+[rdf_is_iri/1](#rdf_is_iri/1)\
+[rdf_is_literal/1](#rdf_is_literal/1)\
+[rdf_is_name/1](#rdf_is_name/1)\
+[rdf_is_object/1](#rdf_is_object/1)\
+[rdf_is_predicate/1](#rdf_is_predicate/1)\
+[rdf_is_resource/1](#rdf_is_resource/1)\
+[rdf_is_subject/1](#rdf_is_subject/1)\
+[rdf_is_term/1](#rdf_is_term/1)\
 [rdf_journal_file/2](#rdf_journal_file/2)  
 [4.6.1](#idx:rdfjournalfile2:40)
 
-[rdf_keys_in_literal_map/3](#rdf_keys_in_literal_map/3)  
-[rdf_last/2](#rdf_last/2)  
-[rdf_length/2](#rdf_length/2)  
-[rdf_lexical_form/2](#rdf_lexical_form/2)  
-[rdf_list/1](#rdf_list/1)  
-[rdf_list/2](#rdf_list/2)  
+[rdf_keys_in_literal_map/3](#rdf_keys_in_literal_map/3)\
+[rdf_last/2](#rdf_last/2)\
+[rdf_length/2](#rdf_length/2)\
+[rdf_lexical_form/2](#rdf_lexical_form/2)\
+[rdf_list/1](#rdf_list/1)\
+[rdf_list/2](#rdf_list/2)\
 [rdf_list_library/0](#rdf_list_library/0)  
 [9.1](#idx:rdflistlibrary0:53) [9.1](#idx:rdflistlibrary0:54) [9.2](#idx:rdflistlibrary0:66)
 
@@ -2660,8 +2700,8 @@ rdf_input_info/3
 [rdf_list_library/2](#rdf_list_library/2)  
 [9.1.2](#idx:rdflistlibrary2:60) [9.1.2](#idx:rdflistlibrary2:63)
 
-[rdf_literal/1](#rdf_literal/1)  
-[rdf_load/1](#rdf_load/1)  
+[rdf_literal/1](#rdf_literal/1)\
+[rdf_load/1](#rdf_load/1)\
 [rdf_load/2](#rdf_load/2)  
 [3.4](#idx:rdfload2:6) [3.4](#idx:rdfload2:10) [4](#idx:rdfload2:13) [4.1](#idx:rdfload2:20)
 
@@ -2674,31 +2714,31 @@ rdf_input_info/3
 rdf_load_stream/3  
 [4.1](#idx:rdfloadstream3:14) [4.1](#idx:rdfloadstream3:19)
 
-[rdf_load_turtle/3](#rdf_load_turtle/3)  
-[rdf_make/0](#rdf_make/0)  
-[rdf_match_label/3](#rdf_match_label/3)  
-[rdf_member/2](#rdf_member/2)  
+[rdf_load_turtle/3](#rdf_load_turtle/3)\
+[rdf_make/0](#rdf_make/0)\
+[rdf_match_label/3](#rdf_match_label/3)\
+[rdf_member/2](#rdf_member/2)\
 [rdf_monitor/2](#rdf_monitor/2)  
 [1](#idx:rdfmonitor2:2) [3.4](#idx:rdfmonitor2:3) [4.5](#idx:rdfmonitor2:25) [4.5.1](#idx:rdfmonitor2:30)
 
-[rdf_name/1](#rdf_name/1)  
-[rdf_new_literal_map/1](#rdf_new_literal_map/1)  
-[rdf_node/1](#rdf_node/1)  
-[rdf_nth0/3](#rdf_nth0/3)  
-[rdf_nth1/3](#rdf_nth1/3)  
-[rdf_object/1](#rdf_object/1)  
-[rdf_persistency/2](#rdf_persistency/2)  
-[rdf_portray_as/1](#rdf_portray_as/1)  
-[rdf_portray_lang/1](#rdf_portray_lang/1)  
-[rdf_predicate/1](#rdf_predicate/1)  
-[rdf_predicate_property/2](#rdf_predicate_property/2)  
-[rdf_process_ntriples/3](#rdf_process_ntriples/3)  
-[rdf_process_turtle/3](#rdf_process_turtle/3)  
-[rdf_reachable/3](#rdf_reachable/3)  
-[rdf_reachable/5](#rdf_reachable/5)  
-[rdf_read_nquads/3](#rdf_read_nquads/3)  
-[rdf_read_ntriples/3](#rdf_read_ntriples/3)  
-[rdf_read_turtle/3](#rdf_read_turtle/3)  
+[rdf_name/1](#rdf_name/1)\
+[rdf_new_literal_map/1](#rdf_new_literal_map/1)\
+[rdf_node/1](#rdf_node/1)\
+[rdf_nth0/3](#rdf_nth0/3)\
+[rdf_nth1/3](#rdf_nth1/3)\
+[rdf_object/1](#rdf_object/1)\
+[rdf_persistency/2](#rdf_persistency/2)\
+[rdf_portray_as/1](#rdf_portray_as/1)\
+[rdf_portray_lang/1](#rdf_portray_lang/1)\
+[rdf_predicate/1](#rdf_predicate/1)\
+[rdf_predicate_property/2](#rdf_predicate_property/2)\
+[rdf_process_ntriples/3](#rdf_process_ntriples/3)\
+[rdf_process_turtle/3](#rdf_process_turtle/3)\
+[rdf_reachable/3](#rdf_reachable/3)\
+[rdf_reachable/5](#rdf_reachable/5)\
+[rdf_read_nquads/3](#rdf_read_nquads/3)\
+[rdf_read_ntriples/3](#rdf_read_ntriples/3)\
+[rdf_read_turtle/3](#rdf_read_turtle/3)\
 rdf_register_ns/2  
 [9.1](#idx:rdfregisterns2:57) [14](#idx:rdfregisterns2:77)
 
@@ -2717,50 +2757,50 @@ rdf_register_ns/3
 [rdf_reset_literal_map/1](#rdf_reset_literal_map/1)  
 [4.5.1](#idx:rdfresetliteralmap1:31)
 
-[rdf_resource/1](#rdf_resource/1)  
-[rdf_retract_list/1](#rdf_retract_list/1)  
+[rdf_resource/1](#rdf_resource/1)\
+[rdf_retract_list/1](#rdf_retract_list/1)\
 [rdf_retractall/3](#rdf_retractall/3)  
 [4.6.1](#idx:rdfretractall3:41)
 
-[rdf_retractall/4](#rdf_retractall/4)  
-[rdf_save/1](#rdf_save/1)  
-[rdf_save/2](#rdf_save/2)  
-[rdf_save_canonical_trig/2](#rdf_save_canonical_trig/2)  
-[rdf_save_canonical_turtle/2](#rdf_save_canonical_turtle/2)  
-[rdf_save_db/1](#rdf_save_db/1)  
+[rdf_retractall/4](#rdf_retractall/4)\
+[rdf_save/1](#rdf_save/1)\
+[rdf_save/2](#rdf_save/2)\
+[rdf_save_canonical_trig/2](#rdf_save_canonical_trig/2)\
+[rdf_save_canonical_turtle/2](#rdf_save_canonical_turtle/2)\
+[rdf_save_db/1](#rdf_save_db/1)\
 [rdf_save_db/2](#rdf_save_db/2)  
 [4.6](#idx:rdfsavedb2:36)
 
-[rdf_save_footer/1](#rdf_save_footer/1)  
-[rdf_save_header/2](#rdf_save_header/2)  
-[rdf_save_ntriples/2](#rdf_save_ntriples/2)  
-[rdf_save_subject/3](#rdf_save_subject/3)  
-[rdf_save_trig/2](#rdf_save_trig/2)  
-[rdf_save_turtle/2](#rdf_save_turtle/2)  
-[rdf_seq/2](#rdf_seq/2)  
-[rdf_set/1](#rdf_set/1)  
-[rdf_set_cache_options/1](#rdf_set_cache_options/1)  
-[rdf_set_graph/2](#rdf_set_graph/2)  
-[rdf_set_predicate/2](#rdf_set_predicate/2)  
-[rdf_snapshot/1](#rdf_snapshot/1)  
+[rdf_save_footer/1](#rdf_save_footer/1)\
+[rdf_save_header/2](#rdf_save_header/2)\
+[rdf_save_ntriples/2](#rdf_save_ntriples/2)\
+[rdf_save_subject/3](#rdf_save_subject/3)\
+[rdf_save_trig/2](#rdf_save_trig/2)\
+[rdf_save_turtle/2](#rdf_save_turtle/2)\
+[rdf_seq/2](#rdf_seq/2)\
+[rdf_set/1](#rdf_set/1)\
+[rdf_set_cache_options/1](#rdf_set_cache_options/1)\
+[rdf_set_graph/2](#rdf_set_graph/2)\
+[rdf_set_predicate/2](#rdf_set_predicate/2)\
+[rdf_snapshot/1](#rdf_snapshot/1)\
 rdf_source/1  
 [4.6](#idx:rdfsource1:35) [4.6.1](#idx:rdfsource1:43)
 
-[rdf_source_location/2](#rdf_source_location/2)  
-[rdf_statistics/1](#rdf_statistics/1)  
+[rdf_source_location/2](#rdf_source_location/2)\
+[rdf_statistics/1](#rdf_statistics/1)\
 rdf_statistics/2  
 [14](#idx:rdfstatistics2:74)
 
-[rdf_statistics_literal_map/2](#rdf_statistics_literal_map/2)  
-[rdf_subject/1](#rdf_subject/1)  
-[rdf_term/1](#rdf_term/1)  
-[rdf_token_expansions/2](#rdf_token_expansions/2)  
-[rdf_tokenize_literal/2](#rdf_tokenize_literal/2)  
-[rdf_transaction/1](#rdf_transaction/1)  
+[rdf_statistics_literal_map/2](#rdf_statistics_literal_map/2)\
+[rdf_subject/1](#rdf_subject/1)\
+[rdf_term/1](#rdf_term/1)\
+[rdf_token_expansions/2](#rdf_token_expansions/2)\
+[rdf_tokenize_literal/2](#rdf_tokenize_literal/2)\
+[rdf_transaction/1](#rdf_transaction/1)\
 [rdf_transaction/2](#rdf_transaction/2)  
 [3.4](#idx:rdftransaction2:4) [3.4](#idx:rdftransaction2:5)
 
-[rdf_transaction/3](#rdf_transaction/3)  
+[rdf_transaction/3](#rdf_transaction/3)\
 [rdf_unload/1](#rdf_unload/1)  
 [3.4](#idx:rdfunload1:7) [14](#idx:rdfunload1:82)
 
@@ -2770,83 +2810,83 @@ rdf_statistics/2
 [rdf_update/4](#rdf_update/4)  
 [4.6.1](#idx:rdfupdate4:42)
 
-[rdf_update/5](#rdf_update/5)  
-[rdf_update_duplicates/0](#rdf_update_duplicates/0)  
-[rdf_version/1](#rdf_version/1)  
-[rdf_where/1](#rdf_where/1)  
-[rdfs_assert_list/2](#rdfs_assert_list/2)  
+[rdf_update/5](#rdf_update/5)\
+[rdf_update_duplicates/0](#rdf_update_duplicates/0)\
+[rdf_version/1](#rdf_version/1)\
+[rdf_where/1](#rdf_where/1)\
+[rdfs_assert_list/2](#rdfs_assert_list/2)\
 [rdfs_assert_list/3](#rdfs_assert_list/3)  
 [8.2](#idx:rdfsassertlist3:51)
 
-[rdfs_class_property/2](#rdfs_class_property/2)  
-[rdfs_container/2](#rdfs_container/2)  
-[rdfs_container_membership_property/1](#rdfs_container_membership_property/1)  
-[rdfs_container_membership_property/2](#rdfs_container_membership_property/2)  
-[rdfs_individual_of/2](#rdfs_individual_of/2)  
-[rdfs_list_to_prolog_list/2](#rdfs_list_to_prolog_list/2)  
-[rdfs_member/2](#rdfs_member/2)  
-[rdfs_nth0/3](#rdfs_nth0/3)  
-[rdfs_subclass_of/2](#rdfs_subclass_of/2)  
-[rdfs_subproperty_of/2](#rdfs_subproperty_of/2)  
-[read_nquad/2](#read_nquad/2)  
-[read_ntriple/2](#read_ntriple/2)  
-[read_ntuple/2](#read_ntuple/2)  
-[read_rdfa/3](#read_rdfa/3)  
-[sparql_query/3](#sparql_query/3)  
-[sparql_read_json_result/2](#sparql_read_json_result/2)  
-[sparql_read_xml_result/2](#sparql_read_xml_result/2)  
-[sparql_set_server/1](#sparql_set_server/1)  
+[rdfs_class_property/2](#rdfs_class_property/2)\
+[rdfs_container/2](#rdfs_container/2)\
+[rdfs_container_membership_property/1](#rdfs_container_membership_property/1)\
+[rdfs_container_membership_property/2](#rdfs_container_membership_property/2)\
+[rdfs_individual_of/2](#rdfs_individual_of/2)\
+[rdfs_list_to_prolog_list/2](#rdfs_list_to_prolog_list/2)\
+[rdfs_member/2](#rdfs_member/2)\
+[rdfs_nth0/3](#rdfs_nth0/3)\
+[rdfs_subclass_of/2](#rdfs_subclass_of/2)\
+[rdfs_subproperty_of/2](#rdfs_subproperty_of/2)\
+[read_nquad/2](#read_nquad/2)\
+[read_ntriple/2](#read_ntriple/2)\
+[read_ntuple/2](#read_ntuple/2)\
+[read_rdfa/3](#read_rdfa/3)\
+[sparql_query/3](#sparql_query/3)\
+[sparql_read_json_result/2](#sparql_read_json_result/2)\
+[sparql_read_xml_result/2](#sparql_read_xml_result/2)\
+[sparql_set_server/1](#sparql_set_server/1)\
 time_file/2  
 [4.1](#idx:timefile2:17)
 
 tokenize_atom/2  
 [4.5](#idx:tokenizeatom2:26) [4.5](#idx:tokenizeatom2:29)
 
-[turtle_pn_local/1](#turtle_pn_local/1)  
-[turtle_write_quoted_string/2](#turtle_write_quoted_string/2)  
-[turtle_write_uri/2](#turtle_write_uri/2)  
+[turtle_pn_local/1](#turtle_pn_local/1)\
+[turtle_write_quoted_string/2](#turtle_write_quoted_string/2)\
+[turtle_write_uri/2](#turtle_write_uri/2)\
 xhtml  
 [4.3](#idx:xhtml:24)
 
-[xml_rdfa/3](#xml_rdfa/3)  
-[lib:CloudNode](#lib:CloudNode)  
+[xml_rdfa/3](#xml_rdfa/3)\
+[lib:CloudNode](#lib:CloudNode)\
 ClioPatria  
 [13](#idx:ClioPatria:70)
 
 Collection,parseType  
 [8.2](#idx:CollectionparseType:50)
 
-I  
-[owl:versionInfo](#owl:versionInfo)  
-N  
-[lib:Namespace](#lib:Namespace)  
-O  
-[lib:Ontology](#lib:Ontology)  
+I\
+[owl:versionInfo](#owl:versionInfo)\
+N\
+[lib:Namespace](#lib:Namespace)\
+O\
+[lib:Ontology](#lib:Ontology)\
 OWL2  
 [13](#idx:OWL2:73)
 
-P  
+P\
 Persistent store  
 [4.6](#idx:Persistentstore:34)
 
-R  
+R\
 RDF-Schema  
 [8](#idx:RDFSchema:45)
 
-S  
+S\
 SPARQL  
 [13](#idx:SPARQL:71)
 
-T  
+T\
 Thea  
 [13](#idx:Thea:72)
 
 parseType,Collection  
 [8.2](#idx:parseTypeCollection:49)
 
-U  
-[lib:baseURI](#lib:baseURI)  
-V  
-[lib:Virtual](#lib:Virtual)  
-{  
+U\
+[lib:baseURI](#lib:baseURI)\
+V\
+[lib:Virtual](#lib:Virtual)\
+{\
 [/1](#%7B%7D/1)  

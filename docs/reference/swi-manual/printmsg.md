@@ -3,7 +3,8 @@
 
 The predicate [print_message/2](printmsg.html#print_message/2) is used to print a message term in a human-readable format. The other predicates from this section allow the user to refine and extend the message system. A common usage of [print_message/2](printmsg.html#print_message/2) is to print error messages from exceptions. The code below prints errors encountered during the execution of `Goal`, without further propagating the exception and without starting the debugger.
 
-``` code
+```
+
         ...,
         catch(Goal, E,
               ( print_message(error, E),
@@ -81,7 +82,7 @@ Print `Label`. `URL` is either a real URL or a source location as accepted by `u
 **nl**  
 A new line is started. If the message is not complete, `Prefix` is printed before the remainder of the message.
 
-**begin**(`Class, Context`)  
+**begin**(`Class, Context`)\
 **end**(`Context`)  
 The entire message is headed by `begin(Class, Context)` and ended by `end(Context)`. This feature is used by, e.g., library `library(ansi_term)` to colour entire messages. `Class` is normally the message *kind*. The interactive top level uses `answer(Parity)` for the messages of kind `query` that show bindings, which *stripes* the answers of a non-deterministic query. See [section 2.5](theme.html#sec:2.5).
 
@@ -107,7 +108,8 @@ As [message_hook/3](printmsg.html#message_hook/3), but this predicate is local t
 \[nondet\]**prolog:message_action**(`+Term, +Kind`)  
 This hook is called before [message_hook/3](printmsg.html#message_hook/3) as below. This hook appeared in 9.3.34. It allows to associate side-effects with messages in a reliable way by decoupling printing (or reporting some other way) from associated side effects. See also [broadcast/1](broadcast.html#broadcast/1) from library `library(broadcast)`.
 
-``` code
+```
+
     forall(prolog:message_action(Term, Kind), true).
 ```
 
@@ -117,7 +119,8 @@ This hook can be used to define additional message kinds and the way they are di
 **color**(`-Attributes`)  
 Print message using ANSI terminal attributes. See [ansi_format/3](ansiterm.html#ansi_format/3) for details. Here is an example, printing help messages in blue:
 
-``` code
+```
+
 :- multifile user:message_property/2.
 
 user:message_property(help, color([fg(blue)])).
@@ -132,7 +135,8 @@ Defines the text part for the `prefix` property for error and warning messages.
 **location_prefix**(`+Location, -FirstPrefix, -ContinuePrefix`)  
 Used for printing messages that are related to a source location. Currently, `Location` is a term `File`:`Line`. `FirstPrefix` is the prefix for the first line and `-ContinuePrefix` is the prefix for continuation lines. For example, the default for errors is
 
-``` code
+```
+
 location_prefix(File:Line,
                 '~NERROR: ~w:~d:'-[File,Line], '~N\t')).
 ```
@@ -166,7 +170,8 @@ The second argument is an arbitrary Prolog term that carries the information of 
 
 For example, suppose we have a library that must download data from the Internet (e.g., based on http_open/3). The library wants to print the progress after each downloaded file. The code below is a good skeleton:
 
-``` code
+```
+
 download_urls(List) :-
         length(List, Total),
         forall(nth1(I, List, URL),
@@ -177,7 +182,8 @@ download_urls(List) :-
 
 The programmer can now specify the default textual output using the rule below. Note that this rule may be in the same file or anywhere else. Notably, the application may come with several rule sets for different languages. This, and the user-hook example below are the reason to represent the message as a compound term rather than a string. This is similar to using message numbers in non-symbolic languages. The documentation of [print_message_lines/3](printmsg.html#print_message_lines/3) describes the elements that may appear in the output list.
 
-``` code
+```
+
 :- multifile
         prolog:message//1.
 
@@ -188,7 +194,8 @@ prolog:message(download_url(URL, I, Total)) -->
 
 A *user* of the library may define rules for [message_hook/3](printmsg.html#message_hook/3). The rule below acts on the message content. Other applications can act on the message level and, for example, popup a message box for warnings and errors.
 
-``` code
+```
+
 :- multifile user:message_hook/3.
 
 message_hook(download_url(URL, I, Total), _Kind, _Lines) :-
@@ -201,13 +208,14 @@ In addition, using the command line option **-q**, the user can disable all *inf
 
 Many messages refer to a predicate. Rather than formatting the predicate indicator yourself, use the grammar rules below. They are defined in the system module `$messages` and are declared `public`, i.e., they must be called with an explicit module qualification. Using them makes the reference consistent with the messages of the system: the predicate indicator is written using the `code` style class and, if the source location of the predicate is known, it becomes a hyperlink to its definition on terminals that support this (see [section 2.5](theme.html#sec:2.5) and the Prolog flag [hyperlink_term](flags.html#flag:hyperlink_term)). This works for predicates defined in C as well, provided the system can resolve the address of the implementing function.
 
-``` code
+```
+
 prolog:message(no_such_predicate(PI)) -->
         [ 'There is no ' ],
         '$messages':predicate_reference(PI).
 ```
 
-**predicate_reference**(`+Spec`)`//`  
+**predicate_reference**(`+Spec`)`//`\
 **predicate_reference**(`+Spec, +Options`)`//`  
 Emit a reference to a predicate. `Spec` is a (possibly module qualified) head or predicate indicator. Non-terminals are printed using the `//` notation. `Options`:
 

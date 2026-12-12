@@ -1,9 +1,10 @@
 
 ## 14.2 Understanding saved states
 
-A SWI-Prolog *saved state* is a *resource archive* that contains the compiled program in a machine-independent format,^(249Although the compiled code is independent from the CPU and operating system, 32-bit compiled code does not run on the 64-bit emulator, nor the other way around. Conditionally compiled code (see [if/1](consulting.html#if/1)) may also reduce platform independence.) startup options, optionally shared objects/DLLs and optionally additional *resource* files. As of version 7.7.13, the resource archive format is ZIP. A resource file is normally **created** using the commandline option **-c**:
+A SWI-Prolog *saved state* is a *resource archive* that contains the compiled program in a machine-independent format,^(248Although the compiled code is independent from the CPU and operating system, 32-bit compiled code does not run on the 64-bit emulator, nor the other way around. Conditionally compiled code (see [if/1](consulting.html#if/1)) may also reduce platform independence.) startup options, optionally shared objects/DLLs and optionally additional *resource* files. As of version 7.7.13, the resource archive format is ZIP. A resource file is normally **created** using the commandline option **-c**:
 
-``` code
+```
+
 swipl -o mystate option ... -c file.pl ...
 ```
 
@@ -11,17 +12,19 @@ The above causes SWI-Prolog to load the given Prolog files and call [qsave_progr
 
 A saved state may be **executed** in several ways. The basic mechanism is to use the **-x**:
 
-``` code
+```
+
 swipl -x mystate app-arg ...
 ```
 
-Saved states may have an arbitrary payload at the *start*. This allows combining a (shell) script or the emulator with the state to turn the state into a single file executable. By default a state starts with a shell script (Unix) or the emulator (Windows).^(250As the default emulator is a short program while the true emulator is in a DLL this keeps the state short.) The options `emulator(File)` and `stand_alone(Bool)` control what is added at the start of the state. Finally, C/C++ programs that embed Prolog may use a static C string that embeds the state into the executable. See [PL_set_resource_db_mem()](foreigninclude.html#PL_set_resource_db_mem()).
+Saved states may have an arbitrary payload at the *start*. This allows combining a (shell) script or the emulator with the state to turn the state into a single file executable. By default a state starts with a shell script (Unix) or the emulator (Windows).^(249As the default emulator is a short program while the true emulator is in a DLL this keeps the state short.) The options `emulator(File)` and `stand_alone(Bool)` control what is added at the start of the state. Finally, C/C++ programs that embed Prolog may use a static C string that embeds the state into the executable. See [PL_set_resource_db_mem()](foreigninclude.html#PL_set_resource_db_mem()).
 
 ### 14.2.1 Creating a saved state
 
 The predicates in this section support creating a saved state. Note that states are commonly created from the commandline using the **-c**, for example:
 
-``` code
+```
+
 swipl -o mystate --foreign=save -c load.pl
 ```
 
@@ -60,12 +63,13 @@ If `true`, the emulator is the first part of the state. If the emulator is start
 **emulator**(`+File`)  
 File to use for the emulator or executable used by the startup script. Default is the running Prolog image *after* following symbolic links, e.g., `/usr/lib/swipl/lib/x86_64-linux/swipl`. To create a saved state based on the public executable such that it can run on multiple architectures one can use e.g.
 
-``` code
+```
+
 $ swipl -o myexe --emulator=$(which swipl) -c myload.pl
 ```
 
 **foreign**(`+Action`)  
-If `save`, include shared objects (DLLs) for the current architecture into the saved state. See [current_foreign_library/2](foreignlink.html#current_foreign_library/2), and current_prolog_flag(arch, Arch). If the program **strip** is available, this is first used to reduce the size of the shared object. If a state is started, [use_foreign_library/1](foreignlink.html#use_foreign_library/1) first tries to locate the foreign resource in the resource database. When found it copies the content of the resource to a temporary file and loads it. If possible (Unix), the temporary object is deleted immediately after opening.^(251This option is experimental and currently disabled by default. It will become the default if it proves robust.252Creating a temporary file is the most portable way to load a shared object from a zip file but requires write access to the file system. Future versions may provide shortcuts for specific platforms that bypass the file system.)
+If `save`, include shared objects (DLLs) for the current architecture into the saved state. See [current_foreign_library/2](foreignlink.html#current_foreign_library/2), and current_prolog_flag(arch, Arch). If the program **strip** is available, this is first used to reduce the size of the shared object. If a state is started, [use_foreign_library/1](foreignlink.html#use_foreign_library/1) first tries to locate the foreign resource in the resource database. When found it copies the content of the resource to a temporary file and loads it. If possible (Unix), the temporary object is deleted immediately after opening.^(250This option is experimental and currently disabled by default. It will become the default if it proves robust.251Creating a temporary file is the most portable way to load a shared object from a zip file but requires write access to the file system. Future versions may provide shortcuts for specific platforms that bypass the file system.)
 
 If `Action` is of the form `arch(ListOfArches)` then the shared objects for the specified architectures are stored in the saved state. On the command line, the list of architectures can be passed as `--foreign=<``CommaSepArchesList``>`. In order to obtain the shared object file for the specified architectures, [qsave_program/2](saved-states.html#qsave_program/2) calls a user defined hook: `qsave:arch_shlib(+Arch, +FileSpec, -SoPath)`. This hook needs to unify `SoPath` with the absolute path to the shared object for the specified architecture. `FileSpec` is of the form `foreign(Name)`.
 
@@ -78,7 +82,8 @@ This last one is useful when one wants to produce one shared object file that wo
 
 If `Action` is **copy**, the foreign extensions are copied to the installation location. This feature is currently only supported for Windows, where both DLLs required to run **swipl.exe** and DLLs loaded through extensions are are copied to the same directory as where the executable is saved. Required DLLs are found using win_process_modules/2. Thus, we can create an executable using e.g.,
 
-``` code
+```
+
 swipl -o dist/myprog.exe --foreign=copy -c myprog.pl
 ```
 
@@ -106,7 +111,8 @@ This predicate is used by [qsave_program/\[1,2\]](saved-states.html#qsave_progra
 
 The analysis of meta-predicate arguments is limited to cases where the argument appears literally in the clause or is assigned using =/2 before the meta-call. That is, the following fragment is processed correctly:
 
-``` code
+```
+
         ...,
         Goal = prove(Theory),
         forall(current_theory(Theory),
@@ -115,7 +121,8 @@ The analysis of meta-predicate arguments is limited to cases where the argument 
 
 But, the calls to prove_simple/1 and prove_complex/1 in the example below are *not* discovered by the analysis and therefore the modules that define these predicates must be loaded explicitly using [use_module/\[1,2\]](import.html#use_module/1).
 
-``` code
+```
+
         ...,
         member(Goal, [ prove_simple(Theory),
                        prove_complex(Theory)
@@ -137,7 +144,8 @@ There are three areas that require special attention when using [qsave_program/\
 
 - If the program uses directives (`:- goal.` lines) that perform other actions than setting predicate attributes ([dynamic/1](dynamic.html#dynamic/1), [volatile/1](saved-states.html#volatile/1), etc.) or loading files ([use_module/1](import.html#use_module/1), etc.). Goals that need to be executed when the state is started must use [initialization/1](consulting.html#initialization/1) (ISO standard) or [initialization/2](consulting.html#initialization/2) (SWI extension that provides more control over when the goal is executed). For example, [initialization/2](consulting.html#initialization/2) can be used to start the application:
 
-  ``` code
+  ```
+
   :- initialization(go, main).
   ```
 
@@ -151,13 +159,15 @@ There are three areas that require special attention when using [qsave_program/\
 
 Many applications use packages that include foreign language components compiled to shared objects or DLLs. This code is normally loaded using [use_foreign_library/1](foreignlink.html#use_foreign_library/1) and the `foreign` file search path. Below is an example from the `socket` library.
 
-``` code
+```
+
 :- use_foreign_library(foreign(socket)).
 ```
 
 There are two options to handle shared objects in runtime applications. The first is to use the `foreign(save)` option of [qsave_program/2](saved-states.html#qsave_program/2) or the **--foreign=save** commandline option. This causes the dependent shared objects to be included into the resource archive. The [use_foreign_library/1](foreignlink.html#use_foreign_library/1) directive first attempts to find the foreign file in the resource archive. Alternatively, the shared objects may be placed in a directory that is distributed with the application. In this cases the file search path `foreign` must be setup to point at this directory. For example, we can place the shared objects in the same directory as the executable using the definition below. This may be refined further by adding subdirectories depending on the architecture as available from the Prolog flag [arch](flags.html#flag:arch).
 
-``` code
+```
+
 :- multifile user:file_search_path/2.
 
 user:file_search_path(foreign, Dir) :-

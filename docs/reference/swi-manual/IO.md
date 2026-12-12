@@ -13,13 +13,15 @@ Each thread has five stream aliases: `user_input`, `user_output`, `user_error`, 
 
 Note that the ISO standard only defines the `user_*` streams. The ‘current’ streams can be accessed using [current_input/1](IO.html#current_input/1) and [current_output/1](IO.html#current_output/1). For example, an ISO compatible implementation of [write/1](termrw.html#write/1) is
 
-``` code
+```
+
 write(Term) :- current_output(Out), write_term(Out, Term).
 ```
 
 while SWI-Prolog additionally allows for
 
-``` code
+```
+
 write(Term) :- write(current_output, Term).
 ```
 
@@ -45,7 +47,8 @@ The following `Options` are recognised by [open/4](IO.html#open/4):
 **alias**(`Atom`)  
 Gives the stream a name and unifies Stream with Atom. Below is an example. Be careful with this option as stream names are global. See also [set_stream/2](IO.html#set_stream/2).
 
-``` code
+```
+
 ?- open(data, read, Fd, [alias(input)]).
 
         ...,
@@ -122,7 +125,8 @@ Equivalent to [open/4](IO.html#open/4) with an empty option list.
 **open_null_stream**(`--Stream`)  
 Open an output stream that produces no output. All counting functions are enabled on such a stream. It can be used to discard output (like Unix `/dev/null`) or exploit the counting properties. The initial encoding of `Stream` is `utf8`, enabling arbitrary Unicode output. The encoding can be changed to determine byte counts of the output in a particular encoding or validate if output is possible in a particular encoding. For example, the code below determines the number of characters emitted when writing `Term`.
 
-``` code
+```
+
 write_length(Term, Len) :-
         open_null_stream(Out),
         write(Out, Term),
@@ -332,7 +336,8 @@ Source and destination are either a file, `user`, or a term ‘pipe(`Command`)�
 
 Another example of using the `pipe/1` construct is shown below. Note that the `pipe/1` construct is not part of Prolog's standard I/O repertoire. See also process_create/3.
 
-``` code
+```
+
 getwd(Wd) :-
         seeing(Old), see(pipe(pwd)),
         collect_wd(String),
@@ -347,7 +352,8 @@ collect_wd([]).
 
 The effect of [tell/1](IO.html#tell/1) is not undone on backtracking, and since the stream handle is not specified explicitly in further I/O operations when using Edinburgh-style I/O, you may write to unintended streams more easily than when using ISO compliant I/O. For example, the following query writes both "a" and "b" into the file ‘out’ :
 
-``` code
+```
+
 ?- (tell(out), write(a), false ; write(b)), told.
 ```
 
@@ -355,7 +361,8 @@ The effect of [tell/1](IO.html#tell/1) is not undone on backtracking, and since 
 
 Unlike Edinburgh Prolog systems, [telling/1](IO.html#telling/1) and [seeing/1](IO.html#seeing/1) do not return the filename of the current input/output but rather the stream identifier, to ensure the design pattern below works under all circumstances:^(106Filenames can be ambiguous and SWI-Prolog streams can refer to much more than just files.)
 
-``` code
+```
+
         ...,
         telling(Old), tell(x),
         ...,
@@ -434,7 +441,8 @@ For capturing other streams, see with_output_to/3.
 
 Applications should generally avoid creating atoms by breaking and concatenating other atoms, as the creation of large numbers of intermediate atoms generally leads to poor performance, even more so in multithreaded applications. This predicate supports creating difference lists from character data efficiently. The example below defines the DCG rule term//1 to insert a term in the output:
 
-``` code
+```
+
 term(Term, In, Tail) :-
         with_output_to(codes(In, Tail), write(Term)).
 

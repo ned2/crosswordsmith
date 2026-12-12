@@ -14,7 +14,7 @@ True if `Atom1` matches `Atom2` in the ‘Do What I Mean’ sense. Both `Atom1` 
 **dwim_match**(`+Atom1, +Atom2, -Difference`)  
 Equivalent to [dwim_match/2](miscpreds.html#dwim_match/2), but unifies `Difference` with an atom identifying the difference between `Atom1` and `Atom2`. The return values are (in the same order as above): `equal`, `mismatched_char`, `inserted_char`, `transposed_char`, `separated` and `transposed_word`.
 
-**wildcard_match**(`+Pattern, +String`)  
+**wildcard_match**(`+Pattern, +String`)\
 **wildcard_match**(`+Pattern, +String, +Options`)  
 True if `String` matches the wildcard pattern `Pattern`. `Pattern` is very similar to the Unix `csh` pattern matcher. The patterns are given below:
 
@@ -28,7 +28,8 @@ True if `String` matches the wildcard pattern `Pattern`. `Pattern` is very simil
 
 Example:
 
-``` code
+```
+
 ?- wildcard_match('[a-z]*.{pro,pl}[%~]', 'a_hello.pl%').
 true.
 ```

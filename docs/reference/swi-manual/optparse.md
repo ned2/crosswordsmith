@@ -57,7 +57,8 @@ Absence of mandatory option specs or the presence of more than one for a particu
 
 As a concrete example from a fictive application, suppose we want the following options to be read from the command line (long `flag(s)`, short `flag(s)`, meta:type=default, help)
 
-``` code
+```
+
 --mode                  -m     atom=SCAN       data gathering mode,
                                                one of
                                                 SCAN: do this
@@ -80,7 +81,8 @@ We may also have some configuration parameters which we currently think not need
 
 This interface is described by the following options specification (order between the specifications of a particular option is irrelevant).
 
-``` code
+```
+
 ExampleOptsSpec =
     [ [opt(mode    ), type(atom), default('SCAN'),
         shortflags([m]),   longflags(['mode'] ),
@@ -126,7 +128,8 @@ The help text above was accessed by `opt_help(ExamplesOptsSpec, HelpText)`. The 
 
 Given `ExampleOptsSpec`, a command line (somewhat syntactically inconsistent, in order to demonstrate different calling conventions) may look as follows
 
-``` code
+```
+
 ExampleArgs = [ '-d5'
               , '--heisenberg-threshold', '0.14'
               , '--distances=[1,1,2,3,5,8]'
@@ -140,7 +143,8 @@ ExampleArgs = [ '-d5'
 
 `opt_parse(ExampleOptsSpec, ExampleArgs, Opts, PositionalArgs)` would then succeed with
 
-``` code
+```
+
 Opts =    [ mode('SCAN')
           , label('REPORT')
           , path('/some/file/path')
@@ -158,7 +162,8 @@ Note that `path('/some/file/path')` showing up in Opts has a default value (of t
 
 [opt_parse/5](optparse.html#opt_parse/5) allows more control through an additional argument list as shown in the example below.
 
-``` code
+```
+
 ?- opt_parse(ExampleOptsSpec, ExampleArgs,  Opts, PositionalArgs,
              [ output_functor(appl_config)
              ]).

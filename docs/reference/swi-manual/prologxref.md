@@ -1,5 +1,5 @@
 
-## A.45 library(prolog_xref): Prolog cross-referencer data collection
+## A.47 library(prolog_xref): Prolog cross-referencer data collection
 
 See also  
 Where this library analyses *source text*, `library(prolog_codewalk)` may be used to analyse *loaded code*. The `library(check)` exploits `library(prolog_codewalk)` to report on e.g., undefined predicates.
@@ -28,7 +28,7 @@ Define meta-predicates. See the examples in this file for details.
 \[multifile\]prolog:**hook**(`Goal`)  
 True if `Goal` is a hook that is called spontaneously (e.g., from foreign code).
 
-\[det\]**xref_source**(`+Source`)  
+\[det\]**xref_source**(`+Source`)\
 \[det\]**xref_source**(`+Source, +Options`)  
 Generate the cross-reference data for `Source` if not already done and the source is not modified. Checking for modifications is only done for files. `Options` processed:
 
@@ -63,8 +63,8 @@ Check what sources have been analysed.
 \[det\]**xref_done**(`+Source, -Time`)  
 Cross-reference executed at `Time`
 
-\[nondet\]**xref_called**(`?Source, ?Called, ?By`)  
-\[nondet\]**xref_called**(`?Source, ?Called, ?By, ?Cond`)  
+\[nondet\]**xref_called**(`?Source, ?Called, ?By`)\
+\[nondet\]**xref_called**(`?Source, ?Called, ?By, ?Cond`)\
 \[nondet\]**xref_called**(`?Source, ?Called, ?By, ?Cond, ?Line`)  
 True when `By` is called from `Called` in `Source`. Note that [xref_called/3](prologxref.html#xref_called/3) and [xref_called/4](prologxref.html#xref_called/4) use [distinct/2](solutionsequences.html#distinct/2) to return only distinct `Called-By` pairs. The [xref_called/5](prologxref.html#xref_called/5) version may return duplicate `Called-By` if `Called` is called from multiple clauses in `By`, but at most one call per clause.
 
@@ -139,7 +139,7 @@ True when `Head` calls `Called` in `Source`.
 |----|----|
 | `Called` | is a list of called terms, terms of the form Term+Extra or terms of the form `//`(Term). |
 
-\[semidet\]**xref_meta**(`+Head, -Called`)  
+\[semidet\]**xref_meta**(`+Head, -Called`)\
 \[semidet\]**xref_meta_src**(`+Head, -Called, +Src`)  
 True when `Called` is a list of terms called from `Head`. Each element in `Called` can be of the form Term+Int, which means that Term must be extended with Int additional arguments. The variant [xref_meta/3](prologxref.html#xref_meta/3) first queries the local context.
 
@@ -147,7 +147,7 @@ deprecated
 New code should use [xref_meta/3](prologxref.html#xref_meta/3).
 
 To be done  
-\- Split predifined in several categories. E.g., the ISO predicates cannot be redefined.  
+\- Split predifined in several categories. E.g., the ISO predicates cannot be redefined.\
 - Rely on the meta_predicate property for many predicates.
 
 **xref_hook**(`?Callable`)  
@@ -180,8 +180,8 @@ The information collected by this predicate is cached. The cached data is consid
 |----------|----------------------------------------------|
 | `Source` | is the file from which `Spec` is referenced. |
 
-\[semidet\]**xref_public_list**(`+File, -Path, -Export, +Src`)  
-\[semidet\]**xref_public_list**(`+File, -Path, -Module, -Export, -Meta, +Src`)  
+\[semidet\]**xref_public_list**(`+File, -Path, -Export, +Src`)\
+\[semidet\]**xref_public_list**(`+File, -Path, -Module, -Export, -Meta, +Src`)\
 \[semidet\]**xref_public_list**(`+File, -Path, -Module, -Export, -Public, -Meta, +Src`)  
 Find meta-information about `File`. This predicate reads all terms upto the first term that is not a directive. It uses the module and meta_predicate directives to assemble the information described below.
 
@@ -199,6 +199,6 @@ These predicates fail if `File` is not a module-file.
 deprecated  
 New code should use [xref_public_list/3](prologxref.html#xref_public_list/3), which unifies all variations using an option list.
 
-\[semidet\]**xref_source_file**(`+Spec, -File, +Src`)  
+\[semidet\]**xref_source_file**(`+Spec, -File, +Src`)\
 \[semidet\]**xref_source_file**(`+Spec, -File, +Src, +Options`)  
 Find named source file from `Spec`, relative to `Src`.

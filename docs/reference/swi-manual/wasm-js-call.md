@@ -14,7 +14,8 @@ The `Prolog` instance.
 
 Prolog values are translated according to the rules in [section 13.2.3.2](wasm-calling.html#sec:13.2.3.2) and the result is translated back to Prolog according to the rules in [section 13.2.3.1](wasm-calling.html#sec:13.2.3.1). Because callables are translated to function calls, object properties or global variables we need an escape to pass them as data. This is achieved using the prefix operator `#`. Note that lists are passed as JavaScript arrays rather than calls to the list functor. For convenience Prolog strings are by default translated to JavaScript `String` objects rather than `Prolog.String` instances. Below are some examples:
 
-``` code
+```
+
 ?- Res := myfunc([1,2,3]).
 ?- Max := 'Math'.max(10, 20).
 ?- Out := document.getElementById('output').
@@ -31,7 +32,8 @@ Returns the name of the class to which the object belongs. Same as `Obj.construc
 **instanceof**(`ClassName`)  
 Returns a `Boolean` indicating whether the object is an instance of `ClassName`. Note that the class name must be an atom and as JavaScript class names normally start with a capital, the names typically need to be quoted using *single* quotes. For example:
 
-``` code
+```
+
 ?- W := window, T := W.instanceof('Window').
 W = <js>(1,'Window'),
 T = true.
@@ -43,13 +45,13 @@ Numerical negation
 **`!`**(`Any`)  
 Logical negation.
 
-**`+`**(`Any, Any`)  
-**`-`**(`Any, Any`)  
-**`*`**(`Any, Any`)  
-**`/`**(`Any, Any`)  
-**`&`**(`Any, Any`)  
-**`|`**(`Any, Any`)  
-**`&&`**(`Any, Any`)  
+**`+`**(`Any, Any`)\
+**`-`**(`Any, Any`)\
+**`*`**(`Any, Any`)\
+**`/`**(`Any, Any`)\
+**`&`**(`Any, Any`)\
+**`|`**(`Any, Any`)\
+**`&&`**(`Any, Any`)\
 **`||`**(`Any, Any`)  
 Binary operators. Note that some are not defined as Prolog operators and thus one must write e.g. `A := &&(true,false)`. `||` is not a Prolog atom, so logical disjunction gets `A := '||'(false,false)`.
 
@@ -62,7 +64,8 @@ True when `Term` is an instance of `Class`. If `Class` is unbound it is unified 
 **js_script**(`+String, +Options`)  
 Evaluate `String` as JavaScript. This is designed to cooperate with string *quasi quotations*, so we can write e.g.,
 
-``` code
+```
+
 :- use_module(library(strings)).
 :- js_script({|string||
 function myfunc(a)
@@ -82,7 +85,8 @@ While [section 13.3](wasm-js-call.html#sec:13.3) describes synchronous calls fro
 \[det\]**await**(`+Promise, -Result`)  
 Yield the Prolog VM, returning control back to JavaScript. When this is called from Prolog invoked using `Prolog.`[`forEach()`](wasm-calling.html#forEach()), execution of [await/2](wasm-js-call.html#await/2) completes when the `Promise` resolves and `Result` is unified with the value passed to the `Promise.`**`then()`** method. As an exception to the normal conversion rules, if the result is a single `String`, it is returned as a Prolog string rather than an atom. When the `Promise` is rejected [await/2](wasm-js-call.html#await/2) throws an exception. Note that [await/2](wasm-js-call.html#await/2) allows, for example, downloading a URL from Prolog:
 
-``` code
+```
+
 ?- FP := fetch("test.pl"), await(FP, Response),
    TP := Response.text(), await(TP, T).
 FP = <js>(4,'Promise'),
@@ -100,7 +104,8 @@ True when we can call [await/2](wasm-js-call.html#await/2) in the current state.
 
 A `Promise` resolves or is rejected. As Prolog waits for a specific promise on a call to [await/2](wasm-js-call.html#await/2) we may want to abort long running operations. This may be achieved using the class `Prolog.Promise` which extends `Promise`. To make the promise abortable the *executor* function must have an `abort` property. Below is the code for `Prolog.`**`promise_sleep()`** that implements this schema. First we create the *executor* and use properties on the function itself to represent the necessary state information (here, the running timer). Next, we add an `abort` property the clears the timer and runs the `reject` callback of the `Promise`. Finally we return an instance of `Prolog.Promise` which implements `.`**`abort()`**.
 
-``` code
+```
+
 promise_sleep(time)
 { const f = function(resolve, reject)
   { f.reject = reject;

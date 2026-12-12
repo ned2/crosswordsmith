@@ -5,7 +5,8 @@ The module system described so far is sufficient to distribute programs over mul
 
 Direct addressing of modules is achieved using a `:``/2` explicitly in a program and relies on the module qualification mechanism described in [section 6.5](metapred.html#sec:6.5). Here are a few examples:
 
-``` code
+```
+
 ?- assert(world:done).   % asserts done/0 into module world
 ?- world:asserta(done).  % the same
 ?- world:done.           % calls done/0 in module world

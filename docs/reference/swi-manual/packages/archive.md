@@ -1,8 +1,8 @@
 SWI-Prolog binding to libarchive
 
-Jan Wielemaker  
-VU University Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+VU University Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@vu.nl](mailto:J.Wielemaker@vu.nl)
 
 Abstract
@@ -32,7 +32,8 @@ See also
 
 This library uses *libarchive* to access a variety of archive formats. The following example lists the entries in an archive:
 
-``` code
+```
+
 list_archive(File) :-
     setup_call_cleanup(
         archive_open(File, Archive, []),
@@ -48,7 +49,8 @@ list_archive(File) :-
 
 Here is an alternative way of doing this, using [archive_foldl/4](#archive_foldl/4), a higher level predicate.
 
-``` code
+```
+
 list_archive2(File) :-
     list_archive(File, Headers),
     maplist(writeln, Headers).
@@ -61,7 +63,8 @@ add_header(Path, _, [Path|Paths], Paths).
 
 Here is another example which counts the files in the archive and prints file type information, also using [archive_foldl/4](#archive_foldl/4):
 
-``` code
+```
+
 print_entry(Path, Handle, Cnt0, Cnt1) :-
     archive_header_property(Handle, filetype(Type)),
     format('File ~w is of type ~w~n', [Path, Type]),
@@ -87,22 +90,23 @@ Support the filters in the list `Filters`. In read mode, if no filter is provide
 **formats**(`+Formats`)  
 Support the formats in the list `Formats`. In write mode, you must supply a single format. If no format is provided, `all` is assumed for read mode. Note that `all` does **not** include `raw` and `mtree`. To open both archive and non-archive files, `all` together with `raw` and/or `mtree` must be specified. Supported values are `all`, `7zip`, `ar`, `cab`, `cpio`, `empty`, `gnutar`, `iso9660`, `lha`, `mtree`, `rar`, `raw`, `tar`, `xar` and `zip`.
 
-**filter**(`+Filter`)  
-**format**(`+Format`)  
+**filter**(`+Filter`)\
+**format**(`+Format`)\
 **compression**(`+Filter`)  
 Deprecated. Add a single filter or format. Repeating these options to support multiple filters/formats is deprecated in favour of filters/1 and formats/1. compression/1 is a synonym for filter/1.
 
 Note that the actually supported compression types and formats may vary depending on the version and installation options of the underlying libarchive library. This predicate raises a domain or permission error if the (explicitly) requested format or filter is not supported.
 
 Errors  
-\- `domain_error(filter, Filter)` if the requested filter is invalid (e.g., `all` for writing).  
-- `domain_error(format, Format)` if the requested format type is not supported.  
+\- `domain_error(filter, Filter)` if the requested filter is invalid (e.g., `all` for writing).\
+- `domain_error(format, Format)` if the requested format type is not supported.\
 - `permission_error(set, filter, Filter)` if the requested filter is not supported.
 
 \[det\]**archive_close**(`+Archive`)  
 Close the archive. If `close_parent(true)` was specified in [archive_open/4](#archive_open/4), the underlying entry stream is closed too. If there is an entry opened with [archive_open_entry/2](#archive_open_entry/2), actually closing the archive is delayed until the stream associated with the entry is closed. This can be used to open a stream to an archive entry without having to worry about closing the archive:
 
-``` code
+```
+
 archive_open_named(ArchiveFile, EntryName, Stream) :-
     archive_open(ArchiveFile, Archive, []),
     archive_next_header(Archive, EntryName),
@@ -119,7 +123,8 @@ True when the indicated filters are applied before reaching the archive format.
 \[semidet\]**archive_next_header**(`+Handle, -Name`)  
 Forward to the next entry of the archive for which `Name` unifies with the pathname of the entry. Fails silently if the end of the archive is reached before success. `Name` is typically specified if a single entry must be accessed and unbound otherwise. The following example opens a Prolog stream to a given archive entry. Note that *Stream* must be closed using close/1 and the archive must be closed using [archive_close/1](#archive_close/1) after the data has been used. See also setup_call_cleanup/3.
 
-``` code
+```
+
 open_archive_entry(ArchiveFile, EntryName, Stream) :-
     open(ArchiveFile, read, In, [type(binary)]),
     archive_open(In, Archive, [close_parent(true)]),
@@ -184,8 +189,8 @@ Include members that match one of the given patterns. Patterns are handed to wil
 Only regular files are extracted. Entries whose path is absolute or contains a `..` segment are not extracted to avoid writing outside `Dir`.
 
 Errors  
-\- `existence_error(directory, Dir)` if `Dir` does not exist or is not a directory.  
-- `domain_error(path_prefix(Prefix), Path)` if a path in the archive does not start with Prefix  
+\- `existence_error(directory, Dir)` if `Dir` does not exist or is not a directory.\
+- `domain_error(path_prefix(Prefix), Path)` if a path in the archive does not start with Prefix\
 - `permission_error(extract, archive_entry, Path)` if the path of a member is absolute or contains `..`.
 
 To be done  
@@ -235,20 +240,20 @@ The current version is merely a proof-of-concept. It lacks writing archives and 
 
 # Index
 
-?  
-[archive_close/1](#archive_close/1)  
-[archive_create/3](#archive_create/3)  
-[archive_data_stream/3](#archive_data_stream/3)  
-[archive_entries/2](#archive_entries/2)  
-[archive_extract/3](#archive_extract/3)  
-[archive_foldl/4](#archive_foldl/4)  
-[archive_header_property/2](#archive_header_property/2)  
-[archive_next_header/2](#archive_next_header/2)  
-[archive_open/3](#archive_open/3)  
-[archive_open/4](#archive_open/4)  
-[archive_open_entry/2](#archive_open_entry/2)  
-[archive_property/2](#archive_property/2)  
-[archive_set_header_property/2](#archive_set_header_property/2)  
+?\
+[archive_close/1](#archive_close/1)\
+[archive_create/3](#archive_create/3)\
+[archive_data_stream/3](#archive_data_stream/3)\
+[archive_entries/2](#archive_entries/2)\
+[archive_extract/3](#archive_extract/3)\
+[archive_foldl/4](#archive_foldl/4)\
+[archive_header_property/2](#archive_header_property/2)\
+[archive_next_header/2](#archive_next_header/2)\
+[archive_open/3](#archive_open/3)\
+[archive_open/4](#archive_open/4)\
+[archive_open_entry/2](#archive_open_entry/2)\
+[archive_property/2](#archive_property/2)\
+[archive_set_header_property/2](#archive_set_header_property/2)\
 open_resource/3  
 [1](#idx:openresource3:2)
 

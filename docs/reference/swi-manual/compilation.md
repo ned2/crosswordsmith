@@ -5,7 +5,8 @@ Most Prolog programs are split over multiple files organized in a directory and 
 
 If the project is an application (rather than a library), there are several ways to start it. One option is by using the commandline option **-g** `goal`. The classical Prolog way is by using an [initialization/1](consulting.html#initialization/1) *directive*. Th problem with the latter is that such directives are both used for runtime initialization in modules and starting the application while it is hard to control the order in which they are executed. For this reason, SWI-Prolog introduced [initialization/2](consulting.html#initialization/2), adding an argument that specifies the role and (indirectly) the order of initialization. The application entry point is now declared using
 
-``` code
+```
+
 :- initialization(start, main).
 
 start :-
@@ -14,13 +15,15 @@ start :-
 
 Using these conventions we may run the application using this command line, where `option ...` are Prolog options to control e.g., memory limits. Typically, none are required. `arg ...` are made available to the program using the Prolog flag [argv](flags.html#flag:argv).
 
-``` code
+```
+
 % swipl [option ...] load.pl [arg ...]
 ```
 
 To merely load the code without running the application, provided the entry point is started using the [initialization/2](consulting.html#initialization/2) directive described above, we can use the **-l**. After loading we can debug and/or edit the application.
 
-``` code
+```
+
 % swipl [option ...] -l load.pl [arg ...]
 ```
 
@@ -28,7 +31,8 @@ Rather than just using start/0 as above, applications typically use [main/0](mai
 
 While the above works fine when using Prolog from the commandline, it is less suitable for scenarios that make it hard to control the SWI-Prolog commandline which as using **swipl-win** or running Prolog under some IDE such as Emacs. Loading a program that uses the above [initialization/2](consulting.html#initialization/2) directive into the toplevel using
 
-``` code
+```
+
 ?- [load].
 ```
 
@@ -46,7 +50,8 @@ There are various options if you want to make your program ready for real usage.
 
 - On any system you can add a Prolog file to a designated directory and allow it to be started using
 
-  ``` code
+  ```
+
   swipl name [arg ...]
   ```
 
@@ -56,7 +61,8 @@ There are various options if you want to make your program ready for real usage.
 
 A Prolog source file can be used directly as a Unix program using the Unix `#!` magic start. The Unix `#!` magic is allowed because if the first letter of a Prolog file is `#`, the first line is treated as a comment.^(12The `#`-sign can be the legal start of a normal Prolog clause. In the unlikely case this is required, leave the first line blank or add a header comment.) To create a Prolog script, use one of the two alternatives below as first line. The first can be used to bind a script to a specific Prolog installation, while the latter uses the default prolog installed in `$PATH`.
 
-``` code
+```
+
 #!/path/to/swipl
 #!/usr/bin/env swipl
 ```
@@ -65,7 +71,8 @@ The interpretation of arguments to the executable in the *HashBang* line differs
 
 Starting with version 7.5.8, [initialization/2](consulting.html#initialization/2) support the `When` options `program` and `main`, allowing for the following definition of a Prolog script that evaluates an arithmetic expression on the command line. Note that [main/0](main.html#main/0) is defined lib the library `library(main)`. It calls main/1 with the command line arguments after disabling signal handling.
 
-``` code
+```
+
 #!/usr/bin/env swipl
 
 :- initialization(main, main).
@@ -79,7 +86,8 @@ main(Argv) :-
 
 And here are two example runs:
 
-``` code
+```
+
 % ./eval 1+2
 3
 % ./eval foo
@@ -88,7 +96,8 @@ ERROR: is/2: Arithmetic: `foo/0' is not a function
 
 Prolog script may be launched for debugging or inspection purposes using the **-l** or **-t**. For example, **-l** merely loads the script, ignoring `main` and `program` initialization.
 
-``` code
+```
+
 swipl -l eval 1+1
 <banner>
 
@@ -101,7 +110,8 @@ true.
 
 We can also force the program to enter the interactive toplevel after the application is completed using `-t prolog`:
 
-``` code
+```
+
 swipl -t prolog eval 1+1
 2
 ?-
@@ -115,7 +125,8 @@ With the introduction of *PrologScript* (see [section 2.11.1.1](compilation.html
 
 Especially on Unix systems and not-too-large applications, writing a shell script that simply loads your application and calls the entry point is often a good choice. A skeleton for the script is given below, followed by the Prolog code to obtain the program arguments. See library `library(main)` and [argv_options/3](main.html#argv_options/3) for details.
 
-``` code
+```
+
 #!/bin/sh
 
 base=<absolute-path-to-source>
@@ -124,7 +135,8 @@ SWIPL=swipl
 exec $SWIPL "$base/load.pl" -- "$@"
 ```
 
-``` code
+```
+
 :- use_module(library(main)).
 :- initialization(main,main).
 
@@ -146,7 +158,8 @@ For larger programs, as well as for programs that are required to run on systems
 
 This mechanism loads a series of Prolog source files and then creates a saved state as [qsave_program/2](saved-states.html#qsave_program/2) does. The command syntax is:
 
-``` code
+```
+
 % swipl [option ...] [-o output] -c file.pl ...
 ```
 
@@ -156,13 +169,15 @@ The `options` argument are options to [qsave_program/2](saved-states.html#qsave_
 
 For example, to create a stand-alone executable that starts by executing main/0 and for which the source is loaded through `load.pl`, use the command
 
-``` code
+```
+
 % swipl --goal=main --stand_alone=true -o myprog -c load.pl
 ```
 
 This performs exactly the same as executing
 
-``` code
+```
+
 % swipl
 <banner>
 
@@ -178,7 +193,8 @@ This performs exactly the same as executing
 
 As of version 9.1.18, SWI-Prolog allows starting an application using the command below.
 
-``` code
+```
+
 swipl [option ...] [path:]name [arg ...]
 ```
 
@@ -199,13 +215,15 @@ The following apps are provided by the installation
 **app**  
 Print information on installed apps. For example, to list all available apps, run
 
-``` code
+```
+
 swipl app list
 ```
 
 **pack**  
 Command line driven management of Prolog packs. This is a front-end to the Prolog library `library(prolog_pack)`. For example, to find packages related to *type*, use the command below.
 
-``` code
+```
+
 swipl pack find type
 ```

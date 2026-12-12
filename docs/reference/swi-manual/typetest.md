@@ -42,7 +42,8 @@ True if `Term` is bound to a string. Note that string here refers to the built-i
 \[ISO\]**atomic**(`@Term`)  
 True if `Term` is bound (i.e., not a variable) and is not compound. Thus, atomic acts as if defined by:
 
-``` code
+```
+
 atomic(Term) :-
         nonvar(Term),
         \+ compound(Term).
@@ -56,7 +57,8 @@ True if `Term` is bound to a compound term. See also [compound_name_arity/3](man
 \[ISO\]**callable**(`@Term`)  
 True if `Term` is bound to an atom or a compound term. This was intended as a type-test for arguments to [call/1](metacall.html#call/1), [call/2](metacall.html#call/2) etc. Note that callable only tests the *surface term*. Terms such as `(22,true)` are considered callable, but cause [call/1](metacall.html#call/1) to raise a type error. Module-qualification of meta-argument (see [meta_predicate/1](metapred.html#meta_predicate/1)) using `:``/2` causes callable to succeed on any meta-argument.^(68We think that [callable/1](typetest.html#callable/1) should be deprecated and there should be two new predicates, one performing a test for callable that is minimally module aware and possibly consistent with type-checking in [call/1](metacall.html#call/1) and a second predicate that tests for atom or compound.) Consider the program and query below:
 
-``` code
+```
+
 :- meta_predicate p(0).
 
 p(G) :- callable(G), call(G).

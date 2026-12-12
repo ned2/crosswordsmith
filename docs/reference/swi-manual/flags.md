@@ -10,7 +10,8 @@ Flags marked *changeable* can be modified by the user using [set_prolog_flag/2](
 
 Some Prolog flags are not defined in all versions, which is normally indicated in the documentation below as *“if present and true”* . A boolean Prolog flag is true iff the Prolog flag is present **and** the `Value` is the atom `true`. Tests for such flags should be written as below:
 
-``` code
+```
+
         (   current_prolog_flag(windows, true)
         ->  <Do MS-Windows things>
         ;   <Do normal things>
@@ -33,13 +34,15 @@ Address size of the hosting machine. Typically 32 or 64. Except for the maximum 
 **agc_close_streams**(`boolean`, changeable)  
 When `true` (default `false`^(16Future versions are likely to change the default to `true`.)), that atom garbage collector streams that are garbage collected while being open. In addition, a warning is printed. Below is an example of such a warning.
 
-``` code
+```
+
 WARNING: AGC: closed <stream>(0x560e29014400)
 ```
 
 Note that closing I/O streams should not be left to the (atom) garbage collector because it may take long before the atom garbage collector runs and because that atom garbage collector is *conservative*, which implies that it is not guaranteed that all garbage atoms are reclaimed. Code that uses I/O streams should use [setup_call_cleanup/3](metacall.html#setup_call_cleanup/3) using the skeleton below, where process/1 is a predicate that reads from or writes to `Stream`.
 
-``` code
+```
+
     setup_call_cleanup(
         open(..., Stream),
         process(Stream),
@@ -189,14 +192,19 @@ This flag is managed by library `library(ansi_term)`, which is loaded at startup
 **compile_meta_arguments**(`atom`, changeable)  
 This flag controls compilation of arguments passed to meta-calls marked ‘0’ or ‘`^`’ (see [meta_predicate/1](metapred.html#meta_predicate/1)). Supported values are:
 
+**optimise**  
+(default). Act as `control` if the Prolog flag [optimise](flags.html#flag:optimise) is `true` and as `false` otherwise. Compiling control structures to auxiliary predicates makes the meta-call faster, but the auxiliary predicates appear in the debugger, which is in line with the trade-off of the [optimise](flags.html#flag:optimise) flag.
+
 **false**  
-(default). Meta-arguments are passed verbatim. If the argument is a control structure ((A,B), (A;B), (A-\>B;C), etc.) it is compile to an temporary clause allocated on the environment stack when the meta-predicate is called.
+Meta-arguments are passed verbatim. If the argument is a control structure ((A,B), (A;B), (A-\>B;C), etc.) it is compiled to a temporary clause allocated on the environment stack when the meta-predicate is called.
 
 **control**  
 Compile meta-arguments that contain control structures to an auxiliary predicate. This generally improves performance as well as the debugging experience.
 
 **always**  
 Always create an intermediate clause, even for system predicates.^(19This may be used in the future for replacing the normal head of the generated predicate with a special reference (similar to database references as used by, e.g., [assert/2](db.html#assert/2)) that provides direct access to the executable code, thus avoiding runtime lookup of predicates for meta-calling.)
+
+The auxiliary predicate only receives the variables that the meta-argument shares with the rest of the clause. Variables that only appear in the meta-argument are fresh for each call to the auxiliary predicate, while they are shared if the meta-argument is called as a term. This only makes a difference if a meta-predicate calls its argument multiple times without backtracking in between. For example, `twice((var(X), X = 1))`, where twice/1 is declared as `meta_predicate twice(0)` and defined as `twice(G) :- call(G), call(G).`, fails if the meta-argument is called as a term and succeeds if it is compiled.
 
 **compiled_at**(`atom`)  
 Describes when the system has been compiled. Only available if the C compiler used to compile SWI-Prolog provides the \_\_DATE\_\_ and \_\_TIME\_\_ macros.
@@ -239,7 +247,8 @@ This flag defines the behaviour when the predicate determinism is not according 
 **dialect**(`atom`)  
 Fixed to `swi`. The code below is a reliable and portable way to detect SWI-Prolog.
 
-``` code
+```
+
 is_dialect(swi) :-
         catch(current_prolog_flag(dialect, swi), _, fail).
 ```
@@ -349,6 +358,9 @@ Set to `true` if XPCE is around and can be used for graphics.
 **halt_grace_time**(`float`, changeable)  
 Time [halt/1](toplevel.html#halt/1) waits for other threads to die gracefully. Default is 1 second.
 
+**head_selection**(`bool`, changeable)  
+If `true` (default), a static predicate with at most 32 clauses selects its clauses using a decision tree over the constants and functors in the clause heads, up to two levels below the arguments. This avoids choicepoints for clauses whose head cannot unify with the call. The flag is consulted when the predicate is called for the first time after it was (re)defined. It exists to compare performance with the classical first-argument clause selection.
+
 **heartbeat**(`integer`, changeable)  
 If not zero, call prolog:heartbeat/0 every `N` inferences. `N` is rounded to a multiple of 16.
 
@@ -357,6 +369,9 @@ SWI-Prolog's notion of the home directory. SWI-Prolog uses its home directory to
 
 **hyperlink_term**(`bool`, changeable)  
 If `true`, messages printed to a terminal contain *OSC 8* hyperlinks, for example from a source location to the file. This flag is managed by library `library(ansi_term)`. As there is no way to ask a terminal whether it supports hyperlinks, the default is `true` if [color_term](flags.html#flag:color_term) would be `true` and the environment identifies a terminal known to support them: `TERM_PROGRAM` is one of `Epilog`, `iTerm.app`, `WezTerm`, `ghostty` or `vscode`; `TERM` is one of `xterm-kitty`, `xterm-ghostty`, `foot`, `foot-extra`, `wezterm` or `alacritty`; `VTE_VERSION` is at least 5000; or one of `KITTY_WINDOW_ID` and `WT_SESSION` is set. The default is `false` inside **tmux** or **screen**, which only pass hyperlinks on if configured to do so. Set the flag in the personal initialization file (see [section 2.2](initfile.html#sec:2.2)) to override the default. Like [color_term](flags.html#flag:color_term), this flag is not saved in a saved state (see [qsave_program/2](saved-states.html#qsave_program/2)).
+
+**ill_typed**(`atom`, changeable)  
+Determines what happens if a predicate that classically fails on an argument of the wrong type finds such an argument. Using `error` (default), it raises a `type_error`. Using `fail`, it fails silently. This currently affects [member/2](lists.html#member/2) and [memberchk/2](builtinlist.html#memberchk/2), which raise `type_error(list, Tail)` if the list ends in a term `Tail` that is neither `[]` nor a variable, and `type_error(list, List)` if `List` is cyclic and no element unifies with the element we search for. This flag is thread-specific; new threads inherit the value of the creating thread.
 
 **incomparable**(`atom`, changeable)  
 Determines what happens if the standard order of terms is used to compare two cyclic terms that have no order (see [section 4.6.1](compare.html#sec:4.6.1)). Using `arbitrary` (default), the comparison returns `<` or `>`, but the result need not be consistent, e.g., [sort/2](builtinlist.html#sort/2) may return a list that is not ordered. Using `error`, [compare/3](compare.html#compare/3), [sort/2](builtinlist.html#sort/2), etc. raise the exception `representation_error(``standard_order(Sub1, Sub2)``)`, where `Sub1` and `Sub2` are the pair of subterms at which the comparison runs into a cycle. See also [partial_compare/3](compare.html#partial_compare/3). This flag is thread-specific; new threads inherit the value of the creating thread.
@@ -485,7 +500,7 @@ If true, [open_shared_object/2](foreignlink.html#open_shared_object/2) and frien
 **optimise**(`bool`, changeable)  
 If `true`, compile in optimised mode. The initial value is `true` if Prolog was started with the **-O** command line option. The [optimise](flags.html#flag:optimise) flag is scoped to a source file.
 
-Currently optimised compilation implies compilation of arithmetic, and deletion of redundant [true/0](control.html#true/0) that may result from [expand_goal/2](consulting.html#expand_goal/2).
+Currently optimised compilation implies compilation of arithmetic, deletion of redundant [true/0](control.html#true/0) that may result from [expand_goal/2](consulting.html#expand_goal/2) and passing variables of the head to the last call without moving them. The latter may replace arguments of a running goal. The debugger shows such arguments as `'<optimised>'` for goals that are started outside debug mode.
 
 Later versions might imply various other optimisations such as integrating small predicates into their callers, eliminating constant expressions and other predictable constructs. Source code optimisation is never applied to predicates that are declared dynamic (see [dynamic/1](dynamic.html#dynamic/1)).
 
@@ -593,7 +608,8 @@ Determine whether Prolog is handling signals (software interrupts). This flag is
 **source**(`bool`, changeable)  
 If `true`, ignore `.qlf` files if there is a corresponding `.pl` file. The provided `.qlf` files in the library are compiled with optimization enabled (see [optimise](flags.html#flag:optimise)), macro expansion enabled (see `library(apply_macros)`) and [debug/3](debug.html#debug/3) and [assertion/1](debug.html#assertion/1) statements removed. Using this flag loads the source, providing better support for debugging. If a debugging session may benefit from better access to the debugging facilities of the libraries, either set this Prolog flag at the start of the load file for your program or start Prolog as
 
-``` code
+```
+
 swipl -Dsource [option ...] myfile.pl ...
 ```
 
@@ -630,6 +646,9 @@ Space reserved for storing answer tables for *tabled predicates* (see [table/1](
 **table_subsumptive**(`bool`, changeable)  
 Set the default choice between *variant* tabling and *subsumptive* tabling. Initially set to `false`. See [table/1](tabling-preds.html#table/1).
 
+**table_update_log_size**(`integer`, changeable)  
+Number of updates of shared incremental dynamic predicates that are kept for other threads that have private incremental tables. A thread that falls behind more updates invalidates all its tables that depend on incremental dynamic predicates. Default is 10,000. See [section 7.7.1](tabling-incremental.html#sec:7.7.1).
+
 **theme**(`atom`, changeable)  
 Name of the active theme (see [section 2.5](theme.html#sec:2.5)). The initial value is `default`, which uses the theme of a loaded theme file, if any. The value `auto` uses library(theme/auto) to select a theme that matches the terminal. This is a *shared* flag (see [create_prolog_flag/3](flags.html#create_prolog_flag/3)): it has one value for all threads. Changing the value loads library(theme/`Name`) if it exists and calls the hook [prolog:theme_hook/1](theme.html#prolog:theme_hook/1).
 
@@ -659,7 +678,8 @@ If `true` (default), give names to variables at the toplevel instead of printing
 **toplevel_print_anon**(`bool`, changeable)  
 If `true`, top-level variables starting with an underscore (`_`) are printed normally. If `false` (default) the binding of such variables are omitted from the answer. This may be used to hide bindings in complex queries from the top level. For example, the binding for `_List` below is not printed.
 
-``` code
+```
+
 ?- numlist(1,1 000 000,_List), sum_list(_List, Sum).
 Sum = 500000500000.
 ```
@@ -667,7 +687,8 @@ Sum = 500000500000.
 **toplevel_print_factorized**(`bool`, changeable)  
 If `true` (default `false`) show the internal sharing of subterms in the answer substitution. The example below reveals internal sharing of leaf nodes in *red-black trees* as implemented by the `library(rbtrees)` predicate rb_new/1 :
 
-``` code
+```
+
 ?- set_prolog_flag(toplevel_print_factorized, true).
 ?- rb_new(X).
 X = t(_S1, _S1), % where
@@ -676,7 +697,8 @@ X = t(_S1, _S1), % where
 
 If this flag is `false`, the `% where` notation is still used to indicate cycles as illustrated below. This example also shows that the implementation reveals the internal cycle length, and *not* the minimal cycle length. Cycles of different length are indistinguishable in Prolog (as illustrated by `S == R`).
 
-``` code
+```
+
 ?- S = s(S), R = s(s(R)), S == R.
 S = s(S),
 R = s(s(R)).
@@ -694,7 +716,8 @@ Define the prompt that is used by the interactive top level. The following `~` (
 
 The prompt may contain ANSI escape sequences. These are not counted towards the prompt width. For example, this makes the prompt bold:
 
-``` code
+```
+
 ?- set_prolog_flag(toplevel_prompt, '\e[1m~m~d~l~! ?- \e[0m').
 ```
 
@@ -710,7 +733,8 @@ Maximum size counted in literals of a term returned as a binding for a variable 
 **trace_gc**(`bool`, changeable)  
 If `true` (default `false`), garbage collections and stack-shifts are reported as informational messages using [print_message/2](printmsg.html#print_message/2), i.e., on `user_error` of the thread that performed them. The message terms are `gc(done(GlobalGained, TrailGained, Time, GlobalUsed, TrailUsed, GlobalFree, TrailFree))` and `shift(done(Local, Global, Trail, Time))`. If the flag [gc_generational](flags.html#flag:gc_generational) is `true`, minor collections are reported as `gc(minor(GlobalGained, ...))` using the same arguments. The reports are printed at the next safe point after the GC or shift. May be changed. Values are reported in bytes as `G`+`T`, where `G` is the global stack value and `T` the trail stack value. ‘Gained’ describes the number of bytes reclaimed. ‘used’ the number of bytes on the stack after GC and ‘free’ the number of bytes allocated, but not in use. Below is an example output.
 
-``` code
+```
+
 % [Thread main] GC: gained (g+t) 236,416+163,424 in 0.000 sec;
       used 13,448+5,808; free 72,568+47,440
 ```
@@ -791,7 +815,7 @@ Part of the dialect compatibility layer; see also the Prolog flag [dialect](flag
 Available if created from a git repository. See **git-describe** for details.
 
 **vmi_builtin**(`bool`, changeable)  
-Determines whether well known built-ins such as [true/0](control.html#true/0) or [atom/1](typetest.html#atom/1) are handled by their translation into virtual machine code. The default for this flag is `true`, unless debug mode is enabled. Setting this flag to `false` may improve other runtime instrumentation results. Note that optimized arithmetic (**-O**, see Prolog flag [optimise](flags.html#flag:optimise)) is currently not translated into a normal predicate call.
+Determines whether well known built-ins such as [true/0](control.html#true/0) or [atom/1](typetest.html#atom/1) are handled by their translation into virtual machine code. The default for this flag is `true`, unless debug mode is enabled. Setting this flag to `false` may improve other runtime instrumentation results. Note that optimized arithmetic (**-O**, see Prolog flag [optimise](flags.html#flag:optimise)) is currently not translated into a normal predicate call. If this flag is `false` when a clause is compiled, calls to simple deterministic built-in predicates such as [compare/3](compare.html#compare/3) or [functor/3](manipterm.html#functor/3) are compiled as normal calls. Otherwise these are called without creating an environment frame, unless the debugger, profiler or another instrumentation is active.
 
 **warn_autoload**(`bool`, changeable)  
 If `true` (default `false`), warn when autoloading predicates from a file that defines global term- or goal-expansion rules. These rules typically enhance performance or provide cleaner semantics and thus autoloading is not recommended. Future versions will enable this flag by default.
@@ -851,7 +875,8 @@ Some flags (e.g., [unknown](flags.html#flag:unknown)) are maintained on a per-mo
 
 In addition to ISO, SWI-Prolog allows for user-defined Prolog flags. New Prolog flags should be created using [create_prolog_flag/3](flags.html#create_prolog_flag/3). For historical reasons [set_prolog_flag/2](flags.html#set_prolog_flag/2) silently creates a Prolog flag if the Prolog flag [user_flags](flags.html#flag:user_flags) is `true` (default), i.e., [set_prolog_flag/2](flags.html#set_prolog_flag/2) behaves as if defined below.
 
-``` code
+```
+
 set_prolog_flag(Key, Value) :-
     current_prolog_flag(Key, _),
     !,
@@ -896,7 +921,8 @@ If `true` and the flag is never read using [current_prolog_flag/2](flags.html#cu
 **push_prolog_flag**(`:Key, +Value`)  
 Save the current thread-local value of `Key` and set it to `Value`. Raises a permission error if `Key` is a shared flag (see [create_prolog_flag/3](flags.html#create_prolog_flag/3)). If `Key` does not exist, it is created (only in the calling thread) and the pushed state records its absence. Nestable and paired with [pop_prolog_flag/1](flags.html#pop_prolog_flag/1). These predicates have been designed with two main use cases in mind. First of all scoped compilation with different flags. For example, the code below keeps the clause as written. Without locally modifying this flag the `X = 42` is normally moved into the head.
 
-``` code
+```
+
 :- push_prolog_flag(optimise_unify, false).
 p(X) :-
     X = 42,
@@ -906,7 +932,8 @@ p(X) :-
 
 Second, runtime scoping. For example, execute a goal with *occurs checking*:^(27Be aware that the “pop” happens when `Goal` has completed. Notably it is not immediately executed if `Goal` succeeds with a choice point.)
 
-``` code
+```
+
 call_with_occurs_check(Goal) :-
     setup_call_cleanup(
         push_prolog_flag(occurs_check, true),

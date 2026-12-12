@@ -12,9 +12,9 @@ Reclaim unused atoms. Normally invoked after [agc_margin](flags.html#flag:agc_ma
 **blob_type_property**(`?Type, ?Property`)  
 True when the registered blob type `Type` has `Property`. With `Type` unbound this enumerates the registered types; note that a type is registered on first use, so a type whose library has not yet created a blob is not enumerated. Defined properties are below; only `gc_margin(Units)` can be set, using [set_blob_type/2](memory.html#set_blob_type/2).
 
-**unique**  
-**text**  
-**nocopy**  
+**unique**\
+**text**\
+**nocopy**\
 **wchar**  
 The `PL_BLOB_*` flags of the type, present only if set. See [section 12.4.10.1](foreigninclude.html#sec:12.4.10.1).
 
@@ -33,7 +33,7 @@ How much of `Type` is currently a candidate for collection, in the same units. C
 **non_garbage**(`Units`)  
 How much the last collection found to be live and therefore discounted. The next request needs `gc_margin(Units)` on top of this, which is what stops a type whose blobs are live from asking repeatedly.
 
-**live**(`Count`)  
+**live**(`Count`)\
 **space**(`Units`)  
 The number of blobs of this type that exist and what they hold. Unlike counting [current_blob/2](examineprog.html#current_blob/2) these are maintained as blobs come and go and do not scan the atom table. Thread-local blobs (see `PL_BLOB_LOCAL` in [section 12.4.10.1](foreigninclude.html#sec:12.4.10.1)) are not counted until they are promoted.
 
@@ -41,7 +41,7 @@ The number of blobs of this type that exist and what they hold. Unlike counting 
 Set `Property` of the registered blob type `Type`. Only `gc_margin(Units)` can be set; see [blob_type_property/2](memory.html#blob_type_property/2). A type normally declares its budget in C when it defines its `PL_blob_t` (see [section 12.4.10.3](foreigninclude.html#sec:12.4.10.3)); this predicate tunes a running system.
 
 **garbage_collect_clauses**  
-Reclaim retracted clauses. During normal operation, retracting a clause implies setting the *erased generation* to the current *generation* of the database and increment the generation. Keeping the clause around is both needed to realise the *logical update view* and deal with the fact that other threads may be executing the clause. Both static and dynamic code is processed this way.^(167Up to version 7.3.11, dynamic code was handled using *reference counts*.).
+Reclaim retracted clauses. During normal operation, retracting a clause implies setting the *erased generation* to the current *generation* of the database and increment the generation. Keeping the clause around is both needed to realise the *logical update view* and deal with the fact that other threads may be executing the clause. Both static and dynamic code is processed this way.^(166Up to version 7.3.11, dynamic code was handled using *reference counts*.).
 
 The clause garbage collector (CGC) scans the environment stacks of all threads for referenced dirty predicates and at which generation this reference accesses the predicate. It then removes the references for clauses that have been retracted before the oldest access generation from the clause list as well as the secondary clauses indexes of the predicate. If the clause list is not being scanned, the clause references and ultimately the clause itself is reclaimed.
 
@@ -53,7 +53,8 @@ Control whether or not atom and clause garbage collection are executed in a dedi
 **trim_stacks**  
 Release stack memory resources that are not in use at this moment, returning them to the operating system. It can be used to release memory resources in a backtracking loop, where the iterations require typically seconds of execution time and very different, potentially large, amounts of stack space. Such a loop can be written as follows:
 
-``` code
+```
+
 loop :-
         generator,
             trim_stacks,
@@ -71,7 +72,7 @@ Current settings can be retrieved with [prolog_stack_property/2](memory.html#pro
 **min_free**(`+Cells`)  
 Minimum amount of free space after trimming or shifting the stack. Setting this value higher can reduce the number of garbage collections and stack-shifts at the cost of higher memory usage. The amount is reported and specified in *cells*. A cell is 4 bytes in the 32-bit version and 8 bytes on the 64-bit version. See [address_bits](flags.html#flag:address_bits). See also [trim_stacks/0](memory.html#trim_stacks/0) and [debug/0](debugger.html#debug/0).
 
-**low**(`+Cells`)  
+**low**(`+Cells`)\
 **factor**(`+Number`)  
 These two figures determine whether, if the stacks are low, a stack *shift* (expansion) or garbage collection is performed. This depends on these two parameters, the current stack usage and the amount of stack used after the last garbage collection. A garbage collection is started if `used > factor × lastused + low`.
 
@@ -87,14 +88,15 @@ The total space limit for all stacks is controlled using the prolog flag [stack_
 
 ### 4.43.2 Heap memory (malloc)
 
-SWI-Prolog's memory management is based on the C runtime **malloc()** function and related functions. The characteristics of the **malloc()** implementation may affect performance and overall memory usage of the system. For most Prolog programs the performance impact of the allocator is small.^(168Multi-threaded applications may suffer from allocators that do not effectively avoid *false sharing* that affect CPU cache behaviour or operate using a single lock to provide thread safety. Such allocators should be rare in modern OSes.) The impact on total memory usage can be significant though, in particular for multi-threaded applications. This is due to two aspects of SWI-Prolog memory management:
+SWI-Prolog's memory management is based on the C runtime **malloc()** function and related functions. The characteristics of the **malloc()** implementation may affect performance and overall memory usage of the system. For most Prolog programs the performance impact of the allocator is small.^(167Multi-threaded applications may suffer from allocators that do not effectively avoid *false sharing* that affect CPU cache behaviour or operate using a single lock to provide thread safety. Such allocators should be rare in modern OSes.) The impact on total memory usage can be significant though, in particular for multi-threaded applications. This is due to two aspects of SWI-Prolog memory management:
 
 - The Prolog stacks are allocated using **malloc()**. The stacks can be extremely large. SWI-Prolog assumes **malloc()** will use a mechanism that allows returning this memory to the OS. Most todays allocators satisfy this requirement.
 - Atoms and clauses are allocated by the thread that requires them, but this memory is freed by the thread running the atom or clause garbage collector (see [garbage_collect_atoms/0](memory.html#garbage_collect_atoms/0) and [garbage_collect_clauses/0](memory.html#garbage_collect_clauses/0)). Normally these run in the thread `gc`, which means that all deallocation happens in this thread. Notably the [ptmalloc](http://www.malloc.de/en/) implementation used by the GNU C library (glibc) seems to handle this poorly.
 
 Starting with version 8.1.27, SWI-Prolog by default links against [tcmalloc](https://github.com/google/tcmalloc) when available. Note that changing the allocator can only be done by linking the main executable (**swipl**) to an alternative library. When embedded (see [section 12.4.25](foreigninclude.html#sec:12.4.25)) the main program that embeds `libswipl` must be linked with tcmalloc. On ELF based systems (Linux), this effect can also be achieved using the environment variable `LD_PRELOAD`:
 
-``` code
+```
+
 % LD_PRELOAD=/path/to/libtcmalloc.so swipl ...
 ```
 
@@ -108,7 +110,7 @@ his predicate attempts to return heap memory to the operating system. There is n
 If SWI-Prolog core detects that tcmalloc is the current allocator and provides the following additional predicates.
 
 \[nondet\]**malloc_property**(`?Property`)  
-True when `Property` is a property of the current allocator. The properties are defined by the allocator. The properties of tcmalloc are defined in `gperftools/malloc_extension.h`:^(169Documentation copied from the header.)
+True when `Property` is a property of the current allocator. The properties are defined by the allocator. The properties of tcmalloc are defined in `gperftools/malloc_extension.h`:^(168Documentation copied from the header.)
 
 **’generic.current_allocated_bytes’**(`-Int`)  
 Number of bytes currently allocated by application.

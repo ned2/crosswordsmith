@@ -1,13 +1,13 @@
 
 ## 4.42 Execution profiling
 
-This section describes the hierarchical execution profiler. This profiler is based on ideas from **gprof** described in [Graham *et al.*, 1982](Bibliography.html#graham82gprof). The profiler consists of two parts: the information-gathering component built into the kernel,^(165There are two implementations; one based on **setitimer()** using the `SIGPROF` signal and one using Windows Multi Media (MM) timers. On other systems the profiler is not provided.) and a presentation component which is defined in the `library(statistics)` library. The latter can be hooked, which is used by the XPCE module `library(swi/pce_profile)` to provide an interactive graphical frontend for the results.
+This section describes the hierarchical execution profiler. This profiler is based on ideas from **gprof** described in [Graham *et al.*, 1982](Bibliography.html#graham82gprof). The profiler consists of two parts: the information-gathering component built into the kernel,^(164There are two implementations; one based on **setitimer()** using the `SIGPROF` signal and one using Windows Multi Media (MM) timers. On other systems the profiler is not provided.) and a presentation component which is defined in the `library(statistics)` library. The latter can be hooked, which is used by the XPCE module `library(swi/pce_profile)` to provide an interactive graphical frontend for the results.
 
 ### 4.42.1 library(prolog_profile): Execution profiler
 
 This module provides a simple frontend on the execution profiler with a hook to the GUI visualiser for profiling results defined in `library(swi/pce_profile)`.
 
-**profile**(`:Goal`)  
+**profile**(`:Goal`)\
 **profile**(`:Goal, +Options`)  
 Run `once(Goal)` under the execution profiler. If the (xpce) GUI is enabled this predicate is hooked by `library(swi/pce_profile)` and results are presented in a gui that enables navigating the call tree and jump to predicate implementations. Without the GUI, a simple textual report is generated. Defined options are:
 
@@ -76,27 +76,28 @@ List of nodes. Each node provides:
 `predicate`**`:`**`PredicateIndicator`  
 or a blob that represents another profiled object, such as an XPCE method.
 
-`ticks_self`**`:`**`Count`  
+`ticks_self`**`:`**`Count`\
 `ticks_siblings`**`:`**`Count`  
 Nanoseconds sampled in the predicate itself and in its callees.
 
-`alloc_self`**`:`**`Bytes`  
+`alloc_self`**`:`**`Bytes`\
 `alloc_siblings`**`:`**`Bytes`  
 Global stack allocated by the predicate itself and by its callees.
 
-`discarded_self`**`:`**`Bytes`  
+`discarded_self`**`:`**`Bytes`\
 `discarded_siblings`**`:`**`Bytes`  
 Global stack discarded by backtracking into a choicepoint of the predicate itself and of its callees.
 
-`call`**`:`**`Count`  
-`redo`**`:`**`Count`  
-`exit`**`:`**`Count`  
-`callers`**`:`**`list_of(Relative)`  
+`call`**`:`**`Count`\
+`redo`**`:`**`Count`\
+`exit`**`:`**`Count`\
+`callers`**`:`**`list_of(Relative)`\
 `callees`**`:`**`list_of(Relative)`  
 
 *Relative* is a term of the shape below that represents a caller or callee. Future versions are likely to use a dict instead.
 
-``` code
+```
+
 node(PredicateIndicator, CycleID, Ticks, TicksSiblings,
      Calls, Redos, Exits, Memory)
 ```
@@ -118,15 +119,15 @@ The predicates have a menu that allows changing the view of the detail window to
 
 The statistics shown in the report field of [figure 4](profile.html#fig:profnode) show the following information:
 
-- *samples*  
+- *samples*\
   Number of times the call-tree was sampled for collecting time statistics. On most hardware, the resolution of `SIGPROF` is 1/100 second. This number must be sufficiently large to get reliable timing figures. The **Time** menu allows viewing time as samples, relative time or absolute time.
-- *sec*  
+- *sec*\
   Total user CPU time with the profiler active.
-- *predicates*  
+- *predicates*\
   Total count of predicates that have been called at least one time during the profile.
-- *nodes*  
+- *nodes*\
   Number of nodes in the call-tree.
-- *distortion*  
+- *distortion*\
   How much of the time is spent building the call-tree as a percentage of the total execution time. Timing samples while the profiler is building the call-tree are not added to the call-tree.
 
 ### 4.42.3 Information gathering
@@ -145,6 +146,6 @@ By default (Prolog flag **profile_exact** is `auto`), [profile/2](profile.html#p
 
 #### 4.42.3.1 Profiling in the Windows Implementation
 
-Profiling in the Windows version is similar, but as profiling is a statistical process it is good to be aware of the implementation^(166We hereby acknowledge Lionel Fourquaux, who suggested the design described here after a newsnet enquiry.) for proper interpretation of the results.
+Profiling in the Windows version is similar, but as profiling is a statistical process it is good to be aware of the implementation^(165We hereby acknowledge Lionel Fourquaux, who suggested the design described here after a newsnet enquiry.) for proper interpretation of the results.
 
 Windows does not provide timers that fire asynchronously, frequent and proportional to the CPU time used by the process. Windows does provide multi-media timers that can run at high frequency. Such timers, however, run in a separate thread of execution and they are fired on the wall clock rather than the amount of CPU time used. The profiler installs such a timer running, for saving CPU time, rather inaccurately at about 100 Hz. Each time it is fired, it determines the CPU time in milliseconds used by Prolog since the last time it was fired. If this value is non-zero, active predicates are incremented with this value.

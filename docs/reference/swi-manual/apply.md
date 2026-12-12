@@ -2,8 +2,8 @@
 ## A.3 library(apply): Apply predicates on a list
 
 See also  
-\- `apply_macros.pl` provides compile-time expansion for part of this library.  
-- [http://www.cs.otago.ac.nz/staffpriv/ok/pllib.htm](http://www.cs.otago.ac.nz/staffpriv/ok/pllib.htm)  
+\- `apply_macros.pl` provides compile-time expansion for part of this library.\
+- [http://www.cs.otago.ac.nz/staffpriv/ok/pllib.htm](http://www.cs.otago.ac.nz/staffpriv/ok/pllib.htm)\
 - Unit test code in `tests/library/test_apply.pl`
 
 To be done  
@@ -13,7 +13,8 @@ This module defines meta-predicates that apply a predicate on all members of a l
 
 All predicates support partial application in the Goal argument. This means that these calls are identical:
 
-``` code
+```
+
 ?- maplist(=, [foo, foo], [X, Y]).
 ?- maplist(=(foo), [X, Y]).
 ```
@@ -45,13 +46,14 @@ Filter `List` according to `Pred` in three sets. For each element Xi of `List`, 
 See also  
 [partition/4](apply.html#partition/4)
 
-**maplist**(`:Goal, ?List1`)  
-**maplist**(`:Goal, ?List1, ?List2`)  
-**maplist**(`:Goal, ?List1, ?List2, ?List3`)  
+**maplist**(`:Goal, ?List1`)\
+**maplist**(`:Goal, ?List1, ?List2`)\
+**maplist**(`:Goal, ?List1, ?List2, ?List3`)\
 **maplist**(`:Goal, ?List1, ?List2, ?List3, ?List4`)  
 True if `Goal` is successfully applied on all matching elements of the list. The maplist family of predicates is defined as:
 
-``` code
+```
+
 maplist(G, [X_11, ..., X_1n],
            [X_21, ..., X_2n],
            ...,
@@ -67,7 +69,8 @@ This family of predicates is deterministic iff `Goal` is deterministic and `List
 \[det\]**convlist**(`:Goal, +ListIn, -ListOut`)  
 Similar to [maplist/3](apply.html#maplist/3), but elements for which `call(Goal, ElemIn, _)` fails are omitted from `ListOut`. For example (using `library(yall)`):
 
-``` code
+```
+
 ?- convlist([X,Y]>>(integer(X), Y is X^2),
             [3, 5, foo, 2], L).
 L = [9, 25, 4].
@@ -76,13 +79,14 @@ L = [9, 25, 4].
 Compatibility  
 Also appears in YAP `library(maplist)` and SICStus `library(lists)`.
 
-**foldl**(`:Goal, ?List, +V0, -V`)  
-**foldl**(`:Goal, ?List1, ?List2, +V0, -V`)  
-**foldl**(`:Goal, ?List1, ?List2, ?List3, +V0, -V`)  
+**foldl**(`:Goal, ?List, +V0, -V`)\
+**foldl**(`:Goal, ?List1, ?List2, +V0, -V`)\
+**foldl**(`:Goal, ?List1, ?List2, ?List3, +V0, -V`)\
 **foldl**(`:Goal, ?List1, ?List2, ?List3, ?List4, +V0, -V`)  
 Fold an ensemble of *m* (0 `<=` *m* `<=` 4) lists of length *n* head-to-tail ("fold-left"), using columns of *m* list elements as arguments for `Goal`. The `foldl` family of predicates is defined as follows, with `V0` an initial value and `V` the final value of the folding operation:
 
-``` code
+```
+
 foldl(G, [X_11, ..., X_1n],
          [X_21, ..., X_2n],
          ...,
@@ -95,13 +99,14 @@ foldl(G, [X_11, ..., X_1n],
 
 No implementation for a corresponding `foldr` is given. A `foldr` implementation would consist in first calling [reverse/2](lists.html#reverse/2) on each of the *m* input lists, then applying the appropriate `foldl`. This is actually more efficient than using a properly programmed-out recursive algorithm that cannot be tail-call optimized.
 
-**scanl**(`:Goal, ?List, +V0, -Values`)  
-**scanl**(`:Goal, ?List1, ?List2, +V0, -Values`)  
-**scanl**(`:Goal, ?List1, ?List2, ?List3, +V0, -Values`)  
+**scanl**(`:Goal, ?List, +V0, -Values`)\
+**scanl**(`:Goal, ?List1, ?List2, +V0, -Values`)\
+**scanl**(`:Goal, ?List1, ?List2, ?List3, +V0, -Values`)\
 **scanl**(`:Goal, ?List1, ?List2, ?List3, ?List4, +V0, -Values`)  
 Scan an ensemble of *m* (0 `<=` *m* `<=` 4) lists of length *n* head-to-tail ("scan-left"), using columns of *m* list elements as arguments for `Goal`. The `scanl` family of predicates is defined as follows, with `V0` an initial value and `V` the final value of the scanning operation:
 
-``` code
+```
+
 scanl(G, [X_11, ..., X_1n],
          [X_21, ..., X_2n],
          ...,

@@ -5,7 +5,8 @@ The `library(prolog_pack)` provides the SWI-Prolog package manager. This library
 
 The important functionality of this library is encapsulated in the *app* `pack`. For help, run
 
-``` code
+```
+
 swipl pack help
 ```
 
@@ -15,8 +16,8 @@ List currently installed packages and report possible dependency issues.
 **pack_info**(`+Pack`)  
 Print more detailed information about `Pack`.
 
-\[det\]**pack_list**(`+Query`)  
-\[det\]**pack_list**(`+Query, +Options`)  
+\[det\]**pack_list**(`+Query`)\
+\[det\]**pack_list**(`+Query, +Options`)\
 \[det\]**pack_search**(`+Query`)  
 `Query` package server and installed packages and display results. `Query` is matches case-insensitively against the name and title of known and installed packages. For each matching package, a single line is displayed that provides:
 
@@ -46,7 +47,7 @@ Hint: `?- pack_list('').` lists all known packages.
 
 The predicates [pack_list/1](prologpack.html#pack_list/1) and [pack_search/1](prologpack.html#pack_search/1) are synonyms. Both contact the package server at [https://www.swi-prolog.org](https://www.swi-prolog.org) to find available packages. Contacting the server can be avoided using the `server(false)` option.
 
-\[det\]**pack_install**(`+Spec:atom`)  
+\[det\]**pack_install**(`+Spec:atom`)\
 \[det\]**pack_install**(`+SpecOrList, +Options`)  
 Install one or more packs from `SpecOrList`. `SpecOrList` is a single specification or a list of specifications. A specification is one of
 
@@ -122,14 +123,14 @@ Install a number of packages in a local directory. This predicate supports insta
 \[det\]**pack_url_file**(`+URL, -File`)  
 True if `File` is a unique id for the referenced pack and version. Normally, that is simply the base name, but GitHub archives destroy this picture. Needed by the pack manager in the web server.
 
-\[det\]**pack_rebuild**  
+\[det\]**pack_rebuild**\
 \[det\]**pack_rebuild**(`+Pack`)  
 Rebuild possible foreign components of `Pack`. The predicate [pack_rebuild/0](prologpack.html#pack_rebuild/0) rebuilds all registered packs.
 
 \[semidet\]**pack_upgrade**(`+Pack`)  
 Upgrade `Pack`. Shorthand for `pack_install(Pack, [upgrade(true)])`.
 
-\[det\]**pack_remove**(`+Name`)  
+\[det\]**pack_remove**(`+Name`)\
 \[det\]**pack_remove**(`+Name, +Options`)  
 Remove the indicated package. If packages depend (indirectly) on this pack, ask to remove these as well. `Options`:
 
@@ -142,13 +143,15 @@ If `true` delete dependencies without asking.
 \[det\]**pack_publish**(`+Spec, +Options`)  
 Publish a package. There are two ways typical ways to call this. We recommend developing a pack in a GIT repository. In this scenario the pack can be published using
 
-``` code
+```
+
 ?- pack_publish('.', []).
 ```
 
 Alternatively, an archive file has been uploaded to a public location. In this scenario we can publish the pack using
 
-``` code
+```
+
 ?- pack_publish(URL, [])
 ```
 
@@ -156,7 +159,8 @@ In both scenarios, [pack_publish/2](prologpack.html#pack_publish/2) by default c
 
 Packs may also be published using the *app* `pack`, e.g.
 
-``` code
+```
+
 swipl pack publish .
 ```
 

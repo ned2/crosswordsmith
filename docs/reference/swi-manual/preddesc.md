@@ -5,7 +5,7 @@ We have tried to keep the predicate descriptions clear and concise. First, the p
 
 ### 4.1.1 The argument mode indicator
 
-An *argument mode indicator* gives information about the intended direction in which information carried by a predicate argument is supposed to flow. Mode indicators (and types) are not a formal part of the Prolog language but help in explaining intended semantics to the programmer. There is no complete agreement on argument mode indicators in the Prolog community. We use the following definitions:^(53These definitions are taken from the *PlDoc* markup language description. *PldDoc* markup is used for source code markup (as well as for the commenting tool). The current manual has only one mode declaration per predicate and therefore predicates with mode (`+`,`-`) and (`-`,`+`) are described as (`?`,`?`). The `@`-mode is often replaced by  
+An *argument mode indicator* gives information about the intended direction in which information carried by a predicate argument is supposed to flow. Mode indicators (and types) are not a formal part of the Prolog language but help in explaining intended semantics to the programmer. There is no complete agreement on argument mode indicators in the Prolog community. We use the following definitions:^(53These definitions are taken from the *PlDoc* markup language description. *PldDoc* markup is used for source code markup (as well as for the commenting tool). The current manual has only one mode declaration per predicate and therefore predicates with mode (`+`,`-`) and (`-`,`+`) are described as (`?`,`?`). The `@`-mode is often replaced by\
 chr`+`.)
 
 |  |  |
@@ -48,7 +48,8 @@ The keywords in [table 4](preddesc.html#tab:determinism) may appear in the manua
 
 “Leaving no choicepoint” means that the system *knows* that redoing the predicate will not yield any additional solutions. For example, [member/2](lists.html#member/2) is non-deterministic, but deterministic if the solution is the last element of the list. The predicate [member/2](lists.html#member/2) may not know immediately whether there are more solutions after the first one, so a choicepoint remains, even if it eventually turns out to yield nothing:
 
-``` code
+```
+
 ?- member(1, [2,1,3]).
 true ;     % there may be more solutions
 false.     % actually not
@@ -56,7 +57,8 @@ false.     % actually not
 
 If a solution is the last element of the list, there is enough information to leave no choicepoint:
 
-``` code
+```
+
 ?- member(1, [2,3,1]).
 true.
 ```

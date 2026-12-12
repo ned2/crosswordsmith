@@ -12,7 +12,8 @@ A pack can be made accessible in two ways
 
 1.  As an archive file. This file must be named as below, where version is a dotted version number and \<`ext`\> is either `.tgz` (gzipped tar archive) or `.zip`.
 
-    ``` code
+    ```
+
     <pack>-<version>.<ext>
     ```
 

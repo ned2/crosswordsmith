@@ -5,9 +5,10 @@ The SWI-Prolog foreign language interface provides access to Prolog IO streams. 
 
 The interface is built around the `IOSTREAM` type which plays a role similar to the POSIX `FILE` type. Most of the functions are modeled after their `FILE` counterpart, prefixed by **S**, e.g. [Sfwrite()](foreign-streams.html#Sfwrite()). The `IOSTREAM` type has considerably more features though. The `IOSTREAM` type is practically disconnected from the rest of the Prolog system. Prolog refers to streams either by *alias* (`user_input`, etc. or created using the `alias(Name)` option of [open/4](IO.html#open/4)) or using a *stream handle* which is represented as a *blob* (see [section 12.4.10](foreigninclude.html#sec:12.4.10)). Foreign extensions that wish to access or define streams should include `SWI-Stream.h` in addition to `SWI-Prolog.h` as below. Both headers may be used with C as well as C++.
 
-The interface also defines `Sinput`, `Suser`, `Serror` for direct access to the operating system's input and output streams, bypassing Prolog's control - for example, these will not be affected by with_output_to/3. There is also a convenience function for debugging, which goes directly to `stderr`: [Sdprintf()](foreign-streams.html#Sdprintf()).^(245On Windows the output is also emitted using **OutputDebugString()**.)
+The interface also defines `Sinput`, `Suser`, `Serror` for direct access to the operating system's input and output streams, bypassing Prolog's control - for example, these will not be affected by with_output_to/3. There is also a convenience function for debugging, which goes directly to `stderr`: [Sdprintf()](foreign-streams.html#Sdprintf()).^(244On Windows the output is also emitted using **OutputDebugString()**.)
 
-``` code
+```
+
 #include <SWI-Stream.h>
 #include <SWI-Prolog.h>
 ```
@@ -46,7 +47,8 @@ In general, stream functions do not set any Prolog error state; that is done by 
 
 Below is an example that writes “Hello World” to a stream provided by Prolog. Note that [PL_release_stream()](foreign-streams.html#PL_release_stream()) raises an exception if the [Sfprintf()](foreign-streams.html#Sfprintf()) failed and (thus) left the stream in an error state.
 
-``` code
+```
+
 static foreign_t
 hello_world(term_t to)
 { IOSTREAM *s;
@@ -67,7 +69,8 @@ hello_world(term_t to)
 
 A new stream is created using [Snew()](foreign-streams.html#Snew()). Before we can create a stream we must create a function block of type `IOFUNCTIONS` that provide function pointers for the basic operations on the stream. This type is defined as follows:
 
-``` code
+```
+
 typedef struct io_functions
 { Sread_function        read;           /* fill the buffer */
   Swrite_function       write;          /* empty the buffer */
@@ -84,7 +87,7 @@ Read new data into `buf` that has size `bufsize`, return the number of bytes rea
 `ssize_t` **(\*Swrite_function)**(`void *handle, char *buf, size_t bufsize`)  
 Write the bytes from `buf` with contains `bufsize` bytes and return the number of bytes written or -1. The number of bytes written may be less than `bufsize`. Bytes that were not written remain in the stream's output buffer. Note that this is the same interface as the POSIX [write()](foreigninclude.html#write()) API. See [section 12.9.4](foreign-streams.html#sec:12.9.4) for raising errors.
 
-`long` **(\*Sseek_function)**(`void *handle, long pos, int whence`)  
+`long` **(\*Sseek_function)**(`void *handle, long pos, int whence`)\
 `int64_t` **(\*Sseek64_function)**(`void *handle, int64_t pos, int whence`)  
 Reposition the file pointer. These functions may be `NULL` if repositioning is not possible on this type or they may return -1 and set `errno` to `EPIPE` if the pointer cannot be repositioned on this instance. The function returns the new file position. See [Sseek()](foreign-streams.html#Sseek()) for details on how repositioning is implemented. See [section 12.9.4](foreign-streams.html#sec:12.9.4) for raising errors.
 
@@ -120,12 +123,12 @@ Given an `IOFUNCTIONS` block we can create a new stream from a `handle` using [S
 `IOSTREAM*` **Snew**(`void *handle, int flags, IOFUNCTIONS *functions`)  
 Create an `IOSTREAM*` from a handle, flags and a block of callback functions. The `flags` argument is a bitwise or of SIO\_\* flags. Flags that control the creation are:
 
-**`SIO_INPUT`**  
+**`SIO_INPUT`**\
 **`SIO_OUTPUT`**  
 One of these flags mut be present to indicate whether this is an input or output stream.
 
-**`SIO_NBUF`**  
-**`SIO_LBUF`**  
+**`SIO_NBUF`**\
+**`SIO_LBUF`**\
 **`SIO_FBUF`**  
 One of these flags must be present to select the buffering as one of unbuffered (`SIO_NBUF`), line buffered (`SIO_LBUF`) or fully buffered (`SIO_FBUF`)
 
@@ -142,7 +145,8 @@ If the stream is associated with an OS file handle the system initializes the `S
 
 The symbol `Sfilefunctions` is a `IOFUNCTIONS` struct that contains the callbacks for accessing a regular file. After opening an file using the POSIX **open()** API we can create a stream to this file using [Snew()](foreign-streams.html#Snew()):
 
-``` code
+```
+
   int fno = open(path, O_RDONLY);
   IOSTREAM *s;
 
@@ -161,7 +165,8 @@ Start a process from `command` and connect the input or output to the returned s
 `IOSTREAM*` **Sopenmem**(`char **buffer, size_t *sizep, const char *mode`)  
 Open a memory area as a stream. Output streams are automatically resized using **realloc()** if \*`size` = 0 or the stream is opened with mode `"wa"`. If the buffer is allocated or enlarged, this is achieved using **malloc()** or **realloc()**. In this case the returned buffer should be freed by the caller when done. Example:
 
-``` code
+```
+
     { char buf[1024];             // don't allocate for small stuff
       char *s = buf;
       IOSTREAM *fd;
@@ -228,11 +233,11 @@ Read a Unicode code point from `s`. If it detects an invalid multibyte character
 `int` **Speekcode**(`IOSTREAM *s`)  
 As [Sgetcode()](foreign-streams.html#Sgetcode()), but leaves the character in the input buffer and does not update the stream position. Returns -1 if the stream is not buffered (`SIO_NBUF`).
 
-`int` **Sputw**(`int w, IOSTREAM *s`)  
+`int` **Sputw**(`int w, IOSTREAM *s`)\
 `int` **Sgetw**(`IOSTREAM *s`)  
 Reads/writes an integer in native byte order. Deprecated.
 
-`size_t` **Sfread**(`void *data, size_t size, size_t elems, IOSTREAM *s`)  
+`size_t` **Sfread**(`void *data, size_t size, size_t elems, IOSTREAM *s`)\
 `size_t` **Sfwrite**(`const void *data, size_t size, size_t elems, IOSTREAM *s`)  
 Emulations of the POSIX **fread()** and **fwrite()** calls for Prolog streams. These functions read or write `elems` objects of size `size` and return the number of objects successfully read or written. Data exchange is binary (even if the stream is in text mode) and unlike **read()** and [write()](foreigninclude.html#write()), these functions keep reading or writing until end-of-file (for [Sfread()](foreign-streams.html#Sfread())) or an error.
 
@@ -296,44 +301,44 @@ This sequence is followed by optional type information. For integers this is one
 
 Finally we come to the format specifier. This is one of
 
-`%`  
+`%`\
 Emit the `%` character itself.
 
-`c`  
+`c`\
 Emit a Unicode code point.
 
-`p`  
+`p`\
 Emit a pointer.
 
-`d`  
+`d`\
 
-`i`  
+`i`\
 Emit a a signed integer as decimal. The `l` (`long`), `ll` (`long long`) or `z` (`size_t`) denote the size.
 
-`o`  
+`o`\
 
-`u`  
+`u`\
 
-`x`  
+`x`\
 
-`X`  
+`X`\
 Emit a a unsigned integer as octal, decimal or hexadecimal.
 
-`f`  
+`f`\
 
-`e`  
+`e`\
 
-`E`  
+`E`\
 
-`g`  
+`g`\
 
-`G`  
+`G`\
 Emit a `double`.
 
-`s`  
+`s`\
 Emit a 0-terminated string.
 
-`As`  
+`As`\
 Emit a string as a Prolog atom, i.e., surrounded by single quotes and using the character escape syntax if that is needed to read the text back, e.g., [`SfprintfX(s, "%UAs", "a b")`](foreign-streams.html#SfprintfX()) emits `’a b’`. The string is 0-terminated unless the precision is given, in which case it is the length of the string in `char` or, for `W`, `wchar_t` elements. Unlike the other specifiers this one writes to `s` directly, which implies the field width does not apply to it. It is intended for the [write()](foreigninclude.html#write()) function of a blob; see section [section 12.4.10](foreigninclude.html#sec:12.4.10).
 
 Unlike the POSIX **fprintf()**, this function, and the related functions ([Svprintf()](foreign-streams.html#Svprintf()), etc.) returns the number of characters written. Due to multibyte encodings the number of bytes written can be more. On error, it returns a negative value; in some cases there is extra information (e.g., in `errno`) but it cannot be relied on.
@@ -433,37 +438,38 @@ Free the list once the child is created. The console itself is held until [Swinr
 `int` **PL_write_term**(`IOSTREAM *s, term_t term, int precedence, int flags`)  
 Write `term` to `s`. `precedence` is the initial operator precedence, typically 1200. `flags` is a bitwise or of the constants below. These flags map to options for [write_term/2](termrw.html#write_term/2).
 
-**`PL_WRT_QUOTED`**  
-**`PL_WRT_IGNOREOPS`**  
-**`PL_WRT_NUMBERVARS`**  
-**`PL_WRT_PORTRAY`**  
-**`PL_WRT_CHARESCAPES`**  
+**`PL_WRT_QUOTED`**\
+**`PL_WRT_IGNOREOPS`**\
+**`PL_WRT_NUMBERVARS`**\
+**`PL_WRT_PORTRAY`**\
+**`PL_WRT_CHARESCAPES`**\
 **`PL_WRT_NO_CHARESCAPES`**  
-The `PL_WRT_NO_CHARESCAPES` does not map to a [write_term/2](termrw.html#write_term/2) option. If one of `PL_WRT_CHARESCAPES` or `PL_WRT_NO_CHARESCAPES` is specified, character escapes are (not) applied. If neither is specified the default depends, like for [write/1](termrw.html#write/1), on the [character_escapes](flags.html#flag:character_escapes) flag on the module `user`.^(246Prior to version 9.1.6 the default (no flag) was to escape the quotes and the backslash (`\`).)
+The `PL_WRT_NO_CHARESCAPES` does not map to a [write_term/2](termrw.html#write_term/2) option. If one of `PL_WRT_CHARESCAPES` or `PL_WRT_NO_CHARESCAPES` is specified, character escapes are (not) applied. If neither is specified the default depends, like for [write/1](termrw.html#write/1), on the [character_escapes](flags.html#flag:character_escapes) flag on the module `user`.^(245Prior to version 9.1.6 the default (no flag) was to escape the quotes and the backslash (`\`).)
 
-**`PL_WRT_BACKQUOTED_STRING`**  
-**`PL_WRT_ATTVAR_IGNORE`**  
-**`PL_WRT_ATTVAR_DOTS`**  
-**`PL_WRT_ATTVAR_WRITE`**  
-**`PL_WRT_ATTVAR_PORTRAY`**  
-**`PL_WRT_BLOB_PORTRAY`**  
-**`PL_WRT_NO_CYCLES`**  
-**`PL_WRT_NEWLINE`**  
-**`PL_WRT_VARNAMES`**  
-**`PL_WRT_BACKQUOTE_IS_SYMBOL`**  
-**`PL_WRT_DOTLISTS`**  
-**`PL_WRT_BRACETERMS`**  
-**`PL_WRT_NODICT`**  
-**`PL_WRT_NODOTINATOM`**  
-**`PL_WRT_NO_LISTS`**  
-**`PL_WRT_RAT_NATURAL`**  
-**`PL_WRT_CHARESCAPES_UNICODE`**  
-**`PL_WRT_QUOTE_NON_ASCII`**  
+**`PL_WRT_BACKQUOTED_STRING`**\
+**`PL_WRT_ATTVAR_IGNORE`**\
+**`PL_WRT_ATTVAR_DOTS`**\
+**`PL_WRT_ATTVAR_WRITE`**\
+**`PL_WRT_ATTVAR_PORTRAY`**\
+**`PL_WRT_BLOB_PORTRAY`**\
+**`PL_WRT_NO_CYCLES`**\
+**`PL_WRT_NEWLINE`**\
+**`PL_WRT_VARNAMES`**\
+**`PL_WRT_BACKQUOTE_IS_SYMBOL`**\
+**`PL_WRT_DOTLISTS`**\
+**`PL_WRT_BRACETERMS`**\
+**`PL_WRT_NODICT`**\
+**`PL_WRT_NODOTINATOM`**\
+**`PL_WRT_NO_LISTS`**\
+**`PL_WRT_RAT_NATURAL`**\
+**`PL_WRT_CHARESCAPES_UNICODE`**\
+**`PL_WRT_QUOTE_NON_ASCII`**\
 **`PL_WRT_PARTIAL`**  
 
 For example, to print a term to `user_error` as the toplevel does, use
 
-``` code
+```
+
     PL_write_term(Suser_error, t, 1200,
                   PL_WRT_QUOTED|PL_WRT_PORTRAY|
                   PL_WRT_VARNAMES|PL_WRT_NEWLINE)
@@ -487,7 +493,8 @@ Associate a Prolog exception term with the stream or clear the associated except
 
 `IOSTREAM` has a field `encoding` that is managed at initialization from `SIO_TEXT`. The available encodings are defined as a C *enum* as below.
 
-``` code
+```
+
 typedef enum
 { ENC_UNKNOWN = 0,                      /* invalid/unknown */
   ENC_OCTET,                            /* raw 8 bit input */
@@ -526,13 +533,14 @@ This mode may be enabled on an input stream. It causes the stream to read up to 
 Do not do any translation on input or output.
 
 **`SIO_NL_DOS`**  
-Emit a newline (`\n`) as `\r\n`. Discard `\r` from the input.^(247The current implementation does not check that the character is followed by `\`n.)
+Emit a newline (`\n`) as `\r\n`. Discard `\r` from the input.^(246The current implementation does not check that the character is followed by `\`n.)
 
 ### 12.9.7 Foreign stream position information
 
 The `IOSTREAM` has a field `position` that points at a structure of type `IOPOS`. This structure is defined as below.
 
-``` code
+```
+
 typedef struct io_position
 { int64_t               byteno;         /* byte-position in file */
   int64_t               charno;         /* character position in file */
@@ -552,8 +560,8 @@ The functions in this sections are intended to support *blobs* to define [save()
 
 For saving an uninterpreted array of bytes, it is suggested that the length is output as a `size_t` value using [PL_qlf_put_uint32()](foreign-streams.html#PL_qlf_put_uint32()) followed by the bytes using [Sfwrite()](foreign-streams.html#Sfwrite()); and for loading, the length is read using [PL_qlf_get_uint32()](foreign-streams.html#PL_qlf_get_uint32()), a buffer is allocated, and the bytes are read using [Sfread()](foreign-streams.html#Sfread()).
 
-`int` **PL_qlf_put_int64**(`int64_t i, IOSTREAM *s`)  
-`int` **PL_qlf_put_int32**(`int32_t i, IOSTREAM *s`)  
+`int` **PL_qlf_put_int64**(`int64_t i, IOSTREAM *s`)\
+`int` **PL_qlf_put_int32**(`int32_t i, IOSTREAM *s`)\
 `int` **PL_qlf_put_uint32**(`uint32 i, IOSTREAM *s`)  
 Write integers of several sizes. Signed integers are written in *zigzag* encoding. For unsigned integers we only write the non-zero bytes. The result is compact and the same for big or little endian.
 
@@ -563,9 +571,9 @@ Write double as 8 byte big endian.
 `int` **PL_qlf_put_atom**(`atom_t a, IOSTREAM *s`)  
 Write an atom. The atom may be a *blob*. Note that this function may *only* be used from a blob [save()](foreigninclude.html#save()) function. Calling from another context results in a fatal error.
 
-`int` **PL_qlf_get_int64**(`IOSTREAM *s, int64_t *ip`)  
-`int` **PL_qlf_get_int32**(`IOSTREAM *s, int32_t *ip`)  
-`int` **PL_qlf_get_uint32**(`IOSTREAM *s, uint32_t *ip`)  
+`int` **PL_qlf_get_int64**(`IOSTREAM *s, int64_t *ip`)\
+`int` **PL_qlf_get_int32**(`IOSTREAM *s, int32_t *ip`)\
+`int` **PL_qlf_get_uint32**(`IOSTREAM *s, uint32_t *ip`)\
 `int` **PL_qlf_get_double**(`IOSTREAM *s, double *fp`)  
 Counterparts of corresponding PL_qlf_put\_\*() functions.
 

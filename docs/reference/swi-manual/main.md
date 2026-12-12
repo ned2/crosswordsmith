@@ -2,12 +2,13 @@
 ## A.27 library(main): Provide entry point for scripts
 
 See also  
-\- `library(prolog_stack)` to force backtraces in case of an uncaught exception.  
+\- `library(prolog_stack)` to force backtraces in case of an uncaught exception.\
 - XPCE users should have a look at `library(pce_main)`, which starts the GUI and processes events until all windows have gone.
 
 This library is intended for supporting PrologScript on Unix using the `#!` magic sequence for scripts using commandline options. The entry point [main/0](main.html#main/0) calls the user-supplied predicate main/1 passing a list of commandline options. Below is a simle `echo` implementation in Prolog.
 
-``` code
+```
+
 #!/usr/bin/env swipl
 
 :- initialization(main, main).
@@ -28,7 +29,8 @@ Call main/1 using the passed command-line arguments. Before calling main/1 this 
 
 When [main/0](main.html#main/0) is called interactively it simply calls main/1 with the arguments. This allows for debugging scripts as follows:
 
-``` code
+```
+
 $ swipl -l script.pl -- arg ...
 ?- gspy(suspect/1).     % setup debugging
 ?- main.            % run program
@@ -48,7 +50,7 @@ Defines `Opt` to add an option `Name`(Value), where Value statisfies `Type`. `Op
 `A` **`|`** `B`  
 Disjunctive type. Disjunction can be used create long options with optional values. For example, using the type `nonneg|boolean`, for an option `http` handles `--http` as `http(true)`, `--no-http` as `http(false)` and `--http=3000` as `http(3000)`. Note that with an optional boolean a option is considered boolean unless it has a value written as `--longopt=value`.
 
-**boolean**(`Default`)  
+**boolean**(`Default`)\
 **boolean**  
 Boolean options are special. They do not take a value except for when using the long `--opt=value` notation. This explicit value specification converts `true`, `True`, `TRUE`, `on`, `On`, `ON`, `1` and the obvious false equivalents to Prolog `true` or `false`. If the option is specified, Default is used. If `--no-opt` or `--noopt` is used, the inverse of Default is used.
 
@@ -130,7 +132,8 @@ Use [print_message/2](printmsg.html#print_message/2) to print a usage message at
 
 The help provided by `help(header)`, `help(usage)` and `help(footer)` are either a simple string or a list of elements as defined by [print_message_lines/3](printmsg.html#print_message_lines/3). In the latter case, the construct `\Callable` can be used to call a DCG rule in the module from which the user calls [argv_options/3](main.html#argv_options/3). For example, we can add a bold title using
 
-``` code
+```
+
 opt_help(help(header), [ansi(bold, '~w', ['My title'])]).
 ```
 
@@ -149,12 +152,13 @@ As spy using the graphical debugger. See [tspy/1](threadutil.html#tspy/1).
 **interactive**(`true`)  
 Start the Prolog toplevel after main/1 completes.
 
-**cli_debug_opt_type**(`-Flag, -Option, -Type`)  
-**cli_debug_opt_help**(`-Option, -Message`)  
+**cli_debug_opt_type**(`-Flag, -Option, -Type`)\
+**cli_debug_opt_help**(`-Option, -Message`)\
 **cli_debug_opt_meta**(`-Option, -Arg`)  
 Implements opt_type/3, [opt_help/2](optparse.html#opt_help/2) and opt_meta/2 for debug arguments. Applications that wish to use these features can call these predicates from their own hook. Fot example:
 
-``` code
+```
+
 opt_type(..., ..., ...).    % application types
 opt_type(Flag, Opt, Type) :-
     cli_debug_opt_type(Flag, Opt, Type).

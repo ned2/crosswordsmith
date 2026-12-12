@@ -14,7 +14,8 @@ Prolog source file is loaded using the [include/1](consulting.html#include/1) di
 
 Prolog source files are located using [absolute_file_name/3](files.html#absolute_file_name/3) with the following options:
 
-``` code
+```
+
 locate_prolog_file(Spec, Path) :-
         absolute_file_name(Spec,
                            [ file_type(prolog),
@@ -25,7 +26,8 @@ locate_prolog_file(Spec, Path) :-
 
 The `file_type(prolog)` option is used to determine the extension of the file using [prolog_file_type/2](consulting.html#prolog_file_type/2). The default extension is `.pl`. `Spec` allows for the *path alias* construct defined by [absolute_file_name/3](files.html#absolute_file_name/3). The most commonly used path alias is `library(LibraryFile)`. The example below loads the library file `ordsets.pl` (containing predicates for manipulating ordered sets).
 
-``` code
+```
+
 :- use_module(library(ordsets)).
 ```
 
@@ -33,7 +35,8 @@ SWI-Prolog recognises grammar rules (DCG) as defined in [Clocksin & Melish, 1987
 
 A *directive* is an instruction to the compiler. Directives are used to set (predicate) properties (see [section 4.15](dynamic.html#sec:4.15)), set flags (see [set_prolog_flag/2](flags.html#set_prolog_flag/2)) and load files (this section). Directives are terms of the form `:-` \<`term`\>. . Here are some examples:
 
-``` code
+```
+
 :- use_module(library(lists)).
 :- dynamic
         store/2.                % Name, Value
@@ -201,7 +204,8 @@ Dynamic predicate used to specify library directories. Defaults to `app_config(l
 **file_search_path**(`+Alias, -Path`)  
 Dynamic multifile hook predicate used to specify ‘path aliases’. This hook is called by [absolute_file_name/3](files.html#absolute_file_name/3) to search files specified as `Alias(Name)`, e.g., `library(lists)`. This feature is best described using an example. Given the definition:
 
-``` code
+```
+
 file_search_path(demo, '/usr/lib/prolog/demo').
 ```
 
@@ -209,7 +213,8 @@ the file specification `demo(myfile)` will be expanded to `/usr/lib/prolog/demo/
 
 Below is the initial definition of the file search path. This path implies `swi(<``Path``>)` and refers to a file in the SWI-Prolog home directory. The alias `foreign(<``Path``>)` is intended for storing shared libraries (`.so` or `.DLL` files). See also [use_foreign_library/1](foreignlink.html#use_foreign_library/1).
 
-``` code
+```
+
 user:(file_search_path(library, Dir) :-
         library_directory(Dir)).
 user:file_search_path(swi, Home) :-
@@ -276,7 +281,8 @@ Unifies `Path` with all possible expansions of the filename specification `Spec`
 **prolog_file_type**(`?Extension, ?Type`)  
 This dynamic multifile predicate defined in module `user` determines the extensions considered by [file_search_path/2](consulting.html#file_search_path/2). `Extension` is the filename extension without the leading dot, and `Type` denotes the type as used by the `file_type(Type)` option of [file_search_path/2](consulting.html#file_search_path/2). Here is the initial definition of [prolog_file_type/2](consulting.html#prolog_file_type/2):
 
-``` code
+```
+
 user:prolog_file_type(pl,       prolog).
 user:prolog_file_type(Ext,      prolog) :-
         current_prolog_flag(associate, Ext),
@@ -333,7 +339,8 @@ Present if the file is currently being **re**loaded.
 \[semidet\]**exists_source**(`+Source`)  
 True if `Source` (a term valid for [load_files/2](consulting.html#load_files/2)) exists. Fails without error if this is not the case. The predicate is intended to be used with *conditional compilation* (see [section 4.3.1.2](consulting.html#sec:4.3.1.2) For example:
 
-``` code
+```
+
 :- if(exists_source(library(error))).
 :- use_module_library(error).
 :- endif.
@@ -369,7 +376,8 @@ Obtain context information during compilation. This predicate can be used from d
 
 The `directory` is commonly used to add rules to [file_search_path/2](consulting.html#file_search_path/2), setting up a search path for finding files with [absolute_file_name/3](files.html#absolute_file_name/3). For example:
 
-``` code
+```
+
 :- dynamic user:file_search_path/2.
 :- multifile user:file_search_path/2.
 
@@ -448,7 +456,8 @@ Controlled interaction is provided between macro expansion defined in a module a
 
 *Scoping*, i.e., make a rule defined in a module only active if this module is imported into the module being compiled, can be emulated by defining the macro globally in the `user` module and using [prolog_load_context/2](consulting.html#prolog_load_context/2) and some logic to verify the macro expansion should apply. If (goal) expansion effectively defined *inlining* it is good practice to also define the predicate and have the macro expansion check that the predicate is in scope. Here is an example.
 
-``` code
+```
+
 :- module(m1, [double/2]).
 
 double(X, D) :- D is X*2.
@@ -482,7 +491,8 @@ This predicate is normally called by the compiler to perform preprocessing using
 
 If [goal_expansion/2](consulting.html#goal_expansion/2) *wraps* a goal as in the example below the system still reaches fixed-point as it prevents re-expanding the expanded term while recursing. It does re-enable expansion on the *arguments* of the expanded goal as illustrated in t2/1 in the example.^(63After discussion with Peter Ludemann and Paulo Moura on the forum.)
 
-``` code
+```
+
 :- meta_predicate run(0).
 
 may_not_fail(test(_)).
@@ -497,7 +507,8 @@ t2(X) :- run(run(X)).
 
 Is expanded into
 
-``` code
+```
+
 t1(X) :-
     (   test(X)
     *-> true
@@ -541,10 +552,10 @@ This sections documents extended versions of the program transformation predicat
 - More reliable setting of breakpoints
 - More reliable source layout information in the graphical debugger.
 
-**expand_goal**(`+Goal1, ?Layout1, -Goal2, -Layout2`)  
-**goal_expansion**(`+Goal1, ?Layout1, -Goal2, -Layout2`)  
-**expand_term**(`+Term1, ?Layout1, -Term2, -Layout2`)  
-**term_expansion**(`+Term1, ?Layout1, -Term2, -Layout2`)  
+**expand_goal**(`+Goal1, ?Layout1, -Goal2, -Layout2`)\
+**goal_expansion**(`+Goal1, ?Layout1, -Goal2, -Layout2`)\
+**expand_term**(`+Term1, ?Layout1, -Term2, -Layout2`)\
+**term_expansion**(`+Term1, ?Layout1, -Term2, -Layout2`)\
 **dcg_translate_rule**(`+In, ?LayoutIn, -Out, -LayoutOut`)  
 These versions are called *before* their 2-argument counterparts. The input layout term is either a variable (if no layout information is available) or a term carrying detailed layout information as returned by the `subterm_positions` of [read_term/2](termrw.html#read_term/2). The output layout should be a variable if no layout information can be computed for the expansion; a sub-term can also be a variable to indicate “don't know” .
 
@@ -552,7 +563,8 @@ These versions are called *before* their 2-argument counterparts. The input layo
 
 Conditional compilation builds on the same principle as [term_expansion/2](consulting.html#term_expansion/2), [goal_expansion/2](consulting.html#goal_expansion/2) and the expansion of grammar rules to compile sections of the source code conditionally. One of the reasons for introducing conditional compilation is to simplify writing portable code. See [section C](dialect.html#sec:C) for more information. Here is a simple example:
 
-``` code
+```
+
 :- if(\+source_exports(library(lists), suffix/2)).
 
 suffix(Suffix, List) :-
@@ -563,7 +575,8 @@ suffix(Suffix, List) :-
 
 Note that these directives can only appear as separate terms in the input. SWI-Prolog accommodates syntax extensions under conditional compilation by silently ignoring syntax errors when in the *false* branch. This allow, for example, for the code below. With rational number support `1r3` denotes the rational number 1/3 while without it is a syntax error. Note that this only works properly if (1) the syntax error still allows to re-synchronize on the full stop of the invalid clause and (2) the subsequent conditional compilation directive is valid.
 
-``` code
+```
+
 :- if(current_prolog_flag(bounded, false)).
 one_third(1r3).
 :- endif.
@@ -582,7 +595,8 @@ Compile subsequent code only if `Goal` succeeds. For enhanced portability, `Goal
 :- **elif**(`:Goal`)  
 Equivalent to `:- else. :-if(Goal).` ... `:- endif.` In a sequence as below, the section below the first matching `elif` is processed. If no test succeeds, the else branch is processed.
 
-``` code
+```
+
 :- if(test1).
 section_1.
 :- elif(test2).
@@ -641,7 +655,8 @@ Errors and warnings reported while compiling a file are reported using [print_me
 
 Merely reporting error messages and warnings is typically desirable for interactive usage. Non-interactive applications often require to be notified of such issues, typically using the *exit code* of the process. We can distinguish two types of errors and warnings: (1) those resulting from loading an invalid program and (2) messages that result from running the program. A typical example is user code that wishes to try something and in case of an error report this and continue.
 
-``` code
+```
+
     ...,
     E = error(_,_),
     catch(do_something, E,
@@ -658,7 +673,8 @@ Here, `File` is the raw file specification handed to [load_files/2](consulting.h
 
 This allows the user to fine tune the behaviour on errors and, for example, halt the process on a non-zero error count right after loading the file with errors using the code below.
 
-``` code
+```
+
 :- multifile prolog:message_action/2.
 
 prolog:message_action(load_file_errors(_File, Errors, _Warnings),

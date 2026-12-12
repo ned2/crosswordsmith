@@ -5,7 +5,8 @@ SWI-Prolog supports rational trees, also known as cyclic terms. ‘Supports’ i
 
 In addition, some built-ins recognise rational trees and raise an appropriate exception. Arithmetic evaluation belongs to this group. The compiler ([asserta/1](db.html#asserta/1), etc.) also raises an exception. Future versions may support rational trees. Predicates that could provide meaningful processing of rational trees raise a `representation_error`. Predicates for which rational trees have no meaningful interpretation raise a `type_error`. For example:
 
-``` code
+```
+
 1 ?- A = f(A), asserta(a(A)).
 ERROR: asserta/1: Cannot represent due to `cyclic_term'
 2 ?- A = 1+A, B is A.

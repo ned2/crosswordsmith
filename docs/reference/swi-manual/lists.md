@@ -9,14 +9,16 @@ This library provides commonly accepted basic predicates for list manipulation i
 The implementation of this library is copied from many places. These include: "The Craft of Prolog", the DEC-10 Prolog library (LISTRO.PL) and the YAP lists library. Some predicates are reimplemented based on their specification by Quintus and SICStus.
 
 **member**(`?Elem, ?List`)  
-True if `Elem` is a member of `List`. The SWI-Prolog definition differs from the classical one. Our definition avoids unpacking each list element twice and provides determinism on the last element. E.g. this is deterministic:
+True if `Elem` is a member of `List`. The SWI-Prolog definition differs from the classical one. Elements that do not unify with `Elem` are skipped in C, without creating a choicepoint for them. The definition provides determinism on the last element. E.g. this is deterministic:
 
-``` code
+```
+
     member(X, [One]).
 ```
 
-author  
-Gertjan van Noord
+Errors  
+\- `type_error(list, Tail)` if `List` does not end in `[]` or a variable.\
+- `type_error(list, List)` if `List` is cyclic and no element unifies with `Elem`. See the Prolog flag [ill_typed](flags.html#flag:ill_typed) to make [member/2](lists.html#member/2) fail silently in these cases.
 
 **append**(`?List1, ?List2, ?List1AndList2`)  
 `List1AndList2` is the concatenation of `List1` and `List2`
@@ -40,7 +42,8 @@ Semi-deterministic removal of first element in `List` that unifies with `Elem`.
 \[nondet\]**select**(`?X, ?XList, ?Y, ?YList`)  
 Select from two lists at the same position. True if `XList` is unifiable with `YList` apart a single element at the same position that is unified with `X` in `XList` and with `Y` in `YList`. A typical use for this predicate is to *replace* an element, as shown in the example below. All possible substitutions are performed on backtracking.
 
-``` code
+```
+
 ?- select(b, [a,b,c,b], 2, X).
 X = [a, 2, c, b] ;
 X = [a, b, c, 2] ;
@@ -83,7 +86,8 @@ See also
 \[det\]**nth0**(`?N, ?List, ?Elem, ?Rest`)  
 Select/insert element at index. True when `Elem` is the `N`’th (0-based) element of `List` and `Rest` is the remainder (as in by [select/3](lists.html#select/3)) of `List`. For example:
 
-``` code
+```
+
 ?- nth0(I, [a,b,c], E, R).
 I = 0, E = a, R = [b, c] ;
 I = 1, E = b, R = [a, c] ;
@@ -91,7 +95,8 @@ I = 2, E = c, R = [a, b] ;
 false.
 ```
 
-``` code
+```
+
 ?- nth0(1, L, a1, [a,b]).
 L = [a, a1, b].
 ```
@@ -108,7 +113,8 @@ There is no de-facto standard for the argument order of [last/2](lists.html#last
 \[semidet\]**proper_length**(`@List, -Length`)  
 True when `Length` is the number of elements in the proper list `List`. This is equivalent to
 
-``` code
+```
+
 proper_length(List, Length) :-
       is_list(List),
       length(List, Length).
@@ -128,7 +134,8 @@ True when `Xs` is a permutation of `Ys`. This can solve for `Ys` given `Xs` or `
 
 If both `Xs` and `Ys` are provided and both lists have equal length the order is `|``Xs``|``^`2. Simply testing whether `Xs` is a permutation of `Ys` can be achieved in order log(`|``Xs``|`) using [msort/2](builtinlist.html#msort/2) as illustrated below with the `semidet` predicate is_permutation/2:
 
-``` code
+```
+
 is_permutation(Xs, Ys) :-
   msort(Xs, Sorted),
   msort(Ys, Sorted).
@@ -136,7 +143,8 @@ is_permutation(Xs, Ys) :-
 
 The example below illustrates that `Xs` and `Ys` being proper lists is not a sufficient condition to use the above replacement.
 
-``` code
+```
+
 ?- permutation([1,2], [X,Y]).
 X = 1, Y = 2 ;
 X = 2, Y = 1 ;
@@ -157,7 +165,8 @@ See also
 **clumped**(`+Items, -Pairs`)  
 `Pairs` is a list of `Item-Count` pairs that represents the *run length encoding* of `Items`. For example:
 
-``` code
+```
+
 ?- clumped([a,a,b,a,a,a,a,c,c,c], R).
 R = [a-2, b-1, a-4, c-3].
 ```
@@ -165,7 +174,7 @@ R = [a-2, b-1, a-4, c-3].
 Compatibility  
 SICStus
 
-\[nondet\]**subseq**(`+List, -SubList, -Complement`)  
+\[nondet\]**subseq**(`+List, -SubList, -Complement`)\
 \[nondet\]**subseq**(`-List, +SubList, +Complement`)  
 Is true when `SubList` contains a subset of the elements of `List` in the same order and `Complement` contains all elements of `List` not in `SubList`, also in the order they appear in `List`.
 
@@ -176,20 +185,21 @@ SICStus. The SWI-Prolog version raises an error for less instantiated modes as t
 True when `Max` is the largest member in the standard order of terms. Fails if `List` is empty.
 
 See also  
-\- [compare/3](compare.html#compare/3)  
+\- [compare/3](compare.html#compare/3)\
 - [max_list/2](lists.html#max_list/2) for the maximum of a list of numbers.
 
 \[semidet\]**min_member**(`-Min, +List`)  
 True when `Min` is the smallest member in the standard order of terms. Fails if `List` is empty.
 
 See also  
-\- [compare/3](compare.html#compare/3)  
+\- [compare/3](compare.html#compare/3)\
 - [min_list/2](lists.html#min_list/2) for the minimum of a list of numbers.
 
 \[semidet\]**max_member**(`:Pred, -Max, +List`)  
 True when `Max` is the largest member according to `Pred`, which must be a 2-argument callable that behaves like (`@=<`)/2. Fails if `List` is empty. The following call is equivalent to [max_member/2](lists.html#max_member/2):
 
-``` code
+```
+
 ?- max_member(@=<, X, [6,1,8,4]).
 X = 8.
 ```
@@ -200,7 +210,8 @@ See also
 \[semidet\]**min_member**(`:Pred, -Min, +List`)  
 True when `Min` is the smallest member according to `Pred`, which must be a 2-argument callable that behaves like (`@=<`)/2. Fails if `List` is empty. The following call is equivalent to [max_member/2](lists.html#max_member/2):
 
-``` code
+```
+
 ?- min_member(@=<, X, [6,1,8,4]).
 X = 1.
 ```
@@ -227,7 +238,7 @@ See also
 `List` is a list \[`Low`, `Low`+1, ... `High`\]. Fails if `High` \< `Low`.
 
 Errors  
-\- `type_error(integer, Low)`  
+\- `type_error(integer, Low)`\
 - `type_error(integer, High)`
 
 \[semidet\]**is_set**(`@Set`)  

@@ -1,5 +1,5 @@
 
-## A.59 library(tables): XSB interface to tables
+## A.61 library(tables): XSB interface to tables
 
 This module provides an XSB compatible library to access tables as created by tabling (see [table/1](tabling-preds.html#table/1)). The aim of this library is first of all compatibility with XSB. This library contains some old and internal XSB predicates that are marked deprecated.
 
@@ -15,7 +15,7 @@ This predicate emerged in XSB in an attempt to provide a safer alternative to [f
 deprecated  
 Use [findall/3](allsolutions.html#findall/3)
 
-**set_pil_on**  
+**set_pil_on**\
 **set_pil_off**  
 Dummy predicates for XSB compatibility.
 
@@ -64,7 +64,7 @@ Invalidates all tabled subgoals for the predicate denoted by the predicate or te
 To be done  
 If Pred has a subgoal that contains a conditional answer, the default behavior will be to transitively abolish any tabled predicates with subgoals having answers that depend on any conditional answers of S.
 
-\[det\]**abolish_table_call**(`+Head`)  
+\[det\]**abolish_table_call**(`+Head`)\
 \[det\]**abolish_table_call**(`+Head, +Options`)  
 Same as [abolish_table_subgoals/1](tabling-preds.html#abolish_table_subgoals/1). See also [abolish_table_pred/1](tables.html#abolish_table_pred/1).
 

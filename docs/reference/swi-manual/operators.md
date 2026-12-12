@@ -9,7 +9,8 @@ In SWI-Prolog, operators are local to the module in which they are defined. Oper
 
 The module table of the module `user` acts as default table for all modules and can be modified explicitly from inside a module to achieve compatibility with other Prolog that do not have module-local operators:
 
-``` code
+```
+
 :- module(prove,
           [ prove/1
           ]).

@@ -5,7 +5,8 @@ This library allows for creating an execution context (goal) which defines how c
 
 For example, assume we parse a (large) file using a grammar (see [phrase_from_file/3](pio.html#phrase_from_file/3)) that has some sort of *record* structure. What should we do with the recognised records? We can return them in a list, but if the input is large this is a huge overhead if the records are to be asserted or written to a file. Using this interface we can use
 
-``` code
+```
+
 document -->
     record(Record),
     !,
@@ -17,7 +18,8 @@ document -->
 
 Given the above, we can assert all records into the database using the following query:
 
-``` code
+```
+
     ...,
     intercept(phrase_from_file(File, document),
               record(Record),
@@ -26,7 +28,8 @@ Given the above, we can assert all records into the database using the following
 
 Or, we can collect all records in a list using [intercept_all/4](intercept.html#intercept_all/4):
 
-``` code
+```
+
     ...,
     intercept_all(Record,
                   phrase_from_file(File, document), record(Record),
@@ -49,7 +52,8 @@ Ciao
 **intercept**(`:Goal, ?Ball, :Handler, +Arg`)  
 Similar to [intercept/3](intercept.html#intercept/3), but the copy of `Handler` is called as `call(Copy,Arg)`, which allows passing large context arguments or arguments subject to unification or *destructive assignment*. For example:
 
-``` code
+```
+
 ?- intercept(send_signal(x), X, Y=X).
 true.
 
@@ -60,7 +64,8 @@ Y = x.
 **intercept_all**(`+Template, :Goal, ?Ball, -List`)  
 True when `List` contains all instances of `Template` that have been sent using [send_signal/1](intercept.html#send_signal/1) where the argument unifies with `Ball`. Note that backtracking in `Goal` resets the `List`. For example, given
 
-``` code
+```
+
 enum(I, Max) :- I =< Max, !, send_signal(emit(I)),
                 I2 is I+1, enum(I2, Max).
 enum(_, _).
@@ -68,7 +73,8 @@ enum(_, _).
 
 Consider the following queries
 
-``` code
+```
+
 ?- intercept_all(I, enum(1,6), emit(I), List).
 List = [1, 2, 3, 4, 5, 6].
 
@@ -85,11 +91,13 @@ See also
 **nb_intercept_all**(`+Template, :Goal, ?Ball, -List`)  
 As [intercept_all/4](intercept.html#intercept_all/4), but backtracing inside `Goal` does not reset `List`. Consider this program and the subsequent queries
 
-``` code
+```
+
 enum_b(F, T) :- forall(between(F, T, I), send_signal(emit(I))).
 ```
 
-``` code
+```
+
 ?- intercept_all(I, enum_b(1, 6), emit(I), List).
 List = [].
 

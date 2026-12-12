@@ -12,14 +12,16 @@ Every constraint used in CHR rules has to be declared with a [chr_constraint/1](
 
 A constraint specifier is, in its compact form, `F``/``A` where `F` and `A` are respectively the functor name and arity of the constraint, e.g.:
 
-``` code
+```
+
 :- chr_constraint foo/1.
 :- chr_constraint bar/2, baz/3.
 ```
 
 In its extended form, a constraint specifier is `c``(``A_1``, ... ,``A_n``)` where `c` is the constraint's functor, `n` its arity and the `A_i` are argument specifiers. An argument specifier is a mode, optionally followed by a type. Example:
 
-``` code
+```
+
 :- chr_constraint get_value(+,?).
 :- chr_constraint domain(?int, +list(int)),
                   alldifferent(?list(int)).
@@ -67,7 +69,8 @@ The corresponding argument of every occurrence of the constraint can have any ty
 :- **chr_type**(`+TypeDeclaration`)  
 User-defined types are algebraic data types, similar to those in Haskell or the discriminated unions in Mercury. An algebraic data type is defined using [chr_type/1](practical.html#chr_type/1):
 
-``` code
+```
+
 :- chr_type type ---> body.
 ```
 
@@ -77,7 +80,8 @@ Each constructor definition must be a functor whose arguments (if any) are types
 
 Here are some examples of algebraic data type definitions:
 
-``` code
+```
+
 :- chr_type color ---> red ; blue ; yellow ; green.
 
 :- chr_type tree --->  empty ; leaf(int) ; branch(tree, tree).
@@ -93,7 +97,8 @@ Constructors may be overloaded among different types: there may be any number of
 
 Aliases can be defined using ==. For example, if your program uses lists of lists of integers, you can define an alias as follows:
 
-``` code
+```
+
 :- chr_type lli == list(list(int)).
 ```
 
@@ -105,7 +110,8 @@ Currently two complementary forms of type checking are performed:
 
     Two kinds of type error are detected. The first is where a variable has to belong to two types. For example, in the program:
 
-    ``` code
+    ```
+
     :-chr_type foo ---> foo.
     :-chr_type bar ---> bar.
 
@@ -117,7 +123,8 @@ Currently two complementary forms of type checking are performed:
 
     the variable `X` has to be of both type `foo` and `bar`. This is reported as a type clash error:
 
-    ``` code
+    ```
+
     CHR compiler ERROR:
         `--> Type clash for variable _ in rule foobar:
                     expected type foo in body goal def(_, _)
@@ -126,7 +133,8 @@ Currently two complementary forms of type checking are performed:
 
     The second kind of error is where a functor is used that does not belong to the declared type. For example in:
 
-    ``` code
+    ```
+
     :- chr_type foo ---> foo.
     :- chr_type bar ---> bar.
 
@@ -137,7 +145,8 @@ Currently two complementary forms of type checking are performed:
 
     `bar` appears in the head of the rule where something of type `foo` is expected. This is reported as:
 
-    ``` code
+    ```
+
     CHR compiler ERROR:
         `--> Invalid functor in head abc(bar) of rule foo:
                     found `bar',
@@ -150,7 +159,8 @@ Currently two complementary forms of type checking are performed:
 
     The kind of error detected by dynamic type checking is where a functor is used that does not belong to the declared type. For example, for the program:
 
-    ``` code
+    ```
+
     :-chr_type foo ---> foo.
 
     :-chr_constraint abc(?foo).
@@ -158,7 +168,8 @@ Currently two complementary forms of type checking are performed:
 
     we get the following error in an erroneous query:
 
-    ``` code
+    ```
+
     ?- abc(bar).
     ERROR: Type error: `foo' expected, found `bar'
            (CHR Runtime Type Error)
@@ -172,13 +183,15 @@ Currently two complementary forms of type checking are performed:
 
 The SWI-Prolog CHR compiler exploits [term_expansion/2](consulting.html#term_expansion/2) rules to translate the constraint handling rules to plain Prolog. These rules are loaded from the library `library(chr)`. They are activated if the compiled file has the `.chr` extension or after finding a declaration in the following format:
 
-``` code
+```
+
 :- chr_constraint ...
 ```
 
 It is advised to define CHR rules in a module file, where the module declaration is immediately followed by including the library(chr) library as exemplified below:
 
-``` code
+```
+
 :- module(zebra, [ zebra/0 ]).
 :- use_module(library(chr)).
 

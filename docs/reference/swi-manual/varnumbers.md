@@ -1,5 +1,5 @@
 
-## A.66 library(varnumbers): Utilities for numbered terms
+## A.68 library(varnumbers): Utilities for numbered terms
 
 See also  
 [numbervars/4](manipterm.html#numbervars/4), [=@=/2](compare.html#=@=/2) ([variant/2](terms.html#variant/2)).
@@ -9,7 +9,8 @@ This library was introduced by Quintus and available in many related implementat
 
 This library provides the inverse functionality of the built-in [numbervars/3](manipterm.html#numbervars/3). Note that this library suffers from the known issues that ’\$VAR’(X) is a normal Prolog term and, -unlike the built-in numbervars-, the inverse predicates do *not* process cyclic terms. The following predicate is true for any acyclic term that contains no ’\$VAR’(X), `integer(X)` terms and no constraint variables:
 
-``` code
+```
+
 always_true(X) :-
       copy_term(X, X2),
       numbervars(X),

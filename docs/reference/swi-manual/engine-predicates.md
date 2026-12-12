@@ -3,7 +3,7 @@
 
 This section documents the built-in predicates that deal with engines. In addition to these, most predicates dealing with threads and message queue can be used to access engines.
 
-\[det\]**engine_create**(`+Template, :Goal, ?Engine`)  
+\[det\]**engine_create**(`+Template, :Goal, ?Engine`)\
 \[det\]**engine_create**(`+Template, :Goal, -Engine, +Options`)  
 Create a new engine and unify `Engine` with a handle to it. `Template` and `Goal` form a pair similar to [findall/3](allsolutions.html#findall/3): the instantiation of `Template` becomes available through [engine_next/2](engine-predicates.html#engine_next/2) after `Goal` succeeds. `Options` is a list of the following options. See [thread_create/3](threadcreate.html#thread_create/3) for details.
 

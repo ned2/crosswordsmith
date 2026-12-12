@@ -27,7 +27,8 @@ Specify the grouping of digits. Groups are created from the right (least signifi
 
 For example, the English locale uses
 
-``` code
+```
+
 [ decimal_point('.'), thousands_sep(','), grouping([repeat(3)]) ]
 ```
 

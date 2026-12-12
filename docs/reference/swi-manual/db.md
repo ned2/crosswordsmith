@@ -37,7 +37,8 @@ Same as `abolish(Name/Arity)`. The predicate [abolish/2](db.html#abolish/2) conf
 **copy_predicate_clauses**(`:From, :To`)  
 Copy all clauses of predicate `From` to `To`. The predicate `To` must be dynamic or undefined. If `To` is undefined, it is created as a dynamic predicate holding a copy of the clauses of `From`. If `To` is a dynamic predicate, the clauses of `From` are added (as in [assertz/1](db.html#assertz/1)) to the clauses of `To`. `To` and `From` must have the same arity. Acts as if defined by the program below, but at a much better performance by avoiding decompilation and compilation.
 
-``` code
+```
+
 copy_predicate_clauses(From, To) :-
         head(From, MF:FromHead),
         head(To, MT:ToHead),
@@ -59,7 +60,8 @@ Redefining system predicate facilitates the definition of compatibility packages
 \[ISO,nondet\]**retract**(`+Term`)  
 When `Term` is an atom or a term it is unified with the first unifying fact or clause in the database. The fact or clause is removed from the database. The [retract/1](db.html#retract/1) predicate respects the *logical update view*. This implies that [retract/1](db.html#retract/1) succeeds for all clauses that match `Term` when the predicate was *called*. If `Term` contains attributed variables (see [section 8.1](attvar.html#sec:8.1)), the constraints are part of the unification: [retract/1](db.html#retract/1) removes a clause only if they accept it, and skips a clause they reject. The constraint goals run as normal goals before the clause is removed. If they leave choicepoints, backtracking into them succeeds again with the same clause, which remains removed. This is compatible with SICStus Prolog. Goals that the constraints run may still change the database themselves. The example below illustrates that the first call to [retract/1](db.html#retract/1) succeeds on `bee` on backtracking despite the fact that `bee` is already retracted.^(89Example by Jan Burse)
 
-``` code
+```
+
 :- dynamic insect/1.
 insect(ant).
 insect(bee).
@@ -79,12 +81,13 @@ If multiple threads start a retract on the same predicate at the same time their
 \[ISO,det\]**retractall**(`+Head`)  
 All facts or clauses in the database for which the `head` unifies with `Head` are removed. If `Head` contains attributed variables, [retractall/1](db.html#retractall/1) removes a clause only if their constraints accept the unification. If all arguments of `Head` are non-sharing variables without attributes (see [is_most_general_term/1](manipterm.html#is_most_general_term/1)), all clauses are removed without inspecting the clauses. Cleaning all clauses of a dynamic predicate must use [retractall/1](db.html#retractall/1) rather than [abolish/1](db.html#abolish/1) as the latter completely wipes the predicate, including its properties. If `Head` refers to a predicate that is not defined, it is implicitly created as a dynamic predicate. See also [dynamic/1](dynamic.html#dynamic/1).^(90The ISO standard only allows using [dynamic/1](dynamic.html#dynamic/1) as a *directive*.)
 
-\[ISO\]**asserta**(`+Term`)  
-\[ISO\]**assertz**(`+Term`)  
+\[ISO\]**asserta**(`+Term`)\
+\[ISO\]**assertz**(`+Term`)\
 \[deprecated\]**assert**(`+Term`)  
 Assert a clause (fact or rule) into the database. The predicate [asserta/1](db.html#asserta/1) asserts the clause as first clause of the predicate while [assertz/1](db.html#assertz/1) assert the clause as last clause. The deprecated [assert/1](db.html#assert/1) is equivalent to [assertz/1](db.html#assertz/1). If the program space for the target module is limited (see [set_module/1](manipmodule.html#set_module/1)), [asserta/1](db.html#asserta/1) can raise a `resource_error(program_space)` exception. The example below adds two facts and a rule. Note the double parentheses around the rule.
 
-``` code
+```
+
 ?- assertz(parent('Bob', 'Jane')).
 ?- assertz(female('Jane')).
 ?- assertz((mother(Child, Mother) :-
@@ -92,8 +95,8 @@ Assert a clause (fact or rule) into the database. The predicate [asserta/1](db.h
                 female(Mother))).
 ```
 
-**asserta**(`+Term, -Reference`)  
-**assertz**(`+Term, -Reference`)  
+**asserta**(`+Term, -Reference`)\
+**assertz**(`+Term, -Reference`)\
 \[deprecated\]**assert**(`+Term, -Reference`)  
 Equivalent to [asserta/1](db.html#asserta/1), [assertz/1](db.html#assertz/1), [assert/1](db.html#assert/1), but in addition unifies `Reference` with a handle to the asserted clauses. The handle can be used to access this clause with [clause/3](examineprog.html#clause/3) and [erase/1](db.html#erase/1).
 
@@ -107,7 +110,8 @@ Erased clauses are (eventually) reclaimed by the clause garbage collector implem
 
 The indexing capabilities of SWI-Prolog are described in [section 2.17](jitindex.html#sec:2.17). Summarizing, SWI-Prolog creates indexes for any applicable argument, pairs of arguments and indexes on the arguments of compound terms when applicable. Extended JIT indexing is not widely supported among Prolog implementations. Programs that aim at portability should consider using [term_hash/2](db.html#term_hash/2) and [term_hash/4](db.html#term_hash/4) to design their database such that indexing on constant or functor (name/arity reference) on the first argument is sufficient. In some cases, using the predicates below to add one or more additional columns (arguments) to a database predicate may improve performance. The overall design of code using these predicates is given below. Note that as [term_hash/2](db.html#term_hash/2) leaves the hash unbound if `Term` is not ground. This causes the lookup to be fast if `Term` is ground and correct (but slow) otherwise.
 
-``` code
+```
+
 :- dynamic
     x/2.
 
@@ -156,7 +160,8 @@ Traditionally, Prolog database updates add or remove individual clauses. The *Lo
 
   Transactions on their own **do not guarantee consistency**. For example, when running the code below to update the temperature concurrently from multiple threads it is possible for the global state to have multiple temperature/1 clauses.
 
-  ``` code
+  ```
+
   update_temperature(Temp) :-
       transaction(( retractall(temperature(_)),
                     asserta(temperature(Temp)))).
@@ -168,7 +173,7 @@ Traditionally, Prolog database updates add or remove individual clauses. The *Lo
 
 SWI-Prolog transactions only affect the *dynamic* database. Static predicates are globally visible and shared at all times. In particular, transactions do not affect loading source files and thus, source files loaded inside a transaction (e.g., due to *autoloading*) are immediately globally visible. This may pose problems if loading source files provide clauses for dynamic predicates.
 
-**transaction**(`:Goal`)  
+**transaction**(`:Goal`)\
 **transaction**(`:Goal, +Options`)  
 Run `Goal` as [once/1](metacall.html#once/1) in a transaction. This implies that access to dynamic predicates ‘sees’ the dynamic predicates at the moment the transaction is started, together with the modifications issued by `Goal`. Thus, `Goal` does not see changes to dynamic predicates from other threads and other threads do not see modifications by `Goal` (*isolation*). If `Goal` succeeds, all modifications become *atomically* visible to the other threads. If `Goal` fails or raises an exception all local modifications are discarded and [transaction/1](db.html#transaction/1) fails or passes the exception.
 
@@ -197,7 +202,8 @@ Similar to [transaction/1](db.html#transaction/1), but allows verifying `Constra
 
 This predicate is intended to execute multiple transactions with a time consuming `Goal` in part concurrently. For example, it can be used for a *Compare And Swap* (CAS) like design. We illustrate this using a simple counter in the code below. Note that the transaction fails if some other thread concurrently updated the counter. This is why we need the [repeat/0](control.html#repeat/0) and a final [!/0](control.html#!/0). The CAS-style update is in general useful if `Goal` is expensive and conflicts are rare.
 
-``` code
+```
+
 :- dynamic counter/1.
 
 increment_counter(Delta) :-
@@ -221,7 +227,7 @@ True when called inside a transaction running `Goal`. This predicate generates c
 **transaction_updates**(`-Updates`)  
 Unify `Updates` with a list of database updates that would be effectuated if the transaction is going to be committed at this stage. `Updates` is a list of terms defined below. The elements are sorted on the change generation, i.e., the order in which the operations were performed.
 
-**asserta**(`+ClauseRef`)  
+**asserta**(`+ClauseRef`)\
 **assertz**(`+ClauseRef`)  
 The given clause will be asserted at the start or end. Note that due to competing transactions the clause may no longer be the first/last clause of the predicate.
 
@@ -271,7 +277,8 @@ Equivalent to `recordz(``Key``, ``Term``, _)`.
 **recorded**(`?Key, ?Value, ?Reference`)  
 True if `Value` is recorded under `Key` and has the given database `Reference`. If `Reference` is given, this predicate is semi-deterministic. Otherwise, it must be considered non-deterministic. If neither `Reference` nor `Key` is given, the triples are generated as in the code snippet below.^(93Note that, without a given `Key`, some implementations return triples in the order defined by [recorda/2](db.html#recorda/2) and [recordz/2](db.html#recordz/2).) See also [current_key/1](examineprog.html#current_key/1).
 
-``` code
+```
+
         current_key(Key),
         recorded(Key, Value, Reference)
 ```
@@ -298,7 +305,8 @@ Set flag `Key` to `Value`. Value must be an atom, small (64-bit) integer or floa
 **flag**(`+Key, -Old, +New`)  
 True when `Old` is the current value of the flag `Key` and the flag has been set to `New`. `New` can be an arithmetic expression. The update is *atomic*. This predicate can be used to create a *shared* global counter as illustrated in the example below.
 
-``` code
+```
+
 next_id(Id) :-
     flag(my_id, Id, Id+1).
 ```
@@ -353,7 +361,7 @@ True when `Key` is a member of `Trie`. See also [trie_gen_compiled/2](db.html#tr
 \[nondet\]**trie_gen**(`+Trie, ?Key, -Value`)  
 True when `Key` is associated with `Value` in `Trie`. Backtracking retrieves all pairs. The walk cuts a path of the trie at the first functor or constant that differs from the one of `Key` at the same place, also after a variable in `Key` or in the trie. A variable in `Key` still visits every stored subterm at its place, and all paths below a stored attributed variable are visited. The order in which pairs are enumerated is undefined and the predicate may leave a choice point after the last answer. Currently unsafe if `Trie` is modified while the values are being enumerated. See also [trie_gen_compiled/3](db.html#trie_gen_compiled/3).
 
-\[nondet\]**trie_gen_compiled**(`+Trie, ?Key`)  
+\[nondet\]**trie_gen_compiled**(`+Trie, ?Key`)\
 \[nondet\]**trie_gen_compiled**(`+Trie, ?Key, -Value`)  
 Similar to [trie_gen/3](db.html#trie_gen/3), but uses a *compiled* representation of `Trie`. The compiled representation is created lazily and manipulations of the trie (insert, delete) invalidate the current compiled representation. The compiled representation generates answers faster and, as it runs on a snapshot of the trie, is immune to concurrent modifications of the trie. This predicate is used to generate answers from *answer tries* as used for tabled execution. See [section 7](tabling.html#sec:7).
 

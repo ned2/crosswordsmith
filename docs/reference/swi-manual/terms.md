@@ -1,5 +1,5 @@
 
-## A.61 library(terms): Term manipulation
+## A.63 library(terms): Term manipulation
 
 Compatibility  
 YAP, SICStus, Quintus. Not all versions of this library define exactly the same set of predicates, but defined predicates are compatible.
@@ -9,7 +9,8 @@ Compatibility library for term manipulation predicates. Most predicates in this 
 \[det\]**term_size**(`@Term, -Size`)  
 True if `Size` is the size in *cells* occupied by `Term` on the global (term) stack. A *cell* is 8 bytes. The calculation does take *sharing* into account and handles *cycles* correctly. For example:
 
-``` code
+```
+
 ?- A = a(1,2,3), term_size(A,S).
 S = 4.
 ?- A = a(1,2,3), term_size(a(A,A),S).
@@ -47,7 +48,7 @@ SICStus
 **mapargs**(`:Goal, ?Term1, ?Term2`)  
 `Term1` and `Term2` have the same functor (name/arity) and for each matching pair of arguments `call(Goal, A1, A2)` is true.
 
-\[det\]**mapsubterms**(`:Goal, +Term1, -Term2`)  
+\[det\]**mapsubterms**(`:Goal, +Term1, -Term2`)\
 \[det\]**mapsubterms_var**(`:Goal, +Term1, -Term2`)  
 Recursively map sub terms of `Term1` into subterms of `Term2` for every pair for which `call(Goal, ST1, ST2)` succeeds. Procedurably, the mapping for each (sub) term pair `T1/T2` is defined as:
 
@@ -62,12 +63,12 @@ Recursively map sub terms of `Term1` into subterms of `Term2` for every pair for
 
 Both predicates are implemented using [foldsubterms/5](terms.html#foldsubterms/5).
 
-\[semidet\]**foldsubterms**(`:Goal3, +Term1, +State0, -State`)  
+\[semidet\]**foldsubterms**(`:Goal3, +Term1, +State0, -State`)\
 \[semidet\]**foldsubterms**(`:Goal4, +Term1, ?Term2, +State0, -State`)  
 The predicate [foldsubterms/5](terms.html#foldsubterms/5) calls `call(Goal4, SubTerm1, SubTerm2, StateIn, StateOut)` for each subterm, including variables, in `Term1`. If this call fails, `StateIn` and `StateOut` are the same. This predicate may be used to map subterms in a term while collecting state about the mapped subterms. The [foldsubterms/4](terms.html#foldsubterms/4) variant does not map the term.
 
-\[semidet\]**same_functor**(`?Term1, ?Term2`)  
-\[semidet\]**same_functor**(`?Term1, ?Term2, -Arity`)  
+\[semidet\]**same_functor**(`?Term1, ?Term2`)\
+\[semidet\]**same_functor**(`?Term1, ?Term2, -Arity`)\
 \[semidet\]**same_functor**(`?Term1, ?Term2, ?Name, ?Arity`)  
 True when `Term1` and `Term2` are terms that have the same functor (`Name`/`Arity`). The arguments must be sufficiently instantiated, which means either `Term1` or `Term2` must be bound or both `Name` and `Arity` must be bound.
 

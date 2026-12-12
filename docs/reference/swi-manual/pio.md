@@ -14,7 +14,7 @@ Pure input uses attributed variables to read input from the external source into
 
 Ulrich Neumerkel came up with the idea to use coroutining for creating a *lazy list*. His implementation repositioned the file to deal with re-reading that can be necessary on backtracking. The current implementation uses destructive assignment together with more low-level attribute handling to realise pure input on any (buffered) stream.
 
-\[nondet\]**phrase_from_file**(`:Grammar, +File`)  
+\[nondet\]**phrase_from_file**(`:Grammar, +File`)\
 \[nondet\]**phrase_from_file**(`:Grammar, +File, +Options`)  
 Process the content of `File` using the DCG rule `Grammar`. The space usage of this mechanism depends on the length of the not committed part of `Grammar`. Committed parts of the temporary list are reclaimed by the garbage collector, while the list is extended on demand due to unification of the attributed tail variable.
 
@@ -22,7 +22,8 @@ Process the content of `File` using the DCG rule `Grammar`. The space usage of t
 
 Below is an example that counts the number of times a string appears in a file. The library dcg/basics provides [string//1](basics.html#string//1) matching an arbitrary string and [remainder//1](basics.html#remainder//1) which matches the remainder of the input without parsing.
 
-``` code
+```
+
 :- use_module(library(dcg/basics)).
 
 file_contains(File, Pattern) :-
@@ -39,11 +40,12 @@ match_count(File, Pattern, Count) :-
 
 This can be called as (note that the pattern must be a string (code list)):
 
-``` code
+```
+
 ?- match_count('pure_input.pl', `file`, Count).
 ```
 
-**phrase_from_stream**(`:Grammar, +Stream`)  
+**phrase_from_stream**(`:Grammar, +Stream`)\
 **phrase_from_stream**(`:Grammar, +Stream, +Options`)  
 Run Grammer against the character codes on `Stream`. `Stream` must be buffered. `Options`:
 
@@ -75,8 +77,8 @@ True when `CharCount` is the current character count in the Lazy list. The chara
 See also  
 [lazy_list_location//1](pio.html#lazy_list_location//1) provides full details of the location for error reporting.
 
-\[det\]**stream_to_lazy_codes**(`+Stream, -List`)  
-\[det\]**stream_to_lazy_chars**(`+Stream, -List`)  
+\[det\]**stream_to_lazy_codes**(`+Stream, -List`)\
+\[det\]**stream_to_lazy_chars**(`+Stream, -List`)\
 \[det\]**stream_to_lazy_list**(`+Stream, -List`)  
 Create a lazy list representing the character codes (chars) in `Stream`. `List` is a partial list ending in an attributed variable. Unifying this variable reads the next block of data. The block is stored with the attribute value such that there is no need to re-read it.
 
