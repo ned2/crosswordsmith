@@ -95,8 +95,12 @@ both ran it. Tables: medians over the two rounds, from
    effect, not more work. Unexplained; the one follow-up worth doing.
 5. **11.x beats 10.1.10 on the same toolchain:** 10.1.10 is +25% on the probe
    and +27–45% on arrange search.
-6. **`VMI_FUNCTIONS=ON` buys nothing here** (±5%, probe +4%): keep the
-   persistent build's OFF.
+6. **`VMI_FUNCTIONS=ON` buys nothing here** (±5%, probe +4%). Follow-up
+   (same day): the installed native build was moved to upstream defaults
+   anyway (`cmake -U VMI_FUNCTIONS build`; a fresh default configure of the
+   same source differs from the old cache in nothing else). Tests, identity
+   manifests and exact inference gates all pass unchanged, so the baselines
+   still hold; the wall-time arms above remain the OFF measurements.
 7. **Older records are not comparable:** the 10.1.10 rebuild takes 36.0 s on
    the probe against 25.0 s in the July 2026 record. Something in the July
    environment or build differed; not investigated.
