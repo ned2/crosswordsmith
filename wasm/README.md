@@ -12,7 +12,7 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 > including in-memory `fill` parity against the committed CLI golden. Gates
 > cleared: **#2**
 > inference parity (native↔wasm; exact at 10.1.10, within 0.3% at the 11.1.0
-> pin, see the Test section) and **#1** a real ~38M-inference search
+> and 11.1.1 pins, see the Test section) and **#1** a real ~38M-inference search
 > completing in-browser with the UI responsive and a prompt `terminate()`
 > cancel. The spike's `Module:Pred` reaches are gone: the Prolog side is the
 > exported `browser_dispatch/3` spine (`prolog/crosswordsmith/browser.pl`).
@@ -112,16 +112,17 @@ NOT SWI's default full-library, 13-package image.
   registry member is never pulled), and drops the other eight plugin archives
   (sgml2pl, http_stream, hashstream, md54pl, crypt, memfile, files,
   prolog_stream) from the link — at the 10.1.10 pin, `swipl-web.wasm` dropped
-  from ~2.2 MB to ~1.40 MB raw (~445 KB brotli). At the current 11.1.0 pin the
-  profile image is ~1.63 MB raw (~508 KB brotli); the growth is upstream engine
-  code, not profile drift (`wasm/test/payload-baseline.json` has the exact
-  sizes). The node-side `swipl.js` keeps every plugin
+  from ~2.2 MB to ~1.40 MB raw (~445 KB brotli). At the 11.1.0 pin the
+  profile image grew to ~1.63 MB raw (~508 KB brotli), all upstream engine
+  code. At the current 11.1.1 pin it is ~1.39 MB raw (~476 KB brotli), because
+  upstream now compiles the WASM engine with `-Os` and without fused VM
+  instructions (`wasm/test/payload-baseline.json` has the exact sizes). The node-side `swipl.js` keeps every plugin
   (library qlfmake + value goldens need them).
 - *Preload (Phase 2):* the same step assembles the tracked keep-list
   `wasm/build/preload-profile.txt` (24 files, ~250 KB raw: boot + the exact
   library closure the browser qlf and `library(wasm)` reach) into a clean
   staging dir for the replayed link — `swipl-web.data` drops from ~1.8 MB to
-  ~204 KB raw (~197 KB at the 10.1.10 pin).
+  ~207 KB raw at the 11.1.1 pin (~204 KB at 11.1.0, ~197 KB at 10.1.10).
 
 The pinned SWI tree is never patched and its own `wasm-preload/` staging is
 never touched (its files are ninja outputs — in-place pruning would be
@@ -281,9 +282,11 @@ node ~/src/swipl-devel/build.wasm/src/swipl.js -q wasm/test/inference_parity.pl 
 diff /tmp/nat.csv /tmp/wasm.csv && echo "parity OK"     # (drop --heavy for just the 7 core rungs)
 ```
 
-*Status at the 11.1.0 pin (`6429d4aca`, 2026-11-28): near, not exact.* All 14
-rungs place the same layouts, but WASM counts run 58–566 inferences lower per
-rung (≤0.3% on the smallest rung, <0.03% on the heavy ones). The cause is in
+*Status at the 11.1.1 pin (`2ecdb58d4`, 2026-12-13; unchanged from the 11.1.0
+pin `6429d4aca`, 2026-11-28): near, not exact.* All 14 rungs place the same
+layouts, but WASM counts run 58–566 inferences lower per rung (≤0.3% on the
+smallest rung, <0.03% on the heavy ones). The per-rung offsets are identical at
+both pins, so 11.1.1 shifted native and WASM counts equally. The cause is in
 SWI's library precompilation, not in crosswordsmith: the WASM build's
 library `.qlf` files inline arithmetic (`lists:sum_list/3` compiles `is/2` to
 `a_*` VM instructions), while the native build's do not (`i_call((is)/2)`,
