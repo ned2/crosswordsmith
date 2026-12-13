@@ -760,7 +760,7 @@ select_direct(Words, [], direct(Buckets, Residues, _LastLetters, Perturb),
                Tagged, RemWords,
                direct(Buckets, Residues, EntryLetters, Perturb)) :-
     seed_word_order(Words, SeedOrder),
-    member(Tagged, SeedOrder),
+    enum_member(Tagged, SeedOrder),
     Tagged = wid(ID, Entry),
     remove_word_id(ID, Words, RemWords),
     entry_letters(Entry, EntryLetters).
@@ -774,7 +774,7 @@ select_direct(Words, [P|Ps],
                          GridLen, Start, Dir, GIn),
     direct_partitions(Words, Buckets, Ones, Twos),
     direct_order(Perturb, Ones, Twos, Ordered),
-    member(Tagged, Ordered),
+    enum_member(Tagged, Ordered),
     Tagged = wid(ID, Entry),
     remove_word_id(ID, Words, RemWords),
     entry_letters(Entry, EntryLetters).
@@ -1258,12 +1258,29 @@ separator_char('-').
 separator_char('''').
 separator_char('.').
 
+% enum_member(?Elem, +List): member/2 as library(lists) defined it before
+% SWI-Prolog 11.1.1 (upstream 815d55342). 11.1.1 routes a nonvar Elem through a
+% foreign '$member'/4 trial unification, which costs ~3x per solution when most
+% elements unify (member(x(PPos, Pos), Crossings)), and a var Elem through
+% member_var/2 (~8% slower): see
+% https://github.com/SWI-Prolog/swipl-devel/issues/1660. Used only on the arrange
+% hot path over proper lists; same solutions, same order, same determinism, so
+% layouts are byte-identical. Measured 2026-12-13 on 11.1.1: arrange search
+% inferences -5-10% (within 0-3% of 11.1.0), ladder search wall -10% native.
+enum_member(El, [H|T]) :-
+    enum_member_(T, El, H).
+
+enum_member_(_, El, El).
+enum_member_([H|T], El, _) :-
+    enum_member_(T, El, H).
+
+
 %!  shares_letter(+Letters:list, +OtherLetters:list) is semidet.
 %
 %   True iff the two letter lists share at least one letter. Short-circuits
 %   at the first shared letter (P6).
 shares_letter(Letters, OtherLetters) :-
-    member(L, Letters),
+    enum_member(L, Letters),
     memberchk(L, OtherLetters),
     !.
 
@@ -1283,7 +1300,7 @@ shares_letter(Letters, OtherLetters) :-
 find_intersecting_word(_Letters, _WLen, [], _GridLen, _Start, _Dir).
 
 find_intersecting_word(Letters, WLen, PlacedWords, GridLen, Start, Dir) :-
-    member(PW, PlacedWords),
+    enum_member(PW, PlacedWords),
     pw_letters(PW, PLetters),
     pw_dir(PW, PDir),
     pw_start(PW, PStart),
@@ -1293,7 +1310,7 @@ find_intersecting_word(Letters, WLen, PlacedWords, GridLen, Start, Dir) :-
     % list in the SAME order the former inline intersection/list_to_set/nth1/nth1
     % conjunction produced (HARD requirement: order is golden-visible).
     pair_crossings(Letters, PLetters, Crossings),
-    member(x(PPos, Pos), Crossings),
+    enum_member(x(PPos, Pos), Crossings),
     calc_num(PDir, GridLen, PPos, PStart, PNum),
     swap_dir(PDir, Dir),
     calc_start(Dir, GridLen, Pos, PNum, Start),
@@ -1303,12 +1320,12 @@ find_intersecting_word(Letters, WLen, PlacedWords, GridLen, Start, Dir) :-
 % verbatim with find_intersecting_word/6 so source/crossing order and proof
 % multiplicity match while existing greedy/assoc callers pay no wrapper call.
 intersecting_source(Letters, WLen, PlacedWords, GridLen, Start, Dir, PW) :-
-    member(PW, PlacedWords),
+    enum_member(PW, PlacedWords),
     pw_letters(PW, PLetters),
     pw_dir(PW, PDir),
     pw_start(PW, PStart),
     pair_crossings(Letters, PLetters, Crossings),
-    member(x(PPos, Pos), Crossings),
+    enum_member(x(PPos, Pos), Crossings),
     calc_num(PDir, GridLen, PPos, PStart, PNum),
     swap_dir(PDir, Dir),
     calc_start(Dir, GridLen, Pos, PNum, Start),
@@ -1410,7 +1427,7 @@ assign_word(Word, Letters, WLen, Start, Dir, GridLen,
 % scan (member/placed_boundary_cell/memberchk) recomputed per candidate - so the
 % accept/reject is identical, at O(1) per cell instead of O(placed words).
 no_word_merge_bg(Cells, BGrid) :-
-    \+ ( member(Cell, Cells),
+    \+ ( enum_member(Cell, Cells),
          arg(Cell, BGrid, Mark),
          nonvar(Mark) ).
 
