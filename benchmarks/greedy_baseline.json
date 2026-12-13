@@ -8,14 +8,14 @@
   "tool":"crosswordsmith-arrange-greedy-bench",
   "workloads": {
     "benchmark_08_candidates": {
-      "command_rss_med_kib":19910,
+      "command_rss_med_kib":20150,
       "command_wall_med_ms":100.0,
       "construction": {
 	"corner":"topleft_across",
 	"expected": {"dropped":0,"outcome":"completed","placed":8},
 	"seed_answer":"AOBSCFDMJJJJV"
       },
-      "construction_inf":44656,
+      "construction_inf":43544,
       "fixture":"fixtures/benchmark_08_words.pl",
       "framing":"size",
       "grid":13,
@@ -23,20 +23,20 @@
       "iterations":20,
       "mode": {"drop":"strict","k":5,"kind":"candidates"},
       "postprocess_inf":6485,
-      "sweep_inf":172166,
+      "sweep_inf":165695,
       "tier":"core",
       "warmup":3,
       "words":8
     },
     "bundled_11_best_effort": {
-      "command_rss_med_kib":19448,
+      "command_rss_med_kib":19642,
       "command_wall_med_ms":90.0,
       "construction": {
 	"corner":"topleft_across",
 	"expected": {"dropped":5,"outcome":"completed","placed":1},
 	"seed_answer":"OMEGA POINT"
       },
-      "construction_inf":2134,
+      "construction_inf":2062,
       "fixture":"fixtures/bundled_17_clues.pl",
       "framing":"max_size",
       "grid":11,
@@ -44,20 +44,20 @@
       "iterations":20,
       "mode": {"kind":"best_effort"},
       "postprocess_inf":29,
-      "sweep_inf":10366,
+      "sweep_inf":9998,
       "tier":"core",
       "warmup":3,
       "words":6
     },
     "bundled_17_candidates": {
-      "command_rss_med_kib":19970,
+      "command_rss_med_kib":20102,
       "command_wall_med_ms":100.0,
       "construction": {
 	"corner":"topleft_across",
 	"expected": {"dropped":0,"outcome":"completed","placed":6},
 	"seed_answer":"NARRATIVE FALLACY"
       },
-      "construction_inf":13254,
+      "construction_inf":12801,
       "fixture":"fixtures/bundled_17_clues.pl",
       "framing":"size",
       "grid":17,
@@ -65,20 +65,20 @@
       "iterations":20,
       "mode": {"drop":"strict","k":3,"kind":"candidates"},
       "postprocess_inf":7552,
-      "sweep_inf":133789,
+      "sweep_inf":129504,
       "tier":"core",
       "warmup":3,
       "words":6
     },
     "ladder_15x15_32w_best_effort": {
-      "command_rss_med_kib":20412,
-      "command_wall_med_ms":170.0,
+      "command_rss_med_kib":20448,
+      "command_wall_med_ms":150.0,
       "construction": {
 	"corner":"topleft_across",
 	"expected": {"dropped":4,"outcome":"completed","placed":28},
 	"seed_answer":"FAFB"
       },
-      "construction_inf":367948,
+      "construction_inf":344521,
       "fixture":"fixtures/ladder_15x15_32w.pl",
       "framing":"size",
       "grid":15,
@@ -86,20 +86,20 @@
       "iterations":7,
       "mode": {"kind":"best_effort"},
       "postprocess_inf":233,
-      "sweep_inf":1260931,
+      "sweep_inf":1181014,
       "tier":"heavy",
       "warmup":2,
       "words":32
     },
     "ladder_21x21_80w_best_effort": {
-      "command_rss_med_kib":23264,
-      "command_wall_med_ms":390.0,
+      "command_rss_med_kib":23448,
+      "command_wall_med_ms":340.0,
       "construction": {
 	"corner":"topleft_across",
 	"expected": {"dropped":71,"outcome":"completed","placed":9},
 	"seed_answer":"EDDE"
       },
-      "construction_inf":233719,
+      "construction_inf":220400,
       "fixture":"fixtures/ladder_21x21_80w.pl",
       "framing":"size",
       "grid":21,
@@ -107,20 +107,20 @@
       "iterations":5,
       "mode": {"kind":"best_effort"},
       "postprocess_inf":593,
-      "sweep_inf":4943437,
+      "sweep_inf":4570221,
       "tier":"heavy",
       "warmup":2,
       "words":80
     },
     "real_13x13_12w_best_effort": {
-      "command_rss_med_kib":19772,
-      "command_wall_med_ms":110.0,
+      "command_rss_med_kib":19942,
+      "command_wall_med_ms":100.0,
       "construction": {
 	"corner":"topleft_across",
 	"expected": {"dropped":4,"outcome":"completed","placed":8},
 	"seed_answer":"KINKINESSES"
       },
-      "construction_inf":36428,
+      "construction_inf":34886,
       "fixture":"fixtures/real_13x13_12w.pl",
       "framing":"size",
       "grid":13,
@@ -128,20 +128,20 @@
       "iterations":10,
       "mode": {"kind":"best_effort"},
       "postprocess_inf":90,
-      "sweep_inf":373964,
+      "sweep_inf":357846,
       "tier":"core",
       "warmup":2,
       "words":12
     },
     "real_15x15_18w_best_effort": {
-      "command_rss_med_kib":20086,
-      "command_wall_med_ms":130.0,
+      "command_rss_med_kib":20286,
+      "command_wall_med_ms":120.0,
       "construction": {
 	"corner":"topleft_across",
 	"expected": {"dropped":3,"outcome":"completed","placed":15},
 	"seed_answer":"KATZENJAMMERS"
       },
-      "construction_inf":98965,
+      "construction_inf":94191,
       "fixture":"fixtures/real_15x15_18w.pl",
       "framing":"size",
       "grid":15,
@@ -149,7 +149,7 @@
       "iterations":10,
       "mode": {"kind":"best_effort"},
       "postprocess_inf":130,
-      "sweep_inf":645856,
+      "sweep_inf":614719,
       "tier":"core",
       "warmup":2,
       "words":18

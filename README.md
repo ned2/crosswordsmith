@@ -619,7 +619,9 @@ is `11.1.1-133-g2ecdb58d4` (migrated from `11.1.0-31-g6429d4aca` on 2026-12-13,
 which replaced `10.1.10-17-gaa6289399` on 2026-11-28; each time all three
 baselines were re-recorded together. 11.1.0 cut strict and greedy arrange counts
 about 8–10%; 11.1.1 raised them about 6–11%, back to within ~1% of 10.1.10. Fill
-search counts moved under 0.1% at 11.1.1).
+search counts moved under 0.1% at 11.1.1. The 11.1.1 rise came from upstream's
+member/2 rewrite; the arrange hot path now uses a local `enum_member/2` instead,
+and the re-recorded arrange counts are within ~3% of 11.1.0's).
 A future full-build metadata migration must update
 all three accepted baselines and history schemas together, rather than silently
 relabeling them during an unrelated cleanup.
