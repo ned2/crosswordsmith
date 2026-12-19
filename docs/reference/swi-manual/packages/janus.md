@@ -1,7 +1,7 @@
 SWI-Prolog Python interface
 
-Jan Wielemaker  
-SWI-Prolog Solutions b.v.  
+Jan Wielemaker\
+SWI-Prolog Solutions b.v.\
 E-mail: [jan@swi-prolog.org](mailto:jan@swi-prolog.org)
 
 Abstract
@@ -145,35 +145,39 @@ This section introduces Janus calling Python from Prolog with examples.
 
 The [spaCy](https://spacy.io/) package provides natural language processing. This section illustrates the Janus library using spaCy. Typically, spaCy and the English language models may be installed using
 
-``` code
+```
+
 > pip install spacy
 > python -m spacy download en
 ```
 
 After spaCy is installed, we can define model/1 to represent a Python object for the English language model using the code below. Note that by tabling this code as shared, the model is loaded only once and is accessible from multiple Prolog threads.
 
-``` code
+```
+
 :- table english/1 as shared.
 
 english(NLP) :-
     py_call(spacy:load(en_core_web_sm), NLP).
 ```
 
-Calling `english(X)` results in `X` = `<py_English>(0x7f703c24f430)`, a *blob* that references a Python object. *English* is the name of the Python class to which the object belongs and *0x7f703c24f430* is the address of the object. The returned object implements the Python *callable* protocol, i.e., it behaves as a function with additional properties and methods. Calling the model with a string results in a parsed document. We can use this from Prolog using the built-in `__call__` method:
+Calling `english(X)` results in `X` = `<py>(0x7f703c24f430,'English')`, a *blob* that references a Python object. *0x7f703c24f430* is the address of the object and *English* is the name of the Python class to which it belongs. The returned object implements the Python *callable* protocol, i.e., it behaves as a function with additional properties and methods. Calling the model with a string results in a parsed document. We can use this from Prolog using the built-in `__call__` method:
 
-``` code
+```
+
 ?- english(NLP),
    py_call(NLP:'__call__'("This is a sentence."), Doc).
-NLP = <py_English>(0x7f703851b8e0),
-Doc = [<py_Token>(0x7f70375be9d0), <py_Token>(0x7f70375be930),
-       <py_Token>(0x7f70387f8860), <py_Token>(0x7f70376dde40),
-       <py_Token>(0x7f70376de200)
+NLP = <py>(0x7f703851b8e0,'English'),
+Doc = [<py>(0x7f70375be9d0,'Token'), <py>(0x7f70375be930,'Token'),
+       <py>(0x7f70387f8860,'Token'), <py>(0x7f70376dde40,'Token'),
+       <py>(0x7f70376de200,'Token')
       ].
 ```
 
 This is not what we want. Because the spaCy `Doc` class implements the *sequence* protocol it is translated into a Prolog list of spaCy `Token` instances. The `Doc` class implements many more methods that we may wish to use. An example is `noun_chunks`, which provides a Python *generator* that enumerates the noun chunks found in the input. Each chunk is an instance of `Span`, a sequence of `Token` instances that have the property `text`. The program below extracts the noun chunks of the input as a non-deterministic Prolog predicate. Note that we use `py_object(true)` to get the parsed document as a Python object. Next, we use [py_iter/2](#py_iter/2) to access the members of the Python *iterator* returned by `Doc.noun_chunks` as Python object references and finally we extract the text of each noun chunk as an atom. The SWI-Prolog (atom) garbage collector will take care of the `Doc` and `Span` Python objects. Immediate release of these objects can be enforced using [py_free/1](#py_free/1).^(2Janus implementations are not required to implement Python object reference garbage collection.)
 
-``` code
+```
+
 :- use_module(library(janus)).
 
 :- table english/1.
@@ -190,7 +194,8 @@ noun(Sentence, Noun) :-
 
 After which we can call
 
-``` code
+```
+
 ?- noun("This is a sentence.", Noun).
 Noun = 'This' ;
 Noun = 'a sentence'.
@@ -207,16 +212,17 @@ Normally, the Prolog user can simply start calling Python using [py_call/2](#py_
 \[det\]**py_version**  
 Print version info on the embedded Python installation based on Python `sys.version`. If a Python *virtual environment* (venv) is active, indicate this with the location of this environment found.
 
-\[det\]**py_call**(`+Call`)  
-\[det\]**py_call**(`+Call, -Return`)  
+\[det\]**py_call**(`+Call`)\
+\[det\]**py_call**(`+Call, -Return`)\
 \[det\]**py_call**(`+Call, -Return, +Options`)  
-`Call` Python and return the result of the called function. `Call` has the shape‘\[Target\]\[:Action\]\*\`, where `Target` is either a Python module name or a Python object reference. Each `Action` is either an atom to get the denoted attribute from current `Target` or it is a compound term where the first argument is the function or method name and the arguments provide the parameters to the Python function. On success, the returned Python object is translated to Prolog. `Action` without a `Target` denotes a buit-in function.
+`Call` Python and return the result of the called function. `Call` has the shape ‘\[Target\]\[:Action\]\*\`, where `Target` is either a Python module name or a Python object reference. Each `Action` is either an atom to get the denoted attribute from current `Target` or it is a compound term where the first argument is the function or method name and the arguments provide the parameters to the Python function. On success, the returned Python object is translated to Prolog. `Action` without a `Target` denotes a buit-in function.
 
 Arguments to Python functions use the Python conventions. Both *positional* and *keyword* arguments are supported. Keyword arguments are written as `Name = Value` and must appear after the positional arguments.
 
 Below are some examples.
 
-``` code
+```
+
 % call a built-in
 ?- py_call(print("Hello World!\n")).
 true.
@@ -236,11 +242,16 @@ true
 % get attribute from a module
 ?- py_call(sys:path, Path)
 Path = ["dir1", "dir2", ...]
+
+% reference a Python builtin (class or function)
+?- py_call(builtins:list, L, [py_object(true)]).
+L = <py>(...,type).
 ```
 
 Given a class in a file `dog.py` such as the following example from the Python documentation
 
-``` code
+```
+
 class Dog:
     tricks = []
 
@@ -253,26 +264,28 @@ class Dog:
 
 We can interact with this class as below. Note that `$Doc` in the SWI-Prolog toplevel refers to the last toplevel binding for the variable `Dog`.
 
-``` code
+```
+
 ?- py_call(dog:'Dog'("Fido"), Dog).
-Dog = <py_Dog>(0x7f095c9d02e0).
+Dog = <py>(0x7f095c9d02e0,'Dog').
 
 ?- py_call($Dog:add_trick("roll_over")).
-Dog = <py_Dog>(0x7f095c9d02e0).
+Dog = <py>(0x7f095c9d02e0,'Dog').
 
 ?- py_call($Dog:tricks, Tricks).
-Dog = <py_Dog>(0x7f095c9d02e0),
+Dog = <py>(0x7f095c9d02e0,'Dog'),
 Tricks = ["roll_over"]
 ```
 
 If the principal term of the first argument is not `Target:Func`, The argument is evaluated as the initial target, i.e., it must be an object reference or a module. For example:
 
-``` code
+```
+
 ?- py_call(dog:'Dog'("Fido"), Dog),
    py_call(Dog, X).
-   Dog = X, X = <py_Dog>(0x7fa8cbd12050).
+   Dog = X, X = <py>(0x7fa8cbd12050,'Dog').
 ?- py_call(sys, S).
-   S = <py_module>(0x7fa8cd582390).
+   S = <py>(0x7fa8cd582390,module).
 ```
 
 `Options` processed:
@@ -289,7 +302,7 @@ One of `dict` (default) to map a Python dict to a SWI-Prolog dict if all keys ca
 Compatibility  
 PIP. The options `py_string_as` and `py_dict_as` are SWI-Prolog specific, where SWI-Prolog Janus represents Python strings as atoms as required by the PIP and it represents Python dicts by default as SWI-Prolog dicts. The predicates [values/3](#values/3), [keys/2](#keys/2), etc. provide portable access to the data in the dict.
 
-\[nondet\]**py_iter**(`+Iterator, -Value`)  
+\[nondet\]**py_iter**(`+Iterator, -Value`)\
 \[nondet\]**py_iter**(`+Iterator, -Value, +Options`)  
 True when `Value` is returned by the Python `Iterator`. Python iterators may be used to implement non-deterministic foreign predicates. The implementation uses these steps:
 
@@ -301,17 +314,19 @@ True when `Value` is returned by the Python `Iterator`. Python iterators may be 
 
 The example below uses the built-in iterator `range()`:
 
-``` code
+```
+
 ?- py_iter(range(1,3), X).
 X = 1 ;
 X = 2.
 ```
 
-Note that the implementation performs a *look ahead*, i.e., after successful unification it calls‘**next**()\` again. On failure the Prolog predicate succeeds deterministically. On success, the next candidate is stored.
+Note that the implementation performs a *look ahead*, i.e., after successful unification it calls ‘**next**()\` again. On failure the Prolog predicate succeeds deterministically. On success, the next candidate is stored.
 
 Note that a Python *generator* is a Python *iterator*. Therefore, given the Python generator expression below, we can use `py_iter(squares(1,5),X)` to generate the squares on backtracking.
 
-``` code
+```
+
 def squares(start, stop):
      for i in range(start, stop):
          yield i * i
@@ -330,7 +345,8 @@ bug
 \[det\]**py_setattr**(`+Target, +Name, +Value`)  
 Set a Python attribute on an object. If `Target` is an atom, it is interpreted as a module. Otherwise it is normally an object reference. [py_setattr/3](#py_setattr/3) allows for *chaining* and behaves as if defined as
 
-``` code
+```
+
 py_setattr(Target, Name, Value) :-
     py_call(Target, Obj, [py_object(true)]),
     py_call(setattr(Obj, Name, Value)).
@@ -370,14 +386,14 @@ True when the Python GIL is owned by `Thread`. Note that, unless `Thread` is the
 
 Note that this predicate returns the Prolog threads that locked the GIL. It is however possible that Python releases the GIL, for example if it performs a blocking call. In this scenario, some other thread or no thread may hold the gil.
 
-\[det\]**py_func**(`+Module, +Function, -Return`)  
+\[det\]**py_func**(`+Module, +Function, -Return`)\
 \[det\]**py_func**(`+Module, +Function, -Return, +Options`)  
 Call Python `Function` in `Module`. The SWI-Prolog implementation is equivalent to `py_call(Module:Function, Return)`. See [py_call/2](#py_call/2) for details.
 
 Compatibility  
 PIP. See [py_call/2](#py_call/2) for notes. Note that, as this implementation is based on [py_call/2](#py_call/2), `Function` can use *chaining*, e.g., `py_func(sys, path:append(dir), Return)` is accepted by this implementation, but not portable.
 
-\[det\]**py_dot**(`+ObjRef, +MethAttr, -Ret`)  
+\[det\]**py_dot**(`+ObjRef, +MethAttr, -Ret`)\
 \[det\]**py_dot**(`+ObjRef, +MethAttr, -Ret, +Options`)  
 Call a method or access an attribute on the object `ObjRef`. The SWI-Prolog implementation is equivalent to `py_call(ObjRef:MethAttr, Return)`. See [py_call/2](#py_call/2) for details.
 
@@ -411,13 +427,15 @@ PIP. Note that this predicate handle a SWI-Prolog dict, a {k:v, ...} term as wel
 **py_shell**  
 Start an interactive Python REPL loop using the embedded Python interpreter. The interpreter first imports `janus` as below.
 
-``` code
+```
+
 from janus import *
 ```
 
 So, we can do
 
-``` code
+```
+
 ?- py_shell.
 ...
 >>> query_once("writeln(X)", {"X":"Hello world"})
@@ -429,12 +447,13 @@ If possible, we enable command line editing using the GNU readline library.
 
 When used in an environment where Prolog does not use the file handles 0,1,2 for the standard streams, e.g., in `swipl-win`, Python's I/O is rebound to use Prolog's I/O. This includes Prolog's command line editor, resulting in a mixed history of Prolog and Pythin commands.
 
-\[det\]**py_pp**(`+Term`)  
-\[det\]**py_pp**(`+Term, +Options`)  
+\[det\]**py_pp**(`+Term`)\
+\[det\]**py_pp**(`+Term, +Options`)\
 \[det\]**py_pp**(`+Stream, +Term, +Options`)  
 Pretty prints the Prolog translation of a Python data structure in Python syntax. This exploits `pformat()` from the Python module `pprint` to do the actual formatting. `Options` is translated into keyword arguments passed to pprint.`pformat()`. In addition, the option `nl(Bool)` is processed. When `true` (default), we use pprint.`pp()`, which makes the output followed by a newline. For example:
 
-``` code
+```
+
 ?- py_pp(py{a:1, l:[1,2,3], size:1000000},
          [underscore_numbers(true)]).
 {'a': 1, 'l': [1, 2, 3], 'size': 1_000_000}
@@ -443,14 +462,14 @@ Pretty prints the Prolog translation of a Python data structure in Python syntax
 Compatibility  
 PIP
 
-\[det\]**py_object_dir**(`+ObjRef, -List`)  
+\[det\]**py_object_dir**(`+ObjRef, -List`)\
 \[det\]**py_object_dict**(`+ObjRef, -Dict`)  
 Examine attributes of an object. The predicate [py_object_dir/2](#py_object_dir/2) fetches the names of all attributes, while [py_object_dir/2](#py_object_dir/2) gets a dict with all attributes and their values.
 
 Compatibility  
 PIP
 
-\[det\]**py_obj_dir**(`+ObjRef, -List`)  
+\[det\]**py_obj_dir**(`+ObjRef, -List`)\
 \[det\]**py_obj_dict**(`+ObjRef, -Dict`)  
 deprecated  
 Use [py_object_dir/2](#py_object_dir/2) or [py_object_dict/2](#py_object_dict/2).
@@ -490,27 +509,31 @@ PIP
 \[det\]**py_import**(`+Spec, +Options`)  
 Import a Python module. Janus imports modules automatically when referred in [py_call/2](#py_call/2) and related predicates. Importing a module implies the module is loaded using Python's `__import__()` built-in and added to a table that maps Prolog atoms to imported modules. This predicate explicitly imports a module and allows it to be associated with a different name. This is useful for loading *nested modules*, i.e., a specific module from a Python package as well as for avoiding conflicts. For example, with the Python `selenium` package installed, we can do in Python:
 
-``` code
+```
+
 >>> from selenium import webdriver
 >>> browser = webdriver.Chrome()
 ```
 
 Without this predicate, we can do
 
-``` code
+```
+
 ?- py_call('selenium.webdriver':'Chrome'(), Chrome).
 ```
 
 For a single call this is fine, but for making multiple calls it gets cumbersome. With this predicate we can write this.
 
-``` code
+```
+
 ?- py_import('selenium.webdriver', []).
 ?- py_call(webdriver:'Chrome'(), Chrome).
 ```
 
 By default, the imported module is associated to an atom created from the last segment of the dotted name. Below we use an explicit name.
 
-``` code
+```
+
 ?- py_import('selenium.webdriver', [as(browser)]).
 ?- py_call(browser:'Chrome'(), Chrome).
 ```
@@ -521,7 +544,8 @@ Errors
 \[det\]**py_module**(`+Module:atom, +Source:string`)  
 Load `Source` into the Python module `Module`. This is intended to be used together with the `string` *quasi quotation* that supports long strings in SWI-Prolog. For example:
 
-``` code
+```
+
 :- use_module(library(strings)).
 :- py_module(hello,
              {|string||
@@ -555,7 +579,7 @@ True when `Dirs` is a list of directories searched for Python modules. The eleme
 Compatibility  
 PIP
 
-\[det\]**py_add_lib_dir**(`+Dir`)  
+\[det\]**py_add_lib_dir**(`+Dir`)\
 \[det\]**py_add_lib_dir**(`+Dir, +Where`)  
 Add a directory to the Python module search path. In the second form, `Where` is one of `first` or `last`. [py_add_lib_dir/1](#py_add_lib_dir/1) adds the directory as `last`. The property `sys:path` is not modified if it already contains `Dir`.
 
@@ -574,7 +598,8 @@ If [py_call/2](#py_call/2) or one of the other predicates that access Python cau
 
 Here, `ErrorType` is the name of the error type, as an atom, e.g., `’TypeError’`. `Value` is the exception object represented by a Python object reference. The `library(janus)` defines the message formatting, which makes us end up with a message like below.
 
-``` code
+```
+
 ?- py_call(nomodule:noattr).
 ERROR: Python 'ModuleNotFoundError':
 ERROR:   No module named 'nomodule'
@@ -644,7 +669,8 @@ The Janus interface can also call Prolog from Python. Calling Prolog from Python
 
 Loading janus into Python is realized using the Python package `janus-swi`, which defines the module `janus_swi`. We do not call this simply `janus` to allow coexistence of Janus for multiple Prolog implementations. Unless you plan to interact with multiple Prolog systems in the same session, we advise importing janus for SWI-Prolog as below.
 
-``` code
+```
+
 import janus_swi as janus
 ```
 
@@ -654,14 +680,16 @@ The Python module `janus` provides utility functions and defines the classes [ja
 
 The Python calling Prolog interface consist of four primitives, distinguishing deterministic vs. non-deterministic Prolog queries and two different calling conventions which we name *functional notation* and *relational notation*. The *relational* calling convention specifies a Prolog query as a string with an *input dict* that provides (input) bindings for part of the variables in the query string. The results are represented as a dict that holds the bindings of the output variables and the truth value (see [section 5.4](#sec:5.4)). For example:
 
-``` code
+```
+
 >>> janus.query_once("Y is sqrt(X)", {'X':2})
 {'truth': True, 'Y': 1.4142135623730951}
 ```
 
 The functional notation calling convention specifies the query as a module, predicate name and input arguments. It calls the predicate with one argument more than the number of input arguments and translates the binding of the output argument to Python. For example
 
-``` code
+```
+
 >>> janus.apply_once("user", "plus", 1, 2)
 3
 ```
@@ -676,7 +704,8 @@ The table below summarizes the four primitives.
 
 We start our discussion by introducing the [janus.query_once(query,inputs)](#janus.query_once()) function for calling Prolog goals as once/1. A Prolog goal is constructed from a string and a dict with *input bindings* and returns *output bindings* as a dict. For example
 
-``` code
+```
+
 >>> import janus_swi as janus
 >>> janus.query_once("Y is X+1", {"X":1})
 {'Y': 2, 'truth': True}
@@ -684,7 +713,8 @@ We start our discussion by introducing the [janus.query_once(query,inputs)](#jan
 
 Note that the input argument may also be passed literally. Below we give two examples. We **strongly advise against using string interpolation** for three reasons. Firstly, the query strings are compiled and cached on the Prolog sided and (thus) we assume a finite number of distinct query strings. Secondly, string interpolation is sensitive to *injection attacks*. Notably inserting quoted strings can easily be misused to create malicious queries. Thirdly and finally, serializing and deserializing the data is generally slower then using the input dictionary, especially if the data is large. Using a dict for input and output together with a (short) string to denote the goal is easy to use and fast.
 
-``` code
+```
+
 >>> janus.query_once("Y is 1+1", {})    # Ok for "static" queries
 {'Y': 2, 'truth': True}
 >>> x = 1
@@ -694,7 +724,8 @@ Note that the input argument may also be passed literally. Below we give two exa
 
 The *output dict* contains all named Prolog variables that (1) are not in the input dict and (2) do not start with an underscore. For example, to get the grandparents of a person given parent/2 relations we can use the code below, where the `_GP` and `_P` do not appear in the output dict. This both saves time and avoids the need to convert Prolog data structures that cannot be represented in Python such as variables or arbitrary compound terms.
 
-``` code
+```
+
 >>> janus.query_once("findall(_GP, parent(Me, _P), parent(_P, _GP), GPs)",
                {'Me':'Jan'})["GPs"]
 [ 'Kees', 'Jan' ]
@@ -702,14 +733,16 @@ The *output dict* contains all named Prolog variables that (1) are not in the in
 
 In addition to the variable bindings the dict contains a key `truth`^(5Note that variable bindings always start with an uppercase latter.) that represents the truth value of evaluating the query. In normal Prolog this is a Python Boolean. In systems that implement *Well Founded Semantics*, this may also be an instance of the class [janus.Undefined()](#janus.Undefined()). See [section 5.4](#sec:5.4) for details. If evaluation of the query failed, all variable bindings are bound to the Python constant `None` and the `truth` key has the value `False`. The following Python function returns `True` if the Prolog system supports unbounded integers and `False` otherwise.
 
-``` code
+```
+
 def hasBigIntegers():
     janus.query_once("current_prolog_flag(bounded,false)")['truth']
 ```
 
 While [janus.query_once()](#janus.query_once()) deals with semi-deterministic goals, the class [janus.query()](#janus.query()) implements a Python *iterator* that iterates over the solutions of a Prolog goal. The iterator may be aborted using the Python `break` statement. As with [janus.query_once()](#janus.query_once()), the returned dict contains a `truth` field. This field cannot be `False` though and thus is either `True` or an instance of the class [janus.Undefined()](#janus.Undefined())
 
-``` code
+```
+
 import janus_swi as janus
 
 def printRange(fr, to):
@@ -719,7 +752,8 @@ def printRange(fr, to):
 
 The call to janus.**query()** returns an object that implements both the iterator protocol and the context manager protocol. A context manager ensures that the query is cleaned up as soon as it goes out of scope - Python typically does this with for loops, but there is no guarantee of when cleanup happens, especially if there is an error. (You can think of a `with` statement as similar to Prolog's setup_call_cleanup/3.) Using a context manager, we can write
 
-``` code
+```
+
 def printRange(fr, to):
     with janus.query("between(F,T,X)", {"F":fr, "T":to}) as d_q:
         for d in d_q:
@@ -728,7 +762,8 @@ def printRange(fr, to):
 
 Iterators may be nested. For example, we can create a list of tuples like below.
 
-``` code
+```
+
 def double_iter(w,h):
     tuples=[]
     for yd in janus.query("between(1,M,Y)", {"M":h}):
@@ -739,7 +774,8 @@ def double_iter(w,h):
 
 or, using context managers:
 
-``` code
+```
+
 def doc_double_iter(w,h):
     tuples=[]
     with janus.query("between(1,M,Y)", {"M":h}) as yd_q:
@@ -752,14 +788,16 @@ def doc_double_iter(w,h):
 
 After this, we may run
 
-``` code
+```
+
 >>> demo.double_iter(2,3)
 [(1, 1), (2, 1), (1, 2), (2, 2), (1, 3), (2, 3)]
 ```
 
 In addition to the *iterator* protocol that class [janus.query()](#janus.query()) implements, it also implements the methods [janus.query.next()](#janus.query.next()) and [janus.query.close()](#janus.query.close()). This allows for e.g.
 
-``` code
+```
+
     q = query("between(1,3,X)")
     while ( s := q.next() ):
         print(s['X'])
@@ -768,7 +806,8 @@ In addition to the *iterator* protocol that class [janus.query()](#janus.query()
 
 or
 
-``` code
+```
+
   try:
       q = query("between(1,3,X)")
       while ( s := q.next() ):
@@ -779,7 +818,8 @@ or
 
 The **close()** is called by the context manager, so the following is equivalent:
 
-``` code
+```
+
     with query("between(1,3,X)") as q:
         while ( s := q.next() ):
             print(s['X'])
@@ -787,7 +827,8 @@ The **close()** is called by the context manager, so the following is equivalent
 
 But, **iterators based on Prolog goals are fragile**. This is because, while it is possible to open and run a new query while there is an open query, the inner query must be closed before we can ask for the next solution of the outer query. We illustrate this using the sequence below.
 
-``` code
+```
+
 >>> q1 = query("between(1,3,X)")
 >>> q2 = query("between(1,3,X)")
 >>> q2.next()
@@ -807,7 +848,8 @@ swipl.Error: swipl.next_solution(): not inner query
 `dict` **janus.query_once**(`query, inputs={}, keep=False, truth_vals=TruthVals.PLAIN_TRUTHVALS`)  
 Call `query` using `bindings` as once/1, returning a dict with the resulting bindings. If `bindings` is omitted, no variables are bound. The `keep` parameter determines whether or not Prolog discards all backtrackable changes. By default, such changes are discarded and as a result, changes to backtrackable global variables are lost. Using `True`, such changes are preserved.
 
-``` code
+```
+
 >>> query_once("b_setval(a, 1)", keep=True)
 {'truth': 'True'}
 >>> query_once("b_getval(a, X)")
@@ -816,7 +858,8 @@ Call `query` using `bindings` as once/1, returning a dict with the resulting bin
 
 If `query` fails, the variables of the query are bound to the Python constant `None`. The `bindings` object includes a key `truth`^(6As this name is not a valid Prolog variable name, this cannot be ambiguous.) that has the value `False` (query failed, all bindings are `None`), `True` (query succeeded, variables are bound to the result converting Prolog data to Python) or an instance of the class [janus.Undefined()](#janus.Undefined()). The information carried by this instance is determined by the `truth` parameter. Below is an example. See [section 5.4](#sec:5.4) for details.
 
-``` code
+```
+
 >>> import janus_swi as janus
 >>> janus.query_once("undefined")
 {'truth': Undefined}
@@ -833,7 +876,8 @@ PIP.
 `Any` **janus.apply_once**(`module, predicate, *input, fail=obj`)  
 *Functional notation* style calling of a deterministic Prolog predicate. This calls `module:predicate(Input ... , Output)`, where `Input` are the Python `input` arguments converted to Prolog. On success, `Output` is converted to Python and returned. On failure a [janus.PrologError()](#janus.PrologError()) exception is raised unless the `fail` parameter is specified. In the latter case the function returns `obj`. This interface provides a comfortable and fast calling convention for calling a simple predicate with suitable calling conventions. The example below returns the *home directory* of the SWI-Prolog installation.
 
-``` code
+```
+
 >>> import janus_swi as janus
 >>> janus.apply_once("user", "current_prolog_flag", "home")
 '/home/janw/src/swipl-devel/build.pdf/home'
@@ -845,7 +889,8 @@ PIP.
 `Truth` **janus.cmd**(`module, predicate, *input`)  
 Similar to [janus.apply_once()](#janus.apply_once()), but no argument for the return value is added. This function returns the *truth value* using the same conventions as the `truth` key in [janus.query_once()](#janus.query_once()). For example:
 
-``` code
+```
+
 >>> import janus_swi as janus
 >>> cmd("user", "true")
 True
@@ -871,7 +916,8 @@ Load Prolog text into the Prolog database. By default, `data` is `None` and the 
 
 If `data` is not provided and `file` is not accessible this raises a Prolog exception. Errors that occur during the compilation are printed using print_message/2 and can currently not be captured easily. The script below prints the train connections as a list of Python tuples.
 
-``` code
+```
+
     import janus_swi as janus
 
     janus.consult("trains", """
@@ -921,7 +967,8 @@ Class [janus.apply()](#janus.apply()) is similar to [janus.apply_once()](#janus.
 `apply` **janus.apply**(`module, predicate, *input`)  
 As [janus.apply_once()](#janus.apply_once()), returning an *iterator* that returns individual answers. The example below uses Python *list comprehension* to create a list of integers from the Prolog built-in between/3.
 
-``` code
+```
+
 >>> list(janus.apply("user", "between", 1, 6))
 [1, 2, 3, 4, 5, 6]
 ```
@@ -944,7 +991,8 @@ Python provides access to dictionaries holding the local variables of a function
 
 Python code that wishes Prolog to access its scope must pass the necessary scope elements (local and global variables) explicitly to the Prolog code. It is possible to pass the entire local and or global scope by the output of **locals()** and/or **globals()**. Note however that a dict passed to Prolog is translated to its Prolog representation. This representation may be prohibitively large and does not allow Prolog to modify variables in the scope. Note that Prolog can access the global scope of a module as attributes of this module, e.g.
 
-``` code
+```
+
 increment :-
     py_call(demo:counter, V0),
     V is V0+1,
@@ -994,7 +1042,8 @@ The instances of this enumeration are available as attributed of the `janus` mod
 
 For example, given Russel's paradox defined in Prolog as below.
 
-``` code
+```
+
 :- module(russel, [shaves/2]).
 
 :- table shaves/2.
@@ -1006,7 +1055,8 @@ person(mayor).
 
 From Python, we may ask who shaves the barber in four ways as illustrated below. Note that the Prolog representations for `janus.DELAY_LISTS` and `janus.RESIDUAL_PROGRAM` use the write_canonical/1 notation. They may later be changed to use a more human friendly notation.
 
-``` code
+```
+
 # Using NO_TRUTHVALS
 >>> janus.query_once("russel:shaves(barber, X)", truth_vals=janus.NO_TRUTHVALS)
 {'truth': True, 'X': 'barber'}
@@ -1031,13 +1081,14 @@ Class [janus.Term()](#janus.Term()) encapsulates a Prolog term. Similarly to the
 `Term` **janus.Term**(`*args`)  
 Instances are never created explicitly by the user. An instance is created by handling a term `prolog(Term)` to the data conversion process. As a result, we can do
 
-``` code
+```
+
 ?- py_call(janus:echo(prolog(hello(world))), Obj,
            [py_object(true)]).
-Obj = <py_Term>(0x7f7a14512050).
+Obj = <py>(0x7f7a14512050,'Term').
 ?- py_call(print($Obj)).
 hello(world)
-Obj = <py_Term>(0x7f7a14512050).
+Obj = <py>(0x7f7a14512050,'Term').
 ```
 
 `Term` **janus.Term.\_\_str\_\_**()  
@@ -1050,7 +1101,8 @@ Return the output of write_canonical/1 on the term.
 
 Class [janus.PrologError()](#janus.PrologError()), derived from the Python class **Exception** represents a Prolog exception that typically results from calling [janus.query_once()](#janus.query_once()), [janus.apply_once()](#janus.apply_once()), [janus.query()](#janus.query()) or [janus.apply()](#janus.apply()). The class either encapsulates a string on a Prolog exception term using **janus.Term**. Prolog exceptions are used to represent errors raised by Prolog. Strings are used to represent errors from invalid use of the interface. The default behavior gives the expected message:
 
-``` code
+```
+
 >>> x = janus.query_once("X is 3.14/0")['X']
 Traceback (most recent call last):
   ...
@@ -1102,7 +1154,8 @@ In a threaded environment, Python calls must be guarded by **PyGILState_Ensure()
 
 If Prolog is embedded into Python, SWI-Prolog is started with the **--no-signals**, i.e., SWI-Prolog does not install any signal handlers. This implies that signals are handled by Python. Python handles signals synchronously (as SWI-Prolog) when executing byte code. As Prolog execution does not involve Prolog execution, running a program like below cannot be in interrupted
 
-``` code
+```
+
 import janus_swi as janus
 janus.query_once("repeat,fail")
 ```
@@ -1134,13 +1187,15 @@ Print information about Janus and SWI-Prolog version.
 
 The [Janus GIT repo](https://github.com/SWI-Prolog/packages-swipy) provides `setup.py`. Janus may be installed as a Python package after downloading using
 
-``` code
+```
+
 pip install .
 ```
 
 **pip** allows for installation from the git repository in a one-liner as below.
 
-``` code
+```
+
 pip install git+https://github.com/SWI-Prolog/packages-swipy.git#egg=janus_swi
 ```
 
@@ -1151,7 +1206,8 @@ Installing janus as a Python package requires
 
 After successful installation we should be able to use Prolog directly from Python. For example:
 
-``` code
+```
+
 python
 >>> from janus_swi import *
 >>> query_once("writeln('Hello world!')")
@@ -1264,7 +1320,7 @@ Theresa Swift and Carl Andersen. The janus system: Multi-paradigm programming in
 
 # Index
 
-?  
+?\
 between/3  
 [5.2](#idx:between3:20)
 
@@ -1277,24 +1333,24 @@ call_residual_program/2
 [items/2](#items/2)  
 [14](#idx:items2:32) [14](#idx:items2:35) [14](#idx:items2:45)
 
-[janus.apply()](#janus.apply())  
-[janus.apply.close()](#janus.apply.close())  
-[janus.apply.next()](#janus.apply.next())  
-[janus.apply_once()](#janus.apply_once())  
-[janus.attach_engine()](#janus.attach_engine())  
-[janus.cmd()](#janus.cmd())  
-[janus.consult()](#janus.consult())  
-[janus.detach_engine()](#janus.detach_engine())  
-[janus.engine()](#janus.engine())  
-[janus.heartbeat()](#janus.heartbeat())  
-[janus.once()](#janus.once())  
-[janus.prolog()](#janus.prolog())  
-[janus.query()](#janus.query())  
-[janus.query.close()](#janus.query.close())  
-[janus.query.next()](#janus.query.next())  
-[janus.query_once()](#janus.query_once())  
-[janus.version()](#janus.version())  
-[janus.version_str()](#janus.version_str())  
+[janus.apply()](#janus.apply())\
+[janus.apply.close()](#janus.apply.close())\
+[janus.apply.next()](#janus.apply.next())\
+[janus.apply_once()](#janus.apply_once())\
+[janus.attach_engine()](#janus.attach_engine())\
+[janus.cmd()](#janus.cmd())\
+[janus.consult()](#janus.consult())\
+[janus.detach_engine()](#janus.detach_engine())\
+[janus.engine()](#janus.engine())\
+[janus.heartbeat()](#janus.heartbeat())\
+[janus.once()](#janus.once())\
+[janus.prolog()](#janus.prolog())\
+[janus.query()](#janus.query())\
+[janus.query.close()](#janus.query.close())\
+[janus.query.next()](#janus.query.next())\
+[janus.query_once()](#janus.query_once())\
+[janus.version()](#janus.version())\
+[janus.version_str()](#janus.version_str())\
 [key/2](#key/2)  
 [14](#idx:key2:34) [14](#idx:key2:44)
 
@@ -1316,9 +1372,9 @@ print/1
 print_message/2  
 [4.1](#idx:printmessage2:12) [5](#idx:printmessage2:18)
 
-[py_add_lib_dir/1](#py_add_lib_dir/1)  
-[py_add_lib_dir/2](#py_add_lib_dir/2)  
-[py_call/1](#py_call/1)  
+[py_add_lib_dir/1](#py_add_lib_dir/1)\
+[py_add_lib_dir/2](#py_add_lib_dir/2)\
+[py_call/1](#py_call/1)\
 [py_call/2](#py_call/2)  
 [1](#idx:pycall2:1) [2](#idx:pycall2:7) [4.1](#idx:pycall2:11) [14](#idx:pycall2:40)
 
@@ -1328,32 +1384,32 @@ print_message/2
 py_call/\[2,3\]  
 [14](#idx:pycall23:36)
 
-[py_dot/3](#py_dot/3)  
-[py_dot/4](#py_dot/4)  
+[py_dot/3](#py_dot/3)\
+[py_dot/4](#py_dot/4)\
 py_dot/\[4,5\]  
 [14](#idx:pydot45:39)
 
 [py_free/1](#py_free/1)  
 [3.1](#idx:pyfree1:10) [14](#idx:pyfree1:47) [14](#idx:pyfree1:48)
 
-[py_func/3](#py_func/3)  
-[py_func/4](#py_func/4)  
+[py_func/3](#py_func/3)\
+[py_func/4](#py_func/4)\
 py_func/\[3,4\]  
 [14](#idx:pyfunc34:38)
 
 [py_gil_owner/1](#py_gil_owner/1)  
 [6.2](#idx:pygilowner1:31)
 
-[py_hasattr/2](#py_hasattr/2)  
-[py_import/2](#py_import/2)  
-[py_initialize/3](#py_initialize/3)  
+[py_hasattr/2](#py_hasattr/2)\
+[py_import/2](#py_import/2)\
+[py_initialize/3](#py_initialize/3)\
 [py_is_dict/1](#py_is_dict/1)  
 [14](#idx:pyisdict1:41)
 
 [py_is_object/1](#py_is_object/1)  
 [5.5](#idx:pyisobject1:24) [14](#idx:pyisobject1:46)
 
-[py_isinstance/2](#py_isinstance/2)  
+[py_isinstance/2](#py_isinstance/2)\
 [py_iter/2](#py_iter/2)  
 [1](#idx:pyiter2:2) [3.1](#idx:pyiter2:9)
 
@@ -1363,21 +1419,21 @@ py_func/\[3,4\]
 py_iter/\[2,3\]  
 [14](#idx:pyiter23:37)
 
-[py_lib_dirs/1](#py_lib_dirs/1)  
-[py_module/2](#py_module/2)  
-[py_module_exists/1](#py_module_exists/1)  
-[py_obj_dict/2](#py_obj_dict/2)  
-[py_obj_dir/2](#py_obj_dir/2)  
-[py_object_dict/2](#py_object_dict/2)  
-[py_object_dir/2](#py_object_dir/2)  
-[py_pp/1](#py_pp/1)  
-[py_pp/2](#py_pp/2)  
-[py_pp/3](#py_pp/3)  
-[py_setattr/3](#py_setattr/3)  
+[py_lib_dirs/1](#py_lib_dirs/1)\
+[py_module/2](#py_module/2)\
+[py_module_exists/1](#py_module_exists/1)\
+[py_obj_dict/2](#py_obj_dict/2)\
+[py_obj_dir/2](#py_obj_dir/2)\
+[py_object_dict/2](#py_object_dict/2)\
+[py_object_dir/2](#py_object_dir/2)\
+[py_pp/1](#py_pp/1)\
+[py_pp/2](#py_pp/2)\
+[py_pp/3](#py_pp/3)\
+[py_setattr/3](#py_setattr/3)\
 [py_shell/0](#py_shell/0)  
 [5](#idx:pyshell0:19)
 
-[py_type/2](#py_type/2)  
+[py_type/2](#py_type/2)\
 [py_version/0](#py_version/0)  
 [4.3](#idx:pyversion0:13)
 
@@ -1399,26 +1455,26 @@ write_canonical/1
 Exception  
 [5.6](#sec:5.6)
 
-F  
+F\
 fractions:Fraction  
 [2](#sec:2)
 
-P  
+P\
 janus.PrologError  
 [5.6](#sec:5.6)
 
-[janus.PrologError()](#janus.PrologError())  
-[janus.PrologError.\_\_repr\_\_()](#janus.PrologError.__repr__())  
-[janus.PrologError.\_\_str\_\_()](#janus.PrologError.__str__())  
-Q  
-[janus.Query()](#janus.Query())  
-T  
+[janus.PrologError()](#janus.PrologError())\
+[janus.PrologError.\_\_repr\_\_()](#janus.PrologError.__repr__())\
+[janus.PrologError.\_\_str\_\_()](#janus.PrologError.__str__())\
+Q\
+[janus.Query()](#janus.Query())\
+T\
 janus.Term  
 [5.6](#sec:5.6)
 
-[janus.Term()](#janus.Term())  
-[janus.Term.\_\_repr\_\_()](#janus.Term.__repr__())  
-[janus.Term.\_\_str\_\_()](#janus.Term.__str__())  
-[janus.TruthVal()](#janus.TruthVal())  
-U  
+[janus.Term()](#janus.Term())\
+[janus.Term.\_\_repr\_\_()](#janus.Term.__repr__())\
+[janus.Term.\_\_str\_\_()](#janus.Term.__str__())\
+[janus.TruthVal()](#janus.TruthVal())\
+U\
 [janus.Undefined()](#janus.Undefined())  

@@ -7,7 +7,8 @@ Similar to the `library(assoc)` library, keys can be any Prolog term, but it is 
 
 One of the ways to use this library is to generate unique values on backtracking *without* generating *all* solutions first, for example to act as a filter between a generator producing many duplicates and an expensive test routine, as outlined below:
 
-``` code
+```
+
 generate_and_test(Solution) :-
         empty_nb_set(Set),
         generate(Solution),

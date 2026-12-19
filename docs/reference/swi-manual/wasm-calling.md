@@ -6,16 +6,18 @@ The `Prolog` class provides several methods for calling Prolog from JavaScript.
 `Boolean` **Prolog.call**(`Goal`)  
 Processes a Prolog goal represented as a `String` and returns `true` or `false`. This simple calling pattern is intended for trivial goals such as setting a Prolog flag. For example, the call below limits the Prolog stacks to 10Mb.
 
-``` code
+```
+
 Prolog.call("set_prolog_flag(stack_limit, 10 000 000)");
 ```
 
-`Query` **Prolog.query**(`Goal`)  
-`Query` **Prolog.query**(`Goal, Input`)  
+`Query` **Prolog.query**(`Goal`)\
+`Query` **Prolog.query**(`Goal, Input`)\
 `Query` **Prolog.query**(`Goal, Input, Options`)  
 Create a Prolog query from a `String`, optionally binding Prolog variables embedded in `Goal` from properties of the `Object` `Input`. The returned object is an instance of class `Query`. This instance can be used as a JavaScript *iterator*. The value returned in each iteration is an `Object` with properties for each variable in `Goal` that is not in `Input` and does not start with an underscore. For example, we can iterate over the members of a list like below. Further details on class `Query` are provided in [section 13.2.1](wasm-calling.html#sec:13.2.1). The translation of data between Prolog and JavaScript is described in [section 13.2.3](wasm-calling.html#sec:13.2.3).
 
-``` code
+```
+
 for(let r of Prolog.query("member(Elem,List)",
                           {List: ["aap", "noot", "mies"]}))
 { console.log(r.Elem);
@@ -24,7 +26,8 @@ for(let r of Prolog.query("member(Elem,List)",
 
 This interface is also practical for calling (fast) Prolog predicates to compute a single answer from an input using the [Query.once()](wasm-calling.html#Query.once()) method. Assuming a Prolog predicate fib/2 that computes the nth *Fibonacci* number, we can call this using the code below. Note that if the fib/2 fails or raises an exception the object returned by [Query.once()](wasm-calling.html#Query.once()) does not contain the `Out` key and thus our function returns `undefined`.
 
-``` code
+```
+
 function fib(in, out)
 { return Prolog.query("fib(In,Out)", {In:in}).once().Out;
 }
@@ -58,7 +61,8 @@ The returned `Promise` is resolved when the query completes. The value passed to
 
 Multiple calls to Prolog can be activated on the same engine at any time. Prolog processes such queries in *LIFO* *(Last In, First Out)* mode. If queries need to be processed sequentially use JavaScript `await` or the `Promise.`**`finally()`** method to wait for completion. Multiple [Prolog.forEach()](wasm-calling.html#Prolog.forEach()) queries that run in separate engines act as *cooperative threads*, i.e., all make progress. For example, a goal can be started to run as cooperative thread using:
 
-``` code
+```
+
   setTimeout(async () => {
     await Prolog.forEach(goal, input, onanswer,
                          {engine:true});
@@ -91,7 +95,8 @@ Closes the query. This can be used inside the iterator to stop further enumerati
 
 The WASM version of SWI-Prolog supports *engines*. The initial engine is called `main`. Additional engines can be used to enumerate answers of multiple open queries as well as for implementing *coroutines*. Combined with JavaScript *async* functions, engines can provide *cooperative multi-threading*. For example, to enumerate the answers of two queries we may use the following code
 
-``` code
+```
+
   const e1 = new Prolog.Engine({auto_close:true});
   const e2 = new Prolog.Engine({auto_close:true});
 
@@ -115,7 +120,8 @@ The WASM version of SWI-Prolog supports *engines*. The initial engine is called 
 
 Engines can also be used to create a cooperative thread. The example below creates a Prolog task that prints the numbers 1..20 to the console, one number every second.
 
-``` code
+```
+
   ...
   setTimeout(async () => {
     const e = new Prolog.Engine({auto_close:true});
@@ -133,9 +139,9 @@ When `true` (default `false`, closing the last query associated with the engine 
 `undefined` **close**()  
 Terminate the engine. This may be called safely multiple times on the same instance.
 
-`Boolean` **Engine.call**(`Goal`)  
-`Object` **query**(`...args`)  
-`Object` **forEach**(`goal, ...args`)  
+`Boolean` **Engine.call**(`Goal`)\
+`Object` **query**(`...args`)\
+`Object` **forEach**(`goal, ...args`)\
 `Any` **with_frame**(`function, persist`)  
 Same as the corresponding methods on class **Prolog**, using the specified engine for running the Prolog goals.
 
@@ -196,7 +202,7 @@ Plain JavaScript objects are translated into a Prolog `dict`. Note that JavaScri
 Instances of `ArrayBuffer` are translated into a Prolog string that consists of characters in the range `0 ... 255`.
 
 **Objects of a one class not being `Object`**  
-Instances of non-plain JavaScript objects are translated into a Prolog *blob*. Such objects are written as `<js_Class(id)>`. The Prolog interface allows for passing the objects back and calling methods on them. See [section 13.3](wasm-js-call.html#sec:13.3).
+Instances of non-plain JavaScript objects are translated into a Prolog *blob*. Such objects are written as `<js>(Id,Class)`. The Prolog interface allows for passing the objects back and calling methods on them. See [section 13.3](wasm-js-call.html#sec:13.3).
 
 #### 13.2.3.2 Translating Prolog data to JavaScript
 

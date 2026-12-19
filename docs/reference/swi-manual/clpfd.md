@@ -4,7 +4,7 @@
 author  
 [Markus Triska](https://www.metalevel.at)
 
-**Development of this library has moved to SICStus Prolog.**  
+**Development of this library has moved to SICStus Prolog.**\
 Please see [**CLP(Z)**](https://github.com/triska/clpz) for more information.
 
 ### A.9.1 Introduction
@@ -31,7 +31,8 @@ In most cases, *arithmetic constraints* ([section A.9.2](clpfd.html#sec:A.9.2)) 
 
 Almost all Prolog programs also reason about integers. Therefore, it is highly advisable that you make CLP(FD) constraints available in all your programs. One way to do this is to put the following directive in your `<config>/init.pl` initialisation file:
 
-``` code
+```
+
 :- use_module(library(clpfd)).
 ```
 
@@ -45,7 +46,8 @@ When teaching Prolog, CLP(FD) constraints should be introduced *before* explaini
 
 We recommend the following reference (PDF: [metalevel.at/swiclpfd.pdf](https://www.metalevel.at/swiclpfd.pdf)) for citing this library in scientific publications:
 
-``` code
+```
+
 @inproceedings{Triska12,
   author    = {Markus Triska},
   title     = {The Finite Domain Constraint Solver of {SWI-Prolog}},
@@ -106,7 +108,8 @@ The bitwise operations `(\)/1`, `(/\)/2`, `(\/)/2`, `(>>)/2`, `(<<)/2`, lsb/1, m
 
 The *arithmetic constraints* ([section A.9.2](clpfd.html#sec:A.9.2)) [\#=/2](clpfd.html##=/2), [\#\>/2](clpfd.html##%3E/2) etc. are meant to be used *instead* of the primitives `(is)/2`, `(=:=)/2`, `(>)/2` etc. over integers. Almost all Prolog programs also reason about integers. Therefore, it is recommended that you put the following directive in your `<config>/init.pl` initialisation file to make CLP(FD) constraints available in all your programs:
 
-``` code
+```
+
 :- use_module(library(clpfd)).
 ```
 
@@ -114,21 +117,24 @@ Throughout the following, it is assumed that you have done this.
 
 The most basic use of CLP(FD) constraints is *evaluation* of arithmetic expressions involving integers. For example:
 
-``` code
+```
+
 ?- X #= 1+2.
 X = 3.
 ```
 
 This could in principle also be achieved with the lower-level predicate `(is)/2`. However, an important advantage of arithmetic constraints is their purely relational nature: Constraints can be used in *all directions*, also if one or more of their arguments are only partially instantiated. For example:
 
-``` code
+```
+
 ?- 3 #= Y+2.
 Y = 1.
 ```
 
 This relational nature makes CLP(FD) constraints easy to explain and use, and well suited for beginners and experienced Prolog programmers alike. In contrast, when using low-level integer arithmetic, we get:
 
-``` code
+```
+
 ?- 3 is Y+2.
 ERROR: is/2: Arguments are not sufficiently instantiated
 
@@ -142,13 +148,15 @@ For supported expressions, CLP(FD) constraints are drop-in replacements of these
 
 This library uses [goal_expansion/2](consulting.html#goal_expansion/2) to automatically rewrite constraints at compilation time so that low-level arithmetic predicates are *automatically* used whenever possible. For example, the predicate:
 
-``` code
+```
+
 positive_integer(N) :- N #>= 1.
 ```
 
 is executed as if it were written as:
 
-``` code
+```
+
 positive_integer(N) :-
         (   integer(N)
         ->  N >= 1
@@ -166,7 +174,8 @@ We illustrate the benefit of using [\#=/2](clpfd.html##=/2) for more generality 
 
 Consider first a rather conventional definition of n_factorial/2, relating each natural number *N* to its factorial *F*:
 
-``` code
+```
+
 n_factorial(0, 1).
 n_factorial(N, F) :-
         N #> 0,
@@ -177,7 +186,8 @@ n_factorial(N, F) :-
 
 This program uses CLP(FD) constraints *instead* of low-level arithmetic throughout, and everything that *would have worked* with low-level arithmetic *also* works with CLP(FD) constraints, retaining roughly the same performance. For example:
 
-``` code
+```
+
 ?- n_factorial(47, F).
 F = 258623241511168180642964355153611979969197632389120000000000 ;
 false.
@@ -185,7 +195,8 @@ false.
 
 Now the point: Due to the increased flexibility and generality of CLP(FD) constraints, we are free to *reorder* the goals as follows:
 
-``` code
+```
+
 n_factorial(0, 1).
 n_factorial(N, F) :-
         N #> 0,
@@ -196,7 +207,8 @@ n_factorial(N, F) :-
 
 In this concrete case, *termination* properties of the predicate are improved. For example, the following queries now both terminate:
 
-``` code
+```
+
 ?- n_factorial(N, 1).
 N = 0 ;
 N = 1 ;
@@ -226,7 +238,8 @@ Domains are taken into account when further constraints are stated, and by enume
 
 As another example, consider *Sudoku*: It is a popular puzzle over integers that can be easily solved with CLP(FD) constraints.
 
-``` code
+```
+
 sudoku(Rows) :-
         length(Rows, 9), maplist(same_length(Rows), Rows),
         append(Rows, Vs), Vs ins 1..9,
@@ -256,7 +269,8 @@ problem(1, [[_,_,_,_,_,_,_,_,_],
 
 Sample query:
 
-``` code
+```
+
 ?- problem(1, Rows), sudoku(Rows), maplist(portray_clause, Rows).
 [9, 8, 7, 6, 5, 4, 3, 2, 1].
 [2, 4, 6, 1, 7, 3, 9, 8, 5].
@@ -276,7 +290,8 @@ In this concrete case, the constraint solver is strong enough to find the unique
 
 Here is an example session with a few queries and their answers:
 
-``` code
+```
+
 ?- X #> 3.
 X in 4..sup.
 
@@ -303,7 +318,8 @@ The answers emitted by the toplevel are called *residual programs*, and the goal
 
 To inspect residual goals, it is best to let the toplevel display them for us. Wrap the call of your predicate into [call_residue_vars/2](coroutining.html#call_residue_vars/2) to make sure that all constrained variables are displayed. To make the constraints a variable is involved in available as a Prolog term for further reasoning within your program, use [copy_term/3](attvar.html#copy_term/3). For example:
 
-``` code
+```
+
 ?- X #= Y + Z, X in 0..5, copy_term([X,Y,Z], [X,Y,Z], Gs).
 Gs = [clpfd: (X in 0..5), clpfd: (Y+Z#=X)],
 X in 0..5,
@@ -323,7 +339,8 @@ It is good practice to keep the modeling part, via a dedicated predicate called 
 
 As an example of a constraint satisfaction problem, consider the cryptoarithmetic puzzle SEND + MORE = MONEY, where different letters denote distinct integers between 0 and 9. It can be modeled in CLP(FD) as follows:
 
-``` code
+```
+
 puzzle([S,E,N,D] + [M,O,R,E] = [M,O,N,E,Y]) :-
         Vars = [S,E,N,D,M,O,R,Y],
         Vars ins 0..9,
@@ -336,7 +353,8 @@ puzzle([S,E,N,D] + [M,O,R,E] = [M,O,N,E,Y]) :-
 
 Notice that we are *not* using [labeling/2](clpfd.html#labeling/2) in this predicate, so that we can first execute and observe the modeling part in isolation. Sample query and its result (actual variables replaced for readability):
 
-``` code
+```
+
 ?- puzzle(As+Bs=Cs).
 As = [9, A2, A3, A4],
 Bs = [1, 0, B3, A2],
@@ -354,7 +372,8 @@ From this answer, we see that this core relation *terminates* and is in fact *de
 
 Labeling can then be used to search for solutions in a separate predicate or goal:
 
-``` code
+```
+
 ?- puzzle(As+Bs=Cs), label(As).
 As = [9, 5, 6, 7],
 Bs = [1, 0, 8, 5],
@@ -374,7 +393,8 @@ In our concrete case, we observe that there must be exactly one queen per column
 
 In fact, let us now generalize the task to the so-called *N queens puzzle*, which is obtained by replacing 8 by *N* everywhere it occurs in the above description. We implement the above considerations in the **core relation** n_queens/2, where the first argument is the number of queens (which is identical to the number of rows and columns of the generalized chessboard), and the second argument is a list of *N* integers that represents a solution in the form described above.
 
-``` code
+```
+
 n_queens(N, Qs) :-
         length(Qs, N),
         Qs ins 1..N,
@@ -395,14 +415,16 @@ Note that all these predicates can be used in *all directions*: We can use them 
 
 The original task can be readily solved with the following query:
 
-``` code
+```
+
 ?- n_queens(8, Qs), label(Qs).
 Qs = [1, 5, 8, 6, 3, 7, 2, 4] .
 ```
 
 Using suitable labeling strategies, we can easily find solutions with 80 queens and more:
 
-``` code
+```
+
 ?- n_queens(80, Qs), labeling([ff], Qs).
 Qs = [1, 3, 5, 44, 42, 4, 50, 7, 68|...] .
 
@@ -445,7 +467,8 @@ When reasoning over Boolean variables, also consider using CLP(B) constraints as
 
 In the default execution mode, CLP(FD) constraints still exhibit some non-relational properties. For example, *adding* constraints can yield new solutions:
 
-``` code
+```
+
 ?-          X #= 2, X = 1+1.
 false.
 
@@ -457,7 +480,8 @@ This behaviour is highly problematic from a logical point of view, and it may re
 
 Set the Prolog flag **clpfd_monotonic** to `true` to make CLP(FD) **monotonic**: This means that *adding* new constraints *cannot* yield new solutions. When this flag is `true`, we must wrap variables that occur in arithmetic expressions with the functor `(?)/1` or `(#)/1`. For example:
 
-``` code
+```
+
 ?- set_prolog_flag(clpfd_monotonic, true).
 true.
 
@@ -476,7 +500,8 @@ We can define custom constraints. The mechanism to do this is not yet finalised,
 
 As an example of how it can be done currently, let us define a new custom constraint `oneground(X,Y,Z)`, where Z shall be 1 if at least one of X and Y is instantiated:
 
-``` code
+```
+
 :- multifile clpfd:run_propagator/2.
 
 oneground(X, Y, Z) :-
@@ -492,9 +517,10 @@ clpfd:run_propagator(oneground(X, Y, Z), MState) :-
         ).
 ```
 
-First, clpfd:make_propagator/2 is used to transform a user-defined representation of the new constraint to an internal form. With clpfd:init_propagator/2, this internal form is then attached to X and Y. From now on, the propagator will be invoked whenever the domains of X or Y are changed. Then, clpfd:trigger_once/1 is used to give the propagator its first chance for propagation even though the variables’domains have not yet changed. Finally, clpfd:run_propagator/2 is extended to define the actual propagator. As explained, this predicate is automatically called by the constraint solver. The first argument is the user-defined representation of the constraint as used in clpfd:make_propagator/2, and the second argument is a mutable state that can be used to prevent further invocations of the propagator when the constraint has become entailed, by using clpfd:kill/1. An example of using the new constraint:
+First, clpfd:make_propagator/2 is used to transform a user-defined representation of the new constraint to an internal form. With clpfd:init_propagator/2, this internal form is then attached to X and Y. From now on, the propagator will be invoked whenever the domains of X or Y are changed. Then, clpfd:trigger_once/1 is used to give the propagator its first chance for propagation even though the variables’ domains have not yet changed. Finally, clpfd:run_propagator/2 is extended to define the actual propagator. As explained, this predicate is automatically called by the constraint solver. The first argument is the user-defined representation of the constraint as used in clpfd:make_propagator/2, and the second argument is a mutable state that can be used to prevent further invocations of the propagator when the constraint has become entailed, by using clpfd:kill/1. An example of using the new constraint:
 
-``` code
+```
+
 ?- oneground(X, Y, Z), Y = 5.
 Y = 5,
 Z = 1,
@@ -544,7 +570,8 @@ The arithmetic expression `X` is less than `Y`. When reasoning over integers, re
 
 In addition to its regular use in tasks that require it, this constraint can also be useful to eliminate uninteresting symmetries from a problem. For example, all possible matches between pairs built from four players in total:
 
-``` code
+```
+
 ?- Vs = [A,B,C,D], Vs ins 1..4,
         all_different(Vs),
         A #< B, C #< D, A #< C,
@@ -631,13 +658,15 @@ The order of solutions can be influenced with:
 
 This generates solutions in ascending/descending order with respect to the evaluation of the arithmetic expression Expr. Labeling `Vars` must make Expr ground. If several such options are specified, they are interpreted from left to right, e.g.:
 
-``` code
+```
+
 ?- [X,Y] ins 10..20, labeling([max(X),min(Y)],[X,Y]).
 ```
 
 This generates solutions in descending order of X, and for each binding of X, solutions are generated in ascending order of Y. To obtain the incomplete behaviour that other systems exhibit with "`maximize(Expr)`" and "`minimize(Expr)`", use [once/1](metacall.html#once/1), e.g.:
 
-``` code
+```
+
 once(labeling([max(Expr)], Vars))
 ```
 
@@ -650,7 +679,8 @@ A *global constraint* expresses a relation that involves many variables at once.
 **all_distinct**(`+Vars`)  
 True iff `Vars` are pairwise distinct. For example, [all_distinct/1](clpfd.html#all_distinct/1) can detect that not all variables can assume distinct values given the following domains:
 
-``` code
+```
+
 ?- maplist(in, Vs,
            [1\/3..4, 1..2\/4, 1..2\/4, 1..3, 1..3, 1..6]),
    all_distinct(Vs).
@@ -663,7 +693,8 @@ Like [all_distinct/1](clpfd.html#all_distinct/1), but with weaker propagation. C
 **sum**(`+Vars, +Rel, ?Expr`)  
 The sum of elements of the list `Vars` is in relation `Rel` to `Expr`. `Rel` is one of \#=, \#`\`=, \#\<, \#\>, `#=<` or \#\>=. For example:
 
-``` code
+```
+
 ?- [A,B,C] ins 0..sup, sum([A,B,C], #=, 100).
 A in 0..100,
 A+B+C#=100,
@@ -680,7 +711,8 @@ True iff the scalar product of `Cs` and `Vs` is in relation `Rel` to `Expr`. `Cs
 **tuples_in**(`+Tuples, +Relation`)  
 True iff all `Tuples` are elements of `Relation`. Each element of the list `Tuples` is a list of integers or finite domain variables. `Relation` is a list of lists of integers. Arbitrary finite relations, such as compatibility tables, can be modeled in this way. For example, if 1 is compatible with 2 and 5, and 4 is compatible with 0 and 3:
 
-``` code
+```
+
 ?- tuples_in([[X,Y]], [[1,2],[1,5],[4,0],[4,3]]), X = 4.
 X = 4,
 Y in 0\/3.
@@ -688,7 +720,8 @@ Y in 0\/3.
 
 As another example, consider a train schedule represented as a list of quadruples, denoting departure and arrival places and times for each train. In the following program, Ps is a feasible journey of length 3 from A to D via trains that are part of the given schedule.
 
-``` code
+```
+
 trains([[1,2,0,1],
         [2,3,4,5],
         [2,3,0,1],
@@ -706,7 +739,8 @@ threepath(A, D, Ps) :-
 
 In this example, the unique solution is found without labeling:
 
-``` code
+```
+
 ?- threepath(1, 4, Ps).
 Ps = [[1, 2, 0, 1], [2, 3, 4, 5], [3, 4, 8, 9]].
 ```
@@ -714,7 +748,8 @@ Ps = [[1, 2, 0, 1], [2, 3, 4, 5], [3, 4, 8, 9]].
 **serialized**(`+Starts, +Durations`)  
 Describes a set of non-overlapping tasks. `Starts` = \[S_1,...,S_n\], is a list of variables or integers, `Durations` = \[D_1,...,D_n\] is a list of non-negative integers. Constrains `Starts` and `Durations` to denote a set of non-overlapping tasks, i.e.: S_i + D_i `=<` S_j or S_j + D_j `=<` S_i for all 1 `=<` i \< j `=<` n. Example:
 
-``` code
+```
+
 ?- length(Vs, 3),
    Vs ins 0..3,
    serialized(Vs, [1,2,3]),
@@ -735,7 +770,8 @@ Global Cardinality constraint. Equivalent to `global_cardinality(Vs, Pairs, [])`
 
 Example:
 
-``` code
+```
+
 ?- Vs = [_,_,_], global_cardinality(Vs, [1-2,3-_]), label(Vs).
 Vs = [1, 1, 3] ;
 Vs = [1, 3, 1] ;
@@ -754,7 +790,8 @@ A weaker form of consistency is used.
 **circuit**(`+Vs`)  
 True iff the list `Vs` of finite domain variables induces a Hamiltonian circuit. The k-th element of `Vs` denotes the successor of node k. Node indexing starts with 1. Examples:
 
-``` code
+```
+
 ?- length(Vs, _), circuit(Vs), label(Vs).
 Vs = [] ;
 Vs = [1] ;
@@ -775,7 +812,8 @@ The integer `L` is the global resource limit. Default is 1.
 
 For example, given the following predicate that relates three tasks of durations 2 and 3 to a list containing their starting times:
 
-``` code
+```
+
 tasks_starts(Tasks, [S1,S2,S3]) :-
         Tasks = [task(S1,3,_,1,_),
                  task(S2,2,_,1,_),
@@ -784,7 +822,8 @@ tasks_starts(Tasks, [S1,S2,S3]) :-
 
 We can use [cumulative/2](clpfd.html#cumulative/2) as follows, and obtain a schedule:
 
-``` code
+```
+
 ?- tasks_starts(Tasks, Starts), Starts ins 0..10,
    cumulative(Tasks, [limit(2)]), label(Starts).
 Tasks = [task(0, 3, 3, 1, _G36), task(0, 2, 2, 1, _G45), ...],
@@ -797,7 +836,8 @@ True iff `Rectangles` are not overlapping. `Rectangles` is a list of terms of th
 **automaton**(`+Vs, +Nodes, +Arcs`)  
 Describes a list of finite domain variables with a finite automaton. Equivalent to `automaton(Vs, _, Vs, Nodes, Arcs, [], [], _)`, a common use case of [automaton/8](clpfd.html#automaton/8). In the following example, a list of binary finite domain variables is constrained to contain at least two consecutive ones:
 
-``` code
+```
+
 two_consecutive_ones(Vs) :-
         automaton(Vs, [source(a),sink(c)],
                   [arc(a,0,a), arc(a,1,b),
@@ -807,7 +847,8 @@ two_consecutive_ones(Vs) :-
 
 Example query:
 
-``` code
+```
+
 ?- length(Vs, 3), two_consecutive_ones(Vs), label(Vs).
 Vs = [0, 1, 1] ;
 Vs = [1, 1, 0] ;
@@ -819,7 +860,8 @@ Describes a list of finite domain variables with a finite automaton. True iff th
 
 The following example is taken from Beldiceanu, Carlsson, Debruyne and Petit: "Reformulation of Global Constraints Based on Constraints Checkers", Constraints 10(4), pp 339-362 (2005). It relates a sequence of integers and finite domain variables to its number of inflexions, which are switches between strictly ascending and strictly descending subsequences:
 
-``` code
+```
+
 sequence_inflexions(Vs, N) :-
         variables_signature(Vs, Sigs),
         automaton(Sigs, _, Sigs,
@@ -844,7 +886,8 @@ variables_signature_([V|Vs], Prev, [S|Sigs]) :-
 
 Example queries:
 
-``` code
+```
+
 ?- sequence_inflexions([1,2,3,3,2,1,3,0], N).
 N = 3.
 
@@ -857,7 +900,8 @@ Ls = [1, 0, 1, 0, 1].
 **chain**(`+Zs, +Relation`)  
 `Zs` form a chain with respect to `Relation`. `Zs` is a list of finite domain variables that are a chain with respect to the partial order `Relation`, in the order they appear in the list. `Relation` must be \#=, \#=\<, \#\>=, `#<` or \#\>. For example:
 
-``` code
+```
+
 ?- chain([X,Y,Z], #>=).
 X#>=Y,
 Y#>=Z.
@@ -872,7 +916,8 @@ Many CLP(FD) constraints can be *reified*. This means that their truth value is 
 
 For example, to obtain the complement of a domain:
 
-``` code
+```
+
 ?- #\ X in -3..0\/10..80.
 X in inf.. -4\/1..9\/81..sup.
 ```
@@ -882,7 +927,8 @@ X in inf.. -4\/1..9\/81..sup.
 
 For example:
 
-``` code
+```
+
 ?- X #= 4 #<==> B, X #\= 4.
 B = 0,
 X in inf..3\/5..sup.
@@ -890,7 +936,8 @@ X in inf..3\/5..sup.
 
 The following example uses reified constraints to relate a list of finite domain variables to the number of occurrences of a given value:
 
-``` code
+```
+
 vs_n_num(Vs, N, Num) :-
         maplist(eq_b(N), Vs, Bs),
         sum(Bs, #=, Num).
@@ -900,7 +947,8 @@ eq_b(X, Y, B) :- X #= Y #<==> B.
 
 Sample queries and their results:
 
-``` code
+```
+
 ?- Vs = [X,Y,Z], Vs ins 0..1, vs_n_num(Vs, 4, Num).
 Vs = [X, Y, Z],
 Num = 0,
@@ -928,7 +976,8 @@ Z = 2.
 
 For example, the sum of natural numbers below 1000 that are multiples of 3 or 5:
 
-``` code
+```
+
 ?- findall(N, (N mod 3 #= 0 #\/ N mod 5 #= 0, N in 0..999,
                indomain(N)),
            Ns),
@@ -945,7 +994,8 @@ Analogous to [compare/3](compare.html#compare/3), with finite domain variables `
 
 Think of [zcompare/3](clpfd.html#zcompare/3) as *reifying* an arithmetic comparison of two integers. This means that we can explicitly reason about the different cases *within* our programs. As in [compare/3](compare.html#compare/3), the atoms `<`, `>` and `=` denote the different cases of the trichotomy. In contrast to [compare/3](compare.html#compare/3) though, [zcompare/3](clpfd.html#zcompare/3) works correctly for *all modes*, also if only a subset of the arguments is instantiated. This allows you to make several predicates over integers deterministic while preserving their generality and completeness. For example:
 
-``` code
+```
+
 n_factorial(N, F) :-
         zcompare(C, N, 0),
         n_factorial_(C, N, F).
@@ -959,14 +1009,16 @@ n_factorial_(>, N, F) :-
 
 This version of n_factorial/2 is deterministic if the first argument is instantiated, because argument indexing can distinguish the different clauses that reflect the possible and admissible outcomes of a comparison of `N` against 0. Example:
 
-``` code
+```
+
 ?- n_factorial(30, F).
 F = 265252859812191058636308480000000.
 ```
 
 Since there is no clause for `<`, the predicate automatically *fails* if `N` is less than 0. The predicate can still be used in all directions, including the most general query:
 
-``` code
+```
+
 ?- n_factorial(N, F).
 N = 0,
 F = 1 ;
@@ -999,7 +1051,8 @@ Reflect the current size of a domain. `Size` is the number of elements of the cu
 
 For example, to implement a custom labeling strategy, you may need to inspect the current domain of a finite domain variable. With the following code, you can convert a *finite* domain to a list of integers:
 
-``` code
+```
+
 dom_integers(D, Is) :- phrase(dom_integers_(D), Is).
 
 dom_integers_(I)      --> { integer(I) }, [I].
@@ -1009,7 +1062,8 @@ dom_integers_(D1\/D2) --> dom_integers_(D1), dom_integers_(D2).
 
 Example:
 
-``` code
+```
+
 ?- X in 1..5, X #\= 4, fd_dom(X, D), dom_integers(D, Is).
 D = 1..3\/5,
 Is = [1,2,3,5],
@@ -1121,14 +1175,16 @@ The predicates in this section are not `clp(fd)` predicates. They ended up in th
 **transpose**(`+Matrix, ?Transpose`)  
 `Transpose` a list of lists of the same length. Example:
 
-``` code
+```
+
 ?- transpose([[1,2,3],[4,5,6],[7,8,9]], Ts).
 Ts = [[1, 4, 7], [2, 5, 8], [3, 6, 9]].
 ```
 
 This predicate is useful in many constraint programs. Consider for instance Sudoku:
 
-``` code
+```
+
 sudoku(Rows) :-
         length(Rows, 9), maplist(same_length(Rows), Rows),
         append(Rows, Vs), Vs ins 1..9,
@@ -1156,7 +1212,8 @@ problem(1, [[_,_,_,_,_,_,_,_,_],
 
 Sample query:
 
-``` code
+```
+
 ?- problem(1, Rows), sudoku(Rows), maplist(portray_clause, Rows).
 [9, 8, 7, 6, 5, 4, 3, 2, 1].
 [2, 4, 6, 1, 7, 3, 9, 8, 5].

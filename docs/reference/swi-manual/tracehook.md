@@ -4,7 +4,7 @@
 **prolog_trace_interception**(`+Port, +Frame, +Choice, -Action`)  
 Dynamic predicate, normally not defined. This predicate is called from the SWI-Prolog debugger just before it would show a port. If this predicate succeeds, the debugger assumes that the trace action has been taken care of and continues execution as described by `Action`. Otherwise the normal Prolog debugger actions are performed.
 
-`Port` denotes the reason to activate the tracer (\`port’in the 4/5-port, but with some additions):
+`Port` denotes the reason to activate the tracer (\`port’ in the 4/5-port, but with some additions):
 
 **call**  
 Normal entry through the call port of the 4-port debugger.
@@ -70,22 +70,25 @@ Skip to the parent goal (i.e., *up* in the command line debugger). This is the s
 
 Together with the predicates described in [section 4.39](debugger.html#sec:4.39) and the other predicates of this chapter, this predicate enables the Prolog user to define a complete new debugger in Prolog. Besides this, it enables the Prolog programmer to monitor the execution of a program. The example below records all goals trapped by the tracer in the database.
 
-``` code
+```
+
 prolog_trace_interception(Port, Frame, _PC, continue) :-
         prolog_frame_attribute(Frame, goal, Goal),
         prolog_frame_attribute(Frame, level, Level),
         recordz(trace, trace(Port, Level, Goal)).
 ```
 
-To trace the execution of‘go’this way the following query should be given:
+To trace the execution of ‘go’ this way the following query should be given:
 
-``` code
+```
+
 ?- trace, go, notrace.
 ```
 
 As of version 9.1.12, unification against variables in the passed data as well as changes to backtrackable global variables persist. The hook should not unify variables in its arguments. One solution to this is to backtrace over the body of the interceptor. Note that the `Action` needs to be preserved.
 
-``` code
+```
+
 user:prolog_trace_interception(Port, Frame, Choice, Action) :-
     State = state(0),
     (   my_trace_interception(Port, Frame, Choice, Action),
@@ -96,4 +99,4 @@ user:prolog_trace_interception(Port, Frame, Choice, Action) :-
 ```
 
 **prolog_skip_level**(`-Old, +New`)  
-Unify `Old` with the old value of‘skip level’and then set this level according to `New`. `New` is an integer, the atom `very_deep` (meaning don't skip) or the atom `skip_in_redo` (see prolog_skip_frame/1). The‘skip level’is a setting of each Prolog thread that disables the debugger on all recursion levels deeper than the level of the variable. See also prolog_skip_frame/1.
+Unify `Old` with the old value of ‘skip level’ and then set this level according to `New`. `New` is an integer, the atom `very_deep` (meaning don't skip) or the atom `skip_in_redo` (see prolog_skip_frame/1). The ‘skip level’ is a setting of each Prolog thread that disables the debugger on all recursion levels deeper than the level of the variable. See also prolog_skip_frame/1.

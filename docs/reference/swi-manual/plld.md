@@ -5,7 +5,8 @@ The utility program **swipl-ld** (Win32: swipl-ld.exe) may be used to link a com
 
 In normal usage, a copy is made of the default embedding template `.../swipl/include/stub.c`. The **main()** routine is modified to suit your application. [PL_initialise()](foreigninclude.html#PL_initialise()) **must** be passed the program name (`argv[0]`) (Win32: the executing program can be obtained using **GetModuleFileName()**). The other elements of the command line may be modified. Next, **swipl-ld** is typically invoked as:
 
-``` code
+```
+
 swipl-ld -o output stubfile.c [other-c-or-o-files] [plfiles]
 ```
 
@@ -76,7 +77,8 @@ Indicates the creation of an embedded program.
 **-D**`_SWIPL_HOME=...`  
 Provides the current SWI-Prolog home. This is used by `SWI-Prolog.h` to define the `SWIPL_HOME` macro to a string holding the home directory. This may be used to construct the commandline argument `--home=<dir>`. For example
 
-``` code
+```
+
 int
 main(int argc, char **argv)
 { char *av[] = {argv[0], "--home=" SWIPL_HOME, "-q", NULL};
@@ -97,9 +99,10 @@ All other options. These are passed as linker options to the C compiler.
 
 ### 12.5.1 A simple example
 
-The following is a very simple example going through all the steps outlined above. It provides an arithmetic expression evaluator. We will call the application **calc** and define it in the files `calc.c`^(241A similar C++ program is in [C++ interface to SWI-Prolog (Version 2)](https://www.swi-prolog.org/pldoc/man?section=cpp2).) and `calc.pl`. The Prolog file is simple:
+The following is a very simple example going through all the steps outlined above. It provides an arithmetic expression evaluator. We will call the application **calc** and define it in the files `calc.c`^(242A similar C++ program is in [C++ interface to SWI-Prolog (Version 2)](https://www.swi-prolog.org/pldoc/man?section=cpp2).) and `calc.pl`. The Prolog file is simple:
 
-``` code
+```
+
 calc(String) :-
     term_string(Expr, String),
     A is Expr,
@@ -108,7 +111,8 @@ calc(String) :-
 
 The C part of the application parses the command line options, initialises the Prolog engine, locates the `calc/1` predicate and calls it. The code is in [figure 8](plld.html#fig:calc).
 
-``` code
+```
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -175,13 +179,15 @@ main(int argc, char **argv)
 
 The application is now created using the command line below. The option `-goal true` sets the Prolog initialization goal to suppress the banner. Note that the `-o calc` does not specify an extension. If the platform uses a file extension for executables, **swipl-ld** will add this (e.g., `.exe` on Windows). For more details on the `swipl-ld` command, see [section 12.5](plld.html#sec:12.5).
 
-``` code
+```
+
 % swipl-ld -goal true -o calc calc.c calc.pl
 ```
 
 The created program **calc** is a native executable with the Prolog code attached to it. Note that the program typically depends on the shared object `libswipl` and, depending on the platform and configuration, on several external shared objects.
 
-``` code
+```
+
 % ./calc pi/2
 1.5708
 ```

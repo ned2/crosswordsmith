@@ -23,7 +23,8 @@ Sweep is available from NonGNU ELPA, to install it simply type in Emacs `M-x pac
 
 Note that in Emacs prior to version 28, you need to explicitly enable NonGNU ELPA by adding something like the following to your Emacs configuration:
 
-``` code
+```
+
   (with-eval-after-load 'package
     (add-to-list 'package-archives '("nongnu" . "https://elpa.nongnu.org/nongnu/")))
 ```
@@ -32,7 +33,8 @@ Note that in Emacs prior to version 28, you need to explicitly enable NonGNU ELP
 
 After installing the `sweeprolog` Elisp library, load it into Emacs:
 
-``` code
+```
+
   (require 'sweeprolog)
 ```
 

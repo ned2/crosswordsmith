@@ -8,7 +8,8 @@ This library contains utilities that deal with streams, notably originating from
 
 The predicate [open_any/5](iostream.html#open_any/5) acts as a *broker* between applications that can process data from a stream and libraries that can create streams from diverse sources. Without this predicate, processing data inevitally follows the pattern below. As *call_some_open_variation* can be anything, this blocks us from writing predicates such as `load_xml(From, DOM)` that can operate on arbitrary input sources.
 
-``` code
+```
+
 setup_call_cleanup(
     call_some_open_variation(Spec, In),
     process(In),
@@ -42,7 +43,8 @@ Open a Prolog string, atom, list of characters or codes as an *input* stream.
 
 The typical usage scenario is given in the code below, where \<process\> processes the input.
 
-``` code
+```
+
 setup_call_cleanup(
     open_any(Spec, read, In, Close, Options),
     <process>(In),

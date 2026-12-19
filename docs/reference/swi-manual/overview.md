@@ -123,7 +123,7 @@
 
 [2.15.1.7 NaN and Infinity floats and their syntax](syntax.html#sec:2.15.1.7)
 
-[2.15.1.8 Force only underscore to introduce a variable](syntax.html#sec:2.15.1.8)
+[2.15.1.8 Use a prefix character to introduce a variable](syntax.html#sec:2.15.1.8)
 
 [2.15.1.9 Unicode Prolog source](syntax.html#sec:2.15.1.9)
 

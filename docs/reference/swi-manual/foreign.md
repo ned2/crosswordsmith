@@ -3,7 +3,7 @@
 
 SWI-Prolog offers a powerful interface to C [Kernighan & Ritchie, 1978](Bibliography.html#Kernighan:78). The main design objectives of the foreign language interface are flexibility and performance. A foreign predicate is a C function that has the same number of arguments as the predicate represented. C functions are provided to analyse the passed terms, convert them to basic C types as well as to instantiate arguments using unification. Non-deterministic foreign predicates are supported, providing the foreign function with a handle to control backtracking.
 
-C can call Prolog predicates, providing both a query interface and an interface to extract multiple solutions from a non-deterministic Prolog predicate. There is no limit to the nesting of Prolog calling C, calling Prolog, etc. It is also possible to write the‘main’in C and use Prolog as an embedded logical engine.
+C can call Prolog predicates, providing both a query interface and an interface to extract multiple solutions from a non-deterministic Prolog predicate. There is no limit to the nesting of Prolog calling C, calling Prolog, etc. It is also possible to write the ‘main’ in C and use Prolog as an embedded logical engine.
 
 ------------------------------------------------------------------------
 
@@ -85,7 +85,9 @@ C can call Prolog predicates, providing both a query interface and an interface 
 
 [12.4.10.2 Accessing blobs](foreigninclude.html#sec:12.4.10.2)
 
-[12.4.10.3 Considerations for non-C code](foreigninclude.html#sec:12.4.10.3)
+[12.4.10.3 Blobs and atom garbage collection](foreigninclude.html#sec:12.4.10.3)
+
+[12.4.10.4 Considerations for non-C code](foreigninclude.html#sec:12.4.10.4)
 
 [12.4.11 Exchanging GMP numbers](foreigninclude.html#sec:12.4.11)
 
@@ -137,11 +139,13 @@ C can call Prolog predicates, providing both a query interface and an interface 
 
 [12.4.25.1 Threading, Signals and embedded Prolog](foreigninclude.html#sec:12.4.25.1)
 
+[12.4.26 Locale and PL_initialise()](foreigninclude.html#sec:12.4.26)
+
 [12.5 Linking embedded applications using swipl-ld](plld.html)
 
 [12.5.1 A simple example](plld.html#sec:12.5.1)
 
-[12.6 The Prolog‘home’directory](findhome.html)
+[12.6 The Prolog ‘home’ directory](findhome.html)
 
 [12.7 Example of Using the Foreign Interface](foreignxmp.html)
 
@@ -169,7 +173,9 @@ C can call Prolog predicates, providing both a query interface and an interface 
 
 [12.9.3 Interacting with foreign streams](foreign-streams.html#sec:12.9.3)
 
-[12.9.3.1 Writing Prolog terms to foreign streams](foreign-streams.html#sec:12.9.3.1)
+[12.9.3.1 Running a child process on a Windows terminal](foreign-streams.html#sec:12.9.3.1)
+
+[12.9.3.2 Writing Prolog terms to foreign streams](foreign-streams.html#sec:12.9.3.2)
 
 [12.9.4 Foreign stream error handling](foreign-streams.html#sec:12.9.4)
 

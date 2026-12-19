@@ -32,9 +32,10 @@ Part of a [clause](glossary.html#gloss:clause) behind the [neck](glossary.html#g
 A [choice point](glossary.html#gloss:choice-point) represents a choice in the search for a [solution](glossary.html#gloss:solution). Choice points are created if multiple clauses match a [query](glossary.html#gloss:query) or using disjunction ([;/2](control.html#;/2)). On [backtracking](glossary.html#gloss:backtracking), the execution state of the most recent [choice point](glossary.html#gloss:choice-point) is restored and search continues with the next alternative (i.e., next clause or second branch of [;/2](control.html#;/2)).
 
 **clause**  
-‘Sentence’of a Prolog program. A [clause](glossary.html#gloss:clause) consists of a [head](glossary.html#gloss:head) and [body](glossary.html#gloss:body) separated by the [neck](glossary.html#gloss:neck) operator (`:-`) or it is a [fact](glossary.html#gloss:fact). For example:
+‘Sentence’ of a Prolog program. A [clause](glossary.html#gloss:clause) consists of a [head](glossary.html#gloss:head) and [body](glossary.html#gloss:body) separated by the [neck](glossary.html#gloss:neck) operator (`:-`) or it is a [fact](glossary.html#gloss:fact). For example:
 
-``` code
+```
+
 parent(X) :-
         father(X, _).
 ```
@@ -57,7 +58,7 @@ Abbreviation for **Definite Clause Grammar**.
 Short for [deterministic](glossary.html#gloss:deterministic).
 
 **determinism**  
-How many solutions a [goal](glossary.html#gloss:goal) can provide. Values are‘nondet’(zero to infinite),‘multi’(one to infinite),‘det’(exactly one) and‘semidet’(zero or one).
+How many solutions a [goal](glossary.html#gloss:goal) can provide. Values are ‘nondet’ (zero to infinite), ‘multi’ (one to infinite), ‘det’ (exactly one) and ‘semidet’ (zero or one).
 
 **deterministic**  
 A [predicate](glossary.html#gloss:predicate) is [deterministic](glossary.html#gloss:deterministic) if it succeeds exactly one time without leaving a [choice point](glossary.html#gloss:choice-point).
@@ -71,7 +72,8 @@ A [predicate](glossary.html#gloss:predicate) is said to be [exported](glossary.h
 **fact**  
 [Clause](glossary.html#gloss:clause) without a [body](glossary.html#gloss:body). This is called a fact because, interpreted as logic, there is no condition to be satisfied. The example below states `john` is a person.
 
-``` code
+```
+
 person(john).
 ```
 
@@ -79,7 +81,7 @@ person(john).
 A [goal](glossary.html#gloss:goal) is said to have failed if it could not be [proven](glossary.html#gloss:prove).
 
 **float**  
-Computer's crippled representation of a real number. Represented as‘IEEE double’.
+Computer's crippled representation of a real number. Represented as ‘IEEE double’.
 
 **foreign**  
 Computer code expressed in languages other than Prolog. SWI-Prolog can only cooperate directly with the C and C++ computer languages.
@@ -109,7 +111,7 @@ Whole number. On all implementations of SWI-Prolog integers are at least 64-bit 
 As opposed to [compiled](glossary.html#gloss:compile), interpreted means the Prolog system attempts to prove a [goal](glossary.html#gloss:goal) by directly reading the [clauses](glossary.html#gloss:clause) rather than executing instructions from an (abstract) instruction set that is not or only indirectly related to Prolog.
 
 **instantiation \[of an argument\]**  
-To what extend a term is bound to a value. Typical levels are‘unbound’(a [variable](glossary.html#gloss:variable)),‘ground’(term without variables) or‘partially bound’(term with embedded variables).
+To what extend a term is bound to a value. Typical levels are ‘unbound’ (a [variable](glossary.html#gloss:variable)), ‘ground’ (term without variables) or ‘partially bound’ (term with embedded variables).
 
 **meta-predicate**  
 A [predicate](glossary.html#gloss:predicate) that reasons about other [predicates](glossary.html#gloss:predicate), either by calling them, (re)defining them or querying [properties](glossary.html#gloss:property).
@@ -188,7 +190,8 @@ A [predicate](glossary.html#gloss:predicate) that is [semi deterministic](glossa
 **shared**  
 Two [variables](glossary.html#gloss:variable) are called [shared](glossary.html#gloss:shared) after they are [unified](glossary.html#gloss:unify). This implies if either of them is [bound](glossary.html#gloss:binding), the other is bound to the same value:
 
-``` code
+```
+
 ?- A = B, A = a.
 A = B, B = a.
 ```
@@ -217,7 +220,8 @@ See [module transparent](glossary.html#gloss:module-transparent).
 **unify**  
 Prolog process to make two terms equal by assigning variables in one term to values at the corresponding location of the other term. For example:
 
-``` code
+```
+
 ?- foo(a, B) = foo(A, b).
 A = a,
 B = b.
@@ -226,12 +230,13 @@ B = b.
 Unlike assignment (which does not exist in Prolog), unification is not directed.
 
 **update view**  
-How Prolog behaves when a [dynamic](glossary.html#gloss:dynamic) [predicate](glossary.html#gloss:predicate) is changed while it is running. There are two models. In most older Prolog systems the change becomes immediately visible to the [goal](glossary.html#gloss:goal), in modern systems including SWI-Prolog, the running [goal](glossary.html#gloss:goal) is not affected. Only new [goals](glossary.html#gloss:goal) ‘see’the new definition.
+How Prolog behaves when a [dynamic](glossary.html#gloss:dynamic) [predicate](glossary.html#gloss:predicate) is changed while it is running. There are two models. In most older Prolog systems the change becomes immediately visible to the [goal](glossary.html#gloss:goal), in modern systems including SWI-Prolog, the running [goal](glossary.html#gloss:goal) is not affected. Only new [goals](glossary.html#gloss:goal) ‘see’ the new definition.
 
 **variable**  
-A Prolog variable is a value that‘is not yet bound’. After [binding](glossary.html#gloss:binding) a variable, it cannot be modified. [Backtracking](glossary.html#gloss:backtracking) to a point in the execution before the variable was bound will turn it back into a variable:
+A Prolog variable is a value that ‘is not yet bound’. After [binding](glossary.html#gloss:binding) a variable, it cannot be modified. [Backtracking](glossary.html#gloss:backtracking) to a point in the execution before the variable was bound will turn it back into a variable:
 
-``` code
+```
+
 ?- A = b, A = c.
 false.
 

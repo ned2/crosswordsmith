@@ -1,9 +1,9 @@
 SWI-Prolog binding to zlib
 
-Jan Wielemaker  
-University of Amsterdam  
-VU University Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+University of Amsterdam\
+VU University Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@vu.nl](mailto:J.Wielemaker@vu.nl)
 
 Abstract
@@ -31,7 +31,8 @@ The core predicate of the library is [zopen/3](#zopen/3). The remainder of the f
 
 Part of the functionality of this library can also be realised using the pipe interface and the **gzip** program. For example, a gziped file can also be opened in Prolog using the code below.
 
-``` code
+```
+
         ...
         open(pipe('gunzip < file.gz'), read, In),
         ...
@@ -74,15 +75,15 @@ Using flush_output/1 on a compressed stream causes a `Z_SYNC_FLUSH` on the strea
 
 # Index
 
-?  
+?\
 close/1  
 [3](#idx:close1:8)
 
 flush_output/1  
 [1](#idx:flushoutput1:3) [3](#idx:flushoutput1:7)
 
-[gzopen/3](#gzopen/3)  
-[gzopen/4](#gzopen/4)  
+[gzopen/3](#gzopen/3)\
+[gzopen/4](#gzopen/4)\
 open/4  
 [2](#idx:open4:5)
 

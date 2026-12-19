@@ -1,6 +1,6 @@
 mqi -- Python and Other Programming Languge Integration for SWI Prolog
 
-Eric Zinda  
+Eric Zinda\
 E-mail: [ericz@inductorsoftware.com](mailto:ericz@inductorsoftware.com)
 
 Abstract
@@ -61,7 +61,7 @@ In general, to use the Machine Query Interface with any programming language:
 
 1.  Install SWI Prolog itself on the machine the application will run on.
 2.  Ensure that the system path includes a path to the `swipl` executable from that installation.
-3.  Check if your SWI Prolog version includes the MQI by running‘swipl mqi --help\`
+3.  Check if your SWI Prolog version includes the MQI by running ‘swipl mqi --help\`
 4.  Make sure the application (really the user that launches the application) has permission to launch the SWI Prolog process. Unless your system is unusually locked down, this should be allowed by default. If not, you'll need to set the appropriate permissions to allow this.
 5.  Install (or write!) the library you'll be using to access the MQI in your language of choice.
 
@@ -69,7 +69,8 @@ In general, to use the Machine Query Interface with any programming language:
 
 The Machine Query Interface is designed to act like using the ["top level"](https://www.swi-prolog.org/pldoc/man?section=quickstart) prompt of SWI Prolog itself (i.e. the "`?-`" prompt). If you've built the Prolog part of your application by loading code, running it and debugging it using the normal SWI Prolog top level, integrating it with your native language should be straightforward: simply run the commands you'd normally run on the top level, but now run them using the query APIs provided by the library built for your target language. Those APIs will allow you to send the exact same text to Prolog and they should execute the same way. Here's an example using the Python `swiplserver` library:
 
-``` code
+```
+
 % Prolog Top Level
 ?- member(X, [first, second, third]).
 X = first ;
@@ -77,7 +78,8 @@ X = second ;
 X = third.
 ```
 
-``` code
+```
+
 # Python using the swiplserver library
 from swiplserver import PrologMQI, PrologThread
 
@@ -106,9 +108,10 @@ A basic rule to remember is: any predicates designed to interact with or change 
 The most common way to use the Machine Query Interface is to find a library that wraps and exposes it as a native part of another programming language such as the Python `swiplserver` library ([section 1.1](#sec:1.1)). This section describes how to build one if there isn't yet a library for your language. To do this, you'll need to familiarize yourself with the MQI protocol as described in the [mqi_start/1](#mqi_start/1) documentation. However, to give an idea of the scope of work required, below is a typical interaction done (invisibly to the user) in the implementation of any programming language library:
 
 1.  Launch the SWI Prolog process using (along with any other options the user requests): `swipl mqi --write_connection_values=true`. To work, the `swipl` Prolog executable will need to be on the path or the path needs to be specified in the command. This launches SWI Prolog, starts the MQI, and writes the chosen port and password to STDOUT. This way of launching invokes the [mqi_start/0](#mqi_start/0) predicate that turns off the `int` (i.e. Interrupt/SIGINT) signal to Prolog. This is because some languages (such as Python) use that signal during debugging and it would be otherwise passed to the client Prolog process and switch it into the debugger. See the [mqi_start/0](#mqi_start/0) predicate for more information on other command line options.
-2.  Read the SWI Prolog STDOUT to retrieve the TCP/IP port and password. They are sent in that order, delimited by’`\n`’.
+2.  Read the SWI Prolog STDOUT to retrieve the TCP/IP port and password. They are sent in that order, delimited by ’`\n`’.
 
-``` code
+```
+
 $ swipl mqi --write_connection_values=true
 54501
 185786669688147744015809740744888120144
@@ -123,7 +126,8 @@ We can try all of this using the Unix tool `nc` (netcat) (also available for Win
 
 We'll use the port and password that were sent to STDOUT above:
 
-``` code
+```
+
 $ nc 127.0.0.1 54501
 41.
 185786669688147744015809740744888120144.
@@ -155,7 +159,8 @@ Now the connection is established. To run queries and shutdown:
 
 Continuing with the `nc` session (the `quit` message isn't shown since the `close` message closes the connection):
 
-``` code
+```
+
 18.
 run(atom(a), -1).
     39.
@@ -170,7 +175,8 @@ Note that Unix Domain Sockets can be used instead of a TCP/IP port. How to do th
 
 Here's the same example running in the R language. Note that this is **not** an example of how to use the MQI from R, it just shows the first code a developer would write as they begin to build a nice library to connect R to Prolog using the MQI:
 
-``` code
+```
+
 # Server run with: swipl mqi.pl --port=40001 --password=123
 # R Source
 print("# Establish connection")
@@ -202,7 +208,8 @@ close.socket(sck)
 
 And here's the output:
 
-``` code
+```
+
 [1] "# Establish connection"
 
 [1] "# Send password"
@@ -234,14 +241,16 @@ As the MQI is a multithreaded application, debugging the running code requires u
 
 In Python this would look like:
 
-``` code
+```
+
 % From the SWI Prolog top level
 ?- tdebug, mqi_start([port(4242), password(debugnow)]).
 % The graphical front-end will be used for subsequent tracing
 true.
 ```
 
-``` code
+```
+
 # Python using the swiplserver library {#mqi-library}
 from swiplserver import PrologMQI, PrologThread
 
@@ -270,13 +279,15 @@ Every Machine Query Interface message is a single valid Prolog term. Those that 
 
 The format of sent and received messages is identical (`\n` stands for the ASCII newline character which is a single byte):
 
-``` code
+```
+
 <stringByteLength>.\n<stringBytes>.\n.
 ```
 
 For example, to send `hello` as a message you would send this:
 
-``` code
+```
+
 7.\nhello.\n
 ```
 
@@ -287,13 +298,15 @@ For example, to send `hello` as a message you would send this:
 
 To send a message to the MQI, send a message using the message format above to the localhost port or Unix Domain Socket that the MQI is listening on. For example, to run the synchronous goal `atom(a)`, send the following message:
 
-``` code
+```
+
 18.\nrun(atom(a), -1).\n<end of stream>
 ```
 
 You will receive the response below on the receive stream of the same connection you sent on. Note that the answer is in JSON format. If a message takes longer than 2 seconds, there will be "heartbeat" characters (".") at the beginning of the response message, approximately 1 every 2 seconds. So, if the query takes 6 seconds for some reason, there will be three "." characters first:
 
-``` code
+```
+
 ...12\ntrue([[]]).\n
 ```
 
@@ -431,13 +444,15 @@ For debugging, the server outputs traces using the debug/3 predicate so that the
 
   `Options` is a list containing any combination of the following options. When used in the Prolog top level (i.e. in Standalone Mode ([section 1.5](#sec:1.5))), these are specified as normal Prolog options like this:
 
-  ``` code
+  ```
+
   mqi_start([unix_domain_socket(Socket), password('a password')])
   ```
 
   When using "Embedded Mode" ([section 1.4](#sec:1.4)) they are passed using the same name but as normal command line arguments like this:
 
-  ``` code
+  ```
+
   swipl mqi --write_connection_values=true
             --password="a password" --create_unix_domain_socket=true
   ```
@@ -482,7 +497,7 @@ Note that the initial version of the MQI did not have a version predicate so The
 
 Major versions are increased when there is a change to the protocol that will likely break clients written to the previous version. Minor versions are increased when there is new functionality that will **not** break clients written to the old version
 
-This allows a client written to MQI version’Client_Major_Version.Client_Minor_Version’to check for non-breaking compatibility like this:
+This allows a client written to MQI version ’Client_Major_Version.Client_Minor_Version’ to check for non-breaking compatibility like this:
 
 Client_Major_Version = MQI_Major_Version and Client_Minor_Version `<=` MQI_Minor_Version
 
@@ -498,7 +513,8 @@ Main entry point for running the Machine Query Interface in "Embedded Mode" ([se
 
 To launch embedded mode:
 
-``` code
+```
+
 swipl mqi --write_connection_values=true
 ```
 
@@ -506,13 +522,15 @@ This will start SWI Prolog and invoke the [mqi_start/0](#mqi_start/0) predicate 
 
 Any Option values that cause issues during command line parsing (such as spaces) should be passed with `""` like this:
 
-``` code
+```
+
 swipl mqi --write_connection_values=true --password="HGJ SOWLWW"
 ```
 
 For help on commandline options run
 
-``` code
+```
+
 swipl mqi --help
 ```
 
@@ -523,8 +541,8 @@ Always succeeds.
 
 # Index
 
-?  
-[mqi_start/0](#mqi_start/0)  
-[mqi_start/1](#mqi_start/1)  
-[mqi_stop/1](#mqi_stop/1)  
+?\
+[mqi_start/0](#mqi_start/0)\
+[mqi_start/1](#mqi_start/1)\
+[mqi_stop/1](#mqi_stop/1)\
 [mqi_version/2](#mqi_version/2)  

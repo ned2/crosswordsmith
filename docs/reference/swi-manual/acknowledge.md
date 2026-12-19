@@ -11,7 +11,7 @@ Bart Demoen and Tom Schrijvers have helped me adding coroutining, constraints, g
 
 Tom Schrijvers and Bart Demoen initiated the implementation of *delimited continuations* ([section 4.9](delcont.html#sec:4.9)), which was used by Benoit Desouter and Tom Schrijvers to implement *tabling* ([section 7](tabling.html#sec:7)) as a library. Fabrizio Riguzzi added a first implementation for *mode directed tabling* ([section 7.3](tabling-mode-directed.html#sec:7.3)).
 
-The SWI-Prolog 7 extensions ([section 5](extensions.html#sec:5)) are the result of a long heated discussion on the mailinglist. Nicos Angelopoulos’wish for a smooth integration with the R language triggered the overall intend of these extensions to enable a smoother integration of Prolog with other languages. Michael Hendrix suggested and helped shaping SWI-Prolog *quasi quotations*.
+The SWI-Prolog 7 extensions ([section 5](extensions.html#sec:5)) are the result of a long heated discussion on the mailinglist. Nicos Angelopoulos’ wish for a smooth integration with the R language triggered the overall intend of these extensions to enable a smoother integration of Prolog with other languages. Michael Hendrix suggested and helped shaping SWI-Prolog *quasi quotations*.
 
 Paul Singleton has integrated Fred Dushin's Java-calls-Prolog side with his Prolog-calls-Java side into the current bidirectional JPL interface package.
 

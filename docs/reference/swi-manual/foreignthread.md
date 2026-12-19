@@ -18,7 +18,7 @@ Returns the integer Prolog identifier of the engine or -1 if the calling thread 
 Unify `t` with the Prolog thread identifier for thread `i`. Thread identifiers are normally returned from [PL_thread_self()](foreignthread.html#PL_thread_self()). Returns -1 if the thread does not exist or the unification fails.
 
 `int` **PL_thread_attach_engine**(`const PL_thread_attr_t *attr`)  
-Creates a new Prolog engine in the calling thread. If the calling thread already has an engine the reference count of the engine is incremented. The `attr` argument can be `NULL` to create a thread with default attributes. Otherwise it is a pointer to a structure as defined below. The structure must be fully initialized, *including* hidden fields. For any field with value‘0’, the default is used. The `cancel` field may be filled with a pointer to a function that is called when [PL_cleanup()](foreigninclude.html#PL_cleanup()) terminates the running Prolog engines. The function is called with the thread id (see [PL_thread_self()](foreignthread.html#PL_thread_self())) as argument and must return `PL_THREAD_CANCEL_JOINED` if the thread was reclaimed successfully, `PL_THREAD_CANCEL_MUST_JOIN` if the thread as cancelled, but must still be joined or `PL_THREAD_CANCEL_FAILED` if the request cannot be honoured. If this function is not present or returns `PL_THREAD_CANCEL_FAILED` **pthread_cancel()** is used. The new thread inherits is properties from Prolog's `main` thread. The `flags` field defines the following flags:
+Creates a new Prolog engine in the calling thread. If the calling thread already has an engine the reference count of the engine is incremented. The `attr` argument can be `NULL` to create a thread with default attributes. Otherwise it is a pointer to a structure as defined below. The structure must be fully initialized, *including* hidden fields. For any field with value ‘0’, the default is used. The `cancel` field may be filled with a pointer to a function that is called when [PL_cleanup()](foreigninclude.html#PL_cleanup()) terminates the running Prolog engines. The function is called with the thread id (see [PL_thread_self()](foreignthread.html#PL_thread_self())) as argument and must return `PL_THREAD_CANCEL_JOINED` if the thread was reclaimed successfully, `PL_THREAD_CANCEL_MUST_JOIN` if the thread as cancelled, but must still be joined or `PL_THREAD_CANCEL_FAILED` if the request cannot be honoured. If this function is not present or returns `PL_THREAD_CANCEL_FAILED` **pthread_cancel()** is used. The new thread inherits is properties from Prolog's `main` thread. The `flags` field defines the following flags:
 
 **PL_THREAD_NO_DEBUG**  
 If this flag is present, the thread starts in normal no-debug status. By default, the debug status is inherited from the main thread.
@@ -29,7 +29,8 @@ By default the new thread is created in *detached* mode. With this flag it is cr
 **PL_THREAD_CUR_STREAMS**  
 By default the `current_input` and `current_output` are set to `user_input` and `user_output` of the main thread. Using this flag, these streams are copied from the main thread. See also the `inherited_from` option of [thread_create/3](threadcreate.html#thread_create/3).
 
-``` code
+```
+
 typedef struct
 { size_t    stack_limit;                /* Total stack limit (bytes) */
   size_t    table_space;                /* Total tabling space limit (bytes) */
@@ -55,11 +56,11 @@ Register a handle to be called as the Prolog engine is destroyed. The handler fu
 
 Prolog engines live as entities that are independent from threads. They are always supported in the multi-threaded version and may be enabled in the single threaded version by providing `-DENGINES=ON` during the **cmake** configuration. Multiple threads may use a pool of engines for handling calls to Prolog. A single thread may use multiple engines to achieve *coroutining*. Engines are suitable in the following identified cases:
 
-- *Many native threads with infrequent Prolog work*  
+- *Many native threads with infrequent Prolog work*\
   Prolog threads are expensive in terms of memory and time to create and destroy them. For systems that use a large number of threads that only infrequently need to call Prolog, it is better to take an engine from a pool and return it there.
-- *Prolog status must be handed to another thread*  
+- *Prolog status must be handed to another thread*\
   This situation has been identified by Uwe Lesta when creating a .NET interface for SWI-Prolog. .NET distributes work for an active internet connection over a pool of threads. If a Prolog engine contains the state for a connection, it must be possible to detach the engine from a thread and re-attach it to another thread handling the same connection.
-- *Achieving coroutines*  
+- *Achieving coroutines*\
   A single thread may use engines to implement *coroutining*. This is notably interesting when combined with *yielding* as described in [section 12.4.1.2](foreigninclude.html#sec:12.4.1.2).
 
 `PL_engine_t` **PL_current_engine**()  
@@ -77,6 +78,8 @@ Destroy the given engine. Destroying an engine is only allowed if the engine is 
 Make the calling thread ready to use `engine`. If `old` is non-`NULL` the current engine associated with the calling thread is stored at the given location. If `engine` equals `PL_ENGINE_MAIN` the initial engine is attached to the calling thread. If `engine` is `PL_ENGINE_CURRENT` the engine is not changed. This can be used to query the current engine. This call returns `PL_ENGINE_SET` if the engine was switched successfully, `PL_ENGINE_INVAL` if `engine` is not a valid engine handle and `PL_ENGINE_INUSE` if the engine is currently in use by another thread.
 
 Engines can be changed at any time. For example, it is allowed to select an engine to initiate a Prolog goal, detach it and at a later moment execute the goal from another thread. Note, however, that the `term_t`, `qid_t` and `fid_t` types are interpreted relative to the engine for which they are created. Behaviour when passing one of these types from one engine to another is undefined. The engine to which a query belongs can be requested using [PL_query_engine()](foreigninclude.html#PL_query_engine())
+
+Detaching an engine that has no open queries releases the unreferenced thread-local blobs it created. Otherwise they remain until the engine is used again, which may keep resources such as the Java objects of JPL claimed for a long time.
 
 In versions that do not support engines this call only succeeds if `engine` refers to the main engine.
 

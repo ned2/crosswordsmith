@@ -5,9 +5,10 @@ A meta-predicate is a predicate that calls other predicates dynamically, modifie
 
 Of course, when calling [assert/1](db.html#assert/1) from inside a module, we expect to assert to a predicate local to this module. In other words, we do not wish to provide this `:``/2` wrapper by hand. The [meta_predicate/1](metapred.html#meta_predicate/1) directive tells the compiler that certain arguments are terms that will be used to look up a predicate and thus need to be wrapped (qualified) with \<`module`\>:\<`term`\>, unless they are already wrapped.
 
-In the example below, we use this to define [maplist/3](apply.html#maplist/3) inside a module. The argument‘2’in the meta_predicate declaration means that the argument is module-sensitive and refers to a predicate with an arity that is two more than the term that is passed in. The compiler only distinguishes the values 0..9 and `:`, which denote module-sensitive arguments, from `+`, `-` and `?`, which denote *modes*. The values 0..9 are used by the *cross-referencer* and syntax highlighting. Note that the helper predicate maplist\_/3 does not need to be declared as a meta-predicate because the [maplist/3](apply.html#maplist/3) wrapper already ensures that `Goal` is qualified as \<`module`\>:`Goal`. See the description of [meta_predicate/1](metapred.html#meta_predicate/1) for details.
+In the example below, we use this to define [maplist/3](apply.html#maplist/3) inside a module. The argument ‘2’ in the meta_predicate declaration means that the argument is module-sensitive and refers to a predicate with an arity that is two more than the term that is passed in. The compiler only distinguishes the values 0..9 and `:`, which denote module-sensitive arguments, from `+`, `-` and `?`, which denote *modes*. The values 0..9 are used by the *cross-referencer* and syntax highlighting. Note that the helper predicate maplist\_/3 does not need to be declared as a meta-predicate because the [maplist/3](apply.html#maplist/3) wrapper already ensures that `Goal` is qualified as \<`module`\>:`Goal`. See the description of [meta_predicate/1](metapred.html#meta_predicate/1) for details.
 
-``` code
+```
+
 :- module(maplist, [maplist/3]).
 :- meta_predicate maplist(2, ?, ?).
 
@@ -35,20 +36,21 @@ The argument is a term that is used to reference a predicate with `N` more argum
 The argument is module-sensitive, but does not directly refer to a predicate. For example: `consult(:)`.
 
 **`^`**  
-This extension is used to denote the possibly `^`-annotated goal of [setof/3](allsolutions.html#setof/3), [bagof/3](allsolutions.html#bagof/3), [aggregate/3](aggregate.html#aggregate/3) and [aggregate/4](aggregate.html#aggregate/4). It is processed similar to‘0’, but leaving the `^`/2 intact.
+This extension is used to denote the possibly `^`-annotated goal of [setof/3](allsolutions.html#setof/3), [bagof/3](allsolutions.html#bagof/3), [aggregate/3](aggregate.html#aggregate/3) and [aggregate/4](aggregate.html#aggregate/4). It is processed similar to ‘0’, but leaving the `^`/2 intact.
 
 **`//`**  
 The argument is a DCG body. See [phrase/3](DCG.html#phrase/3).
 
-**`-`**  
-**`?`**  
-**`*`**  
+**`-`**\
+**`?`**\
+**`*`**\
 **`+`**  
 All these have the same semantics, declaring the argument to be not module sensitive. The `*` notation is an alias for `?` for compatibility with e.g., Logtalk. The specific mode has merely documentation value. See [section 4.1.1](preddesc.html#sec:4.1.1) for details.
 
 Each argument that is module-sensitive (i.e., marked 0..9, `:` or `^`) is qualified with the context module of the caller if it is not already qualified. The implementation ensures that the argument is passed as \<`module`\>:\<`term`\>, where \<`module`\> is an atom denoting the name of a module and \<`term`\> itself is not a `:``/2` term where the first argument is an atom. Below is a simple declaration and a number of queries.
 
-``` code
+```
+
 :- meta_predicate
         meta(0, +).
 
@@ -56,7 +58,8 @@ meta(Module:Term, _Arg) :-
         format('Module=~w, Term = ~q~n', [Module, Term]).
 ```
 
-``` code
+```
+
 ?- meta(test, x).
 Module=user, Term = test
 ?- meta(m1:test, x).

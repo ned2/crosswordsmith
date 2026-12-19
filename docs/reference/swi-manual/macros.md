@@ -7,7 +7,8 @@ This library defines a macro expansion mechanism that operates on arbitrary term
 
 Macros are defined for the current module using one of the three constructs below.
 
-``` code
+```
+
 #define(Macro, Replacement).
 #define(Macro, Replacement) :- Code.
 #import(ModuleFile).
@@ -30,7 +31,8 @@ Macros are matched to terms using *Single Sided Unification* (SSU), implemented 
 
 Below are some examples. The first line defines the macro and the indented line after show example usage of the macro.
 
-``` code
+```
+
 #define(max_width, 100).
     W < #max_width
 
@@ -48,7 +50,8 @@ Macro expansion expands terms `#(Callable)`. If the argument to the \#-term is n
 
 A macro `#define(Macro, Expanded) :- Body.` is, after some basic sanity checks, translated into a rule
 
-``` code
+```
+
 '$macro'(Macro, Var), Body => Var = Expanded.
 ```
 
@@ -59,7 +62,7 @@ Macro expansion is realised by creating a clause for [term_expansion/2](consulti
 ### A.26.3 Predicates
 
 \[semidet\]**include_macros**(`+M, +Macro, -Expanded`)  
-Include macros from another module. This predicate is a helper for `#import(File)`. It calls’\$macro’/2 in `M`, but fails silently in case `Macro` is not defined in `M` as it may be defined in another imported macro file or further down in the current file.
+Include macros from another module. This predicate is a helper for `#import(File)`. It calls ’\$macro’/2 in `M`, but fails silently in case `Macro` is not defined in `M` as it may be defined in another imported macro file or further down in the current file.
 
 \[semidet\]**expand_macros**(`+Module, +TermIn, -TermOut, +PosIn, -PosOut`)  
 Perform macro expansion on `TermIn` with layout `PosIn` to produce `TermOut` with layout `PosOut`. The transformation is performed if the current load context module is `Module` (see [prolog_load_context/2](consulting.html#prolog_load_context/2)).
@@ -69,7 +72,8 @@ This predicate is not intended for direct usage.
 \[det\]**macro_position**(`-Position`)  
 True when `Position` is the position of the macro. `Position` is a term `File:Line:LinePos`. If `File` is unknown it is unified with `-`. If Line and/or LinePos are unknown they are unified with 0. This predicate can be used in the body of a macro definition to provide the source location. The example below defines `#pp(Var)` to print a variable together with the variable name and source location.
 
-``` code
+```
+
 #define(pp(Var), print_message(debug, dump_var(Pos, Name, Var))) :-
     (   var_property(Var, name(Name))
     ->  true

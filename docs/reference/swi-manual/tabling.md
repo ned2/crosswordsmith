@@ -30,6 +30,8 @@ Tabling is particularly suited to simplify inference over a highly entangled set
 
 [7.7 Incremental tabling](tabling-incremental.html)
 
+[7.7.1 Incremental tabling and threads](tabling-incremental.html#sec:7.7.1)
+
 [7.8 Monotonic tabling](tabling-monotonic.html)
 
 [7.8.1 Eager and lazy monotonic tabling](tabling-monotonic.html#sec:7.8.1)
@@ -54,8 +56,12 @@ Tabling is particularly suited to simplify inference over a highly entangled set
 
 [7.11.3 Restraint answer count](tabling-restraints.html#sec:7.11.3)
 
-[7.12 Tabling predicate reference](tabling-preds.html)
+[7.11.4 Restraint incomplete tables](tabling-restraints.html#sec:7.11.4)
 
-[7.13 About the tabling implementation](tabling-about.html)
+[7.12 Automatic tabling](tabling-auto.html)
 
-[7.13.1 Status of tabling](tabling-about.html#sec:7.13.1)
+[7.13 Tabling predicate reference](tabling-preds.html)
+
+[7.14 About the tabling implementation](tabling-about.html)
+
+[7.14.1 Status of tabling](tabling-about.html#sec:7.14.1)

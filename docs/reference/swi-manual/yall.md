@@ -1,5 +1,5 @@
 
-## A.66 library(yall): Lambda expressions
+## A.69 library(yall): Lambda expressions
 
 author  
 Paulo Moura and Jan Wielemaker
@@ -11,7 +11,8 @@ Prolog realizes *high-order* programming with meta-calling. The core predicate o
 
 The *closure* concept used here is somewhat different from the closure concept from functional programming. The latter is a function that is always evaluated in the context that existed at function creation time. Here, a closure is a term of arity *0 `=<` L `=<` K*. The term's functor is the name of a predicate of arity *K* and the term's *L* arguments (where *L* could be 0) correspond to *L* leftmost arguments of said predicate, bound to parameter values. For example, a closure involving [atom_concat/3](manipatom.html#atom_concat/3) might be the term `atom_concat(prefix)`. In order of increasing *L*, one would have increasingly more complete closures that could be passed to call/3, all giving the same result:
 
-``` code
+```
+
 call(atom_concat,prefix,suffix,R).
 call(atom_concat(prefix),suffix,R).
 call(atom_concat(prefix,suffix),R).
@@ -22,14 +23,16 @@ The problem with higher order predicates based on call/N is that the additional 
 
 The library allows us to write a lambda expression that *wraps around* the (possibly complex) goal to call:
 
-``` code
+```
+
 ?- maplist([In,Out]>>atom_concat(In,'_p',Out), [a,b], ListOut).
 ListOut = [a_p, b_p].
 ```
 
 A bracy list `{...}` specifies which variables are *shared* between the wrapped goal and the surrounding context. This allows us to write the code below. Without the `{Postfix}` a fresh variable would be passed to [atom_concat/3](manipatom.html#atom_concat/3).
 
-``` code
+```
+
 add_postfix(Postfix, ListIn, ListOut) :-
     maplist({Postfix}/[In,Out]>>atom_concat(In,Postfix,Out),
             ListIn, ListOut).
@@ -39,7 +42,8 @@ This introduces the second application area of lambda expressions: the ability t
 
 Lambda expressions use the syntax below
 
-``` code
+```
+
 {...}/[...]>>Goal.
 ```
 
@@ -47,7 +51,7 @@ The `{...}` optional part is used for lambda-free variables (the ones shared bet
 
 The `[...]` optional part lists lambda parameters. Here, order of variables matters, hence the list notation.
 
-As `/` and `>>` are standard infix operators, no new operators are added by this library. An advantage of this syntax is that we can simply unify a lambda expression with `{Free}/[Parameters]>>Lambda` to access each of its components. Spaces in the lambda expression are not a problem although the goal may need to be written between’()'s. Goals that are qualified by a module prefix also need to be wrapped inside parentheses.
+As `/` and `>>` are standard infix operators, no new operators are added by this library. An advantage of this syntax is that we can simply unify a lambda expression with `{Free}/[Parameters]>>Lambda` to access each of its components. Spaces in the lambda expression are not a problem although the goal may need to be written between ’()'s. Goals that are qualified by a module prefix also need to be wrapped inside parentheses.
 
 Combined with `library(apply_macros)`, `library(yall)` allows writing one-liners for many list operations that have the same performance as hand-written code.
 
@@ -55,13 +59,13 @@ This module implements [Logtalk's lambda expressions syntax](https://logtalk.org
 
 The development of this module was sponsored by Kyndi, Inc.
 
-`+Parameters` **\>\>** `+Lambda`  
-**\>\>**(`+Parameters, +Lambda, ?A1`)  
-**\>\>**(`+Parameters, +Lambda, ?A1, ?A2`)  
-**\>\>**(`+Parameters, +Lambda, ?A1, ?A2, ?A3`)  
-**\>\>**(`+Parameters, +Lambda, ?A1, ?A2, ?A3, ?A4`)  
-**\>\>**(`+Parameters, +Lambda, ?A1, ?A2, ?A3, ?A4, ?A5`)  
-**\>\>**(`+Parameters, +Lambda, ?A1, ?A2, ?A3, ?A4, ?A5, ?A6`)  
+`+Parameters` **\>\>** `+Lambda`\
+**\>\>**(`+Parameters, +Lambda, ?A1`)\
+**\>\>**(`+Parameters, +Lambda, ?A1, ?A2`)\
+**\>\>**(`+Parameters, +Lambda, ?A1, ?A2, ?A3`)\
+**\>\>**(`+Parameters, +Lambda, ?A1, ?A2, ?A3, ?A4`)\
+**\>\>**(`+Parameters, +Lambda, ?A1, ?A2, ?A3, ?A4, ?A5`)\
+**\>\>**(`+Parameters, +Lambda, ?A1, ?A2, ?A3, ?A4, ?A5, ?A6`)\
 **\>\>**(`+Parameters, +Lambda, ?A1, ?A2, ?A3, ?A4, ?A5, ?A6, ?A7`)  
 Calls a copy of `Lambda`. This is similar to `call(Lambda,A1,...)`, but arguments are reordered according to the list `Parameters`:
 
@@ -72,17 +76,18 @@ Calls a copy of `Lambda`. This is similar to `call(Lambda,A1,...)`, but argument
 |----|----|
 | `Parameters` | is either a plain list of parameters or a term `{Free}/List`. `Free` represents variables that are shared between the context and the `Lambda` term. This is needed for compiling `Lambda` expressions. |
 
-`+Free` **/** `:Lambda`  
-**/**(`+Free, :Lambda, ?A1`)  
-**/**(`+Free, :Lambda, ?A1, ?A2`)  
-**/**(`+Free, :Lambda, ?A1, ?A2, ?A3`)  
-**/**(`+Free, :Lambda, ?A1, ?A2, ?A3, ?A4`)  
-**/**(`+Free, :Lambda, ?A1, ?A2, ?A3, ?A4, ?A5`)  
-**/**(`+Free, :Lambda, ?A1, ?A2, ?A3, ?A4, ?A5, ?A6`)  
+`+Free` **/** `:Lambda`\
+**/**(`+Free, :Lambda, ?A1`)\
+**/**(`+Free, :Lambda, ?A1, ?A2`)\
+**/**(`+Free, :Lambda, ?A1, ?A2, ?A3`)\
+**/**(`+Free, :Lambda, ?A1, ?A2, ?A3, ?A4`)\
+**/**(`+Free, :Lambda, ?A1, ?A2, ?A3, ?A4, ?A5`)\
+**/**(`+Free, :Lambda, ?A1, ?A2, ?A3, ?A4, ?A5, ?A6`)\
 **/**(`+Free, :Lambda, ?A1, ?A2, ?A3, ?A4, ?A5, ?A6, ?A7`)  
 Shorthand for `Free/[]>>Lambda`. This is the same as applying call/N on `Lambda`, except that only variables appearing in `Free` are bound by the call. For example
 
-``` code
+```
+
 p(1,a).
 p(2,b).
 
@@ -93,7 +98,8 @@ X = 2.
 
 This can in particularly be combined with [bagof/3](allsolutions.html#bagof/3) and [setof/3](allsolutions.html#setof/3) to *select* particular variables to be concerned rather than using existential quantification (^/2) to *exclude* variables. For example, the two calls below are equivalent.
 
-``` code
+```
+
 setof(X, Y^p(X,Y), Xs)
 setof(X, {X}/p(X,_), Xs)
 ```
@@ -101,6 +107,6 @@ setof(X, {X}/p(X,_), Xs)
 \[semidet\]**is_lambda**(`@Term`)  
 True if `Term` is a valid Lambda expression.
 
-\[det\]**lambda_calls**(`+LambdaExpression, -Goal`)  
+\[det\]**lambda_calls**(`+LambdaExpression, -Goal`)\
 \[det\]**lambda_calls**(`+LambdaExpression, +ExtraArgs, -Goal`)  
 `Goal` is the goal called if call/N is applied to `LambdaExpression`, where `ExtraArgs` are the additional arguments to call/N. `ExtraArgs` can be an integer or a list of concrete arguments. This predicate is used for cross-referencing and code highlighting.

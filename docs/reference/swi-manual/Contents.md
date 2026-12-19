@@ -133,7 +133,7 @@
 
 [2.15.1.7 NaN and Infinity floats and their syntax](syntax.html#sec:2.15.1.7)
 
-[2.15.1.8 Force only underscore to introduce a variable](syntax.html#sec:2.15.1.8)
+[2.15.1.8 Use a prefix character to introduce a variable](syntax.html#sec:2.15.1.8)
 
 [2.15.1.9 Unicode Prolog source](syntax.html#sec:2.15.1.9)
 
@@ -288,6 +288,8 @@
 [4.11 Printing messages](printmsg.html)
 
 [4.11.1 Printing from libraries](printmsg.html#sec:4.11.1)
+
+[4.11.1.1 Referring to predicates from a message](printmsg.html#sec:4.11.1.1)
 
 [4.12 Handling signals](signal.html)
 
@@ -451,7 +453,7 @@
 
 [5.1 Lists are special](ext-lists.html)
 
-[5.1.1 Motivating‘`[|]`’and `[]` for lists](ext-lists.html#sec:5.1.1)
+[5.1.1 Motivating ‘`[|]`’ and `[]` for lists](ext-lists.html#sec:5.1.1)
 
 [5.2 The string type and its double quoted syntax](string.html)
 
@@ -541,7 +543,7 @@
 
 [6.10 Dynamic importing using import modules](importmodule.html)
 
-[6.11 Reserved Modules and using the‘user’module](resmodules.html)
+[6.11 Reserved Modules and using the ‘user’ module](resmodules.html)
 
 [6.12 An alternative import/export interface](altmoduleapi.html)
 
@@ -571,6 +573,8 @@
 
 [7.7 Incremental tabling](tabling-incremental.html)
 
+[7.7.1 Incremental tabling and threads](tabling-incremental.html#sec:7.7.1)
+
 [7.8 Monotonic tabling](tabling-monotonic.html)
 
 [7.8.1 Eager and lazy monotonic tabling](tabling-monotonic.html#sec:7.8.1)
@@ -595,11 +599,15 @@
 
 [7.11.3 Restraint answer count](tabling-restraints.html#sec:7.11.3)
 
-[7.12 Tabling predicate reference](tabling-preds.html)
+[7.11.4 Restraint incomplete tables](tabling-restraints.html#sec:7.11.4)
 
-[7.13 About the tabling implementation](tabling-about.html)
+[7.12 Automatic tabling](tabling-auto.html)
 
-[7.13.1 Status of tabling](tabling-about.html#sec:7.13.1)
+[7.13 Tabling predicate reference](tabling-preds.html)
+
+[7.14 About the tabling implementation](tabling-about.html)
+
+[7.14.1 Status of tabling](tabling-about.html#sec:7.14.1)
 
 [8 Constraint Logic Programming](clp.html)
 
@@ -773,7 +781,9 @@
 
 [12.4.10.2 Accessing blobs](foreigninclude.html#sec:12.4.10.2)
 
-[12.4.10.3 Considerations for non-C code](foreigninclude.html#sec:12.4.10.3)
+[12.4.10.3 Blobs and atom garbage collection](foreigninclude.html#sec:12.4.10.3)
+
+[12.4.10.4 Considerations for non-C code](foreigninclude.html#sec:12.4.10.4)
 
 [12.4.11 Exchanging GMP numbers](foreigninclude.html#sec:12.4.11)
 
@@ -825,11 +835,13 @@
 
 [12.4.25.1 Threading, Signals and embedded Prolog](foreigninclude.html#sec:12.4.25.1)
 
+[12.4.26 Locale and PL_initialise()](foreigninclude.html#sec:12.4.26)
+
 [12.5 Linking embedded applications using swipl-ld](plld.html)
 
 [12.5.1 A simple example](plld.html#sec:12.5.1)
 
-[12.6 The Prolog‘home’directory](findhome.html)
+[12.6 The Prolog ‘home’ directory](findhome.html)
 
 [12.7 Example of Using the Foreign Interface](foreignxmp.html)
 
@@ -857,7 +869,9 @@
 
 [12.9.3 Interacting with foreign streams](foreign-streams.html#sec:12.9.3)
 
-[12.9.3.1 Writing Prolog terms to foreign streams](foreign-streams.html#sec:12.9.3.1)
+[12.9.3.1 Running a child process on a Windows terminal](foreign-streams.html#sec:12.9.3.1)
+
+[12.9.3.2 Writing Prolog terms to foreign streams](foreign-streams.html#sec:12.9.3.2)
 
 [12.9.4 Foreign stream error handling](foreign-streams.html#sec:12.9.4)
 
@@ -1145,79 +1159,85 @@
 
 [A.39.3.2 Reflective access to options](predicate_options.html#sec:A.39.3.2)
 
-[A.40 library(prolog_coverage): Coverage analysis tool](prologcoverage.html)
+[A.40 library(prolog_auto_table): Automatic tabling](prologautotable.html)
 
-[A.40.1 Coverage collection and threads](prologcoverage.html#sec:A.40.1)
+[A.41 library(prolog_call_cycles): Find recursion in the static call graph](prologcallcycles.html)
 
-[A.40.2 Combining coverage data from multiple runs](prologcoverage.html#sec:A.40.2)
+[A.42 library(prolog_coverage): Coverage analysis tool](prologcoverage.html)
 
-[A.40.3 Predicate reference](prologcoverage.html#sec:A.40.3)
+[A.42.1 Coverage collection and threads](prologcoverage.html#sec:A.42.1)
 
-[A.41 library(prolog_debug): User level debugging tools](prologdebug.html)
+[A.42.2 Combining coverage data from multiple runs](prologcoverage.html#sec:A.42.2)
 
-[A.42 library(prolog_jiti): Just In Time Indexing (JITI) utilities](prologjiti.html)
+[A.42.3 Predicate reference](prologcoverage.html#sec:A.42.3)
 
-[A.43 library(prolog_trace): Print access to predicates](prologtrace.html)
+[A.43 library(prolog_debug): User level debugging tools](prologdebug.html)
 
-[A.44 library(prolog_versions): Demand specific (Prolog) versions](prologversions.html)
+[A.44 library(prolog_jiti): Just In Time Indexing (JITI) utilities](prologjiti.html)
 
-[A.45 library(prolog_xref): Prolog cross-referencer data collection](prologxref.html)
+[A.45 library(prolog_trace): Print access to predicates](prologtrace.html)
 
-[A.46 library(quasi_quotations): Define Quasi Quotation syntax](quasiquotations.html)
+[A.46 library(prolog_versions): Demand specific (Prolog) versions](prologversions.html)
 
-[A.47 library(random): Random numbers](random.html)
+[A.47 library(prolog_xref): Prolog cross-referencer data collection](prologxref.html)
 
-[A.48 library(rbtrees): Red black trees](rbtrees.html)
+[A.48 library(quasi_quotations): Define Quasi Quotation syntax](quasiquotations.html)
 
-[A.49 library(readutil): Read utilities](readutil.html)
+[A.49 library(random): Random numbers](random.html)
 
-[A.50 library(record): Access named fields in a term](record.html)
+[A.50 library(rbtrees): Red black trees](rbtrees.html)
 
-[A.51 library(registry): Manipulating the Windows registry](registry.html)
+[A.51 library(readutil): Read utilities](readutil.html)
 
-[A.52 library(rwlocks): Read/write locks](rwlocks.html)
+[A.52 library(record): Access named fields in a term](record.html)
 
-[A.53 library(settings): Setting management](settings.html)
+[A.53 library(registry): Manipulating the Windows registry](registry.html)
 
-[A.54 library(statistics): Get information about resource usage](statistics.html)
+[A.54 library(rwlocks): Read/write locks](rwlocks.html)
 
-[A.55 library(strings): String utilities](strings.html)
+[A.55 library(settings): Setting management](settings.html)
 
-[A.56 library(simplex): Solve linear programming problems](simplex.html)
+[A.56 library(shell): Elementary shell commands](shell.html)
 
-[A.56.1 Introduction](simplex.html#sec:A.56.1)
+[A.57 library(statistics): Get information about resource usage](statistics.html)
 
-[A.56.2 Delayed column generation](simplex.html#sec:A.56.2)
+[A.58 library(strings): String utilities](strings.html)
 
-[A.56.3 Solving LPs with special structure](simplex.html#sec:A.56.3)
+[A.59 library(simplex): Solve linear programming problems](simplex.html)
 
-[A.56.4 Examples](simplex.html#sec:A.56.4)
+[A.59.1 Introduction](simplex.html#sec:A.59.1)
 
-[A.56.4.1 Example 1](simplex.html#sec:A.56.4.1)
+[A.59.2 Delayed column generation](simplex.html#sec:A.59.2)
 
-[A.56.4.2 Example 2](simplex.html#sec:A.56.4.2)
+[A.59.3 Solving LPs with special structure](simplex.html#sec:A.59.3)
 
-[A.56.4.3 Example 3](simplex.html#sec:A.56.4.3)
+[A.59.4 Examples](simplex.html#sec:A.59.4)
 
-[A.57 library(solution_sequences): Modify solution sequences](solutionsequences.html)
+[A.59.4.1 Example 1](simplex.html#sec:A.59.4.1)
 
-[A.58 library(tables): XSB interface to tables](tables.html)
+[A.59.4.2 Example 2](simplex.html#sec:A.59.4.2)
 
-[A.59 library(tableutil): Table inspection and statistics utilities](tableutil.html)
+[A.59.4.3 Example 3](simplex.html#sec:A.59.4.3)
 
-[A.60 library(terms): Term manipulation](terms.html)
+[A.60 library(solution_sequences): Modify solution sequences](solutionsequences.html)
 
-[A.61 library(thread): High level thread primitives](thread.html)
+[A.61 library(tables): XSB interface to tables](tables.html)
 
-[A.62 library(thread_pool): Resource bounded thread management](threadpool.html)
+[A.62 library(tableutil): Table inspection and statistics utilities](tableutil.html)
 
-[A.63 library(ugraphs): Graph manipulation library](ugraphs.html)
+[A.63 library(terms): Term manipulation](terms.html)
 
-[A.64 library(url): Analysing and constructing URL](url.html)
+[A.64 library(thread): High level thread primitives](thread.html)
 
-[A.65 library(varnumbers): Utilities for numbered terms](varnumbers.html)
+[A.65 library(thread_pool): Resource bounded thread management](threadpool.html)
 
-[A.66 library(yall): Lambda expressions](yall.html)
+[A.66 library(ugraphs): Graph manipulation library](ugraphs.html)
+
+[A.67 library(url): Analysing and constructing URL](url.html)
+
+[A.68 library(varnumbers): Utilities for numbered terms](varnumbers.html)
+
+[A.69 library(yall): Lambda expressions](yall.html)
 
 [B Hackers corner](hack.html)
 
@@ -1347,61 +1367,67 @@
 
 [F.2.38 library(prologdebug)](library.html#sec:F.2.38)
 
-[F.2.39 library(prologjiti)](library.html#sec:F.2.39)
+[F.2.39 library(prologautotable)](library.html#sec:F.2.39)
 
-[F.2.40 library(prologpack)](library.html#sec:F.2.40)
+[F.2.40 library(prologcallcycles)](library.html#sec:F.2.40)
 
-[F.2.41 library(prologversions)](library.html#sec:F.2.41)
+[F.2.41 library(prologjiti)](library.html#sec:F.2.41)
 
-[F.2.42 library(prologtrace)](library.html#sec:F.2.42)
+[F.2.42 library(prologpack)](library.html#sec:F.2.42)
 
-[F.2.43 library(prologxref)](library.html#sec:F.2.43)
+[F.2.43 library(prologversions)](library.html#sec:F.2.43)
 
-[F.2.44 library(pairs)](library.html#sec:F.2.44)
+[F.2.44 library(prologtrace)](library.html#sec:F.2.44)
 
-[F.2.45 library(pio)](library.html#sec:F.2.45)
+[F.2.45 library(prologxref)](library.html#sec:F.2.45)
 
-[F.2.45.1 library(pure_input)](library.html#sec:F.2.45.1)
+[F.2.46 library(pairs)](library.html#sec:F.2.46)
 
-[F.2.46 library(random)](library.html#sec:F.2.46)
+[F.2.47 library(pio)](library.html#sec:F.2.47)
 
-[F.2.47 library(rbtrees)](library.html#sec:F.2.47)
+[F.2.47.1 library(pure_input)](library.html#sec:F.2.47.1)
 
-[F.2.48 library(readutil)](library.html#sec:F.2.48)
+[F.2.48 library(random)](library.html#sec:F.2.48)
 
-[F.2.49 library(record)](library.html#sec:F.2.49)
+[F.2.49 library(rbtrees)](library.html#sec:F.2.49)
 
-[F.2.50 library(registry)](library.html#sec:F.2.50)
+[F.2.50 library(readutil)](library.html#sec:F.2.50)
 
-[F.2.51 library(rwlocks)](library.html#sec:F.2.51)
+[F.2.51 library(record)](library.html#sec:F.2.51)
 
-[F.2.52 library(settings)](library.html#sec:F.2.52)
+[F.2.52 library(registry)](library.html#sec:F.2.52)
 
-[F.2.53 library(simplex)](library.html#sec:F.2.53)
+[F.2.53 library(rwlocks)](library.html#sec:F.2.53)
 
-[F.2.54 library(statistics)](library.html#sec:F.2.54)
+[F.2.54 library(settings)](library.html#sec:F.2.54)
 
-[F.2.55 library(tableutils)](library.html#sec:F.2.55)
+[F.2.55 library(shell)](library.html#sec:F.2.55)
 
-[F.2.56 library(terms)](library.html#sec:F.2.56)
+[F.2.56 library(simplex)](library.html#sec:F.2.56)
 
-[F.2.57 library(ugraphs)](library.html#sec:F.2.57)
+[F.2.57 library(statistics)](library.html#sec:F.2.57)
 
-[F.2.58 library(url)](library.html#sec:F.2.58)
+[F.2.58 library(tableutils)](library.html#sec:F.2.58)
 
-[F.2.59 library(writef)](library.html#sec:F.2.59)
+[F.2.59 library(terms)](library.html#sec:F.2.59)
 
-[F.2.60 library(www_browser)](library.html#sec:F.2.60)
+[F.2.60 library(ugraphs)](library.html#sec:F.2.60)
 
-[F.2.61 library(solution_sequences)](library.html#sec:F.2.61)
+[F.2.61 library(url)](library.html#sec:F.2.61)
 
-[F.2.62 library(thread)](library.html#sec:F.2.62)
+[F.2.62 library(writef)](library.html#sec:F.2.62)
 
-[F.2.63 library(thread_pool)](library.html#sec:F.2.63)
+[F.2.63 library(www_browser)](library.html#sec:F.2.63)
 
-[F.2.64 library(varnumbers)](library.html#sec:F.2.64)
+[F.2.64 library(solution_sequences)](library.html#sec:F.2.64)
 
-[F.2.65 library(yall)](library.html#sec:F.2.65)
+[F.2.65 library(thread)](library.html#sec:F.2.65)
+
+[F.2.66 library(thread_pool)](library.html#sec:F.2.66)
+
+[F.2.67 library(varnumbers)](library.html#sec:F.2.67)
+
+[F.2.68 library(yall)](library.html#sec:F.2.68)
 
 [F.3 Arithmetic Functions](funcsummary.html)
 

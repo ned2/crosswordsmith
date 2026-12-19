@@ -1,7 +1,7 @@
 
 ## 12.2 Linking Foreign Modules
 
-Foreign modules may be linked to Prolog in two ways. Using *static linking*, the extensions, a (short) file defining **main()** which attaches the extension calls to Prolog, and the SWI-Prolog kernel distributed as a C library, are linked together to form a new executable. Using *dynamic linking*, the extensions are linked to a shared library (`.so` file on most Unix systems) or dynamic link library (`.DLL` file on Microsoft platforms) and loaded into the running Prolog process.^(212The system also contains code to load `.o` files directly for some operating systems, notably Unix systems using the BSD `a.out` executable format. As the number of Unix platforms supporting this quickly gets smaller and this interface is difficult to port and slow, it is no longer described in this manual. The best alternative would be to use the dld package on machines that do not have shared libraries.)
+Foreign modules may be linked to Prolog in two ways. Using *static linking*, the extensions, a (short) file defining **main()** which attaches the extension calls to Prolog, and the SWI-Prolog kernel distributed as a C library, are linked together to form a new executable. Using *dynamic linking*, the extensions are linked to a shared library (`.so` file on most Unix systems) or dynamic link library (`.DLL` file on Microsoft platforms) and loaded into the running Prolog process.^(213The system also contains code to load `.o` files directly for some operating systems, notably Unix systems using the BSD `a.out` executable format. As the number of Unix platforms supporting this quickly gets smaller and this interface is difficult to port and slow, it is no longer described in this manual. The best alternative would be to use the dld package on machines that do not have shared libraries.)
 
 ### 12.2.1 What linking is provided?
 
@@ -21,13 +21,15 @@ This section discusses the functionality of the (autoload) `library(shlib)`, pro
 
 First, one must assemble the resource and make it compatible to SWI-Prolog. The details for this vary between platforms. The `swipl-ld(1)` utility can be used to deal with this in a portable manner. The typical commandline is:
 
-``` code
+```
+
 swipl-ld -shared -o mylib file.{c,o,cc,C} ...
 ```
 
 Make sure that one of the files provides a global function `install_mylib()` that initialises the module using calls to PL_register_foreign(). Below is a simple example file `mylib.c`, which prints a "hello" message. Note that we use SWI-Prolog's Sprintf() rather than C standard `printf()` to print the outout through Prolog's `current_output` stream, making the example work in a windowed environment. The standard C `printf()` works in a console environment, but this bypasses Prolog's output redirection. Also note the use of the standard C `bool` type, which is supported in 9.2.x and more actively promoted in the 9.3.x development series.
 
-``` code
+```
+
 #include <SWI-Prolog.h>
 #include <SWI-Stream.h>
 #include <stdbool.h>
@@ -53,25 +55,28 @@ install_mylib(void)
 
 Now write a file `mylib.pl`:
 
-``` code
+```
+
 :- module(mylib, [ say_hello/1 ]).
 :- use_foreign_library(foreign(mylib)).
 ```
 
 The file `mylib.pl` can be loaded as a normal Prolog file and provides the predicate defined in C. The generated `mylib.so` (or `.dll`, etc.) must be placed in a directory searched for using the Prolog search path `foreign` (see [absolute_file_name/3](files.html#absolute_file_name/3)). To load this from the current directory, we can use the `-p alias=dir` option:
 
-``` code
+```
+
 swipl -p foreign=. mylib.pl
 ?- say_hello(world).
 hello world
 true.
 ```
 
-\[det\]**use_foreign_library**(`+FileSpec`)  
+\[det\]**use_foreign_library**(`+FileSpec`)\
 \[det\]**use_foreign_library**(`+FileSpec, +Options:list`)  
 Load and install a foreign library as [load_foreign_library/1](foreignlink.html#load_foreign_library/1),2 and register the installation using [initialization/2](consulting.html#initialization/2) with the option `now`. This is similar to using:
 
-``` code
+```
+
 :- initialization(load_foreign_library(foreign(mylib))).
 ```
 
@@ -85,14 +90,15 @@ User definable hook to establish if `Arch1` is compatible with `Arch2` when runn
 See also  
 `foreign` option in [qsave_program/2](saved-states.html#qsave_program/2) for more information.
 
-\[det\]**load_foreign_library**(`:FileSpec`)  
+\[det\]**load_foreign_library**(`:FileSpec`)\
 \[det\]**load_foreign_library**(`:FileSpec, +Options:list`)  
 Load a *shared object* or *DLL*. After loading the Entry function is called without arguments. The default entry function is composed from =install\_=, followed by the file base-name. E.g., the load-call below calls the function `install_mylib()`. If the platform prefixes extern functions with =\_=, this prefix is added before calling. `Options` provided are below. Other options are passed to [open_shared_object/3](foreignlink.html#open_shared_object/3).
 
 **install**(`+Function`)  
 Installation function to use. Default is `default(install)`, which derives the function from `FileSpec`.
 
-``` code
+```
+
     ...
     load_foreign_library(foreign(mylib)),
     ...
@@ -105,7 +111,7 @@ Installation function to use. Default is `default(install)`, which derives the f
 See also  
 [use_foreign_library/1](foreignlink.html#use_foreign_library/1),2 are intended for use in directives.
 
-\[det\]**unload_foreign_library**(`+FileSpec`)  
+\[det\]**unload_foreign_library**(`+FileSpec`)\
 \[det\]**unload_foreign_library**(`+FileSpec, +Exit:atom`)  
 Unload a *shared object* or *DLL*. After calling the `Exit` function, the shared object is removed from the process. The default exit function is composed from `uninstall_`, followed by the file base-name.
 
@@ -175,4 +181,4 @@ Call the named function in the loaded shared library. The function is called wit
 
 Older versions of SWI-Prolog were shipped by default with a *static library*. In recent versions we no longer ship a static library because practically every OS properly supports dynamic linking without serious drawbacks and dynamic linking has several advantages. It is on many platforms required to be able to load SWI-Prolog foreign libraries (see [use_foreign_library/1](foreignlink.html#use_foreign_library/1)). Only on ELF based systems such as Linux we can load foreign libraries *if* the main executable is linked to export its global symbols (**gcc** `-rdynamic` option). Another advantage of dynamic libraries is that the user does not have to worry about libraries that this particular build of SWI-Prolog requires such as `libgmp` as well as OS specific libraries.
 
-If one really wants a static library, use the **CMake** flag `-DSWIPL_STATIC_LIB=ON` while configuring a build from source. This causes building and installing `libswipl_static.a`. Note the `_static` postfix to avoid a name conflict on Windows between the *import library* and the *static library*.^(213As is, the Windows build is cross-compiled using MinGW which produces `libswipl_static.a`. This file can, as far as we know, *not* be used by MSVC.).
+If one really wants a static library, use the **CMake** flag `-DSWIPL_STATIC_LIB=ON` while configuring a build from source. This causes building and installing `libswipl_static.a`. Note the `_static` postfix to avoid a name conflict on Windows between the *import library* and the *static library*.^(214As is, the Windows build is cross-compiled using MinGW which produces `libswipl_static.a`. This file can, as far as we know, *not* be used by MSVC.).

@@ -1,9 +1,9 @@
 SWI-Prolog HTTP support
 
-Jan Wielemaker  
-VU University Amsterdam  
-University of Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+VU University Amsterdam\
+University of Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@vu.nl](mailto:J.Wielemaker@vu.nl)
 
 Abstract
@@ -158,7 +158,8 @@ This package provides two client libraries for accessing HTTP servers.
 **`library(http/http_open)`**  
 This library provides [http_open/3](#http_open/3) and friends. It is a library for opening an endpoint identified by an HTTP URL as a Prolog stream. The general skeleton for using this library is given below, where process/1 processes the data from the HTTP server.^(1One may opt to use cleanup/2 instead of setup_call_cleanup/3 to allow for aborting while [http_open/3](#http_open/3) is waiting for the connection.)
 
-``` code
+```
+
     setup_call_cleanup(
         http_open(URL, In, []),
         process(In),
@@ -171,7 +172,7 @@ This library provides [http_get/3](#http_get/3) and [http_post/4](#http_post/4) 
 ### 2.1 library(http/http_open): HTTP client library
 
 See also  
-\- load_html/3 and xpath/3 can be used to parse and navigate HTML documents.  
+\- load_html/3 and xpath/3 can be used to parse and navigate HTML documents.\
 - [http_get/3](#http_get/3) and [http_post/4](#http_post/4) provide an alternative interface that convert the reply depending on the `Content-Type` header.
 
 This library defines [http_open/3](#http_open/3), which opens an URL as a Prolog stream. The functionality of the library can be extended by loading two additional modules that act as plugins:
@@ -190,7 +191,8 @@ This library adds support for *chunked* encoding. It is lazily loaded if the ser
 
 Here is a simple example to fetch a web-page:
 
-``` code
+```
+
 ?- http_open('http://www.google.com/search?q=prolog', In, []),
    copy_stream_data(In, user_output),
    close(In).
@@ -200,7 +202,8 @@ Here is a simple example to fetch a web-page:
 
 The example below fetches the modification time of a web-page. Note that `Modified` is `''` (the empty atom) if the web-server does not provide a time-stamp for the resource. See also parse_time/2.
 
-``` code
+```
+
 modified(URL, Stamp) :-
        http_open(URL, In,
                  [ method(head),
@@ -213,7 +216,8 @@ modified(URL, Stamp) :-
 
 Then next example uses Google search. It exploits `library(uri)` to manage URIs, `library(sgml)` to load an HTML document and `library(xpath)` to navigate the parsed HTML. Note that you may need to adjust the XPath queries if the data returned by Google changes (this example indeed no longer works and currently fails at the first xpath/3 call)
 
-``` code
+```
+
 :- use_module(library(http/http_open)).
 :- use_module(library(xpath)).
 :- use_module(library(sgml)).
@@ -236,7 +240,8 @@ google(For, Title, HREF) :-
 
 An example query is below:
 
-``` code
+```
+
 ?- google(prolog, Title, HREF).
 Title = 'SWI-Prolog',
 HREF = 'http://www.swi-prolog.org/' ;
@@ -271,7 +276,17 @@ HTTP Bearer authentication.
 HTTP Digest authentication. This option is only provided if the plugin `library(http/http_digest)` is also loaded.
 
 **unix_socket**(`+Path`)  
-Connect to the given Unix domain socket. In this scenario the host name and port or ignored. If the server replies with a *redirect* message and the host differs from the original host as normal TCP connection is used to handle the redirect. This option is inspired by `curl(1)`’s option‘--unix-socket\`.
+Connect to the given Unix domain socket. In this scenario the host name and port or ignored. If the server replies with a *redirect* message and the host differs from the original host as normal TCP connection is used to handle the redirect. This option is inspired by `curl(1)`’s option ‘--unix-socket\`.
+
+**address_filter**(`:Filter`)  
+Only connect to IP addresses for which `call(Filter, Host, IP)` succeeds. See tcp_connect/3 and ip_class/2. The filter is applied to every connection, including those for redirects, and on the resolved address, so it is not affected by a host name that resolves differently later. With this option, `unix_socket(Path)` is refused and connections from the keep-alive pool are not reused. If a proxy is used, the filter applies to the proxy address and the proxy is responsible for the target. Use this option to fetch URLs provided by an untrusted party without giving access to services on the local host or the local network, e.g.
+
+```
+
+http_open(URL, In, [address_filter(public_address)])
+
+public_address(_Host, IP) :- ip_class(IP, global).
+```
 
 **connection**(`+Connection`)  
 Specify the `Connection` header. Default is `close`. The alternative is `Keep-alive`. This maintains a pool of available connections as determined by keep_connection/1. The `library(http/websockets)` uses `Keep-alive, Upgrade`. Keep-alive connections can be closed explicitly using [http_close_keep_alive/1](#http_close_keep_alive/1). Keep-alive connections may significantly improve repetitive requests on the same server, especially if the IP route is long, HTTPS is used or the connection uses a proxy.
@@ -360,7 +375,8 @@ Do not use the `Content-encoding` as `Transfer-encoding` encoding for specific v
 \[det\]**http_set_authorization**(`+URL, +Authorization`)  
 Set user/password to supply with URLs that have `URL` as prefix. If `Authorization` is the atom `-`, possibly defined authorization is cleared. For example:
 
-``` code
+```
+
 ?- http_set_authorization('http://www.example.com/private/',
                           basic('John', 'Secret'))
 ```
@@ -383,7 +399,8 @@ Close all keep-alive connections matching `Address`. `Address` is of the form Ho
 \[nondet,multifile\]http:**open_options**(`+Parts, -Options`)  
 This hook is used by the HTTP client library to define default options based on the the broken-down request-URL. The following example redirects all traffic, except for localhost over a proxy:
 
-``` code
+```
+
 :- multifile
     http:open_options/2.
 
@@ -399,14 +416,14 @@ This hook may return multiple solutions. The returned options are combined using
 Emit a `Cookie:` header for the current connection. `Out` is an open stream to the HTTP server, `Parts` is the broken-down request (see uri_components/2) and `Options` is the list of options passed to http_open. The predicate is called as if using ignore/1.
 
 See also  
-\- complements [http:update_cookies/3](#http:update_cookies/3).  
+\- complements [http:update_cookies/3](#http:update_cookies/3).\
 - `library(http/http_cookie)` implements cookie handling on top of these hooks.
 
 \[semidet,multifile\]http:**update_cookies**(`+CookieData, +Parts, +Options`)  
 Update the cookie database. `CookieData` is the value of the `Set-Cookie` field, `Parts` is the broken-down request (see uri_components/2) and `Options` is the list of options passed to http_open.
 
 See also  
-\- complements http:write_cookies  
+\- complements http:write_cookies\
 - `library(http/http_cookies)` implements cookie handling on top of these hooks.
 
 ### 2.2 library(http/http_client): HTTP client library
@@ -478,13 +495,16 @@ Convert data into `Format`. Values are:
 - string Return the reply as a string
 - codes Return the reply as a list of codes
 
-**form_data**(`AsForm`)  
-**input_encoding**(`+Encoding`)  
+**form_data**(`AsForm`)\
+**input_encoding**(`+Encoding`)\
 **on_filename**(`:CallBack`)  
 These options are implemented by the plugin `library(http/http_multipart_plugin)` and apply to processing `multipart/form-data` content.
 
 **content_type**(`+Type`)  
 Overrule the content-type that is part of `Request` as a work-around for wrongly configured servers.
+
+**max_request_size**(`+Bytes`)  
+Raise an exception if the body is larger than `Bytes`. `Bytes` is a non-negative integer or `infinite`. If `Request` is an HTTP request (rather than a reply), the default is the setting `http:max_request_size`, which is 10Mb (10,485,760 bytes). The HTTP server maps the exception to a ‘413 Payload Too Large\` reply. Note that this also limits file uploads using `multipart/form-data`.
 
 Without plugins, this predicate handles
 
@@ -539,7 +559,8 @@ Most server implementation simply load the `library(http/http_server)` library, 
 
 A typical skeleton for building a server is given below. If this file is loaded as main file (using e.g., `swipl server.pl`) it creates a simple server that listens on port 8080. If the root is accessed it redirects to the home page and shows **Hello world!**.
 
-``` code
+```
+
 :- use_module(library(http/http_server)).
 
 :- initialization
@@ -561,7 +582,8 @@ home_page(_Request) :-
 
 The *handler* (e.g., home_page/1 above) is called with the parsed request (see [section 3.13](#sec:3.13)) as argument and `current_output` set to a temporary buffer. Its task is closely related to the task of a CGI script; it must write a header declaring at least the `Content-type` field and a body. Below is a simple body writing the request as an HTML table.^(3Note that writing an HTML reply this way is deprecated. In fact, the code is subject to *injection attacks* as the HTTP request field values are literally injected in the output while HTML reserved characters should be properly escaped.)
 
-``` code
+```
+
 reply(Request) :-
         format('Content-type: text/html~n~n', []),
         format('<html>~n', []),
@@ -586,7 +608,7 @@ This field is passed to the client and used by the infrastructure to determine t
 Causes the server to use *chunked* encoding if the client allows for it. See also [section 5](#sec:5) and the `chunked` option in [http_handler/3](#http_handler/3).
 
 **Connection: close**  
-Causes the connection to be closed after the transfer. The default is to keep it open‘Keep-Alive’if possible.
+Causes the connection to be closed after the transfer. The default is to keep it open ‘Keep-Alive’ if possible.
 
 **Location: `URL`**  
 This header may be combined with the `Status` header to force a *redirect* response to the given `URL`. The message body must be empty. Handling this header is primarily intended for compatibility with the CGI conventions. Prolog code should use [http_redirect/3](#http_redirect/3).
@@ -620,7 +642,8 @@ Equivalent to `http_reply(not_modified,[])`. This exception is for backward comp
 
 In addition, the normal `"200 OK"` reply status may be overruled by writing a CGI `Status` header prior to the remainder of the message. This is particularly useful for defining REST APIs. The following handler replies with a `"201 Created"` header:
 
-``` code
+```
+
 handle_request(Request) :-
         process_data(Request, Id),      % application predicate
         format('Status: 201~n'),
@@ -634,7 +657,8 @@ Most code doesn't need to use this directly; instead use `library(http/http_serv
 
 This module can be placed between `http_wrapper.pl` and the application code to associate HTTP *locations* to predicates that serve the pages. In addition, it associates parameters with locations that deal with timeout handling and user authentication. The typical setup is:
 
-``` code
+```
+
 server(Port, Options) :-
         http_server(http_dispatch,
                     [ port(Port)
@@ -648,9 +672,10 @@ write_index(Request) :-
 ```
 
 \[det\]**http_handler**(`+Path, :Closure, +Options`)  
-Register `Closure` as a handler for HTTP requests. `Path` is either an absolute path such as `'/home.html'` or a term Alias(Relative). Where Alias is associated with a concrete path using [http:location/3](#http:location/3) and resolved using [http_absolute_location/3](#http_absolute_location/3). `Relative` can be a single atom or a term‘Segment1/Segment2/...\`, where each element is either an atom or a variable. If a segment is a variable it matches any segment and the binding may be passed to the closure. If the last segment is a variable it may match multiple segments. This allows registering REST paths, for example:
+Register `Closure` as a handler for HTTP requests. `Path` is either an absolute path such as `'/home.html'` or a term Alias(Relative). Where Alias is associated with a concrete path using [http:location/3](#http:location/3) and resolved using [http_absolute_location/3](#http_absolute_location/3). `Relative` can be a single atom or a term ‘Segment1/Segment2/...\`, where each element is either an atom or a variable. If a segment is a variable it matches any segment and the binding may be passed to the closure. If the last segment is a variable it may match multiple segments. This allows registering REST paths, for example:
 
-``` code
+```
+
 :- http_handler(root(user/User), user(Method, User),
                 [ method(Method),
                   methods([get,post,put])
@@ -664,7 +689,8 @@ user(post, User, Request) :-
 
 If an HTTP request arrives at the server that matches `Path`, `Closure` is called as below, where `Request` is the parsed HTTP request.
 
-``` code
+```
+
 call(Closure, Request)
 ```
 
@@ -697,7 +723,8 @@ Declare that the handler processes all of the given methods. If this option appe
 **prefix**  
 Call Pred on any location that is a specialisation of `Path`. If multiple handlers match, the one with the longest path is used. `Options` defined with a prefix handler are the default options for paths that start with this prefix. Note that the handler acts as a fallback handler for the tree below it:
 
-``` code
+```
+
 :- http_handler(/, http_404([index('index.html')]),
                 [spawn(my_pool),prefix]).
 ```
@@ -714,7 +741,7 @@ One of `infinite`, `default` or a positive number (seconds). If `default`, the v
 Note that [http_handler/3](#http_handler/3) is normally invoked as a directive and processed using term-expansion. Using term-expansion ensures proper update through make/0 when the specification is modified.
 
 Errors  
-\- `existence_error(http_location, Location)`  
+\- `existence_error(http_location, Location)`\
 - `permission_error(http_method, Method, Location)`
 
 See also  
@@ -741,7 +768,8 @@ Dispatch a `Request` using [http_handler/3](#http_handler/3) registrations. It p
 **http_request_expansion**(`:Goal, +Rank:number`)  
 Register `Goal` for expanding the HTTP request handler. `Goal` is called as below. If `Goal` fail the request is passed to the next expansion unmodified.
 
-``` code
+```
+
 call(Goal, Request0, Request, Options)
 ```
 
@@ -751,11 +779,11 @@ Besides rewriting the request, for example by validating the user identity based
 
 Initially, auth_expansion/3 is registered with rank `100` to deal with the older [http:authenticate/3](#http:authenticate/3) hook.
 
-\[semidet\]**http_current_handler**(`+Location, :Closure`)  
+\[semidet\]**http_current_handler**(`+Location, :Closure`)\
 \[nondet\]**http_current_handler**(`-Location, :Closure`)  
 True if `Location` is handled by `Closure`.
 
-\[semidet\]**http_current_handler**(`+Location, :Closure, -Options`)  
+\[semidet\]**http_current_handler**(`+Location, :Closure, -Options`)\
 \[nondet\]**http_current_handler**(`?Location, :Closure, ?Options`)  
 Resolve the current handler and options to execute it.
 
@@ -783,7 +811,8 @@ See also
 **http_link_to_id**(`+HandleID, +Parameters, -HREF`)  
 `HREF` is a link on the local server to a handler with given ID, passing the given `Parameters`. This predicate is typically used to formulate a `HREF` that resolves to a handler implementing a particular predicate. The code below provides a typical example. The predicate user_details/1 returns a page with details about a user from a given id. This predicate is registered as a handler. The DCG user_link//1 renders a link to a user, displaying the name and calling user_details/1 when clicked. Note that the location (`root(user_details)`) is irrelevant in this equation and HTTP locations can thus be moved freely without breaking this code fragment.
 
-``` code
+```
+
 :- http_handler(root(user_details), user_details, []).
 
 user_details(Request) :-
@@ -831,20 +860,21 @@ Provides additional reply-header fields, encoded as a list of *Field(Value)*.
 If caching is not disabled, it processes the request headers `If-modified-since` and `Range`.
 
 throws  
-\- `http_reply(not_modified)`  
+\- `http_reply(not_modified)`\
 - `http_reply(file(MimeType, Path))`
 
 \[det\]**http_safe_file**(`+FileSpec, +Options`)  
 True if `FileSpec` is considered *safe*. If it is an atom, it cannot be absolute and cannot have references to parent directories. If it is of the form `alias(Sub)`, than Sub cannot have references to parent directories.
 
 Errors  
-\- instantiation_error  
+\- instantiation_error\
 - `permission_error(read, file, FileSpec)`
 
 \[det\]**http_redirect**(`+How, +To, +Request`)  
 Redirect to a new location. The argument order, using the `Request` as last argument, allows for calling this directly from the handler declaration:
 
-``` code
+```
+
 :- http_handler(root(.),
                 http_redirect(moved, myapp('index.html')),
                 []).
@@ -918,7 +948,8 @@ See also
 
 Although the SWI-Prolog Web Server is intended to serve documents that are computed dynamically, serving plain files is sometimes necessary. This small module combines the functionality of [http_reply_file/3](#http_reply_file/3) and [http_reply_dirindex/3](#http_reply_dirindex/3) to act as a simple web-server. Such a server can be created using the following code sample, which starts a server at port 8080 that serves files from the current directory (’.’). Note that the handler needs a `prefix` option to specify that it must handle all paths that begin with the registered location of the handler.
 
-``` code
+```
+
 :- use_module(library(http/http_server)).
 :- use_module(library(http/http_files)).
 
@@ -967,7 +998,8 @@ Broadcasted if a session is ended. See [http_close_session/1](#http_close_sessio
 
 For example, the following calls `end_session(SessionId)` whenever a session terminates. Please note that sessions ends are not scheduled to happen at the actual timeout moment of the session. Instead, creating a new session scans the active list for timed-out sessions. This may change in future versions of this library.
 
-``` code
+```
+
 :- listen(http_session(end(SessionId, Peer)),
           end_session(SessionId)).
 ```
@@ -1003,10 +1035,10 @@ Enable/disable proxy session management. Proxy session management associates the
 One of `none`, `lax` (default), or `strict` - The SameSite attribute prevents the CSRF vulnerability. strict has best security, but prevents links from external sites from operating properly. lax stops most CSRF attacks against REST endpoints but rarely interferes with legit image operations. `none` removes the samesite attribute entirely. **Caution: The value `none` exposes the entire site to CSRF attacks**.
 
 **http_only**(`+Boolean`)  
-If `true` (default `false`), add the `HttpOnly` property to the session cookie. This causes the browser to deny access from JavaScript.
+If `true` (default), add the `HttpOnly` property to the session cookie. This causes the browser to deny access from JavaScript.
 
-**secure**(`+Boolean`)  
-If `true`, (default `false`), add the `Secure` property to the session cookie. This causes the browser to report the cookie only over HTTPS connections.
+**secure**(`+Value`)  
+If `true`, (default `false`), add the `Secure` property to the session cookie. This causes the browser to report the cookie only over HTTPS connections. If `auto`, add `Secure` if the request that creates the session uses HTTPS. If `proxy_enabled` is `true`, this also uses the `X-Forwarded-Proto` header set by a reverse proxy.
 
 **granularity**(`+Integer`)  
 Granularity for updating that the session is active. Default is 60 (seconds). Smaller values lead to more precise session timeout at the cost of more database updates. This may notably a problem when using Redis.
@@ -1028,7 +1060,7 @@ True if `Option` is a current option of the session system.
 \[semidet\]**session_setting**(`+SessionID, ?Setting`)  
 Find setting for `SessionID`. It is possible to overrule some session settings using `http_session_set(Setting)`.
 
-\[det\]**http_set_session**(`Setting`)  
+\[det\]**http_set_session**(`Setting`)\
 \[det\]**http_set_session**(`SessionId, Setting`)  
 Overrule a setting for the current or specified session. Currently, the only setting that can be overruled is `timeout`.
 
@@ -1057,19 +1089,19 @@ See also
 \[det\]**http_open_session**(`-SessionID, +Options`)  
 Establish a new session. This is normally used if the create option is set to `noauto`. `Options`:
 
-**renew**(`+Boolean`)  
-If `true` (default `false`) and the current request is part of a session, generate a new session-id. By default, this predicate returns the current session as obtained with [http_in_session/1](#http_in_session/1).
+**renew**(`+Value`)  
+If `true` (default `false`) and the current request is part of a session, generate a new session-id. By default, this predicate returns the current session as obtained with [http_in_session/1](#http_in_session/1). If `keep`, the new session gets the data and per-session settings of the current session. This is intended to change the session id when the user logs in, protecting against *session fixation*. First, the new session is created, broadcasting `http_session(begin(New, Peer))`. Data already associated with the new session (e.g., by a listener to this event) is not duplicated. Next, `http_session(renew(Old, New))` is broadcast, which allows moving state associated with the old session id. Finally, the old session is closed as with [http_close_session/1](#http_close_session/1), which broadcasts `http_session(end(Old, Peer))`.
 
 Errors  
 `permission_error(open, http_session, CGI)` if this call is used after closing the CGI header.
 
 See also  
-\- [http_set_session_options/1](#http_set_session_options/1) to control the `create` option.  
+\- [http_set_session_options/1](#http_set_session_options/1) to control the `create` option.\
 - [http_close_session/1](#http_close_session/1) for closing the session.
 
-\[det\]**http_session_asserta**(`+Data`)  
-\[det\]**http_session_assert**(`+Data`)  
-\[nondet\]**http_session_retract**(`?Data`)  
+\[det\]**http_session_asserta**(`+Data`)\
+\[det\]**http_session_assert**(`+Data`)\
+\[nondet\]**http_session_retract**(`?Data`)\
 \[det\]**http_session_retractall**(`?Data`)  
 Versions of assert/1, retract/1 and retractall/1 that associate data with the current HTTP session.
 
@@ -1079,10 +1111,10 @@ True if `Data` is associated using [http_session_assert/1](#http_session_assert/
 Errors  
 `existence_error(http_session,_)`
 
-\[det\]**http_session_asserta**(`+Data, +SessionID`)  
-\[det\]**http_session_assert**(`+Data, +SessionID`)  
-\[nondet\]**http_session_retract**(`?Data, +SessionID`)  
-\[det\]**http_session_retractall**(`@Data, +SessionID`)  
+\[det\]**http_session_asserta**(`+Data, +SessionID`)\
+\[det\]**http_session_assert**(`+Data, +SessionID`)\
+\[nondet\]**http_session_retract**(`?Data, +SessionID`)\
+\[det\]**http_session_retractall**(`@Data, +SessionID`)\
 \[det\]**http_session_data**(`?Data, +SessionID`)  
 Versions of assert/1, retract/1 and retractall/1 that associate data with an explicit HTTP session.
 
@@ -1101,13 +1133,15 @@ Session has been idle for `Seconds`.
 \[det\]**http_close_session**(`+SessionID`)  
 Closes an HTTP session. This predicate can be called from any thread to terminate a session. It uses the broadcast/1 service with the message below.
 
-``` code
+```
+
 http_session(end(SessionId, Peer))
 ```
 
 The broadcast is done **before** the session data is destroyed and the listen-handlers are executed in context of the session that is being closed. Here is an example that destroys a Prolog thread that is associated to a thread:
 
-``` code
+```
+
 :- listen(http_session(end(SessionId, _Peer)),
           kill_session_thread(SessionID)).
 
@@ -1129,23 +1163,24 @@ listen/2 for acting upon closed sessions
 \[det\]**http_session_cookie**(`-Cookie`)  
 Generate a random cookie that can be used by a browser to identify the current session. The cookie has the format XXXX-XXXX-XXXX-XXXX\[.\<route\>\], where XXXX are random hexadecimal numbers and \[.\<route\>\] is the optionally added routing information.
 
-\[semidet,multifile\]**hooked**  
+\[semidet,multifile\]**hooked**\
 \[multifile\]**hook**(`+Goal`)  
 These multifile predicates may be used to hook the data storage of this library. An example is implemented by `library(http/http_redis_plugin)`, storing all session data in a redis database.
 
 ### 3.6 library(http/http_cors): Enable CORS: Cross-Origin Resource Sharing
 
 See also  
-\- [http://en.wikipedia.org/wiki/Cross-site_scripting](http://en.wikipedia.org/wiki/Cross-site_scripting) for understanding Cross-site scripting.  
+\- [http://en.wikipedia.org/wiki/Cross-site_scripting](http://en.wikipedia.org/wiki/Cross-site_scripting) for understanding Cross-site scripting.\
 - [http://www.w3.org/TR/cors/](http://www.w3.org/TR/cors/) for understanding CORS
 
 This small module allows for enabling Cross-Origin Resource Sharing (CORS) for a specific request. Typically, CORS is enabled for API services that you want to have usable from browser client code that is loaded from another domain. An example are the LOD and SPARQL services in ClioPatria.
 
-Because CORS is a security risk (see references), it is disabled by default. It is enabled through the setting http:cors. The value of this setting is a list of domains that are allowed to access the service. Because \* is used as a wildcard match, the value \[\*\] allows access from anywhere.
+Because CORS is a security risk (see references), it is disabled by default. It is enabled through the setting http:cors. The value of this setting is a list of origins (e.g., `'https://example.org'`) that are allowed to access the service. If the `Origin` header of the request is in this list, it is echoed in the `Access-Control-Allow-Origin` header. Because \* is used as a wildcard match, the value \[\*\] allows access from anywhere.
 
 Services for which CORS is relevant must call [cors_enable/0](#cors_enable/0) as part of the HTTP response, as shown below. Note that [cors_enable/0](#cors_enable/0) is a no-op if the setting http:cors is set to the empty list (`[]`).
 
-``` code
+```
+
 my_handler(Request) :-
       ....,
       cors_enable,
@@ -1154,7 +1189,8 @@ my_handler(Request) :-
 
 If a site uses a *Preflight* `OPTIONS` request to find the server's capabilities and access politics, [cors_enable/2](#cors_enable/2) can be used to formulate an appropriate reply. For example:
 
-``` code
+```
+
 my_handler(Request) :-
       option(method(options), Request), !,
       cors_enable(Request,
@@ -1196,7 +1232,8 @@ Successful authorization is cached for 60 seconds to avoid overhead of decoding 
 
 [http_authenticate/3](#http_authenticate/3) just validates the header. If authorization is not provided the browser must be challenged, in response to which it normally opens a user-password dialogue. Example code realising this is below. The exception causes the HTTP wrapper code to generate an HTTP 401 reply.
 
-``` code
+```
+
 (   http_authenticate(basic(passwd), Request, Fields)
 ->  true
 ;   throw(http_reply(authorise(basic, Realm)))
@@ -1213,7 +1250,8 @@ Should we also cache failures to reduce the risk of DoS attacks?
 \[semidet\]**http_authorization_data**(`+AuthorizeText, ?Data`)  
 Decode the HTTP `Authorization` header. `Data` is a term
 
-``` code
+```
+
 Method(User, Password)
 ```
 
@@ -1229,14 +1267,16 @@ True when `User` is present in the htpasswd file `File` and `Fields` provides th
 \[det\]**http_read_passwd_file**(`+Path, -Data`)  
 Read a password file. `Data` is a list of terms of the format below, where User is an atom identifying the user, Hash is a string containing the salted password hash and Fields contain additional fields. The string value of each field is converted using name/2 to either a number or an atom.
 
-``` code
+```
+
 passwd(User, Hash, Fields)
 ```
 
 \[det\]**http_write_passwd_file**(`+File, +Data:list`)  
 Write password data `Data` to `File`. `Data` is a list of entries as below. See [http_read_passwd_file/2](#http_read_passwd_file/2) for details.
 
-``` code
+```
+
 passwd(User, Hash, Fields)
 ```
 
@@ -1278,7 +1318,8 @@ This library acts as plugin for `library(http/http_dispatch)`, where the registe
 
 Above, `PasswdFile` is a file containing lines of the from below, where PasswordHash is computed using [http_digest_password_hash/4](#http_digest_password_hash/4). See also `library(http/http_authenticate)`, [http_read_passwd_file/2](#http_read_passwd_file/2) and [http_write_passwd_file/2](#http_write_passwd_file/2).
 
-``` code
+```
+
 User ":" PasswordHash (":" Extra)*
 ```
 
@@ -1312,14 +1353,15 @@ The nonce-count as an integer. This is formatted as an 8 hex-digit string.
 \[det\]**http_digest_password_hash**(`+User, +Realm, +Password, -Hash`)  
 Compute the password hash for the HTTP password file. Note that the HTTP digest mechanism does allow us to use a seeded expensive arbitrary hash function. Instead, the hash is defined as the MD5 of the following components:
 
-``` code
+```
+
 <user>:<realm>:<password>.
 ```
 
 The inexpensive MD5 algorithm makes the hash sensitive to brute force attacks while the lack of seeding make the hashes sensitive for *rainbow table* attacks, although the value is somewhat limited because the *realm* and *user* are part of the hash.
 
 \[multifile\]http:**authenticate**(`+Digest, +Request, -Fields`)  
-Plugin for `library(http_dispatch)` to perform basic HTTP authentication. Note that we keep the authentication details cached to avoid a‘nonce-replay’error in the case that the application tries to verify multiple times.
+Plugin for `library(http_dispatch)` to perform basic HTTP authentication. Note that we keep the authentication details cached to avoid a ‘nonce-replay’ error in the case that the application tries to verify multiple times.
 
 This predicate throws `http_reply(authorise(digest(Digest)))`
 
@@ -1372,7 +1414,8 @@ Called if there is no immediately free worker to handle the incoming request. Th
 
 Following the MDN documentation above, an SSE request can be served using the simple example below, which generates an event counting every minute. The handler is declared to process the request on a new thread and to disable the request timeout, as the response is intended to live for as long as the client stays connected. Note that this design uses one thread per client and therefore does not scale well to large numbers of subscribers.
 
-``` code
+```
+
 :- use_module(library(http/sse)).
 
 :- http_handler(root(events), events,
@@ -1397,7 +1440,8 @@ It is possible to create arbitrary error pages for responses generated when a ht
 **http:status_page_hook**(`+TermOrCode, +Context, -CustomHTML`)  
 TermOrCode is either the first argument of the `http_reply` exception or the HTTP status code, i.e., the hook is called twice. New code should using the `Term`. Context is the third argument of the http_reply exception which was thrown, and CustomHTML is a list of HTML tokens. A page equivalent to the default page for 401 is generated by the example below.
 
-``` code
+```
+
 :- multifile http:status_page_hook/3.
 
 http:status_page_hook(authorise(Term), _Context, HTML) :-
@@ -1418,6 +1462,8 @@ http:status_page_hook(authorise(Term), _Context, HTML) :-
 
 ### 3.11 library(http/http_openid): OpenID consumer and server library
 
+**Deprecated**: OpenID 2.0 is obsolete and no longer supported by major identity providers. New applications should use OpenID Connect (OAuth 2.0) instead.
+
 This library implements the OpenID protocol ([http://openid.net/)](http://openid.net/)). OpenID is a protocol to share identities on the network. The protocol itself uses simple basic HTTP, adding reliability using digitally signed messages.
 
 Steps, as seen from the *consumer* (or *relying partner*).
@@ -1431,7 +1477,8 @@ Steps, as seen from the *consumer* (or *relying partner*).
 
 A **consumer** (an application that allows OpenID login) typically uses this library through [openid_user/3](#openid_user/3). In addition, it must implement the hook http_openid:`openid_hook(trusted(OpenId, Server))` to define accepted OpenID servers. Typically, this hook is used to provide a white-list of acceptable servers. Note that accepting any OpenID server is possible, but anyone on the internet can setup a dummy OpenID server that simply grants and signs every request. Here is an example:
 
-``` code
+```
+
 :- multifile http_openid:openid_hook/1.
 
 http_openid:openid_hook(trusted(_, OpenIdServer)) :-
@@ -1483,7 +1530,8 @@ True if session is associated with `OpenID`.
 \[det\]**openid_user**(`+Request:http_request, -OpenID:url, +Options`)  
 True if `OpenID` is a validated `OpenID` associated with the current session. The scenario for which this predicate is designed is to allow an HTTP handler that requires a valid login to use the transparent code below.
 
-``` code
+```
+
 handler(Request) :-
       openid_user(Request, OpenID, []),
       ...
@@ -1516,7 +1564,7 @@ URL of action to call. Default is the handler calling openid_verify/1.
 **buttons**(`+Buttons`)  
 `Buttons` is a list of `img` structures where the `href` points to an OpenID 2.0 endpoint. These buttons are displayed below the OpenID URL field. Clicking the button sets the URL field and submits the form. Requires Javascript support.
 
-If the `href` is *relative*, clicking it opens the given location after adding’openid.return_to’and‘stay’.
+If the `href` is *relative*, clicking it opens the given location after adding ’openid.return_to’ and ‘stay’.
 
 **show_stay**(`+Boolean`)  
 If `true`, show a checkbox that allows the user to stay logged on.
@@ -1559,9 +1607,6 @@ Find current location of the server.
 deprecated  
 New code should use [http_current_host/4](#http_current_host/4) with the option `global(true)`.
 
-**ssl_verify**(`+SSL, +ProblemCert, +AllCerts, +FirstCert, +Error`)  
-Accept all certificates. We do not care too much. Only the user cares s/he is not entering her credentials with a spoofed side. As we redirect, the browser will take care of this.
-
 \[semidet\]**openid_authenticate**(`+Request, -Server:url, -OpenID:url, -ReturnTo:url`)  
 Succeeds if `Request` comes from the `OpenID` server and confirms that User is a verified `OpenID` user. `ReturnTo` provides the URL to return to.
 
@@ -1570,8 +1615,9 @@ After [openid_verify/2](#openid_verify/2) has redirected the browser to the `Ope
 This call fails silently if their is no `openid.mode` field in the request.
 
 throws  
-\- `openid(cancel)` if request was cancelled by the OpenId server  
-- `openid(signature_mismatch)` if the HMAC signature check failed
+\- `openid(cancel)` if request was cancelled by the OpenId server\
+- `openid(signature_mismatch)` if the HMAC signature check failed\
+- `openid(server_mismatch(Identity, Server))` if `Server` is not the `OpenID` provider for Identity
 
 **openid_server**(`+Options, +Request`)  
 Realise the OpenID server. The protocol demands a POST request here.
@@ -1582,11 +1628,12 @@ Handle the reply from checkid_setup_server/3. If the reply is `yes`, check the a
 \[det\]**openid_associate**(`?URL, ?Handle, ?Assoc`)  
 Calls [openid_associate/4](#openid_associate/4) as
 
-``` code
+```
+
 openid_associate(URL, Handle, Assoc, []).
 ```
 
-\[det\]**openid_associate**(`+URL, -Handle, -Assoc, +Options`)  
+\[det\]**openid_associate**(`+URL, -Handle, -Assoc, +Options`)\
 \[semidet\]**openid_associate**(`?URL, +Handle, -Assoc, +Options`)  
 Associate with an open-id server. We first check for a still valid old association. If there is none or it is expired, we establish one and remember it. `Options`:
 
@@ -1649,7 +1696,7 @@ Convert value to a string.
 Convert value to a number and if either `Low` or `High` is a float, force value to be a float. Then check that the value is in the given range, which includes the boundaries.
 
 **boolean**  
-Translate =true=, =yes=, =on= and’1’into =true=; =false=, =no=, =off= and’0’into =false= and raises an error otherwise.
+Translate =true=, =yes=, =on= and ’1’ into =true=; =false=, =no=, =off= and ’0’ into =false= and raises an error otherwise.
 
 **float**  
 Convert value to a float. Integers are transformed into float. Throws a type-error otherwise.
@@ -1673,7 +1720,8 @@ Define a logical group of parameters. `Parameters` are processed as normal. `Opt
 
 Below is an example
 
-``` code
+```
+
 reply(Request) :-
         http_parameters(Request,
                         [ title(Title, [ optional(true) ]),
@@ -1694,7 +1742,8 @@ Return the entire set of provided `Name`=`Value` pairs from the GET or POST requ
 **attribute_declarations**(`:Goal`)  
 If a parameter specification lacks the parameter options, call `call(Goal, +ParamName, -Options)` to find the options. Intended to share declarations over many calls to [http_parameters/3](#http_parameters/3). Using this construct the above can be written as below.
 
-``` code
+```
+
 reply(Request) :-
         http_parameters(Request,
                         [ title(Title),
@@ -1756,7 +1805,8 @@ If the first line of the request is tagged with `HTTP/``Major`.`Minor`, [http_re
 
 Here is an example:
 
-``` code
+```
+
 ?- http_read_request(user_input, X).
 |: GET /mydb?class=person HTTP/1.0
 |: Host: gollem
@@ -1777,7 +1827,8 @@ Where the HTTP `GET` operation is intended to get a document, using a `path` and
 
 The `Request` parameter above contains the term `method(post)`. The data posted is left on the input stream that is available through the term `input(Stream)` from the `Request` header. This data can be read using [http_read_data/3](#http_read_data/3) from the HTTP client library. Here is a demo implementation simply returning the parsed posted data as plain text (assuming pp/1 pretty-prints the data).
 
-``` code
+```
+
 reply(Request) :-
         member(method(post), Request), !,
         http_read_data(Request, Data, []),
@@ -1789,16 +1840,16 @@ If the POST is initiated from a browser, content-type is generally either `appli
 
 ### 3.14 Running the server
 
-The functionality of the server should be defined in one Prolog file (of course this file is allowed to load other files). Depending on the wanted server setup this‘body’is wrapped into a small Prolog file combining the body with the appropriate server interface. There are three supported server-setups. For most applications we advise the multi-threaded server. Examples of this server architecture are the [PlDoc](http://www.swi-prolog.org/packages/pldoc.html) documentation system and the [SeRQL](http://www.swi-prolog.org/packages/SeRQL/) Semantic Web server infrastructure.
+The functionality of the server should be defined in one Prolog file (of course this file is allowed to load other files). Depending on the wanted server setup this ‘body’ is wrapped into a small Prolog file combining the body with the appropriate server interface. There are three supported server-setups. For most applications we advise the multi-threaded server. Examples of this server architecture are the [PlDoc](http://www.swi-prolog.org/packages/pldoc.html) documentation system and the [SeRQL](http://www.swi-prolog.org/packages/SeRQL/) Semantic Web server infrastructure.
 
 All the server setups may be wrapped in a *reverse proxy* to make them available from the public web-server as described in [section 3.14.7](#sec:3.14.7).
 
-- *Using `library(thread_httpd)` for a multi-threaded server*  
+- *Using `library(thread_httpd)` for a multi-threaded server*\
   This server exploits the multi-threaded version of SWI-Prolog, running the users body code parallel from a pool of worker threads. As it avoids the state engine and copying required in the event-driven server it is generally faster and capable to handle multiple requests concurrently.
 
   This server is harder to debug due to the involved threading, although the GUI tracer provides reasonable support for multi-threaded applications using the tspy/1 command. It can provide fast communication to multiple clients and can be used for more demanding servers.
 
-- *Using `library(inetd_httpd)` for server-per-client*  
+- *Using `library(inetd_httpd)` for server-per-client*\
   In this setup the Unix **inetd** user-daemon is used to initialise a server for each connection. This approach is especially suitable for servers that have a limited startup-time. In this setup a crashing client does not influence other requests.
 
   This server is very hard to debug as the server is not connected to the user environment. It provides a robust implementation for servers that can be started quickly.
@@ -1856,7 +1907,7 @@ Scheme is one of `http` or `https`.
 Time-stamp when the server was created. See format_time/3 for creating a human-readable representation.
 
 **http_workers**(`+Port, ?Workers`)  
-Query or manipulate the number of workers of the server identified by `Port`. If `Workers` is unbound it is unified with the number of running servers. If it is an integer greater than the current size of the worker pool new workers are created with the same specification as the running workers. If the number is less than the current size of the worker pool, this predicate inserts a number of‘quit’requests in the queue, discarding the excess workers as they finish their jobs (i.e. no worker is abandoned while serving a client).
+Query or manipulate the number of workers of the server identified by `Port`. If `Workers` is unbound it is unified with the number of running servers. If it is an integer greater than the current size of the worker pool new workers are created with the same specification as the running workers. If the number is less than the current size of the worker pool, this predicate inserts a number of ‘quit’ requests in the queue, discarding the excess workers as they finish their jobs (i.e. no worker is abandoned while serving a client).
 
 This can be used to tune the number of workers for performance. Another possible application is to reduce the pool to one worker to facilitate easier debugging.
 
@@ -1877,7 +1928,8 @@ Continue handling this request in a new thread running `Goal`. After [http_spawn
 
 We recommend the use of thread pools. They allow registration of a set of threads using common characteristics, specify how many can be active and what to do if all threads are active. A typical application may define a small pool of threads with large stacks for computation intensive tasks, and a large pool of threads with small stacks to serve media. The declaration could be the one below, allowing for max 3 concurrent solvers and a maximum backlog of 5 and 30 tasks creating image thumbnails.
 
-``` code
+```
+
 :- use_module(library(thread_pool)).
 
 :- thread_pool_create(compute, 3,
@@ -1916,7 +1968,8 @@ The typical use scenario is to write a file that loads the following components:
 
 In the code below, `?- [load].` loads the remainder of the webserver code. This is often a sequence of use_module/1 directives.
 
-``` code
+```
+
 :- use_module(library(http/http_unix_daemon)).
 
 :- [load].
@@ -1924,7 +1977,8 @@ In the code below, `?- [load].` loads the remainder of the webserver code. This 
 
 The program entry point is [http_daemon/0](#http_daemon/0), declared using initialization/2. This may be overruled using a new declaration after loading this library. The new entry point will typically call [http_daemon/1](#http_daemon/1) to start the server in a preconfigured way.
 
-``` code
+```
+
 :- use_module(library(http/http_unix_daemon)).
 :- initialization(run, main).
 
@@ -1935,19 +1989,22 @@ run :-
 
 Now, the server may be started using the command below. See [http_daemon/0](#http_daemon/0) for supported options.
 
-``` code
+```
+
 % [sudo] swipl mainfile.pl [option ...]
 ```
 
 Below are some examples. Our first example is completely silent, running on port 80 as user `www`.
 
-``` code
+```
+
 % swipl mainfile.pl --user=www --pidfile=/var/run/http.pid
 ```
 
 Our second example logs HTTP interaction with the syslog daemon for debugging purposes. Note that the argument to `--debug`= is a Prolog term and must often be escaped to avoid misinterpretation by the Unix shell. The debug option can be repeated to log multiple debug topics.
 
-``` code
+```
+
 % swipl mainfile.pl --user=www --pidfile=/var/run/http.pid \
         --debug='http(request)' --syslog=http
 ```
@@ -1973,7 +2030,8 @@ Start the HTTP server as a daemon process. This predicate processes the commandl
 
     Examples:
 
-    ``` code
+    ```
+
     --workers=10 --http --https
     --http=8080 --https=8443
     --http=localhost:8080 --workers=1 --https=8443 --workers=25
@@ -2027,7 +2085,7 @@ The server private key for HTTPS.
 File holding the password for accessing the private key. This is preferred over using `--password=PW` as it allows using file protection to avoid leaking the password. The file is read *before* the server drops privileges when started with the `--user` option.
 
 **--password=PW**  
-The password for accessing the private key. See also‘--pwfile\`.
+The password for accessing the private key. See also ‘--pwfile\`.
 
 **--cipherlist=Ciphers**  
 One or more cipher strings separated by colons. See the OpenSSL documentation for more information. Starting with SWI-Prolog 7.5.11, the default value is always a set of ciphers that was considered secure enough to prevent all critical attacks at the time of the SWI-Prolog release.
@@ -2048,7 +2106,8 @@ Set the number of workers for the multi-threaded server.
 
 [http_daemon/0](#http_daemon/0) is defined as below. The start code for a specific server can use this as a starting point, for example for specifying defaults or additional options. This uses *guided* options processing from argv_options/3 from `library(main)`. The option definitions are available as [http_opt_type/3](#http_opt_type/3), [http_opt_help/2](#http_opt_help/2) and [http_opt_meta/2](#http_opt_meta/2)
 
-``` code
+```
+
 http_daemon :-
     current_prolog_flag(argv, Argv),
     argv_options(Argv, _RestArgv, Options),
@@ -2058,8 +2117,8 @@ http_daemon :-
 See also  
 [http_daemon/1](#http_daemon/1)
 
-**http_opt_type**(`?Flag, ?Option, ?Type`)  
-**http_opt_help**(`?Option, ?Help`)  
+**http_opt_type**(`?Flag, ?Option, ?Type`)\
+**http_opt_help**(`?Option, ?Help`)\
 **http_opt_meta**(`?Option, ?Meta`)  
 Allow reusing http option processing
 
@@ -2081,12 +2140,12 @@ Hook to provide Server Name Indication (SNI) for TLS servers. When starting an H
 
 All modern Unix systems handle a large number of the services they run through the super-server *inetd* or one of its descendants (*xinetd*, *systemd* etc.) Such a program reads a configuration file (for example `/etc/inetd.conf`) and opens server-sockets on all ports defined in this file. As a request comes in it accepts it and starts the associated server such that standard I/O is performed through the socket. This approach has several advantages:
 
-- *Simplification of servers*  
+- *Simplification of servers*\
   Servers don't have to know about sockets and -operations.
-- *Centralised authorisation*  
+- *Centralised authorisation*\
   Using *tcpwrappers* and similar tools, simple and effective firewalling of all services can be realised.
-- *Automatic start and monitor*  
-  The inetd automatically starts the server‘just-in-time’and starts additional servers or restarts a crashed server according to its configuration.
+- *Automatic start and monitor*\
+  The inetd automatically starts the server ‘just-in-time’ and starts additional servers or restarts a crashed server according to its configuration.
 
 The very small generic script for handling inetd based connections is in `inetd_httpd`, defining [http_server/1](#http_server/1):
 
@@ -2095,7 +2154,8 @@ Initialises and runs [http_wrapper/5](#http_wrapper/5) in a loop until failure o
 
 Here is the example from `demo_inetd`
 
-``` code
+```
+
 #!/usr/bin/pl -t main -q -f
 :- use_module(demo_body).
 :- use_module(inetd_httpd).
@@ -2106,7 +2166,8 @@ main :-
 
 With the above file installed in `/home/jan/plhttp/demo_inetd`, the following line in `/etc/inetd` enables the server at port 4001 guarded by *tcpwrappers*. After modifying inetd, send the daemon the `HUP` signal to make it reload its configuration. For more information, please check **inetd.conf**(5).
 
-``` code
+```
+
 4001 stream tcp nowait nobody /usr/sbin/tcpd /home/jan/plhttp/demo_inetd
 ```
 
@@ -2133,7 +2194,8 @@ Proxy technology can be combined with isolation methods such as dedicated machin
 
 The Apache reverse proxy setup is really simple. Ensure the modules `proxy` and `proxy_http` are loaded. Then add two simple rules to the server configuration. Below is an example that makes a PlDoc server on port 4000 available from the main Apache server at port 80.
 
-``` code
+```
+
 ProxyPass        /pldoc/ http://localhost:4000/pldoc/
 ProxyPassReverse /pldoc/ http://localhost:4000/pldoc/
 ```
@@ -2162,7 +2224,8 @@ Add peer(Peer) to the request header handed to `Goal`. The format of `Peer` is d
 **http:request_expansion**(`+RequestIn, -RequestOut`)  
 This *multifile* hook predicate is called just before the goal that produces the body, while the output is already redirected to collect the reply. If it succeeds it must return a valid modified request. It is allowed to throw exceptions as defined in [section 3.1.1](#sec:3.1.1). It is intended for operations such as mapping paths, deny access for certain requests or manage cookies. If it writes output, these must be HTTP header fields that are added *before* header fields written by the body. The example below is from the session management library (see [section 3.5](#sec:3.5)) sets a cookie.
 
-``` code
+```
+
         ...,
         format('Set-Cookie: ~w=~w; path=~w~n', [Cookie, SessionID, Path]),
         ...,
@@ -2244,7 +2307,8 @@ Multifile predicate that can be defined to hide request parameters from the requ
 \[semidet,multifile\]**nolog_post_content_type**(`+Type`)  
 Multifile hook called with the `Content-type` header. If the hook succeeds, the POST data is not logged. For example, to stop logging anything but application/json messages:
 
-``` code
+```
+
 :- multifile http_log:nolog_post_content_type/1.
 
 http_log:nolog_post_content_type(Type) :-
@@ -2366,10 +2430,10 @@ Read an HTTP request-header from `FdIn` and return the broken-down request field
 **http_read_reply_header**(`+FdIn, -Reply`)  
 Read the HTTP reply header. Throws an exception if the current input does not contain a valid reply header.
 
-\[det\]**http_reply**(`+Data, +Out:stream`)  
-\[det\]**http_reply**(`+Data, +Out:stream, +HdrExtra`)  
-\[det\]**http_reply**(`+Data, +Out:stream, +HdrExtra, -Code`)  
-\[det\]**http_reply**(`+Data, +Out:stream, +HdrExtra, +Context, -Code`)  
+\[det\]**http_reply**(`+Data, +Out:stream`)\
+\[det\]**http_reply**(`+Data, +Out:stream, +HdrExtra`)\
+\[det\]**http_reply**(`+Data, +Out:stream, +HdrExtra, -Code`)\
+\[det\]**http_reply**(`+Data, +Out:stream, +HdrExtra, +Context, -Code`)\
 \[det\]**http_reply**(`+Data, +Out:stream, +HdrExtra, +Context, +Request, -Code`)  
 Compose a complete HTTP reply from the term `Data` using additional headers from `HdrExtra` to the output stream `Out`. ExtraHeader is a list of Field(Value). `Data` is one of:
 
@@ -2405,8 +2469,8 @@ HTTP status report as defined by [http_status_reply/4](#http_status_reply/4).
 To be done  
 Complete documentation
 
-\[det\]**http_status_reply**(`+Status, +Out, +HdrExtra, -Code`)  
-\[det\]**http_status_reply**(`+Status, +Out, +HdrExtra, +Context, -Code`)  
+\[det\]**http_status_reply**(`+Status, +Out, +HdrExtra, -Code`)\
+\[det\]**http_status_reply**(`+Status, +Out, +HdrExtra, +Context, -Code`)\
 \[det\]**http_status_reply**(`+Status, +Out, +HdrExtra, +Context, +Request, -Code`)  
 Emit HTML non-200 status reports. Such requests are always sent as UTF-8 documents.
 
@@ -2421,21 +2485,24 @@ Challenge authorization. `Method` is one of
 **authorise**(`basic, Realm`)  
 Same as `authorise(basic(Realm))`. Deprecated.
 
-**bad_request**(`ErrorTerm`)  
-**busy**  
-**created**(`Location`)  
-**forbidden**(`Url`)  
-**moved**(`To`)  
-**moved_temporary**(`To`)  
-**no_content**  
-**not_acceptable**(`WhyHtml`)  
-**not_found**(`Path`)  
-**method_not_allowed**(`Method, Path`)  
-**not_modified**  
-**resource_error**(`ErrorTerm`)  
-**see_other**(`To`)  
-**switching_protocols**(`Goal, Options`)  
-**server_error**(`ErrorTerm`)  
+**bad_request**(`ErrorTerm`)\
+**busy**\
+**created**(`Location`)\
+**forbidden**(`Url`)\
+**moved**(`To`)\
+**moved_temporary**(`To`)\
+**no_content**\
+**not_acceptable**(`WhyHtml`)\
+**not_found**(`Path`)\
+**method_not_allowed**(`Method, Path`)\
+**not_modified**\
+**payload_too_large**(`MaxSize`)\
+**request_header_fields_too_large**\
+**request_timeout**\
+**resource_error**(`ErrorTerm`)\
+**see_other**(`To`)\
+**switching_protocols**(`Goal, Options`)\
+**server_error**(`ErrorTerm`)\
 **unavailable**(`WhyHtml`)  
 
 \[semidet,multifile\]http:**serialize_reply**(`+Reply, -Body`)  
@@ -2448,7 +2515,7 @@ In this term, `Type` is the media type, `Encoding` is the required wire encoding
 Append headers from `Default` to `Header` if they are not already part of it.
 
 **http_update_encoding**(`+HeaderIn, -Encoding, -HeaderOut`)  
-Allow for rewrite of the header, adjusting the encoding. We distinguish three options. If the user announces‘text’, we always use UTF-8 encoding. If the user announces charset=utf-8 we use UTF-8 and otherwise we use octet (raw) encoding. Alternatively we could dynamically choose for ASCII, ISO-Latin-1 or UTF-8.
+Allow for rewrite of the header, adjusting the encoding. We distinguish three options. If the user announces ‘text’, we always use UTF-8 encoding. If the user announces charset=utf-8 we use UTF-8 and otherwise we use octet (raw) encoding. Alternatively we could dynamically choose for ASCII, ISO-Latin-1 or UTF-8.
 
 \[semidet,multifile\]http:**mime_type_encoding**(`+MimeType, -Encoding`)  
 `Encoding` is the (default) character encoding for `MimeType`. This is used for setting the encoding for HTTP replies after the user calls `format('Content-type: <MIME type>~n')`. This hook is called before mime_type_encoding/2. This default defines `utf8` for JSON and Turtle derived `application/` MIME types.
@@ -2500,7 +2567,8 @@ Send data on behalf on an HTTP POST request. This predicate is normally called b
 
 - `form_data(+ListOfData)` Send data of the MIME type `multipart/form-data` as produced by browsers issuing a POST request from an HTML form using enctype `multipart/form-data`. ListOfData is the same as for the List alternative described below. Below is an example. Repository, etc. are atoms providing the value, while the last argument provides a value from a file.
 
-  ``` code
+  ```
+
   ...,
   http_post([ protocol(http),
               host(Host),
@@ -2614,63 +2682,65 @@ The normal way to use this library is through the DCG html//1. This non-terminal
 **html**(`:Spec`)`//`  
 The DCG non-terminal html//1 is the main predicate of this library. It translates the specification for an HTML page into a list of atoms that can be written to a stream using [print_html/\[1,2\]](#print_html/1). The expansion rules of this predicate may be extended by defining the multifile DCG html_write:expand//1. `Spec` is either a single specification or a list of single specifications. Using nested lists is not allowed to avoid ambiguity caused by the atom `[]`
 
-- *Atomic data*  
+- *Atomic data*\
   Atomic data is quoted using html_quoted//1.
 
-- *`Fmt` - `Args`*  
+- *`Fmt` - `Args`*\
   `Fmt` and `Args` are used as format-specification and argument list to format/3. The result is quoted and added to the output list.
 
-- *`\``List`*  
+- *`\``List`*\
   Escape sequence to add atoms directly to the output list. This can be used to embed external HTML code or emit script output. `List` is a list of the following terms:
-  - *`Fmt` - `Args`*  
+  - *`Fmt` - `Args`*\
     `Fmt` and `Args` are used as format-specification and argument list to format/3. The result is added to the output list.
-  - *`Atomic`*  
+  - *`Atomic`*\
     Atomic values are added directly to the output list.
 
-- *`\``Term`*  
+- *`\``Term`*\
   Invoke the non-terminal `Term` in the calling module. This is the common mechanism to realise abstraction and modularisation in generating HTML.
 
-- *`Module`:`Term`*  
+- *`Module`:`Term`*\
   Invoke the non-terminal \<`Module`\>:\<`Term`\>. This is similar to `\``Term` but allows for invoking grammar rules in external packages.
 
-- *&(Entity)*  
+- *&(Entity)*\
   Emit `&<``Entity``>;` or `&#<``Entity``>;` if `Entity` is an integer. SWI-Prolog atoms and strings are represented as Unicode. Explicit use of this construct is rarely needed because code-points that are not supported by the output encoding are automatically converted into character-entities.
 
-- *`Tag(Content)`*  
+- *`Tag(Content)`*\
   Emit HTML element `Tag` using `Content` and no attributes. `Content` is handed to html//1. See [section 3.21.4](#sec:3.21.4) for details on the automatically generated layout.
 
-- *`Tag(Attributes, Content)`*  
+- *`Tag(Attributes, Content)`*\
   Emit HTML element `Tag` using `Attributes` and `Content`. `Attributes` is either a single attribute of a list of attributes. Each attributes is of the format `Name(Value)` or `Name`=`Value`. `Value` is the atomic attribute value but allows for a limited functional notation:
 
-  - *`A` + `B`*  
+  - *`A` + `B`*\
     Concatenation of `A` and `B`
 
-  - *`Format`-`Arguments`*  
+  - *`Format`-`Arguments`*\
     Use format/3 and emit the result as quoted value.
 
-  - *`encode(Atom)`*  
+  - *`encode(Atom)`*\
     Use uri_encoded/3 to create a valid URL query component.
 
-  - *`location_by_id(ID)`*  
+  - *`location_by_id(ID)`*\
     HTTP location of the HTTP handler with given ID. See [http_location_by_id/2](#http_location_by_id/2).
 
-  - *`#``(ID)`*  
+  - *`#``(ID)`*\
     Abbreviated for for `location_by_id(ID)`.
 
-  - *`A` + `List`*  
-    `List` is handled as a URL‘search’component. The list members are terms of the format `Name` = `Value` or `Name(Value)`. Values are encoded as in the encode option described above.
+  - *`A` + `List`*\
+    `List` is handled as a URL ‘search’ component. The list members are terms of the format `Name` = `Value` or `Name(Value)`. Values are encoded as in the encode option described above.
 
-  - *`List`*  
+  - *`List`*\
     Emit SGML multi-valued attributes (e.g., `NAMES`). Each value in list is separated by a space. This is particularly useful for setting multiple `class` attributes on an element. For example:
 
-    ``` code
+    ```
+
             ...
             span(class([c1,c2]), ...),
     ```
 
   The example below generates a URL that references the predicate set_lang/1 in the application with given parameters. The [http_handler/3](#http_handler/3) declaration binds `/setlang` to the predicate set_lang/1 for which we provide a very simple implementation. The code between `...` is part of an HTML page showing the English flag which, when pressed, calls `set_lang(Request)` where `Request` contains the search parameter `lang` = `en`. Note that the HTTP location (path) `/setlang` can be moved without affecting this code.
 
-  ``` code
+  ```
+
   :- http_handler('/setlang', set_lang, []).
 
   set_lang(Request) :-
@@ -2695,7 +2765,8 @@ To achieve common style (background, page header and footer), it is possible to 
 
 Note that further customisation is easily achieved using html//1 directly as page//2 is (besides handling the hooks) defined as:
 
-``` code
+```
+
 page(Head, Body) -->
         html([ \['<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 4.0//EN">\n'],
                html([ head(Head),
@@ -2710,14 +2781,16 @@ This version of the page/\[1,2\] only gives you the SGML `DOCTYPE` and the `HTML
 **html_begin**(`+Begin`)`//`  
 Just open the given element. `Begin` is either an atom or a compound term, In the latter case the arguments are used as arguments to the begin-tag. Some examples:
 
-``` code
+```
+
         html_begin(table)
         html_begin(table(border(2), align(center)))
 ```
 
 This predicate provides an alternative to using the `\``Command` syntax in the html//1 specification. The following two fragments are the same. The preferred solution depends on your preferences as well as whether the specification is generated or entered by the programmer.
 
-``` code
+```
+
 table(Rows) -->
         html(table([border(1), align(center), width('80%')],
                    [ \table_header,
@@ -2748,7 +2821,8 @@ Same as `reply_html_page(default, Head, Body)`.
 **reply_html_page**(`+Style, :Head, :Body`)  
 Writes an HTML page preceded by an HTTP header as required by `library(http_wrapper)` (CGI-style). Here is a simple typical example:
 
-``` code
+```
+
 reply(Request) :-
         reply_html_page(title('Welcome'),
                         [ h1('Welcome'),
@@ -2758,7 +2832,8 @@ reply(Request) :-
 
 The header and footer of the page can be hooked using the grammar-rules user:head//2 and user:body//2. The first argument passed to these hooks is the `Style` argument of [reply_html_page/3](#reply_html_page/3) and the second is the 2nd (for head//2) or 3rd (for body//2) argument of [reply_html_page/3](#reply_html_page/3). These hooks can be used to restyle the page, typically by embedding the real body content in a `div`. E.g., the following code provides a menu on top of each page of that is identified using the style *myapp*.
 
-``` code
+```
+
 :- multifile
         user:body//2.
 
@@ -2784,14 +2859,15 @@ When calling html_print/\[1,2\] on `List`, `Length` characters will be produced.
 
 #### 3.21.2 Repositioning HTML for CSS and javascript links
 
-Modern HTML commonly uses CSS and Javascript. This requires \<link\> elements in the HTML \<head\> element or \<script\> elements in the \<body\>. Unfortunately this seriously harms re-using HTML DCG rules as components as each of these components may rely on their own style sheets or JavaScript code. We added a‘mailing’system to reposition and collect fragments of HTML. This is implemented by [html_post//2](#html_post//2), [html_receive//1](#html_receive//1) and [html_receive//2](#html_receive//2).
+Modern HTML commonly uses CSS and Javascript. This requires \<link\> elements in the HTML \<head\> element or \<script\> elements in the \<body\>. Unfortunately this seriously harms re-using HTML DCG rules as components as each of these components may rely on their own style sheets or JavaScript code. We added a ‘mailing’ system to reposition and collect fragments of HTML. This is implemented by [html_post//2](#html_post//2), [html_receive//1](#html_receive//1) and [html_receive//2](#html_receive//2).
 
 \[det\]**html_post**(`+Id, :HTML`)`//`  
 Reposition `HTML` to the receiving `Id`. The [html_post//2](#html_post//2) call processes `HTML` using [html//1](#html//1). Embedded `\`-commands are executed by mailman/1 from [print_html/1](#print_html/1) or [html_print_length/2](#html_print_length/2). These commands are called in the calling context of the [html_post//2](#html_post//2) call.
 
 A typical usage scenario is to get required CSS links in the document head in a reusable fashion. First, we define css//1 as:
 
-``` code
+```
+
 css(URL) -->
         html_post(css,
                   link([ type('text/css'),
@@ -2802,7 +2878,8 @@ css(URL) -->
 
 Next we insert the *unique* CSS links, in the pagehead using the following call to [reply_html_page/2](#reply_html_page/2):
 
-``` code
+```
+
         reply_html_page([ title(...),
                           \html_receive(css)
                         ],
@@ -2813,13 +2890,14 @@ Next we insert the *unique* CSS links, in the pagehead using the following call 
 Receive posted HTML tokens. Unique sequences of tokens posted with [html_post//2](#html_post//2) are inserted at the location where [html_receive//1](#html_receive//1) appears.
 
 See also  
-\- The local predicate sorted_html//1 handles the output of [html_receive//1](#html_receive//1).  
+\- The local predicate sorted_html//1 handles the output of [html_receive//1](#html_receive//1).\
 - [html_receive//2](#html_receive//2) allows for post-processing the posted material.
 
 \[det\]**html_receive**(`+Id, :Handler`)`//`  
 This extended version of [html_receive//1](#html_receive//1) causes `Handler` to be called to process all messages posted to the channel at the time output is generated. `Handler` is called as below, where `PostedTerms` is a list of Module:Term created from calls to [html_post//2](#html_post//2). Module is the context module of html_post and Term is the unmodified term. Members in `PostedTerms` are in the order posted and may contain duplicates.
 
-``` code
+```
+
   phrase(Handler, PostedTerms, HtmlTerms, Rest)
 ```
 
@@ -2827,7 +2905,8 @@ Typically, `Handler` collects the posted terms, creating a term suitable for [ht
 
 The library predefines the receiver channel `head` at the end of the `head` element for all pages that write the html `head` through this library. The following code can be used anywhere inside an HTML generating rule to demand a javascript in the header:
 
-``` code
+```
+
 js_script(URL) -->
         html_post(head, script([ src(URL),
                                  type('text/javascript')
@@ -2839,7 +2918,8 @@ This mechanism is also exploited to add XML namespace (`xmlns`) declarations to 
 **xhtml_ns**(`+Id, +Value`)`//`  
 Demand an xmlns:id=`Value` in the outer html tag. This uses the html_post/2 mechanism to post to the `xmlns` channel. Rdfa ([http://www.w3.org/2006/07/SWD/RDFa/syntax/)](http://www.w3.org/2006/07/SWD/RDFa/syntax/)), embedding RDF in (x)html provides a typical usage scenario where we want to publish the required namespaces in the header. We can define:
 
-``` code
+```
+
 rdf_ns(Id) -->
         { rdf_global_id(Id:'', Value) },
         xhtml_ns(Id, Value).
@@ -2877,7 +2957,8 @@ A tag that does not appear in this table is emitted without additional layout. S
 
 In the following example we will generate a table of Prolog predicates we find from the SWI-Prolog help system based on a keyword. The primary database is defined by the predicate predicate/5 We will make hyperlinks for the predicates pointing to their documentation.
 
-``` code
+```
+
 :- use_module(library(http/html_write)).
 :- use_module(library(pldoc/man_index)).
 :- use_module(library(uri)).
@@ -2950,7 +3031,8 @@ In a future version we will probably define a goal_expansion/2 to do compile-tim
 
 This library is a supplement to `library(http/html_write)` for producing JavaScript fragments. Its main role is to be able to call JavaScript functions with valid arguments constructed from Prolog data. For example, suppose you want to call a JavaScript functions to process a list of names represented as Prolog atoms. This can be done using the call below, while without this library you would have to be careful to properly escape special characters.
 
-``` code
+```
+
 numbers_script(Names) -->
     html(script(type('text/javascript'),
          [ \js_call('ProcessNumbers'(Names)
@@ -2965,7 +3047,8 @@ Generate a JavaScript `script` element with the given content.
 \[det\]**javascript**(`+Content, +Vars, +VarDict, -DOM`)  
 Quasi quotation parser for JavaScript that allows for embedding Prolog variables to substitude *identifiers* in the JavaScript snippet. Parameterizing a JavaScript string is achieved using the JavaScript `+` operator, which results in concatenation at the client side.
 
-``` code
+```
+
     ...,
     js_script({|javascript(Id, Config)||
                 $(document).ready(function() {
@@ -2985,7 +3068,8 @@ Implement a full JavaScript parser. Users should *not* rely on the ability to ge
 \[det\]**js_call**(`+Term`)`//`  
 Emit a call to a Javascript function. The Prolog functor is the name of the function. The arguments are converted from Prolog to JavaScript using [js_arg_list//1](#js_arg_list//1). Please not that Prolog functors can be quoted atom and thus the following is legal:
 
-``` code
+```
+
     ...
     html(script(type('text/javascript'),
          [ \js_call('x.y.z'(hello, 42))
@@ -2995,7 +3079,8 @@ Emit a call to a Javascript function. The Prolog functor is the name of the func
 \[det\]**js_new**(`+Id, +Term`)`//`  
 Emit a call to a Javascript object declaration. This is the same as:
 
-``` code
+```
+
 ['var ', Id, ' = new ', \js_call(Term)]
 ```
 
@@ -3056,7 +3141,8 @@ To serve additional resource files such as CSS, JavaScript and icons, see `libra
 
 Here is an example that binds `/login` to login/1. The user can reuse this application while moving all locations using a new rule for the admin location with the option `[priority(10)]`.
 
-``` code
+```
+
 :- multifile http:location/3.
 :- dynamic   http:location/3.
 
@@ -3091,7 +3177,7 @@ HTTP locations resolved through [http_absolute_location/3](#http_absolute_locati
 ### 3.24 library(http/html_head): Automatic inclusion of CSS and scripts links
 
 To be done  
-\- Possibly we should add img//2 to include images from symbolic path notation.  
+\- Possibly we should add img//2 to include images from symbolic path notation.\
 - It would be nice if the HTTP file server could use our location declarations.
 
 This library allows for abstract declaration of available CSS and Javascript resources and their dependencies using [html_resource/2](#html_resource/2). Based on these declarations, html generating code can declare that it depends on specific CSS or Javascript functionality, after which this library ensures that the proper links appear in the HTML head. The implementation is based on mail system implemented by html_post/2 of library `html_write.pl`.
@@ -3105,7 +3191,7 @@ For usage in HTML generation, there is the DCG rule [html_requires//1](#html_req
 All calls to [html_requires//1](#html_requires//1) for the page are collected and duplicates are removed. Next, the following steps are taken:
 
 1.  Add all dependencies to the set
-2.  Replace multiple members by‘aggregate’scripts or css files. see use_agregates/4.
+2.  Replace multiple members by ‘aggregate’ scripts or css files. see use_agregates/4.
 3.  Order all resources by demanding that their dependencies precede the resource itself. Note that the ordering of resources in the dependency list is **ignored**. This implies that if the order matters the dependency list must be split and only the primary dependency must be added.
 
 #### 3.24.2 Debugging dependencies
@@ -3144,13 +3230,14 @@ Include `ResourceOrList` and all dependencies derived from it and add them to th
 Actually include HTML head resources. Called through [html_post//2](#html_post//2) from [html_requires//1](#html_requires//1) after rewrite by html_head_expansion/2. We are guaranteed we will only get one call that is passed a flat list of requested requirements. We have three jobs:
 
 1.  Figure out all indirect requirements
-2.  See whether we can use any‘aggregate’resources
+2.  See whether we can use any ‘aggregate’ resources
 3.  Put required resources before their requiree.
 
 \[semidet,multifile\]**mime_include**(`+Mime, +Path`)`//`  
 Hook called to include a link to an HTML resource of type `Mime` into the HTML head. The `Mime` type is computed from `Path` using file_mime_type/2. If the hook fails, two built-in rules for `text/css` and `text/javascript` are tried. For example, to include a =.pl= files as a Prolog script, use:
 
-``` code
+```
+
 :- multifile
     html_head:mime_include//2.
 
@@ -3163,7 +3250,7 @@ html_head:mime_include(text/'x-prolog', Path) --> !,
 ### 3.25 library(http/http_pwp): Serve PWP pages through the HTTP server
 
 To be done  
-\- Support elements in the HTML header that allow controlling the page, such as setting the CGI-header, authorization, etc.  
+\- Support elements in the HTML header that allow controlling the page, such as setting the CGI-header, authorization, etc.\
 - Allow external styling. Pass through [reply_html_page/2](#reply_html_page/2)? Allow filtering the DOM before/after PWP?
 
 This module provides convenience predicates to include PWP (Prolog Well-formed Pages) in a Prolog web-server. It provides the following predicates:
@@ -3179,7 +3266,8 @@ Return a single PWP page that is executed in the context of the calling module. 
 **pwp_handler**(`+Options, +Request`)  
 Handle PWP files. This predicate is defined to create a simple HTTP server from a hierarchy of PWP, HTML and other files. The interface is kept compatible with the `library(http/http_dispatch)`. In the typical usage scenario, one needs to define an http location and a file-search path that is used as the root of the server. E.g., the following declarations create a self-contained web-server for files in `/web/pwp/`.
 
-``` code
+```
+
 user:file_search_path(pwp, '/web/pwp').
 
 :- http_handler(root(.), pwp_handler([path_alias(pwp)]), [prefix]).
@@ -3190,8 +3278,8 @@ user:file_search_path(pwp, '/web/pwp').
 **path_alias**(`+Alias`)  
 Search for PWP files as `Alias`(Path). See absolute_file_name/3.
 
-**index**(`+Index`)  
-Name of the directory index (pwp) file. This option may appear multiple times. If no such option is provided, [pwp_handler/2](#pwp_handler/2) looks for `index.pwp`.
+**index**(`+IndexOrList`)  
+Name of the directory index (pwp) file. `IndexOrList` is either a single file name or a list of file names that are tried in order; the first that exists is served. If no such option is provided, [pwp_handler/2](#pwp_handler/2) looks for `index.pwp`. **note** Older versions allowed for repeating this option rather than providing a list.
 
 **view**(`+Boolean`)  
 If `true` (default is `false`), allow for ?view=source to serve PWP file as source.
@@ -3204,6 +3292,8 @@ Hide files of the given extensions. The default is to hide .pl files.
 
 **dtd**(`?DTD`)  
 `DTD` to parse the input file with. If unbound, the generated `DTD` is returned
+
+**Security**: PWP files contain Prolog goals that are executed when the page is served. The directory tree served by [pwp_handler/2](#pwp_handler/2) may therefore only contain trusted files. In particular, do not serve a directory to which users can upload files. See `library(pwp)`.
 
 Errors  
 `permission_error(index, http_location, Location)` is raised if the handler resolves to a directory that has no index.
@@ -3250,7 +3340,8 @@ Content-length provided with HTTP POST and PUT requests
 
 While processing the script, the file-search-path pwp includes the current location of the script. I.e., the following will find myprolog in the same directory as where the PWP file resides.
 
-``` code
+```
+
 pwp:ask="ensure_loaded(pwp(myprolog))"
 ```
 
@@ -3270,7 +3361,8 @@ The idea behind htmx is to allow adding attributes to any HTML element that caus
 
 Below is a minimalistic, yet fully functional application that replaces a button after a click in two ways, using either a direct hx-swap our an out-of-band hx-swap command.
 
-``` code
+```
+
 :- use_module(library(http/http_server)).
 :- use_module(library(http/htmx)).
 :- use_module(library(main)).
@@ -3313,7 +3405,7 @@ clicked2 -->
 
 HTMX requires no dedicated support from the server. This library provides [reply_htmx/1](#reply_htmx/1),2 to reply with a single HTML element rather than an entire page. Future versions of this library may provide some additional utility predicates.
 
-\[det\]**reply_htmx**(`+HTML`)  
+\[det\]**reply_htmx**(`+HTML`)\
 \[det\]**reply_htmx**(`+HTML, +Request`)  
 Reply a plain `HTML` element as opposed to a complete `HTML` page as created using [reply_html_page/2](#reply_html_page/2),3. While [reply_htmx/1](#reply_htmx/1) is to be used in a normal HTTP handler (route), [reply_htmx/2](#reply_htmx/2) may be registered directly in the [http_handler/3](#http_handler/3) declaration to deal with simple cases where we do not need the `Request` data.
 
@@ -3326,13 +3418,15 @@ As of version 9.1.5, SWI-Prolog supports IPv6. This has few implications for the
 
 The *client libraries* use [http_open/3](#http_open/3), which in turn uses tcp_connect/3. This causes the client to use addresses returned by host_address/3, which is based on the C API **getaddrinfo()**, in the order provided by **getaddrinfo()**. The URL is parsed using `library(uri)`, which allows enclosing IPv6 addresses in `[]`. The query below accesses an IPv6 server on localhost at port 8080
 
-``` code
+```
+
 ?- http_open('http://[::1]:8080', Stream, []).
 ```
 
 The predicate [http_server/2](#http_server/2) can be used to create an IPv6 server using one of the queries below. The first binds to all interfaces. The second only binds to the IPv6 equivalent of `localhost`. Note that the IPv6 address needs to be quoted to create the desired `Host`:`Port` term.
 
-``` code
+```
+
 ?- http_server(Goal,[port('::':8080)]).
 ?- http_server(Goal,[port('::1':8080)]).
 ```
@@ -3370,15 +3464,20 @@ Establish a client websocket connection. This predicate calls [http_open/3](#htt
 **subprotocols**(`+List`)  
 `List` of subprotocols that are acceptable. The selected protocol is available as ws_property(`WebSocket`, `subprotocol(Protocol)`.
 
+**max_message_size**(`+Bytes`)  
+Passed to [ws_open/3](#ws_open/3).
+
 Note that clients often provide an `Origin` header and some servers require this field. See RFC 6455 for details. By default this predicate does not set `Origin`. It may be set using the `request_header` option of [http_open/3](#http_open/3), e.g. by passing this in the `Options` list:
 
-``` code
+```
+
 request_header('Origin' = 'https://www.swi-prolog.org')
 ```
 
 The following example exchanges a message with the html5rocks.websocket.org echo service:
 
-``` code
+```
+
 ?- URL = 'ws://html5rocks.websocket.org/echo',
    http_open_websocket(URL, WS, []),
    ws_send(WS, text('Hello World!')),
@@ -3402,12 +3501,16 @@ If `true` (default), guard the execution of `Goal` and close the websocket on bo
 **subprotocols**(`+List`)  
 `List` of acceptable subprotocols.
 
+**max_message_size**(`+Bytes`)  
+Passed to [ws_open/3](#ws_open/3).
+
 **timeout**(`+TimeOut`)  
 Timeout to apply to the input stream. Default is `infinite`.
 
 Note that the `Request` argument is the last for cooperation with [http_handler/3](#http_handler/3). A simple *echo* server that can be accessed at =/ws/= can be implemented as:
 
-``` code
+```
+
 :- use_module(library(http/websocket)).
 :- use_module(library(http/thread_httpd)).
 :- use_module(library(http/http_dispatch)).
@@ -3466,7 +3569,7 @@ Note that ws_start_message/3 does not unlock the stream. This is done by ws_send
 To be done  
 Provide serialization details using options.
 
-\[det\]**ws_receive**(`+WebSocket, -Message:dict`)  
+\[det\]**ws_receive**(`+WebSocket, -Message:dict`)\
 \[det\]**ws_receive**(`+WebSocket, -Message:dict, +Options`)  
 Receive the next message from `WebSocket`. `Message` is a dict containing the following keys:
 
@@ -3495,6 +3598,9 @@ Data is parsed using json_read_dict/3, which also receives `Options`.
 **prolog**  
 Data is parsed using read_term/3, which also receives `Options`.
 
+Errors  
+`syntax_error(encoding(Message))` if a text message is not valid UTF-8. RFC 6455 requires failing the connection. A server started by [http_upgrade_to_websocket/3](#http_upgrade_to_websocket/3) closes it with code 1007.
+
 To be done  
 Add a hook to allow for more data formats?
 
@@ -3521,12 +3627,16 @@ Send partial messages for each `Count` bytes or when flushing the output. The de
 **close_parent**(`+Boolean`)  
 If `true` (default), closing `WSStream` also closes `Stream`.
 
+**max_message_size**(`+Bytes`)  
+Raise an I/O error when reading a message whose (total) payload is larger than `Bytes`. `Bytes` is a positive integer or `infinite`. The default is 16Mb (16,777,216 bytes).
+
 **subprotocol**(`+Protocol`)  
 Set the subprotocol property of WsStream. This value can be retrieved using [ws_property/2](#ws_property/2). `Protocol` is an atom. See also the `subprotocols` option of [http_open_websocket/3](#http_open_websocket/3) and [http_upgrade_to_websocket/3](#http_upgrade_to_websocket/3).
 
 A typical sequence to turn a pair of streams into a WebSocket is here:
 
-``` code
+```
+
     ...,
     Options = [mode(server), subprotocol(chat)],
     ws_open(Input, WsInput, Options),
@@ -3576,6 +3686,11 @@ The name of the hub (the `Name` argument)
 `queues` **`.`** `event`  
 Message queue to which the hub `thread(s)` can listen.
 
+`Options`:
+
+**read_timeout**(`+Seconds`)  
+Maximum time to wait for the remainder of a message after the first data of the message has arrived. If a client exceeds this time, it is disconnected. Default is 60. Use `infinite` to wait forever.
+
 After creating a hub, the application normally creates a thread that listens to `Hub`.queues.event and exposes some mechanisms to establish websockets and add them to the hub using [hub_add/3](#hub_add/3).
 
 See also  
@@ -3597,7 +3712,7 @@ Send message to the indicated `ClientId`. Fails silently if `ClientId` does not 
 |----|----|
 | `Message` | is either a single message (as accepted by [ws_send/2](#ws_send/2)) or a list of such messages. |
 
-\[det\]**hub_broadcast**(`+Hub, +Message`)  
+\[det\]**hub_broadcast**(`+Hub, +Message`)\
 \[det\]**hub_broadcast**(`+Hub, +Message, :Condition`)  
 Send `Message` to all websockets associated with `Hub` for which `call(Condition, Id)` succeeds. Note that this process is *asynchronous*: this predicate returns immediately after putting all requests in a broadcast queue. If a message cannot be delivered due to a network error, the hub is informed through io_error/3.
 
@@ -3615,7 +3730,8 @@ Pack a number of inputs into a MIME package using a specified or generated bound
 `Name` **`=`** `Value`  
 `Name` the document. This emits a header of the form below. The `filename` is present if `Value` is of the form `file(File)`. `Value` may be any of remaining value specifications.
 
-``` code
+```
+
 Content-Disposition: form-data; name="Name"[; filename="<File>"
 ```
 
@@ -3634,7 +3750,8 @@ Content of the stream `In`, copied using copy_stream_data/2. This is often used 
 **mime**(`Attributes, Value,[]`)  
 Create a MIME header from `Attributes` and add `Value`, which can be any of remaining values of this list. `Attributes` may contain `type(ContentType)` and/or `character_set(CharSet)`. This can be used to give a content-type to values that otherwise do not have a content-type. For example:
 
-``` code
+```
+
 mime([type(text/html)], '<b>Hello World</b>', [])
 ```
 
@@ -3657,26 +3774,28 @@ Writing servers is an inherently dangerous job that should be carried out with s
 
 Symbolic languages have an additional handicap in their inherent possibilities to modify the running program and dynamically create goals (this also applies to the popular Perl and PHP scripting languages). Here are some guidelines.
 
-- *Check your input*  
+- *Check your input*\
   Hardly anything can go wrong if you check the validity of query-arguments before formulating an answer.
 
-- *Check filenames*  
+- *Check filenames*\
   If part of the query consists of filenames or directories, check them. This also applies to files you only read. Passing names as `/etc/passwd`, but also `../../../../../etc/passwd` are tried by hackers to learn about the system they want to attack. So, expand provided names using absolute_file_name/\[2,3\] and verify they are inside a folder reserved for the server. Avoid symbolic links from this subtree to the outside world. The example below checks validity of filenames. The first call ensures proper canonisation of the paths to avoid an mismatch due to symbolic links or other filesystem ambiguities.
 
-  ``` code
+  ```
+
   check_file(File) :-
           absolute_file_name('/path/to/reserved/area', Reserved),
           absolute_file_name(File, Tried),
           sub_atom(Tried, 0, _, _, Reserved).
   ```
 
-- *Check scripts*  
+- *Check scripts*\
   Should input in any way activate external scripts using shell/1 or `open(pipe(Command), ...)`, verify the argument once more. Use process_create/3 in preference over shell/1 as this function avoids stringification of arguments (Unix) or ensures proper quoting of arguments (Windows).
 
-- *Check meta-calling*  
+- *Check meta-calling*\
   *The* attractive situation for you and your attacker is below:
 
-  ``` code
+  ```
+
   reply(Query) :-
           member(search(Args), Query),
           member(action=Action, Query),
@@ -3688,13 +3807,13 @@ Symbolic languages have an additional handicap in their inherent possibilities t
 
 ## 10 Tips and tricks
 
-- *URL Locations*  
+- *URL Locations*\
   With an application in mind, it is tempting to make all URL locations short and directly connected to the root (`/`). This is *not* a good idea. It is advised to have all locations in a server below a directory with an informative name. Consider to make the root location something that can be changed using a global setting.
   - Page generating code can easily be reused. Using locations directly below the root however increases the likelihood of conflicts.
   - Multiple servers can be placed behind the same public server as explained in [section 3.14.7](#sec:3.14.7). Using a common and fairly unique root, redirection is much easier and less likely to lead to conflicts.
-- *Debugging*  
+- *Debugging*\
   Debugging multi-threaded applications is possible using the graphical debugger. This implies requires that the xpce extension package must be installed. Spy-points may be placed using tspy/1.
-- *URL/URI manipulation*  
+- *URL/URI manipulation*\
   Sometimes an [http_handler/3](#http_handler/3) needs to inspect or normalize the URL. There are various utility predicates in `library(uri)`, such as uri_components/2, uri_data/4, uri_edit/3, uri_nomalized/2, etc.
 
 ## 11 Status
@@ -3705,7 +3824,7 @@ This library is by no means complete and you are free to extend it.
 
 # Index
 
-?  
+?\
 absolute_file_name/\[2,3\]  
 [9](#idx:absolutefilename23:79)
 
@@ -3715,13 +3834,13 @@ chunked,encoding
 cleanup/2  
 [2](#idx:cleanup2:3)
 
-[cors_enable/0](#cors_enable/0)  
-[cors_enable/2](#cors_enable/2)  
-[current_hub/2](#current_hub/2)  
+[cors_enable/0](#cors_enable/0)\
+[cors_enable/2](#cors_enable/2)\
+[current_hub/2](#current_hub/2)\
 deflate,encoding  
 [5](#idx:deflateencoding:76)
 
-[directory_index//2](#directory_index//2)  
+[directory_index//2](#directory_index//2)\
 format/2  
 [3.21](#idx:format2:48) [3.21.6](#idx:format2:68) [3.21.6](#idx:format2:69)
 
@@ -3734,92 +3853,92 @@ format_time/3
 goal_expansion/2  
 [3.21.6](#idx:goalexpansion2:70)
 
-[health/2](#health/2)  
-[hide/1](#hide/1)  
-[hook/1](#hook/1)  
-[hooked/0](#hooked/0)  
+[health/2](#health/2)\
+[hide/1](#hide/1)\
+[hook/1](#hook/1)\
+[hooked/0](#hooked/0)\
 host_address/3  
 [4](#idx:hostaddress3:73)
 
-[html//1](#html//1)  
-[html_begin//1](#html_begin//1)  
+[html//1](#html//1)\
+[html_begin//1](#html_begin//1)\
 html_begin/1  
 [3.21](#idx:htmlbegin1:60)
 
-[html_current_resource/1](#html_current_resource/1)  
-[html_end//1](#html_end//1)  
-[html_insert_resource//1](#html_insert_resource//1)  
-[html_post//2](#html_post//2)  
+[html_current_resource/1](#html_current_resource/1)\
+[html_end//1](#html_end//1)\
+[html_insert_resource//1](#html_insert_resource//1)\
+[html_post//2](#html_post//2)\
 html_print/\[1,2\]  
 [3.21.1](#idx:htmlprint12:64)
 
-[html_print_length/2](#html_print_length/2)  
-[html_quoted//1](#html_quoted//1)  
-[html_quoted_attribute//1](#html_quoted_attribute//1)  
-[html_receive//1](#html_receive//1)  
-[html_receive//2](#html_receive//2)  
-[html_requires//1](#html_requires//1)  
-[html_resource/2](#html_resource/2)  
-[html_write:expand//1](#html_write:expand//1)  
+[html_print_length/2](#html_print_length/2)\
+[html_quoted//1](#html_quoted//1)\
+[html_quoted_attribute//1](#html_quoted_attribute//1)\
+[html_receive//1](#html_receive//1)\
+[html_receive//2](#html_receive//2)\
+[html_requires//1](#html_requires//1)\
+[html_resource/2](#html_resource/2)\
+[html_write:expand//1](#html_write:expand//1)\
 [html_write:layout/3](#html_write:layout/3)  
 [3.21.4](#idx:htmlwritelayout3:65)
 
-[htmx_oob//2](#htmx_oob//2)  
-[http:///1](#http:///1)  
-[http:authenticate/3](#http:authenticate/3)  
-[http:authenticate_client/2](#http:authenticate_client/2)  
+[htmx_oob//2](#htmx_oob//2)\
+[http:///1](#http:///1)\
+[http:authenticate/3](#http:authenticate/3)\
+[http:authenticate_client/2](#http:authenticate_client/2)\
 http:convert_parameter/3  
 [3.12](#idx:httpconvertparameter3:22)
 
-[http:disable_encoding_filter/1](#http:disable_encoding_filter/1)  
-[http:location/3](#http:location/3)  
+[http:disable_encoding_filter/1](#http:disable_encoding_filter/1)\
+[http:location/3](#http:location/3)\
 [http:mime_type_encoding/2](#http:mime_type_encoding/2)  
 [3.1](#idx:httpmimetypeencoding2:11)
 
-[http:mime_type_icon/2](#http:mime_type_icon/2)  
-[http:open_options/2](#http:open_options/2)  
-[http:post_data_hook/3](#http:post_data_hook/3)  
+[http:mime_type_icon/2](#http:mime_type_icon/2)\
+[http:open_options/2](#http:open_options/2)\
+[http:post_data_hook/3](#http:post_data_hook/3)\
 [http:request_expansion/2](#http:request_expansion/2)  
 [3.15](#idx:httprequestexpansion2:46)
 
-[http:schedule_workers/1](#http:schedule_workers/1)  
-[http:serialize_reply/2](#http:serialize_reply/2)  
-[http:sni_options/2](#http:sni_options/2)  
-[http:status_page/3](#http:status_page/3)  
+[http:schedule_workers/1](#http:schedule_workers/1)\
+[http:serialize_reply/2](#http:serialize_reply/2)\
+[http:sni_options/2](#http:sni_options/2)\
+[http:status_page/3](#http:status_page/3)\
 [http:status_page_hook/3](#http:status_page_hook/3)  
 [3.10](#idx:httpstatuspagehook3:20)
 
-[http:update_cookies/3](#http:update_cookies/3)  
-[http:write_cookies/3](#http:write_cookies/3)  
-[http_404/2](#http_404/2)  
-[http_absolute_location/3](#http_absolute_location/3)  
-[http_absolute_uri/2](#http_absolute_uri/2)  
-[http_add_worker/2](#http_add_worker/2)  
-[http_authenticate/3](#http_authenticate/3)  
-[http_authorization_data/2](#http_authorization_data/2)  
-[http_certificate_hook/3](#http_certificate_hook/3)  
-[http_chunked_open/3](#http_chunked_open/3)  
-[http_clean_location_cache/0](#http_clean_location_cache/0)  
-[http_close_keep_alive/1](#http_close_keep_alive/1)  
-[http_close_session/1](#http_close_session/1)  
-[http_convert_data/4](#http_convert_data/4)  
-[http_current_handler/2](#http_current_handler/2)  
-[http_current_handler/3](#http_current_handler/3)  
-[http_current_host/4](#http_current_host/4)  
+[http:update_cookies/3](#http:update_cookies/3)\
+[http:write_cookies/3](#http:write_cookies/3)\
+[http_404/2](#http_404/2)\
+[http_absolute_location/3](#http_absolute_location/3)\
+[http_absolute_uri/2](#http_absolute_uri/2)\
+[http_add_worker/2](#http_add_worker/2)\
+[http_authenticate/3](#http_authenticate/3)\
+[http_authorization_data/2](#http_authorization_data/2)\
+[http_certificate_hook/3](#http_certificate_hook/3)\
+[http_chunked_open/3](#http_chunked_open/3)\
+[http_clean_location_cache/0](#http_clean_location_cache/0)\
+[http_close_keep_alive/1](#http_close_keep_alive/1)\
+[http_close_session/1](#http_close_session/1)\
+[http_convert_data/4](#http_convert_data/4)\
+[http_current_handler/2](#http_current_handler/2)\
+[http_current_handler/3](#http_current_handler/3)\
+[http_current_host/4](#http_current_host/4)\
 [http_current_request/1](#http_current_request/1)  
 [3.15](#idx:httpcurrentrequest1:47)
 
-[http_current_session/2](#http_current_session/2)  
-[http_current_user/3](#http_current_user/3)  
-[http_current_worker/2](#http_current_worker/2)  
-[http_daemon/0](#http_daemon/0)  
-[http_daemon/1](#http_daemon/1)  
-[http_delete/3](#http_delete/3)  
-[http_delete_handler/1](#http_delete_handler/1)  
-[http_digest_challenge//2](#http_digest_challenge//2)  
-[http_digest_password_hash/4](#http_digest_password_hash/4)  
-[http_digest_response/5](#http_digest_response/5)  
-[http_disconnect/1](#http_disconnect/1)  
+[http_current_session/2](#http_current_session/2)\
+[http_current_user/3](#http_current_user/3)\
+[http_current_worker/2](#http_current_worker/2)\
+[http_daemon/0](#http_daemon/0)\
+[http_daemon/1](#http_daemon/1)\
+[http_delete/3](#http_delete/3)\
+[http_delete_handler/1](#http_delete_handler/1)\
+[http_digest_challenge//2](#http_digest_challenge//2)\
+[http_digest_password_hash/4](#http_digest_password_hash/4)\
+[http_digest_response/5](#http_digest_response/5)\
+[http_disconnect/1](#http_disconnect/1)\
 [http_dispatch/1](#http_dispatch/1)  
 [3.14.2](#idx:httpdispatch1:33)
 
@@ -3829,185 +3948,185 @@ http:convert_parameter/3
 [http_handler/3](#http_handler/3)  
 [1](#idx:httphandler3:1) [3.1](#idx:httphandler3:9) [3.14.2](#idx:httphandler3:39) [3.21](#idx:httphandler3:57) [10](#idx:httphandler3:84)
 
-[http_in_session/1](#http_in_session/1)  
-[http_join_headers/3](#http_join_headers/3)  
-[http_link_to_id/3](#http_link_to_id/3)  
+[http_in_session/1](#http_in_session/1)\
+[http_join_headers/3](#http_join_headers/3)\
+[http_link_to_id/3](#http_link_to_id/3)\
 [http_location_by_id/2](#http_location_by_id/2)  
 [3.21](#idx:httplocationbyid2:55)
 
-[http_log/2](#http_log/2)  
-[http_log_close/1](#http_log_close/1)  
-[http_log_stream/1](#http_log_stream/1)  
-[http_logrotate/1](#http_logrotate/1)  
+[http_log/2](#http_log/2)\
+[http_log_close/1](#http_log_close/1)\
+[http_log_stream/1](#http_log_stream/1)\
+[http_logrotate/1](#http_logrotate/1)\
 [http_open/3](#http_open/3)  
 [2](#idx:httpopen3:2) [2](#idx:httpopen3:5) [4](#idx:httpopen3:71) [5](#idx:httpopen3:77) [5](#idx:httpopen3:78)
 
-[http_open_session/2](#http_open_session/2)  
-[http_open_websocket/3](#http_open_websocket/3)  
-[http_opt_help/2](#http_opt_help/2)  
-[http_opt_meta/2](#http_opt_meta/2)  
-[http_opt_type/3](#http_opt_type/3)  
+[http_open_session/2](#http_open_session/2)\
+[http_open_websocket/3](#http_open_websocket/3)\
+[http_opt_help/2](#http_opt_help/2)\
+[http_opt_meta/2](#http_opt_meta/2)\
+[http_opt_type/3](#http_opt_type/3)\
 [http_parameters/2](#http_parameters/2)  
 [3.12](#idx:httpparameters2:23)
 
 [http_parameters/3](#http_parameters/3)  
 [3.12](#idx:httpparameters3:24)
 
-[http_parse_digest_challenge/2](#http_parse_digest_challenge/2)  
-[http_parse_header/2](#http_parse_header/2)  
-[http_parse_header_value/3](#http_parse_header_value/3)  
-[http_patch/4](#http_patch/4)  
+[http_parse_digest_challenge/2](#http_parse_digest_challenge/2)\
+[http_parse_header/2](#http_parse_header/2)\
+[http_parse_header_value/3](#http_parse_header_value/3)\
+[http_patch/4](#http_patch/4)\
 [http_post/4](#http_post/4)  
 [2](#idx:httppost4:7)
 
-[http_post_data/3](#http_post_data/3)  
-[http_public_host/4](#http_public_host/4)  
-[http_public_host_url/2](#http_public_host_url/2)  
-[http_public_url/2](#http_public_url/2)  
-[http_put/4](#http_put/4)  
+[http_post_data/3](#http_post_data/3)\
+[http_public_host/4](#http_public_host/4)\
+[http_public_host_url/2](#http_public_host_url/2)\
+[http_public_url/2](#http_public_url/2)\
+[http_put/4](#http_put/4)\
 [http_read_data/3](#http_read_data/3)  
 [3.13.1](#idx:httpreaddata3:27)
 
-[http_read_header/2](#http_read_header/2)  
-[http_read_passwd_file/2](#http_read_passwd_file/2)  
-[http_read_reply_header/2](#http_read_reply_header/2)  
+[http_read_header/2](#http_read_header/2)\
+[http_read_passwd_file/2](#http_read_passwd_file/2)\
+[http_read_reply_header/2](#http_read_reply_header/2)\
 [http_read_request/2](#http_read_request/2)  
 [3.13](#idx:httpreadrequest2:25) [3.13](#idx:httpreadrequest2:26)
 
 [http_redirect/3](#http_redirect/3)  
 [3.1](#idx:httpredirect3:10)
 
-[http_relative_path/2](#http_relative_path/2)  
-[http_reload_with_parameters/3](#http_reload_with_parameters/3)  
-[http_reply/2](#http_reply/2)  
+[http_relative_path/2](#http_relative_path/2)\
+[http_reload_with_parameters/3](#http_reload_with_parameters/3)\
+[http_reply/2](#http_reply/2)\
 [http_reply/3](#http_reply/3)  
 [3.1.1](#idx:httpreply3:15) [3.1.1](#idx:httpreply3:16) [3.1.1](#idx:httpreply3:17)
 
-[http_reply/4](#http_reply/4)  
-[http_reply/5](#http_reply/5)  
-[http_reply/6](#http_reply/6)  
-[http_reply_dirindex/3](#http_reply_dirindex/3)  
-[http_reply_file/3](#http_reply_file/3)  
-[http_reply_from_files/3](#http_reply_from_files/3)  
-[http_reply_header/3](#http_reply_header/3)  
-[http_request_expansion/2](#http_request_expansion/2)  
-[http_safe_file/2](#http_safe_file/2)  
-[http_schedule_logrotate/2](#http_schedule_logrotate/2)  
+[http_reply/4](#http_reply/4)\
+[http_reply/5](#http_reply/5)\
+[http_reply/6](#http_reply/6)\
+[http_reply_dirindex/3](#http_reply_dirindex/3)\
+[http_reply_file/3](#http_reply_file/3)\
+[http_reply_from_files/3](#http_reply_from_files/3)\
+[http_reply_header/3](#http_reply_header/3)\
+[http_request_expansion/2](#http_request_expansion/2)\
+[http_safe_file/2](#http_safe_file/2)\
+[http_schedule_logrotate/2](#http_schedule_logrotate/2)\
 [http_server/1](#http_server/1)  
 [3.14.4](#idx:httpserver1:40)
 
 [http_server/2](#http_server/2)  
 [4](#idx:httpserver2:74)
 
-[http_server_hook/1](#http_server_hook/1)  
-[http_server_property/2](#http_server_property/2)  
-[http_session_assert/1](#http_session_assert/1)  
-[http_session_assert/2](#http_session_assert/2)  
-[http_session_asserta/1](#http_session_asserta/1)  
-[http_session_asserta/2](#http_session_asserta/2)  
-[http_session_cookie/1](#http_session_cookie/1)  
-[http_session_data/1](#http_session_data/1)  
-[http_session_data/2](#http_session_data/2)  
-[http_session_id/1](#http_session_id/1)  
-[http_session_option/1](#http_session_option/1)  
-[http_session_retract/1](#http_session_retract/1)  
-[http_session_retract/2](#http_session_retract/2)  
-[http_session_retractall/1](#http_session_retractall/1)  
-[http_session_retractall/2](#http_session_retractall/2)  
-[http_set_authorization/2](#http_set_authorization/2)  
-[http_set_session/1](#http_set_session/1)  
-[http_set_session/2](#http_set_session/2)  
-[http_set_session_options/1](#http_set_session_options/1)  
+[http_server_hook/1](#http_server_hook/1)\
+[http_server_property/2](#http_server_property/2)\
+[http_session_assert/1](#http_session_assert/1)\
+[http_session_assert/2](#http_session_assert/2)\
+[http_session_asserta/1](#http_session_asserta/1)\
+[http_session_asserta/2](#http_session_asserta/2)\
+[http_session_cookie/1](#http_session_cookie/1)\
+[http_session_data/1](#http_session_data/1)\
+[http_session_data/2](#http_session_data/2)\
+[http_session_id/1](#http_session_id/1)\
+[http_session_option/1](#http_session_option/1)\
+[http_session_retract/1](#http_session_retract/1)\
+[http_session_retract/2](#http_session_retract/2)\
+[http_session_retractall/1](#http_session_retractall/1)\
+[http_session_retractall/2](#http_session_retractall/2)\
+[http_set_authorization/2](#http_set_authorization/2)\
+[http_set_session/1](#http_set_session/1)\
+[http_set_session/2](#http_set_session/2)\
+[http_set_session_options/1](#http_set_session_options/1)\
 [http_spawn/2](#http_spawn/2)  
 [3](#idx:httpspawn2:8) [3.14.2](#idx:httpspawn2:35)
 
-[http_status_reply/4](#http_status_reply/4)  
-[http_status_reply/5](#http_status_reply/5)  
-[http_status_reply/6](#http_status_reply/6)  
-[http_stop_server/2](#http_stop_server/2)  
-[http_switch_protocol/2](#http_switch_protocol/2)  
-[http_timestamp/2](#http_timestamp/2)  
-[http_update_connection/4](#http_update_connection/4)  
-[http_update_encoding/3](#http_update_encoding/3)  
-[http_update_transfer/4](#http_update_transfer/4)  
-[http_upgrade_to_websocket/3](#http_upgrade_to_websocket/3)  
+[http_status_reply/4](#http_status_reply/4)\
+[http_status_reply/5](#http_status_reply/5)\
+[http_status_reply/6](#http_status_reply/6)\
+[http_stop_server/2](#http_stop_server/2)\
+[http_switch_protocol/2](#http_switch_protocol/2)\
+[http_timestamp/2](#http_timestamp/2)\
+[http_update_connection/4](#http_update_connection/4)\
+[http_update_encoding/3](#http_update_encoding/3)\
+[http_update_transfer/4](#http_update_transfer/4)\
+[http_upgrade_to_websocket/3](#http_upgrade_to_websocket/3)\
 [http_workers/2](#http_workers/2)  
 [3.14.2](#idx:httpworkers2:31)
 
 [http_wrapper/5](#http_wrapper/5)  
 [3.12](#idx:httpwrapper5:21) [3.14.4](#idx:httpwrapper5:41) [3.15](#idx:httpwrapper5:42) [3.15](#idx:httpwrapper5:43) [3.15](#idx:httpwrapper5:45)
 
-[http_write_passwd_file/2](#http_write_passwd_file/2)  
-[hub_add/3](#hub_add/3)  
-[hub_broadcast/2](#hub_broadcast/2)  
-[hub_broadcast/3](#hub_broadcast/3)  
-[hub_create/3](#hub_create/3)  
-[hub_member/2](#hub_member/2)  
-[hub_send/2](#hub_send/2)  
-[iostream:open_hook/6](#iostream:open_hook/6)  
-[javascript/4](#javascript/4)  
-[js_arg//1](#js_arg//1)  
-[js_arg_list//1](#js_arg_list//1)  
-[js_call//1](#js_call//1)  
-[js_expression//1](#js_expression//1)  
-[js_new//2](#js_new//2)  
-[js_script//1](#js_script//1)  
-[keep_alive/4](#keep_alive/4)  
-[map_method/2](#map_method/2)  
-[mime_include//2](#mime_include//2)  
-[mime_pack/3](#mime_pack/3)  
+[http_write_passwd_file/2](#http_write_passwd_file/2)\
+[hub_add/3](#hub_add/3)\
+[hub_broadcast/2](#hub_broadcast/2)\
+[hub_broadcast/3](#hub_broadcast/3)\
+[hub_create/3](#hub_create/3)\
+[hub_member/2](#hub_member/2)\
+[hub_send/2](#hub_send/2)\
+[iostream:open_hook/6](#iostream:open_hook/6)\
+[javascript/4](#javascript/4)\
+[js_arg//1](#js_arg//1)\
+[js_arg_list//1](#js_arg_list//1)\
+[js_call//1](#js_call//1)\
+[js_expression//1](#js_expression//1)\
+[js_new//2](#js_new//2)\
+[js_script//1](#js_script//1)\
+[keep_alive/4](#keep_alive/4)\
+[map_method/2](#map_method/2)\
+[mime_include//2](#mime_include//2)\
+[mime_pack/3](#mime_pack/3)\
 mime_type_encoding/2  
 [3.1](#idx:mimetypeencoding2:13)
 
-[nolog/1](#nolog/1)  
-[nolog_post_content_type/1](#nolog_post_content_type/1)  
-[openid_associate/3](#openid_associate/3)  
-[openid_associate/4](#openid_associate/4)  
-[openid_authenticate/4](#openid_authenticate/4)  
-[openid_current_host/3](#openid_current_host/3)  
-[openid_current_url/2](#openid_current_url/2)  
-[openid_grant/1](#openid_grant/1)  
-[openid_hook/1](#openid_hook/1)  
-[openid_logged_in/1](#openid_logged_in/1)  
-[openid_login/1](#openid_login/1)  
-[openid_login_form//2](#openid_login_form//2)  
-[openid_logout/1](#openid_logout/1)  
-[openid_server/2](#openid_server/2)  
-[openid_server/3](#openid_server/3)  
-[openid_user/3](#openid_user/3)  
-[openid_verify/2](#openid_verify/2)  
-[page//1](#page//1)  
-[page//2](#page//2)  
+[nolog/1](#nolog/1)\
+[nolog_post_content_type/1](#nolog_post_content_type/1)\
+[openid_associate/3](#openid_associate/3)\
+[openid_associate/4](#openid_associate/4)\
+[openid_authenticate/4](#openid_authenticate/4)\
+[openid_current_host/3](#openid_current_host/3)\
+[openid_current_url/2](#openid_current_url/2)\
+[openid_grant/1](#openid_grant/1)\
+[openid_hook/1](#openid_hook/1)\
+[openid_logged_in/1](#openid_logged_in/1)\
+[openid_login/1](#openid_login/1)\
+[openid_login_form//2](#openid_login_form//2)\
+[openid_logout/1](#openid_logout/1)\
+[openid_server/2](#openid_server/2)\
+[openid_server/3](#openid_server/3)\
+[openid_user/3](#openid_user/3)\
+[openid_verify/2](#openid_verify/2)\
+[page//1](#page//1)\
+[page//2](#page//2)\
 page/\[1,2\]  
 [3.21](#idx:page12:59)
 
-[password_field/1](#password_field/1)  
-[post_data_encoded/2](#post_data_encoded/2)  
+[password_field/1](#password_field/1)\
+[post_data_encoded/2](#post_data_encoded/2)\
 pp/1  
 [3.13.1](#idx:pp1:28)
 
 predicate/5  
 [3.21.5](#idx:predicate5:67)
 
-[print_html/1](#print_html/1)  
-[print_html/2](#print_html/2)  
+[print_html/1](#print_html/1)\
+[print_html/2](#print_html/2)\
 print_html/\[1,2\]  
 [3.21](#idx:printhtml12:49) [3.21](#idx:printhtml12:50) [3.21.4](#idx:printhtml12:66)
 
 process_create/3  
 [9](#idx:processcreate3:81)
 
-[pwp_handler/2](#pwp_handler/2)  
-[reply_html_page/2](#reply_html_page/2)  
+[pwp_handler/2](#pwp_handler/2)\
+[reply_html_page/2](#reply_html_page/2)\
 [reply_html_page/3](#reply_html_page/3)  
 [3.21.1](#idx:replyhtmlpage3:61) [3.21.1](#idx:replyhtmlpage3:62) [3.21.1](#idx:replyhtmlpage3:63)
 
-[reply_html_partial/1](#reply_html_partial/1)  
-[reply_htmx/1](#reply_htmx/1)  
-[reply_htmx/2](#reply_htmx/2)  
-[reply_pwp_page/3](#reply_pwp_page/3)  
-[server_health/1](#server_health/1)  
-[session_setting/2](#session_setting/2)  
+[reply_html_partial/1](#reply_html_partial/1)\
+[reply_htmx/1](#reply_htmx/1)\
+[reply_htmx/2](#reply_htmx/2)\
+[reply_pwp_page/3](#reply_pwp_page/3)\
+[server_health/1](#server_health/1)\
+[session_setting/2](#session_setting/2)\
 set_lang/1  
 [3.21](#idx:setlang1:56) [3.21](#idx:setlang1:58)
 
@@ -4026,7 +4145,6 @@ sleep/1
 ssl_context/3  
 [3.14.2](#idx:sslcontext3:32)
 
-[ssl_verify/5](#ssl_verify/5)  
 tcp_accept/3  
 [3.15](#idx:tcpaccept3:44)
 
@@ -4069,11 +4187,11 @@ uri_encoded/3
 uri_nomalized/2  
 [10](#idx:urinomalized2:88)
 
-[ws_close/3](#ws_close/3)  
-[ws_mask/1](#ws_mask/1)  
-[ws_open/3](#ws_open/3)  
-[ws_property/2](#ws_property/2)  
-[ws_receive/2](#ws_receive/2)  
-[ws_receive/3](#ws_receive/3)  
-[ws_send/2](#ws_send/2)  
+[ws_close/3](#ws_close/3)\
+[ws_mask/1](#ws_mask/1)\
+[ws_open/3](#ws_open/3)\
+[ws_property/2](#ws_property/2)\
+[ws_receive/2](#ws_receive/2)\
+[ws_receive/3](#ws_receive/3)\
+[ws_send/2](#ws_send/2)\
 [xhtml_ns//2](#xhtml_ns//2)  

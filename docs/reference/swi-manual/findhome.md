@@ -1,7 +1,7 @@
 
-## 12.6 The Prolog‘home’directory
+## 12.6 The Prolog ‘home’ directory
 
-Executables embedding SWI-Prolog should be able to find the‘home’directory of the development environment unless a self-contained saved state has been added to the executable (see [qsave_program/\[1,2\]](saved-states.html#qsave_program/1) and [section 12.5](plld.html#sec:12.5)).
+Executables embedding SWI-Prolog should be able to find the ‘home’ directory of the development environment unless a self-contained saved state has been added to the executable (see [qsave_program/\[1,2\]](saved-states.html#qsave_program/1) and [section 12.5](plld.html#sec:12.5)).
 
 If Prolog starts up, it will try to locate the development environment. To do so, it will try the following steps until one succeeds:
 

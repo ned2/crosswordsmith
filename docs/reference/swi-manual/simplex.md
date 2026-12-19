@@ -1,10 +1,10 @@
 
-## A.56 library(simplex): Solve linear programming problems
+## A.59 library(simplex): Solve linear programming problems
 
 author  
 [Markus Triska](https://www.metalevel.at)
 
-### A.56.1 Introduction
+### A.59.1 Introduction
 
 A **linear programming problem** or simply **linear program** (LP) consists of:
 
@@ -47,7 +47,7 @@ Unifies `Objective` with the result of the objective function at the obtained ex
 
 All numeric quantities are converted to rationals via rationalize/1, and rational arithmetic is used throughout solving linear programs. In the current implementation, all variables are implicitly constrained to be *non-negative*. This may change in future versions, and non-negativity constraints should therefore be stated explicitly.
 
-### A.56.2 Delayed column generation
+### A.59.2 Delayed column generation
 
 *Delayed column generation* means that more constraint columns are added to an existing LP. The following predicates are frequently used when this method is applied:
 
@@ -62,7 +62,7 @@ Unifies `Value` with the shadow price corresponding to the linear constraint who
 
 An example application of *delayed column generation* to solve a *bin packing* task is available from: [**metalevel.at/various/colgen/**](https://www.metalevel.at/various/colgen/)
 
-### A.56.3 Solving LPs with special structure
+### A.59.3 Solving LPs with special structure
 
 The following predicates allow you to solve specific kinds of LPs more efficiently:
 
@@ -72,17 +72,18 @@ Solves a transportation problem. `Supplies` and `Demands` must be lists of non-n
 **assignment**(`+Cost, -Assignment`)  
 Solves a linear assignment problem. `Cost` is a list of lists representing the quadratic cost matrix, where element (i,j) denotes the integer cost of assigning entity \$i\$ to entity \$j\$. An assignment with minimal cost is computed and unified with `Assignment` as a list of lists, representing an adjacency matrix.
 
-### A.56.4 Examples
+### A.59.4 Examples
 
 We include a few examples for solving LPs with this library.
 
-#### A.56.4.1 Example 1
+#### A.59.4.1 Example 1
 
 This is the "radiation therapy" example, taken from *Introduction to Operations Research* by Hillier and Lieberman.
 
 [**Prolog DCG notation**](https://www.metalevel.at/prolog/dcg) is used to *implicitly* thread the state through posting the constraints:
 
-``` code
+```
+
 :- use_module(library(simplex)).
 
 radiation(S) :-
@@ -100,18 +101,20 @@ post_constraints -->
 
 An example query:
 
-``` code
+```
+
 ?- radiation(S), variable_value(S, x1, Val1),
                  variable_value(S, x2, Val2).
 Val1 = 15 rdiv 2,
 Val2 = 9 rdiv 2.
 ```
 
-#### A.56.4.2 Example 2
+#### A.59.4.2 Example 2
 
 Here is an instance of the knapsack problem described above, where `C = 8`, and we have two types of items: One item with value 7 and size 6, and 2 items each having size 4 and value 4. We introduce two variables, `x(1)` and `x(2)` that denote how many items to take of each type.
 
-``` code
+```
+
 :- use_module(library(simplex)).
 
 knapsack(S) :-
@@ -127,7 +130,8 @@ knapsack_constraints(S) :-
 
 An example query yields:
 
-``` code
+```
+
 ?- knapsack(S), variable_value(S, x(1), X1),
                 variable_value(S, x(2), X2).
 X1 = 1
@@ -138,7 +142,8 @@ That is, we are to take the one item of the first type, and half of one of the i
 
 If items can not be split, integrality constraints have to be imposed:
 
-``` code
+```
+
 knapsack_integral(S) :-
         knapsack_constraints(S0),
         constraint(integral(x(1)), S0, S1),
@@ -148,7 +153,8 @@ knapsack_integral(S) :-
 
 Now the result is different:
 
-``` code
+```
+
 ?- knapsack_integral(S), variable_value(S, x(1), X1),
                          variable_value(S, x(2), X2).
 
@@ -158,7 +164,7 @@ X2 = 2
 
 That is, we are to take only the *two* items of the second type. Notice in particular that always choosing the remaining item with best performance (ratio of value to size) that still fits in the knapsack does not necessarily yield an optimal solution in the presence of integrality constraints.
 
-#### A.56.4.3 Example 3
+#### A.59.4.3 Example 3
 
 We are given:
 
@@ -168,7 +174,8 @@ We are given:
 
 The task is to find a *minimal* number of these coins that amount to 111 units in total. We introduce variables `c(1)`, `c(5)` and `c(20)` denoting how many coins to take of the respective type:
 
-``` code
+```
+
 :- use_module(library(simplex)).
 
 coins(S) :-
@@ -191,7 +198,8 @@ coins -->
 
 An example query:
 
-``` code
+```
+
 ?- coins(S), variable_value(S, c(1), C1),
              variable_value(S, c(5), C5),
              variable_value(S, c(20), C20).

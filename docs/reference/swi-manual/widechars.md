@@ -5,7 +5,8 @@ SWI-Prolog represents characters using [Unicode](https://home.unicode.org). Unic
 
 SWI-Prolog has two representations for atoms and string objects (see [section 5.2](string.html#sec:5.2)). If the text fits in ISO Latin-1, it is represented as an array of 8-bit characters. Otherwise the text is represented as an array of `wchar_t` characters. On virtually all systems except for MS-Windows, `wchar_t` is a 32-bit unsigned integer and thus capable of representing all Unicode code points. On MS-Windows `wchar_t` is a 16-bit unsigned integer and thus only capable of representing the code points `0 ... 0xFFFF`. As of SWI-Prolog version 8.5.14, the `wchar_t` is (on Windows) interpreted as a UTF-16 string. The UTF-16 encoding uses *surrogate pairs* to represent the code points `0x10000 ... 0x10FFFF` as two *code units* in the `0xD800 ... 0xDFFF`. As Unicode *code points*, this range is *unassigned*. For consistency, SWI-Prolog does not accept integers in the surrogate pair range as valid code points, e.g.
 
-``` code
+```
+
 ?- char_code(X, 0xD800).
 ERROR: Type error: `character_code' expected, found `55296' (an integer)
 ```
@@ -20,7 +21,7 @@ Although characters are uniquely coded using the Unicode standard internally, st
 
 Prolog I/O streams have a property called *encoding* which specifies the used encoding that influences [get_code/2](chario.html#get_code/2) and [put_code/2](chario.html#put_code/2) as well as all the other text I/O predicates.
 
-The default encoding for files is derived from the Prolog flag [encoding](flags.html#flag:encoding), which is initialised from `setlocale(LC_CTYPE, NULL)` to one of `text`, `utf8` or `iso_latin_1`. One of the latter two is used if the encoding name is recognized, while `text` is used as default. Using `text`, the translation is left to the wide-character functions of the C library.^(42The Prolog native UTF-8 mode is considerably faster than the generic **mbrtowc()** one.) On MS-Windows the default is unconditionally `utf8`, irrespective of the system code page, as UTF-8 is the de-facto encoding for source files and the Windows C runtime's locale-based wide-character functions provide weaker Unicode coverage than Prolog's own tables. The encoding can be specified explicitly in [load_files/2](consulting.html#load_files/2) for loading Prolog source with an alternative encoding, [open/4](IO.html#open/4) when opening files or using [set_stream/2](IO.html#set_stream/2) on any open stream. For Prolog source files we also provide the [encoding/1](consulting.html#encoding/1) directive that can be used to switch between encodings that are compatible with US-ASCII (`ascii`, `iso_latin_1`, `utf8` and many locales). See also [section 3.1.3](projectfiles.html#sec:3.1.3) for writing Prolog files with non-US-ASCII characters and [section 2.15.1.9](syntax.html#sec:2.15.1.9) for syntax issues. For additional information and Unicode resources, please visit [http://www.unicode.org/](http://www.unicode.org/).
+The default encoding for files is derived from the Prolog flag [encoding](flags.html#flag:encoding), which is initialised from `setlocale(LC_CTYPE, NULL)` to one of `text`, `utf8` or `iso_latin_1`. One of the latter two is used if the encoding name is recognized, while `text` is used as default. Using `text`, the translation is left to the wide-character functions of the C library.^(43The Prolog native UTF-8 mode is considerably faster than the generic **mbrtowc()** one.) On MS-Windows the default is unconditionally `utf8`, irrespective of the system code page, as UTF-8 is the de-facto encoding for source files and the Windows C runtime's locale-based wide-character functions provide weaker Unicode coverage than Prolog's own tables. The encoding can be specified explicitly in [load_files/2](consulting.html#load_files/2) for loading Prolog source with an alternative encoding, [open/4](IO.html#open/4) when opening files or using [set_stream/2](IO.html#set_stream/2) on any open stream. For Prolog source files we also provide the [encoding/1](consulting.html#encoding/1) directive that can be used to switch between encodings that are compatible with US-ASCII (`ascii`, `iso_latin_1`, `utf8` and many locales). See also [section 3.1.3](projectfiles.html#sec:3.1.3) for writing Prolog files with non-US-ASCII characters and [section 2.15.1.9](syntax.html#sec:2.15.1.9) for syntax issues. For additional information and Unicode resources, please visit [http://www.unicode.org/](http://www.unicode.org/).
 
 SWI-Prolog currently defines and supports the following encodings:
 
@@ -39,7 +40,7 @@ C library default locale encoding for text files. Files are read and written usi
 **utf8**  
 Multi-byte encoding of full Unicode, compatible with `ascii`. See above. The above is the SWI-Prolog native name. This encoding may be specified using the official [IANA](https://www.iana.org) name `UTF-8`.
 
-**utf16be**  
+**utf16be**\
 **utf16le**  
 UTF-16 encoding. Reads input in pairs of bytes. `utf16be` is *Big Endian*, putting the most significant byte first and `utf16le` is *Little Endian*, putting the most significant byte second. UTF-16 can represent full Unicode using *surrogate pairs*. The above are the SWI-Prolog native names. These encodings may be specified using the official [IANA](https://www.iana.org) names `UTF-16BE` and `UTF-16LE`. For backward compatibility we also support `unicode_be` and `unicode_le`.
 

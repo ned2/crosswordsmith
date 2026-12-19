@@ -5,7 +5,8 @@ A common issue with Prolog programs of a *procedural* nature is to guarantee det
 
 If a program does not behave according to these annotations it raises an **error/2** exception where the formal term is `determinism_error(Pred, Declared, Observed, DeclType)`, where `Declared` is currently always `det`, `Observed` is one of `fail` or `nondet` and `DeclType` is one of `property` ([det/1](debug-determinism.html#det/1)), `guard` ([\$/0](debug-determinism.html#$/0)) or `goal` ([\$/1](debug-determinism.html#$/1)). Using [trap/1](prologdebug.html#trap/1) or gtrap/1 we can ask Prolog to start the debugger in such events using
 
-``` code
+```
+
 ?- gtrap(determinism_error(_,_,_,_)).
 ```
 
@@ -14,7 +15,8 @@ If a program does not behave according to these annotations it raises an **error
 \[directive\]**det**(`+PredicateIndicators`)  
 Declare a number of predicates as `det` (*deterministic*). As a result, both failure and success with a choicepoint is considered an error. The behaviour if the declaration is violated is controlled with the Prolog flag [determinism_error](flags.html#flag:determinism_error). The default is to raise an exception (`error`). Consider the following program:
 
-``` code
+```
+
 :- det(p/1).
 
 p(1).
@@ -23,7 +25,8 @@ p(2).
 
 Now, a call `?- p(1).` behaves normally. However:
 
-``` code
+```
+
 ?- p(X).
 ERROR: Deterministic procedure p/1 succeeded with a choicepoint
 ERROR: In:
@@ -39,7 +42,8 @@ Violations throw an **error/2** exception `determinism_error(Pred, Declared, Obs
 
 The [trap/1](prologdebug.html#trap/1) (cli) or gtrap/1 (gui) predicate can be used to make the debugger stop near the error. For example:
 
-``` code
+```
+
 ?- gtrap(determinism_error(_,_,_,_)).
 ```
 

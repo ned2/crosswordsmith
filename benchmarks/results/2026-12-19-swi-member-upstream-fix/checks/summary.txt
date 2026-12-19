@@ -1,0 +1,10 @@
+HEAD make test rc=0
+HEAD identity arrange rc=0
+HEAD identity greedy rc=0
+HEAD identity fill rc=0
+HEAD identity fill-artifact rc=0
+pre-enum code identity arrange rc=0
+pre-enum code identity greedy rc=0
+counts base rc=0
+counts enum rc=0
+fill-exact rc=2 EXACT RESULT: FAIL (22 exact comparison failure(s))

@@ -3,7 +3,8 @@
 
 Below is an example showing all stages of the declaration of a foreign predicate that transforms atoms possibly holding uppercase letters into an atom only holding lowercase letters. [Figure 9](foreignxmp.html#fig:lowercase-c) shows the C source file, [figure 10](foreignxmp.html#fig:load-foreign) illustrates compiling and loading of foreign code.
 
-``` code
+```
+
 /*  Include file depends on local installation */
 #include <SWI-Prolog.h>
 #include <string.h>
@@ -39,7 +40,8 @@ install()
 
 **Figure 9 :** Lowercase source file
 
-``` code
+```
+
 % gcc -I/usr/local/lib/swipl-\plversion/include -fpic -c lowercase.c
 % gcc -shared -o lowercase.so lowercase.o
 % swipl

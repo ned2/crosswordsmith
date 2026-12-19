@@ -1,13 +1,14 @@
 
 ## 5.4 Dicts: structures with named arguments
 
-SWI-Prolog version 7 introduces dicts as an abstract object with a concrete modern syntax and functional notation for accessing members and as well as access functions defined by the user. The syntax for a dict is illustrated below. `Tag` is an atom.^(178That `Tag` can be a variable. This used to be common for jargonanonymous dicts, but is now deprecated in favour of the reserved tag `#`.) As with compound terms, there is **no** space between the tag and the opening brace. The keys are either atoms or small integers (up to [max_tagged_integer](flags.html#flag:max_tagged_integer)). The values are arbitrary Prolog terms which are parsed using the same rules as used for arguments in compound terms.
+SWI-Prolog version 7 introduces dicts as an abstract object with a concrete modern syntax and functional notation for accessing members and as well as access functions defined by the user. The syntax for a dict is illustrated below. `Tag` is an atom.^(179That `Tag` can be a variable. This used to be common for jargonanonymous dicts, but is now deprecated in favour of the reserved tag `#`.) As with compound terms, there is **no** space between the tag and the opening brace. The keys are either atoms or small integers (up to [max_tagged_integer](flags.html#flag:max_tagged_integer)). The values are arbitrary Prolog terms which are parsed using the same rules as used for arguments in compound terms.
 
 > Tag{Key1:Value1, Key2:Value2, ...}
 
 A dict can *not* hold duplicate keys. The dict is transformed into an opaque internal representation that does *not* respect the order in which the key-value pairs appear in the input text. If a dict is written, the keys are written according to the standard order of terms (see [section 4.6.1](compare.html#sec:4.6.1)). Here are some examples, where the second example illustrates that the order is not maintained and the third illustrates an anonymous dict.
 
-``` code
+```
+
 ?- A = point{x:1, y:2}.
 A = point{x:1, y:2}.
 
@@ -20,7 +21,8 @@ A = #{first_name:"Mel", last_name:"Smith"}.
 
 Dicts can be unified following the standard symmetric Prolog unification rules. As dicts use an internal canonical form, the order in which the named keys are represented is not relevant. This behaviour is illustrated by the following example.
 
-``` code
+```
+
 ?- point{x:1, y:2} = point{y:2, x:X}.
 X = 1.
 ```
@@ -41,7 +43,8 @@ Our aim is to support these PIPs. Next to mapping “any other atom” to a name
 
 The use of unbound tags is deprecated. It is recommended to use `#` for anonymous dynamic dicts. The main reason for using unbound tags is in using them with the predicates [:\</2](bidicts.html#:%3C/2) and [\>:\</2](bidicts.html#%3E:%3C/2) to access a set of keys in a dict with unknown tag. In the current version the `#` tag matches any tag in these predicates. For example, to extract the `x` and `y` from a dict, we can now use
 
-``` code
+```
+
     ...,
     #{x:X, y:Y} :< Dict,
 ```
@@ -50,7 +53,8 @@ The use of unbound tags is deprecated. It is recommended to use `#` for anonymou
 
 The infix operator dot (`op(100, yfx, .)` is used to extract values and evaluate functions on dicts. Functions are recognised if they appear in the argument of a *goal* in the source text, possibly nested in a term. The keys act as field selector, which is illustrated in this example.
 
-``` code
+```
+
 ?- X = point{x:1,y:2}.x.
 X = 1.
 
@@ -67,7 +71,8 @@ C = y.
 
 The compiler translates a goal that contains `.``/2` terms in its arguments into a conjunction of calls to [./3](bidicts.html#./3) defined in the `system` module. Terms functor`.`2 that appears in the head are replaced with a variable and calls to [./3](bidicts.html#./3) are inserted at the start of the body. Below are two examples, where the first extracts the `x` key from a dict and the second extends a dict containing an address with the postal code, given a find_postal_code/4 predicate.
 
-``` code
+```
+
 dict_x(X, X.x).
 
 add_postal_code(Dict, Dict.put(postal_code, Code)) :-
@@ -77,7 +82,7 @@ add_postal_code(Dict, Dict.put(postal_code, Code)) :-
                          Code).
 ```
 
-Note that expansion of `.``/2` terms implies that such terms cannot be created by writing them explicitly in your source code. Such terms can still be created with [functor/3](manipterm.html#functor/3), [=../2](manipterm.html#=../2), [compound_name_arity/3](manipterm.html#compound_name_arity/3) and [compound_name_arguments/3](manipterm.html#compound_name_arguments/3).^(179Traditional code is unlikely to use `.``/2` terms because they were practically reserved for usage in lists. We do not provide a quoting mechanism as found in functional languages because it would only be needed to quote `.``/2` terms, such terms are rare and term manipulation provides an escape route.)
+Note that expansion of `.``/2` terms implies that such terms cannot be created by writing them explicitly in your source code. Such terms can still be created with [functor/3](manipterm.html#functor/3), [=../2](manipterm.html#=../2), [compound_name_arity/3](manipterm.html#compound_name_arity/3) and [compound_name_arguments/3](manipterm.html#compound_name_arguments/3).^(180Traditional code is unlikely to use `.``/2` terms because they were practically reserved for usage in lists. We do not provide a quoting mechanism as found in functional languages because it would only be needed to quote `.``/2` terms, such terms are rare and term manipulation provides an escape route.)
 
 **.**(`+Dict, +Function, -Result`)  
 This predicate is called to evaluate `.``/2` terms found in the arguments of a goal. This predicate evaluates the field extraction described above, raising an exception if `Function` is an atom (*key*) and `Dict` does not contain the requested key. If `Function` is a compound term, it checks for the predefined functions on dicts described in [section 5.4.2.2](bidicts.html#sec:5.4.2.2) or executes a user defined function as described in [section 5.4.2.1](bidicts.html#sec:5.4.2.1).
@@ -88,9 +93,10 @@ The tag of a dict associates the dict to a module. If the dot notation uses a co
 
 > \<`module`\>:\<`name`\>(Arg1, ..., +Dict, -Value)
 
-Functions are normal Prolog predicates. The dict infrastructure provides a more convenient syntax for representing the head of such predicates without worrying about the argument calling conventions. The code below defines a function `multiply(Times)` on a point that creates a new point by multiplying both coordinates. and `len`^(180as `length` would result in a predicate [length/2](builtinlist.html#length/2), this name cannot be used. This might change in future versions.) to compute the length from the origin. The . and `:=` operators are used to abstract the location of the predicate arguments. It is allowed to define multiple a function with multiple clauses, providing overloading and non-determinism.
+Functions are normal Prolog predicates. The dict infrastructure provides a more convenient syntax for representing the head of such predicates without worrying about the argument calling conventions. The code below defines a function `multiply(Times)` on a point that creates a new point by multiplying both coordinates. and `len`^(181as `length` would result in a predicate [length/2](builtinlist.html#length/2), this name cannot be used. This might change in future versions.) to compute the length from the origin. The . and `:=` operators are used to abstract the location of the predicate arguments. It is allowed to define multiple a function with multiple clauses, providing overloading and non-determinism.
 
-``` code
+```
+
 :- module(point, []).
 
 M.multiply(F) := point{x:X, y:Y} :-
@@ -103,7 +109,8 @@ M.len() := Len :-
 
 After these definitions, we can evaluate the following functions:
 
-``` code
+```
+
 ?- X = point{x:1, y:2}.multiply(2).
 X = point{x:2, y:4}.
 
@@ -118,7 +125,8 @@ Dicts currently define the following reserved functions:
 **get**(`?KeyPath`)  
 Return the value associates with `KeyPath`. `KeyPath` is either a single key or a term `Key1/Key2/...`. Each key is either an atom, small integer or a variable. While `Dict.Key` throws an existence error, this function *fails* silently if a key does not exist in the target dict. See also [:\</2](bidicts.html#:%3C/2), which can be used to test for existence and unify multiple key values from a dict. For example:
 
-``` code
+```
+
 ?- write(t{a:x}.get(a)).
 x
 ?- write(t{a:x}.get(b)).
@@ -134,9 +142,10 @@ Evaluates to a new dict where the key-values in `New` replace or extend the key-
 Same as get/1 , but if no match is found the function evaluates to `Default`. If `KeyPath` contains variables possible choice points are respected and the function only evaluates to `Default` if the pattern has no matches.
 
 **put**(`+KeyPath, +Value`)  
-Evaluates to a new dict where the `KeyPath`-`Value` replaces or extends the key-values in the original dict. `KeyPath` is either a key or a term `KeyPath`/`Key`,^(181Note that we do not use the’.’functor here, because the `.``/2` would *evaluate*.) replacing the value associated with `Key` in a sub-dict of the dict on which the function operates. See [put_dict/4](bidicts.html#put_dict/4). Below are some examples:
+Evaluates to a new dict where the `KeyPath`-`Value` replaces or extends the key-values in the original dict. `KeyPath` is either a key or a term `KeyPath`/`Key`,^(182Note that we do not use the ’.’ functor here, because the `.``/2` would *evaluate*.) replacing the value associated with `Key` in a sub-dict of the dict on which the function operates. See [put_dict/4](bidicts.html#put_dict/4). Below are some examples:
 
-``` code
+```
+
 ?- A = #{}.put(a, 1).
 A = #{a:1}.
 
@@ -166,14 +175,15 @@ True if `Term` is a dict of `Tag`.
 **get_dict**(`?Key, +Dict, -Value`)  
 Unify the value associated with `Key` in dict with `Value`. If `Key` is unbound, all associations in `Dict` are returned on backtracking. The order in which the associations are returned is undefined. This predicate is normally accessed using the functional notation `Dict.Key`. See [section 5.4.2](bidicts.html#sec:5.4.2).
 
-Fails silently if Key does not appear in Dict. This is different from the behavior of the functional‘.\`-notation, which throws an existence error in that case.
+Fails silently if Key does not appear in Dict. This is different from the behavior of the functional ‘.\`-notation, which throws an existence error in that case.
 
 \[semidet\]**get_dict**(`+Key, +Dict, -Value, -NewDict, +NewValue`)  
 Create a new dict after updating the value for `Key`. Fails if `Value` does not unify with the current value associated with `Key`. `Dict` is either a dict or a list the can be converted into a dict.
 
 Has the behavior as if defined in the following way:
 
-``` code
+```
+
 get_dict(Key, Dict, Value, NewDict, NewValue) :-
         get_dict(Key, Dict, Value),
         put_dict(Key, Dict, NewValue, NewDict).
@@ -191,7 +201,8 @@ True when `Dict1` and `Dict2` have the same set of keys. The *tag* is not consid
 **put_dict**(`+New, +DictIn, -DictOut`)  
 `DictOut` is a new dict created by replacing or adding key-value pairs from `New` to `Dict`. `New` is either a dict or a valid input for [dict_create/3](bidicts.html#dict_create/3). This predicate is normally accessed using the functional notation. Below are some examples:
 
-``` code
+```
+
 ?- A = point{x:1, y:2}.put(#{x:3}).
 A = point{x:3, y:2}.
 
@@ -205,14 +216,16 @@ A = point{x:3, y:2, z:0}.
 **put_dict**(`+Key, +DictIn, +Value, -DictOut`)  
 `DictOut` is a new dict created by replacing or adding `Key`-`Value` to `DictIn`. For example:
 
-``` code
+```
+
 ?- A = point{x:1, y:2}.put(x, 3).
 A = point{x:3, y:2}.
 ```
 
 This predicate can also be accessed by using the functional notation, in which case Key can also be a \*path\* of keys. For example:
 
-``` code
+```
+
 ?- Dict = #{}.put(a/b, c).
 Dict = #{a: #{b:c}}.
 ```
@@ -221,9 +234,10 @@ Dict = #{a: #{b:c}}.
 True when `Key`-`Value` is in `DictIn` and `DictOut` contains all associations of `DictIn` except for `Key`.
 
 \[semidet\]`+Select` **:\<** `+From`  
-True when `Select` is a‘sub dict’of `From`: the tags must match and all keys in `Select` must appear with unifying values in `From`. Two tags match if the unify or one of the tags is the reserved `#` tag. `From` may contain keys that are not in `Select`. This operation is frequently used to *match* a dict and at the same time extract relevant values from it. For example:
+True when `Select` is a ‘sub dict’ of `From`: the tags must match and all keys in `Select` must appear with unifying values in `From`. Two tags match if the unify or one of the tags is the reserved `#` tag. `From` may contain keys that are not in `Select`. This operation is frequently used to *match* a dict and at the same time extract relevant values from it. For example:
 
-``` code
+```
+
 plot(Dict, On),
   #{x:X, y:Y, z:Z} :< Dict =>
     plot_xyz(X, Y, Z, On).
@@ -237,7 +251,8 @@ The goal `Select :< From` is equivalent to `select_dict(Select, From, _)`.
 \[semidet\]**select_dict**(`+Select, +From, -Rest`)  
 True when the tags of `Select` and `From` match, all keys in `Select` appear in `From` and the corresponding values have been unified. The key-value pairs of `From` that do not appear in `Select` are used to form an anonymous dict, which is unified with `Rest`. For example:
 
-``` code
+```
+
 ?- select_dict(#{x:0, y:Y}, point{x:0, y:1, z:2}, R).
 Y = 1,
 R = #{z:2}.
@@ -248,7 +263,8 @@ See also [:\</2](bidicts.html#:%3C/2) to ignore `Rest` and [\>:\</2](bidicts.htm
 `+Dict1` **\>:\<** `+Dict2`  
 This operator specifies a *partial unification* between `Dict1` and `Dict2`. It is true when the tags match and the values associated with all *common* keys have been unified. The values associated to keys that do not appear in the other dict are ignored. Partial unification is symmetric. For example, given a list of dicts, find dicts that represent a point with X equal to zero:
 
-``` code
+```
+
     member(Dict, List),
     Dict >:< point{x:0, y:Y}.
 ```
@@ -261,7 +277,8 @@ This section describes the destructive update operations defined on dicts. These
 
 Destructive assignment is a non-logical operation and should be used with care because the system may copy or share identical Prolog terms at any time. Some of this behaviour can be avoided by adding an additional unbound value to the dict. This prevents unwanted sharing and ensures that [copy_term/2](manipterm.html#copy_term/2) actually copies the dict. This pitfall is demonstrated in the example below:
 
-``` code
+```
+
 ?- A = a{a:1}, copy_term(A,B), b_set_dict(a, A, 2).
 A = B, B = a{a:2}.
 
@@ -291,7 +308,8 @@ A good example of a compound term is the representation of RDF triples using the
 **Library `library(record)`**  
 Using library `library(record)` relieves the maintenance issues associated with using compound terms significantly. The library generates access and modification predicates for each field in a compound term from a declaration. The library provides sound access to compound terms with many arguments. One of its problems is the verbose syntax needed to access or modify fields which results from long names for the generated predicates and the restriction that each field needs to be extracted with a separate goal. Consider the example below, where the first uses library `library(record)` and the second uses dicts.
 
-``` code
+```
+
     ...,
     person_first_name(P, FirstName),
     person_last_name(P, LastName),
@@ -303,7 +321,8 @@ Using library `library(record)` relieves the maintenance issues associated with 
 
 Records have a fixed number of arguments and (non-)existence of an argument must be represented using a value that is outside the normal domain. This lead to unnatural code. For example, suppose our person also has a title. If we know the first name we use this and else we use the title. The code samples below illustrate this.
 
-``` code
+```
+
 salutation(P) :-
     person_first_name(P, FirstName), nonvar(FirstName), !,
     person_last_name(P, LastName),
@@ -328,7 +347,7 @@ This library implements a balanced binary tree. Dicts can replace the use of thi
 Option lists are introduced by ISO Prolog, for example for [read_term/3](termrw.html#read_term/3), [open/4](IO.html#open/4), etc. The `library(option)` library provides operations to extract options, merge options lists, etc. Dicts are well suited to replace option lists because they are cheaper, can be processed faster and have a more natural syntax.
 
 **Library `library(pairs)`**  
-This library is commonly used to process large name-value associations. In many cases this concerns short-lived data structures that result from [findall/3](allsolutions.html#findall/3), [maplist/3](apply.html#maplist/3) and similar list processing predicates. Dicts may play a role if frequent random key lookups are needed on the resulting association. For example, the skeleton‘create a pairs list’,‘use [list_to_assoc/2](assoc.html#list_to_assoc/2) to create an assoc’, followed by frequent usage of [get_assoc/3](assoc.html#get_assoc/3) to extract key values can be replaced using [dict_pairs/3](bidicts.html#dict_pairs/3) and the dict access functions. Using dicts in this scenario is more efficient and provides a more pleasant access syntax.
+This library is commonly used to process large name-value associations. In many cases this concerns short-lived data structures that result from [findall/3](allsolutions.html#findall/3), [maplist/3](apply.html#maplist/3) and similar list processing predicates. Dicts may play a role if frequent random key lookups are needed on the resulting association. For example, the skeleton ‘create a pairs list’, ‘use [list_to_assoc/2](assoc.html#list_to_assoc/2) to create an assoc’, followed by frequent usage of [get_assoc/3](assoc.html#get_assoc/3) to extract key values can be replaced using [dict_pairs/3](bidicts.html#dict_pairs/3) and the dict access functions. Using dicts in this scenario is more efficient and provides a more pleasant access syntax.
 
 ### 5.4.5 A motivation for dicts as primary citizens
 

@@ -1,0 +1,15 @@
+# tool: crosswordsmith-fill-bench
+# swi_prolog: 11.1.0
+# metric_note: search_inf/load_inf are same-SWI gated metrics; wall/rss machine-dependent
+rung,size,words,seeds,dict,load_inf,grid_inf,search_inf_min,search_inf_med,cmd_wall_med_ms,cmd_rss_med_kib,load_share_pct,grid_share_pct,search_share_pct,rest_share_pct
+sq04_full,4,172823,none,fixtures/dict/enable1.txt,12395207,1121,3301023,3301023,5160.000,640388,74.00,0.00,34.04,0.00
+g11_full,11,172823,none,fixtures/dict/enable1.txt,12395207,10579,3442317,3442317,5570.000,640552,63.57,0.01,29.92,6.50
+g11_full_seed,11,172823,fill_seed_11a.json,fixtures/dict/enable1.txt,12395207,10579,3401951,3401951,5650.000,640624,69.06,0.01,21.48,9.46
+sq05_full,5,172823,none,fixtures/dict/enable1.txt,12395207,1633,3371573,3371573,5290.000,640700,64.89,0.00,11.32,23.79
+g17_full,17,172823,none,fixtures/dict/enable1.txt,12395207,45357,3720914,3720914,7680.000,1880680,44.52,0.02,16.09,39.37
+g21_full,21,172823,none,fixtures/dict/enable1.txt,12395207,100259,7144910,7144910,7090.000,1845532,46.95,0.05,25.68,27.32
+g13_full,13,172823,none,fixtures/dict/enable1.txt,12395207,18335,3579859,3579859,5430.000,640540,60.46,0.01,22.28,17.24
+sq04_50k,4,50000,none,fixtures/dict/enable_50k.txt,3614717,1121,1142964,1142964,1610.000,313504,49.08,0.01,9.70,41.22
+g15_full,15,172823,none,fixtures/dict/enable1.txt,12395207,28398,3662460,3662460,5355.000,640594,60.96,0.02,17.09,21.93
+g17_50k,17,50000,none,fixtures/dict/enable_50k.txt,3614717,45357,8664197,8664197,2375.000,575036,32.89,0.06,54.85,12.20
+g09_full,9,172823,none,fixtures/dict/enable1.txt,12395207,6251,3652438,3652438,5700.000,738782,58.72,0.00,23.26,18.02

@@ -13,7 +13,8 @@ Standard Prolog debugging tools are built around the so-called "Byrd Box Model" 
 
 As we go through this overview, remember that a "port" is just another word for a "state" in the state machine that each predicate transitions through during evaluation. The state machine is called a "box" because it is drawn like this:
 
-``` code
+```
+
                 *--------------------------------------*
          Call   |                                      |   Exit
      ---------> +  descendant(X,Y) :- offspring(X,Y).  + --------->
@@ -54,7 +55,8 @@ Each goal is printed using the Prolog predicate [write_term/2](termrw.html#write
 
 Here's an example debugging session that shows the basic flow. The `unify` port is off by default since it doesn't add a lot of information in most cases for the command line debugger.
 
-``` code
+```
+
 is_a(rock1, rock).
 is_a(rock2, rock).
 color(rock1, red).
@@ -63,7 +65,8 @@ noun(X, Type) :- is_a(X, Type).
 adjective(X, color, Value) :- color(X, Value).
 ```
 
-``` code
+```
+
 ?- trace.
 true.
 
@@ -75,7 +78,8 @@ The [trace/0](debugger.html#trace/0) predicate turned on trace mode, which is no
 
 Pressing `spacebar`, `c`, or `enter` caused the tracer to print `creep` followed by the next trace. There are many additional commands available that are described later in the overview.
 
-``` code
+```
+
 is_a(rock1, rock).
 is_a(rock2, rock).
 color(rock1, red).
@@ -84,7 +88,8 @@ noun(X, Type) :- is_a(X, Type).
 adjective(X, color, Value) :- color(X, Value).
 ```
 
-``` code
+```
+
 [trace]  ?- noun(X, rock), adjective(X, color, red).
 ...
    Call: (12) is_a(_9774, rock) ? creep
@@ -95,7 +100,8 @@ adjective(X, color, Value) :- color(X, Value).
 
 Next, the first clause of noun/2 gets a `call` trace since the engine is trying to find the next rule that matches `is_a(_9774, rock)`. Since there **is** a fact that can unify: `is_a(rock1, rock)`, the trace shows `exit` (i.e. succeeded) along with that value. Since that was the final predicate in the body of noun/2 , noun/2 also gets an `exit` trace that shows the unified value of its head: `noun(rock1, rock)`.
 
-``` code
+```
+
 is_a(rock1, rock).
 is_a(rock2, rock).
 color(rock1, red).
@@ -104,7 +110,8 @@ noun(X, Type) :- is_a(X, Type).
 adjective(X, color, Value) :- color(X, Value).
 ```
 
-``` code
+```
+
 [trace]  ?- noun(X, rock), adjective(X, color, red).
 ...
    Call: (11) adjective(rock1, color, red) ? creep
@@ -117,7 +124,8 @@ adjective(X, color, Value) :- color(X, Value).
 
 Prolog then moved to the next predicate in the initial query: adjective/3 and solved it in a similar way. Since that was the last predicate in the query, an answer was returned. Pressing `;` requested the next answer and began Prolog backtracking.
 
-``` code
+```
+
 is_a(rock1, rock).
 is_a(rock2, rock).
 color(rock1, red).
@@ -126,7 +134,8 @@ noun(X, Type) :- is_a(X, Type).
 adjective(X, color, Value) :- color(X, Value).
 ```
 
-``` code
+```
+
 [trace]  ?- noun(X, rock), adjective(X, color, red).
 ...
    Redo: (12) is_a(_9774, rock) ? creep
@@ -153,7 +162,8 @@ The [leash/1](debugger.html#leash/1) argument must start with `+` to add, or `-`
 
 To stop only at the fail port, use [leash/1](debugger.html#leash/1) like this:
 
-``` code
+```
+
 ?- leash(-all).
 true.
 
@@ -187,7 +197,8 @@ Now, only the lines that start with "Fail:" have "creep" after them because that
 
 The default ports are still printed out because a different setting, [visible/1](debugger.html#visible/1), controls which ports are printed. [visible/1](debugger.html#visible/1) takes the same form of argument as [leash/1](debugger.html#leash/1). To only stop and show the `fail` port, use [leash/1](debugger.html#leash/1) and [visible/1](debugger.html#visible/1) like this:
 
-``` code
+```
+
 ?- leash(-all).
 true.
 
@@ -226,8 +237,8 @@ You can do way more than just press `spacebar` when the tracer is paused at a po
 > | **Find** | / | Search for a port (see below for the description of this command ([section 2.10.4.1](debugoverview.html#sec:2.10.4.1))) |
 > | **Ignore** | i | Ignore the current goal, pretending it succeeded |
 > | **Leap** | l | Continue execution, stop at next spy point |
-> | **No debug** | n | Continue execution in’no debug’mode |
-> | **Repeat find** | . | Repeat the last find command (see’Find’([section 2.10.4.1](debugoverview.html#sec:2.10.4.1))) |
+> | **No debug** | n | Continue execution in ’no debug’ mode |
+> | **Repeat find** | . | Repeat the last find command (see ’Find’ ([section 2.10.4.1](debugoverview.html#sec:2.10.4.1))) |
 > | **Retry** | r | Undo all actions (except for database and I/O actions) back to the `call` port of the current goal and resume execution at the `call` port |
 > | **Skip** | s | Continue execution, stop at the next port of **this** goal (thus skipping all calls to children of this goal) |
 > | **Spy** | \+ | Set a spy point (see [spy/1](debugger.html#spy/1)) on the current predicate. Spy points are described later in the overview ([section 2.10.6](debugoverview.html#sec:2.10.6)). |
@@ -258,7 +269,7 @@ The Find (`/`) command continues execution until a port matching a find pattern 
 
 > |  |  |  |
 > |----|----|----|
-> | **Context** | C | Toggle’Show Context’. If `on`, the context module of the goal is displayed between square brackets (see modules section ([section 6](modules.html#sec:6))). Default is `off`. |
+> | **Context** | C | Toggle ’Show Context’. If `on`, the context module of the goal is displayed between square brackets (see modules section ([section 6](modules.html#sec:6))). Default is `off`. |
 > | **Display** | d | Set the `max_depth(Depth)` option of debugger_write_options ([section 2.12](flags.html#sec:2.12)), limiting the depth to which terms are printed. See also the `w` and `p` options. |
 > | **Print** | p | Set the Prolog flag [debugger_write_options](flags.html#flag:debugger_write_options) to `[quoted(true), portray(true), max_depth(10), priority(699)]`. This is the default. |
 > | **Write** | w | Set the Prolog flag [debugger_write_options](flags.html#flag:debugger_write_options) to `[quoted(true), attributes(write), priority(699)]`, bypassing [portray/1](termrw.html#portray/1), etc. |
@@ -269,7 +280,8 @@ A slight detour is useful to describe some related predicates that can be confus
 
 A **trace point** is set on a particular predicate and traces the ports of that predicate **whether or not you are in [trace/0](debugger.html#trace/0) trace mode**. Each trace point can trace different ports if the [trace/2](prologtrace.html#trace/2) variant is used.
 
-``` code
+```
+
 ?- trace(is_a/2).
 %         is_a/2: [all]
 true.
@@ -287,7 +299,8 @@ Notice that **trace mode** did not have to be turned on using [trace/0](debugger
 
 In fact, if trace mode is turned on while using a trace point, things get very confusing because the trace point infrastructure itself will be traced!
 
-``` code
+```
+
 ?- trace(is_a/2).
 %         is_a/2: [all]
 true.
@@ -323,7 +336,8 @@ Back to trace mode features: Because the tracing output of a Prolog program can 
 
 A spy point is enabled like this: `spy(mypredicate/2)`. After that command, the first time mypredicate/2 is encountered, trace mode will turn on and work just like it does normally. This includes paying attention to the global [leash/1](debugger.html#leash/1) and [visible/1](debugger.html#visible/1) settings. The spy point can be removed using [nospy/1](debugger.html#nospy/1) or [nospyall/0](debugger.html#nospyall/0).
 
-``` code
+```
+
 is_a(rock1, rock).
 is_a(rock2, rock).
 color(rock1, red).
@@ -332,7 +346,8 @@ noun(X, Type) :- is_a(X, Type).
 adjective(X, color, Value) :- color(X, Value).
 ```
 
-``` code
+```
+
 ?- spy(is_a/2).
 % Spy point on is_a/2
 true.
@@ -360,7 +375,8 @@ After the spy point is hit, the output above is identical to the traces generate
 
 Note that after [spy/1](debugger.html#spy/1) is called, there is a new tag in front of `?-`, the `[debug]` tag:
 
-``` code
+```
+
 ?- spy(is_a/2).
 % Spy point on is_a/2
 true.
@@ -372,7 +388,8 @@ This means the system is in "debug mode". Debug mode does two things: it tells t
 
 Debug mode can be turned off again using [nodebug/0](debugger.html#nodebug/0), but then the spy point will be ignored (but remembered). Turning debug mode back on via [debug/0](debugger.html#debug/0) will hit the spy point again.
 
-``` code
+```
+
 is_a(rock1, rock).
 is_a(rock2, rock).
 color(rock1, red).
@@ -381,7 +398,8 @@ noun(X, Type) :- is_a(X, Type).
 adjective(X, color, Value) :- color(X, Value).
 ```
 
-``` code
+```
+
 ?-  spy(is_a/2).
 % Spy point on is_a/2
 true.
@@ -417,7 +435,8 @@ Note that the interface provided by these predicates is not intended for end-use
 
 `Example.pl` has now been modified to have multiple calls to noun/2 :
 
-``` code
+```
+
 is_a(rock1, rock).
 is_a(rock2, rock).
 color(rock1, red).
@@ -430,7 +449,8 @@ test_noun2(X, Type) :- noun(X, Type).
 
 To enable tracing just when noun/2 is called from test_noun2/2 , set_breakpoint/4 can be used like this:
 
-``` code
+```
+
 ?- set_breakpoint('/...path.../Example.pl', 8, 24, ID).
 % Breakpoint 1 in 1-st clause of test_noun2/2 at Example.pl:8
 ID = 1.
@@ -468,7 +488,8 @@ In addition, SWI-Prolog supports attaching an arbitrary goal to each breakpoint 
 
 To enable tracing just when noun/2 is called from test_noun2/2 with `rock2` as the first argument, set_breakpoint_condition/2 can be used like below. Note that the condition is a Prolog string that is parsed to obtain the goal as well as the variable names. The resulting goal is called in the module in which the clause body is executed (see [clause_property/2](examineprog.html#clause_property/2), property `module`).
 
-``` code
+```
+
 ?- set_breakpoint('/...path.../Example.pl', 8, 24, ID).
 ID = 1.
 

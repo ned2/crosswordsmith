@@ -2,12 +2,12 @@
 ## A.7 library(check): Consistency checking
 
 See also  
-\- [gxref/0](xref.html#gxref/0) provides a graphical cross referencer  
-- PceEmacs performs real time consistency checks while you edit  
-- `library(prolog_xref)` implements‘offline’cross-referencing  
-- `library(prolog_codewalk)` implements‘online’analysis
+\- [gxref/0](xref.html#gxref/0) provides a graphical cross referencer\
+- PceEmacs performs real time consistency checks while you edit\
+- `library(prolog_xref)` implements ‘offline’ cross-referencing\
+- `library(prolog_codewalk)` implements ‘online’ analysis
 
-This library provides some consistency checks for the loaded Prolog program. The predicate [make/0](consulting.html#make/0) runs [list_undefined/0](check.html#list_undefined/0) to find undefined predicates in‘user’modules.
+This library provides some consistency checks for the loaded Prolog program. The predicate [make/0](consulting.html#make/0) runs [list_undefined/0](check.html#list_undefined/0) to find undefined predicates in ‘user’ modules.
 
 \[det\]**check**  
 Run all consistency checks defined by [checker/2](check.html#checker/2). Checks enabled by default are:
@@ -24,12 +24,13 @@ The checker can be expanded or restricted by modifying the dynamic multifile hoo
 
 The checker may be used in batch, e.g., for CI workflows by calling SWI-Prolog as below. Note that by using `-l` to load the program, the program is not started if it used [initialization/2](consulting.html#initialization/2) of type `main` to start the program.
 
-``` code
+```
+
 swipl -q --on-warning=status --on-error=status \
       -g check -t halt -l myprogram.pl
 ```
 
-\[det\]**list_undefined**  
+\[det\]**list_undefined**\
 \[det\]**list_undefined**(`+Options`)  
 Report undefined predicates. This predicate finds undefined predicates by decompiling and analyzing the body of all clauses. `Options`:
 
@@ -37,7 +38,7 @@ Report undefined predicates. This predicate finds undefined predicates by decomp
 Process modules of the given `Classes`. The default for classes is `[user]`. For example, to include the libraries into the examination, use `[user,library]`.
 
 See also  
-\- [gxref/0](xref.html#gxref/0) provides a graphical cross-referencer.  
+\- [gxref/0](xref.html#gxref/0) provides a graphical cross-referencer.\
 - [make/0](consulting.html#make/0) calls [list_undefined/0](check.html#list_undefined/0)
 
 \[det\]**list_autoload**  
@@ -58,7 +59,7 @@ List calls from one module to another using Module:Goal where the callee is not 
 \[det\]**list_void_declarations**  
 List predicates that have declared attributes, but no clauses.
 
-\[det\]**list_trivial_fails**  
+\[det\]**list_trivial_fails**\
 \[det\]**list_trivial_fails**(`+Options`)  
 List goals that trivially fail because there is no matching clause. `Options`:
 
@@ -68,7 +69,7 @@ Process modules of the given `Classes`. The default for classes is `[user]`. For
 \[multifile\]**trivial_fail_goal**(`:Goal`)  
 Multifile hook that tells [list_trivial_fails/0](check.html#list_trivial_fails/0) to accept `Goal` as valid.
 
-\[det\]**list_strings**  
+\[det\]**list_strings**\
 \[det\]**list_strings**(`+Options`)  
 List strings that appear in clauses. This predicate is used to find portability issues for changing the Prolog flag `double_quotes` from `codes` to `string`, creating packed string objects. Warnings may be suppressed using the following multifile hooks:
 
@@ -78,7 +79,7 @@ List strings that appear in clauses. This predicate is used to find portability 
 See also  
 Prolog flag `double_quotes`.
 
-\[det\]**list_rationals**  
+\[det\]**list_rationals**\
 \[det\]**list_rationals**(`+Options`)  
 List rational numbers that appear in clauses. This predicate is used to find portability issues for changing the Prolog flag `rational_syntax` to `natural`, creating rational numbers from \<integer\>/\<nonneg\>. `Options`:
 
@@ -91,7 +92,7 @@ If `true` (default `false`) also warn on rationals appearing in arithmetic expre
 See also  
 Prolog flag [rational_syntax](flags.html#flag:rational_syntax) and `prefer_rationals`.
 
-\[det\]**list_format_errors**  
+\[det\]**list_format_errors**\
 \[det\]**list_format_errors**(`+Options`)  
 List argument errors for [format/2](format.html#format/2),3.
 
@@ -104,7 +105,8 @@ Multifile hook that qualifies `Goal` as valid for [list_strings/0](string.html#l
 \[nondet,multifile\]**checker**(`:Goal, +Message:text`)  
 Register code validation routines. Each clause defines a `Goal` which performs a consistency check executed by [check/0](check.html#check/0). `Message` is a short description of the check. For example, assuming the `my_checks` module defines a predicate list_format_mistakes/0:
 
-``` code
+```
+
 :- multifile check:checker/2.
 check:checker(my_checks:list_format_mistakes,
               "errors with format/2 arguments").
@@ -112,11 +114,12 @@ check:checker(my_checks:list_format_mistakes,
 
 The predicate is dynamic, so you can disable checks with [retract/1](db.html#retract/1). For example, to stop reporting redefined predicates:
 
-``` code
+```
+
 retract(check:checker(list_redefined,_)).
 ```
 
-\[det\]**list_confusable_identifiers**  
+\[det\]**list_confusable_identifiers**\
 \[det\]**list_confusable_identifiers**(`+Options`)  
 Walk every clause in the modules selected by `module_class` (default `[user]`) and warn on atoms whose written form is a possible UTS \#39 spoof. Two issues are reported:
 
@@ -124,4 +127,4 @@ Walk every clause in the modules selected by `module_class` (default `[user]`) a
 
 - groups of distinct atoms with equal unicode_skeleton/2 — two identifiers in the same program that look the same.
 
-  Only atoms whose written form does not require quotes are considered (see’\$needs_quotes’/1). Loaded via the multifile check:checker/2 hook, so a plain [check/0](check.html#check/0) runs this check too.
+  Only atoms whose written form does not require quotes are considered (see ’\$needs_quotes’/1). Loaded via the multifile check:checker/2 hook, so a plain [check/0](check.html#check/0) runs this check too.

@@ -5,7 +5,8 @@
 
 Cryptographic routines are used in [variant_sha1/2](db.html#variant_sha1/2) and `library(crypt)`. These routines are provided under the following conditions:
 
-``` code
+```
+
 Copyright (c) 2002, Dr Brian Gladman, Worcester, UK.   All rights reserved.
 
 LICENSE TERMS

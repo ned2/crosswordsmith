@@ -1,7 +1,7 @@
 A C++ interface to SWI-Prolog
 
-Jan Wielemaker & Peter Ludemann  
-SWI-Prolog Solutions b.v.  
+Jan Wielemaker & Peter Ludemann\
+SWI-Prolog Solutions b.v.\
 E-mail: [jan@swi-prolog.org](mailto:jan@swi-prolog.org)
 
 Abstract
@@ -213,15 +213,30 @@ More details on the rationale and how to port from version 1 to version 1 are gi
 
 Here is the “simple example” in the [Foreign Language Interface](https://www.swi-prolog.org/pldoc/man?section=foreign-example), rewritten in C++. As before, it is compiled by
 
-``` code
+```
+
   swipl-ld -o calc -goal true calc.cpp calc.pl
 ```
 
-``` code
+The Prolog file is simple:
+
+```
+
+calc(String) :-
+    term_string(Expr, String),
+    A is Expr,
+    writeln(A).
+```
+
+The C part of the application parses the command line options, initialises the Prolog engine, locates the `calc/1` predicate and calls it. The code is in [figure 1](#fig:calccpp).
+
+```
+
 #include <string>
 #include <SWI-cpp2.h>
 
-int main(int argc, char **argv) {
+int
+main(int argc, char **argv) {
 
   PlEngine e(argv[0]);
 
@@ -243,6 +258,8 @@ int main(int argc, char **argv) {
   return PlWrap<int>(q.next_solution()) ? 0 : 1;
 }
 ```
+
+**Figure 1 :** C++ source for the calc application
 
 ## 1.3 Sample code
 
@@ -293,19 +310,22 @@ Addditionally, the function [PlCheckFail()](#PlCheckFail()) can be used to check
 
 The following three snippets do essentially the same thing (for implementing the equivalent of =/2); however the first version (with [PlTerm::unify_term()](#PlTerm::unify_term())) and second version (with **Plx_unify()**) throw a C++ `PlExceptionFail` exception if there's an error and otherwise return `true` or `false`; the third version (with [PlCheckFail()](#PlCheckFail())) throws a `PlFail` exception for failure (and `PlExceptionFail` for an error) and otherwise returns `true` - the [PREDICATE()](#PREDICATE()) wrapper handles all of these appropriately and reports the same result back to Prolog; but you might wish to distinguish the two situations in more complex code.
 
-``` code
+```
+
 PREDICATE(eq, 2)
 { return A1.unify_term(A2);
 }
 ```
 
-``` code
+```
+
 PREDICATE(eq, 2)
 { return Plx_unify(A1.unwrap(), A2.unwrap()));
 }
 ```
 
-``` code
+```
+
 PREDICATE(eq, 2)
 { PlCheckFail(A1.unify_term(A2));
   return true;
@@ -334,7 +354,8 @@ Many of the classes (`PlAtom`, `PlTerm`, etc.) are thin wrappers around the C in
 
 Most of the classes have constructors that create a “complete” object. For example,
 
-``` code
+```
+
 PlAtom foo("foo");
 ```
 
@@ -342,7 +363,8 @@ will ensure that the object `foo` is useable and will throw an exception if the 
 
 In many situations, you will be using a term; for these, there are special constructors. For example:
 
-``` code
+```
+
 PlTerm_atom foo("foo"); // Same as PlTerm(PlAtom("foo"))
 PlTerm_string str("a string");
 ```
@@ -357,7 +379,8 @@ Many of the classes wrap long-lived items, such as atoms, functors, predicates, 
 
 C code sometimes creates objects “lazily” on first use:
 
-``` code
+```
+
 void my_function(...)
 { static atom_t ATOM_foo = 0;
    ...
@@ -369,7 +392,8 @@ void my_function(...)
 
 For C++, this can be done in a simpler way, because C++ will call a local “`static`” constructor on first use.
 
-``` code
+```
+
 void my_function(...)
 { static PlAtom ATOM_foo("foo");
 }
@@ -481,7 +505,8 @@ The wrapper classes, which subclass `WrappedC``<``...``>`, all define the follow
 
 The method **unwrap()** can be used to access the `C_` field, and can be used wherever a `atom_t` or `term_t` is used. For example, the **PL_scan_options()** example code can be written as follows. Note the use of `&callback.`**`unwrap()`** to pass a pointer to the wrapped `term_t` value.
 
-``` code
+```
+
 PREDICATE(mypred, 2)
 { auto options = A2;
   int        quoted = false;
@@ -505,7 +530,8 @@ The “getter” methods for `PlTerm` all throw an exception if the term isn't o
 
 In some cases,it is possible to overload methods; for example, this allows the following code without knowing the exact definition of `size_t`:
 
-``` code
+```
+
 PREDICATE(p, 1)
 { size_t sz;
   A1.integer(&sz);
@@ -578,7 +604,8 @@ Subclass of `PlTerm` with constructors for building a term that contains a Prolo
 **PlTerm_pointer :: PlTerm_pointer**()  
 Subclass of `PlTerm` with constructors for building a term that contains a raw pointer. This is mainly for backwards compatibility; new code should use *blobs*. A pointer is represented in Prolog as a mangled integer. The mangling is designed to make most pointers fit into a *tagged-integer*. Any valid pointer can be represented. This mechanism can be used to represent pointers to C++ objects in Prolog. Please note that `MyClass` should define conversion to and from `void *`.
 
-``` code
+```
+
 PREDICATE(make_my_object, 1)
 { auto myobj = new MyClass();
   return A1.unify_pointer(myobj);
@@ -1164,7 +1191,8 @@ Normally all term references in a *scope* are discarded together or all term ref
 
 Here is an example, where `PlTermScoped` is inside a for-loop. If `PlTerm` were used instead, the stack would grow by the number of items in the array; `PlTermScoped` ensures that stack doesn't grow.^(11Assuming that **unify_atom_list()** is called from a predicate implementation, if `PlTerm` were used instead of `PlTermCopy`, all the created terms would be discarded when the Prolog stack frame is unwound; the use of `PlTermScoped` reuses the terms in that stack frame.) A slightly more effiicient way of preventing the Prolog stack from growing is to use [PlTerm::put_term()](#PlTerm::put_term()) to reuse a term reference; but that is more difficult to understand and also more error-prone.
 
-``` code
+```
+
 bool
 unify_atom_list(const std::vector<std::string>& array, PlTerm list)
 { PlTermScoped tail(list); // calls PL_copy_term_ref() to copy `list`
@@ -1189,7 +1217,8 @@ The methods derived from the PL_put\_\*() and PL_cons\_\*() functions should not
 
 To copy a `PlTermScoped` object or to pass it as a value in a function call, use the [PlTermScoped::release()](#PlTermScoped::release()) method or **std::move()**:
 
-``` code
+```
+
   PlTermScoped ts(...);
   PlTerm t;
 
@@ -1243,7 +1272,7 @@ The methods are (in addition to, or overriding the methods in `PlTerm`):
 \- typically used in the context `t2.reset(t.`**`release()`**`)` to copy a `PlTermScoped`; this can also be written `t2=`**`std::move(t)`**.
 
 `void` **PlTermScoped::swap**(`PlTermScoped& src`)  
-\- swap two `PlTermScoped` objects’wrapped terms.
+\- swap two `PlTermScoped` objects’ wrapped terms.
 
 ### 1.6.8 Blobs
 
@@ -1303,7 +1332,8 @@ There are special forms of the constructor for copying, moving, and assigning. T
 
 Currently, the copy and move constructors are not used, so it is best to explicitly mark them as not existing:
 
-``` code
+```
+
 Type(const Type&) = delete;
 Type(Type&&) = delete;
 Type& operator =(const Type&) = delete;
@@ -1318,7 +1348,8 @@ Many classes or types have a constructor that simply assigns a default value (e.
 
 For example, in the following, the implicit destructor for `p` does nothing, so there will be a memory leak when a `Ex1` object is deleted:
 
-``` code
+```
+
 class Ex1 {
 public:
   Ex1() : p(new int) { }
@@ -1328,7 +1359,8 @@ public:
 
 To avoid a memory leak, the code could be changed to this:
 
-``` code
+```
+
 class Ex1 {
 public:
   Ex1() p(new int) { }
@@ -1339,7 +1371,8 @@ public:
 
 but it is easier to do the following, where the destructor for `std::unique_ptr` will free the memory:
 
-``` code
+```
+
 class Ex1 {
 public:
   Ex1() p(new int) { }
@@ -1349,7 +1382,8 @@ public:
 
 The same concept applies to objects that are created in code - if a C++ object is created using **new**, the programmer must manage when its destructor is called. In the following, if the call to `data->`**`validate()`** fails, there will be a memory leak:
 
-``` code
+```
+
 MyData *foo(int some_value) {
   MyData *data = new MyData(...);
   data->some_field = some_value;
@@ -1361,7 +1395,8 @@ MyData *foo(int some_value) {
 
 Ths could fixed by adding `delete data` before throwing the `runtime_error`; but this doesn't handle the situation of `data->`**`validate()`** throwing an exception (which would require a catch/throw). Instead, it's easier to use `std::unique_ptr`, which takes care of every return or exception path:
 
-``` code
+```
+
 MyData *foo(int some_value) {
   auto data = std::make_unique<MyData>(...);
   data->some_field = some_value;
@@ -1380,13 +1415,15 @@ In the code above, the `throw` will cause the `unique_ptr`’s destructor to be 
 
 `unique_ptr` allows specifying the delete function. For example, the following can be used to manage memory created with **PL_malloc()**:
 
-``` code
+```
+
   std::unique_ptr<void, decltype(&PL_free)> ptr(PL_malloc(\ldots), &PL_free);
 ```
 
 or, when memory is allocated within a PL\_\*() function (in this case, using the Plx\_\*() wrapper for **PL_get_nchars()**):
 
-``` code
+```
+
   size_t len;
   char *str = nullptr;
   Plx_get_nchars(t, &len, &str.get(), BUF_MALLOC|CVT_ALL|CVT_WRITEQ|CVT_VARIABLE|REP_UTF8|CVT_EXCEPTION);
@@ -1399,7 +1436,8 @@ A `unique_ptr` needs a bit of care when it is passed as an argument. The **uniqu
 
 Using **unique_ptr::release()** is a bit incovenient, so instead the `unique_ptr` can be passed as a pointer (or a reference). This does not create a new scope, so the pointer must be assigned to a local variable. For example, the code for **unify_blob()** is something like:
 
-``` code
+```
+
 template<typename MyBlob>
 bool PlTerm::unify_blob(std::unique_ptr<MyBlob>* b) const
 { std::unique_ptr<MyBlob> blob(std::move(*b));
@@ -1414,13 +1452,15 @@ The line declaration for `blob` uses the “move constructor” to set the value
 
 Alternatively, the local `unique_ptr` could be set by
 
-``` code
+```
+
 std::unique_ptr<PlBlob> blob(b->release());
 ```
 
 or
 
-``` code
+```
+
 std::unique_ptr<PlBlob> blob;
 blob.swap(*b);
 ```
@@ -1439,21 +1479,24 @@ A blob is typically created by calling a predicate that does the following:
 
 - Creates the blob using
 
-  ``` code
+  ```
+
   auto ref = std::make_unique<MyBlob>(...);
         
   ```
 
   or
 
-  ``` code
+  ```
+
   auto ref = std::make_unique<MyBlob>(...);
         
   ```
 
 - After the fields of the blob are filled in:
 
-  ``` code
+  ```
+
   return PlTerm::unify_blob(&ref);
         
   ```
@@ -1507,7 +1550,8 @@ Here is minimal sample code for creating a blob that owns a connection to a data
 
 A second sample code shows how to wrap a system pointer - [section 1.6.8.7](#sec:1.6.8.7)
 
-``` code
+```
+
 struct MyConnection
 { std::string name;
 
@@ -1669,7 +1713,8 @@ PREDICATE(portray_my_blob, 2)
 
 #### 1.6.8.7 Sample PlBlob code (wrapping a pointer)
 
-``` code
+```
+
 struct MyFileBlob;
 
 static PL_blob_t my_file_blob = PL_BLOB_DEFINITION(MyFileBlob, "my_file_blob");
@@ -1794,9 +1839,9 @@ PREDICATE(my_file_close, 1)
 #### 1.6.8.8 Discussion of the sample PlBlob code (wrapping a pointer)
 
 - This code provides a simple wrapper for some of the C “stdio” functions defined in `<``cstdio``>`. The blob wraps the file pointer returned from **fopen()** and also keeps a few other values for debugging (the mode, flags, filename from the call to **fopen()**) plus a buffer for read operations.
-- A utility class‘PlOptionsFlag\` is defined in fileSWI-cpp2-flags.h, for mapping a list of atoms to a bit-field flag. For example, the list `[search,read]` would map to‘examPL_FILE_SEARCH\|PL_FILE_READ‘.
+- A utility class ‘PlOptionsFlag\` is defined in fileSWI-cpp2-flags.h, for mapping a list of atoms to a bit-field flag. For example, the list `[search,read]` would map to ‘examPL_FILE_SEARCH\|PL_FILE_READ‘.
 - The `MyFileBlob` struct defines the blob that wraps a `FILE*`. The constructor (which is called by predicate my_file_open/4) converts the `flags` term (a list of atoms or strings) to a flag that is passed to **PL_get_file_name()**, to convert the `filename` to a string containing the abslute file name. This is then passed to **fopen()**, together with the `mode`. If the call to **fopen()** fails, a C++ exception is thrown, to be handled by Prolog. Other errors, such as a wrong argument type to **PL_get_file_name()** can also cause an exception.
-- **MyFileBlob::read()** ensures that the buffer is big enough and then calls‘**fread()**‘to return the buffer's contents.
+- **MyFileBlob::read()** ensures that the buffer is big enough and then calls ‘**fread()**‘ to return the buffer's contents.
 - **MyFileBlob::eof()** and **MyFileBlob::error()** call **feof()** and **ferror()** respectively. They can be used to check the status of the call to **MyFileBlob::read()**.
 - The destructor calls **MyFileBlob::close()** and outputs a warning if it fails - a destructor is not allowed to throw a C++ exception, so this is the best we can do; it's better if the programmer explicitly closes the file rather than depending on the garbage collector to free the blob.
 - **MyFileBlob::close()** calls **fclose()**. It then sets the `FILE*` to null, so that close won't be done twice.
@@ -1831,7 +1876,8 @@ A *RAII* wrapper for allocating a string that is created using `BUF_STACK`. This
 
 The constructor calls **PL_STRINGS_MARK()** and the destructor calls **PL_STRINGS_RELEASE()**. Here is an example of its use, for writing an atom to a stream, using **Plx_atom_wchars()**, which must be called within a strings buffer:
 
-``` code
+```
+
 PREDICATE(w_atom_cpp, 2)
 { auto stream(A1), term(A2);
   PlStream strm(stream, STIO_OUTPUT);
@@ -1876,7 +1922,8 @@ The destructor calls [PlStream::release()](#PlStream::release()), which throws a
 
 The following two code examples do essentially the same thing:
 
-``` code
+```
+
 PREDICATE(name_arity, 1)
 { PlStream strm(Scurrent_output);
   strm.printf("name = %s, arity = %zd\n", A1.name().as_string().c_str(), A1.arity());
@@ -1884,7 +1931,8 @@ PREDICATE(name_arity, 1)
 }
 ```
 
-``` code
+```
+
 PREDICATE(name_arity, 1)
 { PlStream strm(Scurrent_output);
   try
@@ -1896,7 +1944,8 @@ PREDICATE(name_arity, 1)
 
 If you write the code as follows, using **Sfprintf()** directly, it is possible that a fatal exception will be raised on an I/O error:
 
-``` code
+```
+
 PREDICATE(name_arity, 1)
 { PlStream strm(Scurrent_output);
   Sfprintf(strm, "name = %s, arity = %zd\n", A1.name().as_string().c_str(), A1.arity());
@@ -1909,7 +1958,8 @@ PREDICATE(name_arity, 1)
 
 If you don't use these, and want to throw an exception if there's an error, the following code works because `PlStream` (and the underlying **PL_acquire_stream()**) can be called recursively:
 
-``` code
+```
+
 { PlStream strm(...);
   strm.release();
 }
@@ -1935,7 +1985,7 @@ The utility program **swipl-ld** (Win32: swipl-ld.exe) works with both C and C++
 
 Your C++ compiler should support at least C++-17.
 
-To avoid incompatibilities amongst the various C++ compilers’ABIs, the object file from compiling `SWI-cpp2.cpp` is not included in the shared object `libswipl`; instead, it must be compiled along with any foreign predicate files. If the macro `_SWI_CPP2_CPP_SEPARATE` is defined before the include for `SWI-cpp2.h`, then `SWI-cpp2.cpp` is not automatically included and must be compiled separately - either by creating a `.a` file or by adding a `#include <SWI-cpp2.cpp>` to one of your source files.
+To avoid incompatibilities amongst the various C++ compilers’ ABIs, the object file from compiling `SWI-cpp2.cpp` is not included in the shared object `libswipl`; instead, it must be compiled along with any foreign predicate files. If the macro `_SWI_CPP2_CPP_SEPARATE` is defined before the include for `SWI-cpp2.h`, then `SWI-cpp2.cpp` is not automatically included and must be compiled separately - either by creating a `.a` file or by adding a `#include <SWI-cpp2.cpp>` to one of your source files.
 
 ## 1.7 Examples
 
@@ -1945,7 +1995,8 @@ Before going into a detailed description of the C++ classes we present a few exa
 
 This simple example shows the basic definition of the predicate hello/1 and how a Prolog argument is converted to C-data:
 
-``` code
+```
+
 PREDICATE(hello, 1)
 { cout << "Hello " << A1.as_string() << endl;
   return true;
@@ -1954,7 +2005,8 @@ PREDICATE(hello, 1)
 
 The arguments to [PREDICATE()](#PREDICATE()) are the name and arity of the predicate. The macros A\<`n`\> provide access to the predicate arguments by position and are of the type `PlTerm`. The C or C++ string for a `PlTerm` can be extracted using [as_string()](#as_string()), or [as_wstring()](#as_wstring()) methods;^(26The C-string values can be extracted from `std::string` by using **c_str()**, but you must be careful to not return a pointer to a local/stack value, so this isn't recommende.) and similar access methods provide an easy type-conversion for most Prolog data-types, using the output of write/1 otherwise:
 
-``` code
+```
+
 ?- hello(world).
 Hello world
 
@@ -1969,7 +2021,8 @@ X = _G170
 
 This example shows arithmetic using the C++ interface, including unification, type-checking, and conversion. The predicate add/3 adds the two first arguments and unifies the last with the result.
 
-``` code
+```
+
 PREDICATE(add, 3)
 { return A3.unify_integer(A1.as_long() + A2.as_long());
 }
@@ -1977,7 +2030,8 @@ PREDICATE(add, 3)
 
 You can use your own variable names instead of `A1`, `A2`, etc.:
 
-``` code
+```
+
 PREDICATE(add, 3)  // add(+X, +Y, +Result)
 { PlTerm x(A1);
   PlTerm y(A2);
@@ -1988,7 +2042,8 @@ PREDICATE(add, 3)  // add(+X, +Y, +Result)
 
 or more compactly:
 
-``` code
+```
+
 PREDICATE(add, 3)  // add(+X, +Y, +Result)
 { auto x = A1, y = A2, result = A3;
   return result.unify_integer(x.as_long() + y.as_long());
@@ -1997,7 +2052,8 @@ PREDICATE(add, 3)  // add(+X, +Y, +Result)
 
 The **as_long()** method for a `PlTerm` performs a **PL_get_long_ex()** and throws a C++ exception if the Prolog argument is not a Prolog integer or float that can be converted without loss to a `long`. The **unify_integer()** method of `PlTerm` is defined to perform unification and returns `true` or `false` depending on the result.
 
-``` code
+```
+
 ?- add(1, 2, X).
 
 X = 3.
@@ -2010,9 +2066,10 @@ X = 3.
 
 This example is a bit harder. The predicate average/3 is defined to take the template average(+Var, :Goal, -Average) , where `Goal` binds `Var` and will unify `Average` with average of the (integer) results.
 
-`PlQuery` takes the name of a predicate and the goal-argument vector as arguments. From this information it deduces the arity and glocates the predicate. The method [PlQuery::next_solution()](#PlQuery::next_solution()) yields `true` if there was a solution and `false` otherwise (other values are possible if the flag `PL_Q_EXT_STATUS` was specified in the constructor. If the goal yields a Prolog exception, you can handle this and convert the Prolog exception to a C++ exception using‘PlWrap\<`int`\>( ... )\`. A return to Prolog does an implicit “cut” (**PL_cut_query()**); this can also be done explicitly by the [PlQuery::cut()](#PlQuery::cut()) method.
+`PlQuery` takes the name of a predicate and the goal-argument vector as arguments. From this information it deduces the arity and glocates the predicate. The method [PlQuery::next_solution()](#PlQuery::next_solution()) yields `true` if there was a solution and `false` otherwise (other values are possible if the flag `PL_Q_EXT_STATUS` was specified in the constructor. If the goal yields a Prolog exception, you can handle this and convert the Prolog exception to a C++ exception using ‘PlWrap\<`int`\>( ... )\`. A return to Prolog does an implicit “cut” (**PL_cut_query()**); this can also be done explicitly by the [PlQuery::cut()](#PlQuery::cut()) method.
 
-``` code
+```
+
 PREDICATE(average, 3) /* average(+Templ, :Goal, -Average) */
 { long sum = 0;
   long n = 0;
@@ -2026,7 +2083,8 @@ PREDICATE(average, 3) /* average(+Templ, :Goal, -Average) */
 }
 ```
 
-``` code
+```
+
 ?- [user].
 |: p(1).
 |: p(10).
@@ -2045,7 +2103,8 @@ Average = 10.333333333333334.
 
 The original version of the C++ interface heavily used implicit constructors and conversion operators. This allowed, for example:
 
-``` code
+```
+
 PREDICATE(hello, 1)
 { cout << "Hello " << (char *)A1 << endl; // Deprecated
   return true;
@@ -2058,7 +2117,8 @@ PREDICATE(add, 3)
 
 Version 2 is a bit more verbose:
 
-``` code
+```
+
 PREDICATE(hello, 1)
 { cout << "Hello " << A1.as_string() << endl;
   return true;
@@ -2079,27 +2139,31 @@ There are a few reasons for this:
 
 - The implicit constructors and conversion operators were attractive because they allowed directly calling the foreign language interface functions, for example:
 
-  ``` code
+  ```
+
   PlTerm t;
   Pl_put_atom_chars(t, "someName");
   ```
 
   whereas this is now required:
 
-  ``` code
+  ```
+
   PlTerm t;
   Pl_put_atom_chars(t.as_term_t(), "someName");
   ```
 
   However, this is mostly avoided by methods and constructors that wrap the foreign language functions:
 
-  ``` code
+  ```
+
   PlTerm_atom t("someName");
   ```
 
   or
 
-  ``` code
+  ```
+
   auto t = PlTerm_atom("someName");
   ```
 
@@ -2117,7 +2181,8 @@ C++ has default conversion operators from `char*` to `std::string`, so some of t
 
 Unicode and encodings are handled as follows. `std::wstring` and `wchar_t*` carry full Unicode and need no encoding. For interfaces that use `std::string` or `char*` the byte encoding is given by an optional `PlEncoding` argument:
 
-``` code
+```
+
 typedef enum class PlEncoding
 { Latin1 = REP_ISO_LATIN_1,
   UTF8   = REP_UTF8,
@@ -2159,7 +2224,8 @@ The `PlFail` class is used for short-circuiting a function when failure or an ex
 
 For example, this code, using the C API:
 
-``` code
+```
+
 PREDICATE(unify_zero, 1)
 { if ( !PL_unify_integer(A1.unwrap(), 0) )
     return false; // could be an error or failure
@@ -2170,7 +2236,8 @@ PREDICATE(unify_zero, 1)
 
 can instead be written this way, using the C++ API:
 
-``` code
+```
+
 PREDICATE(unify_zero, 1)
 { PlCheckFail(A1.unify_integer(0));
   Sprintf("It's zero!\n");
@@ -2182,7 +2249,8 @@ Using `throw `**`PlFail()`** in performance-critical code can cause a signficant
 
 There was no significant performance difference between the C++ version and this C version:
 
-``` code
+```
+
 static foreign_t
 unify_zero(term_t a1)
 { return PL_unify_integer(a1, 0);
@@ -2195,7 +2263,7 @@ If one of the C PL\_\*() functions in `SWI-Prolog.h` returns failure, this can b
 
 [PlEx()](#PlEx()) calls **PL_exception()** to see if there is a Prolog exception; if so, the Prolog exception is converted to a `PlException` object, which is then thrown. For more details on the C++ exceptions, see [section 1.15](#sec:1.15).
 
-PlWrap\<`int`\>() is similar to [PlEx()](#PlEx()) except that it returns the result of the call. This is useful for [PlQuery::next_solution()](#PlQuery::next_solution()), which doesn't do a check for whether the‘false\` return value is due to a failed query or an exception ([PlQuery::next_solution()](#PlQuery::next_solution()) can return values other than `true` or `false` if the [PlQuery](#class:PlQuery) object was created with the `PL_Q_EXT_STATUS` flag.
+PlWrap\<`int`\>() is similar to [PlEx()](#PlEx()) except that it returns the result of the call. This is useful for [PlQuery::next_solution()](#PlQuery::next_solution()), which doesn't do a check for whether the ‘false\` return value is due to a failed query or an exception ([PlQuery::next_solution()](#PlQuery::next_solution()) can return values other than `true` or `false` if the [PlQuery](#class:PlQuery) object was created with the `PL_Q_EXT_STATUS` flag.
 
 `void` **PlCheckFail**(`bool rc`)  
 If `rc` is `false`, throw `PlFail` to return control to Prolog with failure.
@@ -2244,7 +2312,7 @@ Same as for `long`, but might represent fewer bits.
 **PlTerm ::operator double**(`void`)  
 Yields the value as a C double if `PlTerm` represents a Prolog integer or float.
 
-**PlTerm ::operator wchar_t \***(`void`)  
+**PlTerm ::operator wchar_t \***(`void`)\
 **PlTerm ::operator char \***(`void`)  
 Converts the Prolog argument using **PL_get_chars()** using the flags `CVT_ALL|CVT_WRITE|BUF_RING`, which implies Prolog atoms and strings are converted to the represented text. All other data is handed to write/1. If the text is static in Prolog, a direct pointer to the string is returned. Otherwise the text is saved in a ring of 16 buffers and must be copied to avoid overwriting.
 
@@ -2311,22 +2379,22 @@ See **PL_is_functor()**
 
 See also [section 1.13.1](#sec:1.13.1).
 
-`bool` **PlTerm::unify_term**(`PlTerm`)  
-`bool` **PlTerm::unify_atom**(`PlAtom`)  
-`bool` **PlTerm::unify_atom**(`string`)  
-`bool` **PlTerm::unify_list_codes**(`string`)  
-`bool` **PlTerm::unify_list_chars**(`string`)  
-`bool` **PlTerm::unify_integer**(`int`)  
-`bool` **PlTerm::unify_float**(`double`)  
-`bool` **PlTerm::unify_string**(`string`)  
-`bool` **PlTerm::unify_functor**(`PlFunctor`)  
-`bool` **PlTerm::unify_pointer**(`void *`)  
-`bool` **PlTerm::unify_nil**()  
-`bool` **PlTerm::unify_blob**(`PlBlob* blob`)  
+`bool` **PlTerm::unify_term**(`PlTerm`)\
+`bool` **PlTerm::unify_atom**(`PlAtom`)\
+`bool` **PlTerm::unify_atom**(`string`)\
+`bool` **PlTerm::unify_list_codes**(`string`)\
+`bool` **PlTerm::unify_list_chars**(`string`)\
+`bool` **PlTerm::unify_integer**(`int`)\
+`bool` **PlTerm::unify_float**(`double`)\
+`bool` **PlTerm::unify_string**(`string`)\
+`bool` **PlTerm::unify_functor**(`PlFunctor`)\
+`bool` **PlTerm::unify_pointer**(`void *`)\
+`bool` **PlTerm::unify_nil**()\
+`bool` **PlTerm::unify_blob**(`PlBlob* blob`)\
 `bool` **PlTerm::unify_blob**(`std::unique_ptr<``MyBlob``>* blob`)  
 A function template, where `MyBlob` must derive from `PlBlob`. Does a call to **PL_unify_blob()** and, if successful, calls **std::unique_ptr::release()** to pass ownership to the Prolog blob; on failure or error, deletes the pointer (and calls its destructor). After either success or failure, `*blob==nullptr`.
 
-`bool` **PlTerm::unify_blob**(`void *blob, size_t len, PL_blob_t *type`)  
+`bool` **PlTerm::unify_blob**(`void *blob, size_t len, PL_blob_t *type`)\
 `bool` **PlTerm::unify_chars**(`int flags, size_t len, const char *s`)  
 A family of unification methods are defined for the various Prolog types and C++ types. Wherever `string` is shown, you can use:
 
@@ -2337,7 +2405,8 @@ A family of unification methods are defined for the various Prolog types and C++
 
 Here is an example:
 
-``` code
+```
+
 PREDICATE(hostname, 1)
 { char buf[256];
   if ( gethostname(buf, sizeof buf) == 0 )
@@ -2348,7 +2417,8 @@ PREDICATE(hostname, 1)
 
 An alternative way of writing this would use the [PlCheckFail()](#PlCheckFail()) to raise an exception if the unification fails.
 
-``` code
+```
+
 PREDICATE(hostname2, 1)
 { char buf[256];
   PlCheckFail(gethostname(buf, sizeof buf) == 0);
@@ -2361,26 +2431,26 @@ Of course, in a real program, the failure of **gethostname(buf)**sizeof buf shou
 
 ### 1.11.3 Comparison
 
-`int` **PlTerm::compare**(`const PlTerm &t2`)  
-`bool` **PlTerm::operator ==**(`const PlTerm &t`)  
-`bool` **PlTerm::operator !=**(`const PlTerm &t`)  
-`bool` **PlTerm::operator `<`**(`const PlTerm &t`)  
-`bool` **PlTerm::operator `>`**(`const PlTerm &t`)  
-`bool` **PlTerm::operator `<=`**(`const PlTerm &t`)  
+`int` **PlTerm::compare**(`const PlTerm &t2`)\
+`bool` **PlTerm::operator ==**(`const PlTerm &t`)\
+`bool` **PlTerm::operator !=**(`const PlTerm &t`)\
+`bool` **PlTerm::operator `<`**(`const PlTerm &t`)\
+`bool` **PlTerm::operator `>`**(`const PlTerm &t`)\
+`bool` **PlTerm::operator `<=`**(`const PlTerm &t`)\
 `bool` **PlTerm::operator `>=`**(`const PlTerm &t`)  
 Compare the instance with `t` and return the result according to the Prolog defined *standard order of terms*.
 
-`bool` **PlTerm::operator ==**(`long num`)  
-`bool` **PlTerm::operator !=**(`long num`)  
-`bool` **PlTerm::operator `<`**(`long num`)  
-`bool` **PlTerm::operator `>`**(`long num`)  
-`bool` **PlTerm::operator `<=`**(`long num`)  
+`bool` **PlTerm::operator ==**(`long num`)\
+`bool` **PlTerm::operator !=**(`long num`)\
+`bool` **PlTerm::operator `<`**(`long num`)\
+`bool` **PlTerm::operator `>`**(`long num`)\
+`bool` **PlTerm::operator `<=`**(`long num`)\
 `bool` **PlTerm::operator `>=`**(`long num`)  
 Convert `PlTerm` to a `long` and perform standard C-comparison between the two long integers. If `PlTerm` cannot be converted a `type_error` is raised.
 
-`bool` **PlTerm::operator ==**(`const wchar_t *`)  
-`bool` **PlTerm::operator ==**(`const char *`)  
-`bool` **PlTerm::operator ==**(`std::wstring`)  
+`bool` **PlTerm::operator ==**(`const wchar_t *`)\
+`bool` **PlTerm::operator ==**(`const char *`)\
+`bool` **PlTerm::operator ==**(`std::wstring`)\
 `bool` **PlTerm::operator ==**(`std::string`)  
 Yields `true` if the `PlTerm` is an atom or string representing the same text as the argument, `false` if the conversion was successful, but the strings are not equal and an `type_error` exception if the conversion failed.
 
@@ -2389,7 +2459,7 @@ Below are some typical examples. See [section 1.11.13.2](#sec:1.11.13.2) for dir
 |  |  |
 |----|----|
 | `A1 ``<`` 0` | Test `A1` to hold a Prolog integer or float that can be transformed lossless to an integer less than zero. |
-| `A1 ``<`` `**`PlTerm(0)`**` ` | `A1` is before the term‘0’in the‘standard order of terms’. This means that if `A1` represents an atom, this test yields `true`. |
+| `A1 ``<`` `**`PlTerm(0)`**` ` | `A1` is before the term ‘0’ in the ‘standard order of terms’. This means that if `A1` represents an atom, this test yields `true`. |
 | `A1 == `**`PlCompound("a(1)")`**` ` | Test `A1` to represent the term `a(1)`. |
 | `A1 == "now"` | Test `A1` to be an atom or string holding the text “now” . |
 
@@ -2404,7 +2474,8 @@ In addition, the following functions are defined:
 `PlTerm` **PlTerm::operator\[\]**(`int arg`)  
 If the `PlTerm` is a compound term and `arg` is between 1 and the arity of the term, return a new `PlTerm` representing the arg-th argument of the term. If `PlTerm` is not compound, a `type_error` is raised. Id `arg` is out of range, a `domain_error` is raised. Please note the counting from 1 which is consistent to Prolog's arg/3 predicate, but inconsistent to C's normal view on an array. See also class `PlCompound`. The following example tests `x` to represent a term with first-argument an atom or string equal to `gnat`.
 
-``` code
+```
+
    ...,
    if ( x[1] == "gnat" )
      ...
@@ -2448,19 +2519,19 @@ To avoid very confusing combinations of constructors and therefore possible unde
 
 A SWI-Prolog string represents a byte-string on the global stack. Its lifetime is the same as for compound terms and other data living on the global stack. Strings are not only a compound representation of text that is garbage-collected, but as they can contain 0-bytes, they can be used to contain arbitrary C-data structures. However, it is generally preferred to use blobs for storing arbitrary C-data structures (see also **`PlTerm_pointer(void *ptr)`**).
 
-**PlTerm_string :: PlTerm_string**(`const wchar_t *text`)  
+**PlTerm_string :: PlTerm_string**(`const wchar_t *text`)\
 **PlTerm_string :: PlTerm_string**(`const char *text, PlEncoding rep=ENC_INPUT`)  
 Create a SWI-Prolog string object from a 0-terminated C-string. The `text` is copied. `rep` gives the byte encoding (see [section 1.8.2](#sec:1.8.2)).
 
-**PlTerm_string :: PlTerm_string**(`const wchar_t *text, size_t len`)  
-**PlTerm_string :: PlTerm_string**(`const char *text, size_t len, PlEncoding rep=ENC_INPUT`)  
-**PlTerm_string :: PlTerm_string**(`const std::string& text, PlEncoding rep=ENC_INPUT`)  
+**PlTerm_string :: PlTerm_string**(`const wchar_t *text, size_t len`)\
+**PlTerm_string :: PlTerm_string**(`const char *text, size_t len, PlEncoding rep=ENC_INPUT`)\
+**PlTerm_string :: PlTerm_string**(`const std::string& text, PlEncoding rep=ENC_INPUT`)\
 **PlTerm_string :: PlTerm_string**(`const std::wstring& text`)  
 Create a SWI-Prolog string object from a C-string with specified length. The `text` may contain 0-characters and is copied.
 
 ### 1.11.7 The class PlCodeList
 
-**PlCodeList :: PlCodeList**(`const wchar_t *text`)  
+**PlCodeList :: PlCodeList**(`const wchar_t *text`)\
 **PlCodeList :: PlCodeList**(`const char *text`)  
 Create a Prolog list of ASCII codes from a 0-terminated C-string.
 
@@ -2468,7 +2539,7 @@ Create a Prolog list of ASCII codes from a 0-terminated C-string.
 
 Character lists are compliant to Prolog's atom_chars/2 predicate.
 
-**PlCharList :: PlCharList**(`const wchar_t *text`)  
+**PlCharList :: PlCharList**(`const wchar_t *text`)\
 **PlCharList :: PlCharList**(`const char *text`)  
 Create a Prolog list of one-character atoms from a 0-terminated C-string.
 
@@ -2476,18 +2547,19 @@ Create a Prolog list of one-character atoms from a 0-terminated C-string.
 
 The `PlCompound` class is a convenience class for creating a term from a string; it is similar to (=..)/2
 
-**PlCompound :: PlCompound**(`const wchar_t *text`)  
-**PlCompound :: PlCompound**(`const char *text, PlEncoding enc=ENC_INPUT`)  
-**PlCompound :: PlCompound**(`const std::wstring& text`)  
+**PlCompound :: PlCompound**(`const wchar_t *text`)\
+**PlCompound :: PlCompound**(`const char *text, PlEncoding enc=ENC_INPUT`)\
+**PlCompound :: PlCompound**(`const std::wstring& text`)\
 **PlCompound :: PlCompound**(`const std::string& text, PlEncoding enc=ENC_INPUT`)  
 Create a term by parsing (as read/1) the `text`. If the `text` is not valid Prolog syntax, a `syntax_error` exception is raised. Otherwise a new term-reference holding the parsed text is created. For the `char*` and `std::string` forms `enc` gives the byte encoding (see [section 1.8.2](#sec:1.8.2)).
 
-**PlCompound :: PlCompound**(`const wchar_t *functor, PlTermv args`)  
-**PlCompound :: PlCompound**(`const char *functor, PlTermv args`)  
+**PlCompound :: PlCompound**(`const wchar_t *functor, PlTermv args`)\
+**PlCompound :: PlCompound**(`const char *functor, PlTermv args`)\
 **PlCompound :: PlCompound**(`const std::string& functor, PlTermv args`)  
 Create a compound term with the given name from the given vector of arguments. See `PlTermv` for details. The `functor` name is a program object and is interpreted as UTF-8, consistent with `PlFunctor` (see [section 1.11.10](#sec:1.11.10)); unlike the text-parsing constructors above it takes no `PlEncoding` argument. The example below creates the Prolog term `hello(world)`.
 
-``` code
+```
+
 PlCompound("hello", PlTermv(PlAtom("world")))
 ```
 
@@ -2498,15 +2570,15 @@ PlCompound("hello", PlTermv(PlAtom("world")))
 **PlFunctor :: PlFunctor**(`functor_t handle`)  
 Create from a C-interface functor handle (`functor_t`). Used internally and for integration with the C-interface.
 
-**PlFunctor :: PlFunctor**(`const char *name, size_t arity`)  
-**PlFunctor :: PlFunctor**(`const std::string& name, size_t arity`)  
+**PlFunctor :: PlFunctor**(`const char *name, size_t arity`)\
+**PlFunctor :: PlFunctor**(`const std::string& name, size_t arity`)\
 **PlFunctor :: PlFunctor**(`const std::wstring& name, size_t arity`)  
 Create a functor from `name` and `arity`. The `char*` and `std::string` `name` is interpreted as UTF-8. See **PL_new_functor()** and **PL_new_atom_mbchars()**.
 
 **PlFunctor :: PlFunctor**(`PlAtom name, size_t arity`)  
 Create a functor from an existing `PlAtom` and `arity`. See **PL_new_functor()**.
 
-`bool` **is_null**()  
+`bool` **is_null**()\
 `bool` **not_null**()  
 Test whether the wrapped `functor_t` handle is null.
 
@@ -2524,7 +2596,8 @@ This function returns `true` if the unification succeeded and `false` otherwise.
 
 The example below translates the **main()** argument vector to Prolog and calls the prolog predicate entry/1 with it.
 
-``` code
+```
+
 int
 main(int argc, char *argv[])
 { PlEngine e(argv[0]);
@@ -2557,7 +2630,8 @@ Unifies the term with `[]` and returns the result of the unification.
 `int` **PlTerm_tail::next**(`PlTerm &t`)  
 Bind `t` to the next element of the list `PlTerm_tail` and advance `PlTerm_tail`. Returns `true` on success and `false` if `PlTerm_tail` represents the empty list. If `PlTerm_tail` is neither a list nor the empty list, a `type_error` is thrown. The example below prints the elements of a list.
 
-``` code
+```
+
 PREDICATE(write_list, 1)
 { PlTerm_tail tail(A1);
   PlTerm_var e;
@@ -2586,7 +2660,8 @@ Convert a C-interface defined term-array into an instance. Typyically, `t0` was 
 **PlTermv :: PlTermv**(`PlTerm ...`)  
 Create a vector from 1 to 5 initialising arguments. For example:
 
-``` code
+```
+
 load_file(const char *file)
 { return PlCall("compile", PlTermv(PlAtom(file)));
 }
@@ -2594,7 +2669,8 @@ load_file(const char *file)
 
 If the vector has to contain more than 5 elements, the following construction should be used:
 
-``` code
+```
+
 { PlTermv av(10);
 
   av[0].put_term(PlTerm_atom("hello"));
@@ -2615,7 +2691,8 @@ Suppose we want to test whether a term represents a certain atom, this interface
 
 Example:
 
-``` code
+```
+
 PREDICATE(test, 1)
 { if ( A1 == "read" )
     ...;
@@ -2628,7 +2705,8 @@ This writes easily and is the preferred method is performance is not critical an
 
 Example:
 
-``` code
+```
+
 static PlAtom ATOM_read("read");
 
 PREDICATE(test, 1)
@@ -2643,7 +2721,8 @@ This case raises a `type_error` if `A1` is not an atom. Otherwise it extacts the
 
 Example:
 
-``` code
+```
+
 static PlAtom ATOM_read("read");
 
 PREDICATE(test, 1)
@@ -2660,7 +2739,8 @@ This approach is basically the same as [section 1.11.13.2](#sec:1.11.13.2), but 
 
 Example:
 
-``` code
+```
+
 PREDICATE(test, 1)
 { PlAtom a1(A1);
 
@@ -2674,29 +2754,29 @@ This approach extracts the atom once and for each test extracts the represented 
 **PlAtom :: PlAtom**(`atom_t handle`)  
 Create from C-interface atom handle (`atom_t`). Used internally and for integration with the C-interface.
 
-**PlAtom :: PlAtom**(`const char *text, PlEncoding rep=ENC_INPUT`)  
-**PlAtom :: PlAtom**(`size_t len, const char *s, PlEncoding rep=ENC_INPUT`)  
-**PlAtom :: PlAtom**(`const wchar_t *text`)  
-**PlAtom :: PlAtom**(`const std::string& text, PlEncoding rep=ENC_INPUT`)  
+**PlAtom :: PlAtom**(`const char *text, PlEncoding rep=ENC_INPUT`)\
+**PlAtom :: PlAtom**(`size_t len, const char *s, PlEncoding rep=ENC_INPUT`)\
+**PlAtom :: PlAtom**(`const wchar_t *text`)\
+**PlAtom :: PlAtom**(`const std::string& text, PlEncoding rep=ENC_INPUT`)\
 **PlAtom :: PlAtom**(`const std::wstring& text`)  
 Create an atom from a string. The `text` is copied if a new atom is created. For the `char*` and `std::string` forms `rep` gives the byte encoding (see [section 1.8.2](#sec:1.8.2)); it defaults to `ENC_INPUT`. See **PL_new_atom_mbchars()** and **PL_new_atom_wchars()**. The constructors [`PlAtom(PlEncoding, len, s)`](#PlAtom()) and [`PlAtom(PlEncoding, std::string&)`](#PlAtom()) are `[[deprecated]]` in favour of the trailing-`PlEncoding` forms above.
 
 **PlAtom :: PlAtom**(`const PlTerm &t`)  
 If `t` represents an atom, the new instance represents this atom. Otherwise a `type_error` is thrown.
 
-`int` **PlAtom::operator ==**(`const wchar_t *text`)  
-`int` **PlAtom::operator ==**(`const char *text`)  
-`int` **PlAtom::operator ==**(`const std::string& text`)  
+`int` **PlAtom::operator ==**(`const wchar_t *text`)\
+`int` **PlAtom::operator ==**(`const char *text`)\
+`int` **PlAtom::operator ==**(`const std::string& text`)\
 `int` **PlAtom::operator ==**(`const std::wstring& text`)  
 Yields `true` if the atom represents `text`, `false` otherwise. Performs a **strcmp()** or similar for this.
 
 `int` **PlAtom::operator ==**(`const PlAtom &a`)  
 Compares the two atom-handles, returning `true` or `false`. Because atoms are unique, there is no need to use **strcmp()** for this.
 
-`int` **PlAtom::operator !=**(`const wchar_t *text`)  
-`int` **PlAtom::operator !=**(`const char *text`)  
-`int` **PlAtom::operator !=**(`const std::string& text`)  
-`int` **PlAtom::operator !=**(`const std::wstring& text`)  
+`int` **PlAtom::operator !=**(`const wchar_t *text`)\
+`int` **PlAtom::operator !=**(`const char *text`)\
+`int` **PlAtom::operator !=**(`const std::string& text`)\
+`int` **PlAtom::operator !=**(`const std::wstring& text`)\
 `int` **PlAtom::operator !=**(`const PlAtom &a`)  
 The inverse of the `==` operator.
 
@@ -2759,7 +2839,8 @@ Alternatively, the `std::shared_ptr` or `std::unique_ptr` can be used with the s
 
 For example:
 
-``` code
+```
+
 std::shared_ptr<PlRecord> r(new PlRecord(t.record()), PlRecordDeleter());
 assert(t.unify_term(r->term()));
 ```
@@ -2797,7 +2878,8 @@ Register `f` as a the implementation of the foreign predicate \<`name`\>/\<`arit
 **PlRegister :: PlRegister**(`const char *module, const char *name, foreign_t (*f)(PlTerm a0, ... )`)  
 Registers functions for use with the traditional calling conventional, where each positional argument to the predicate is passed as an argument to the function `f`. This can be used to define functions as predicates similar to what is used in the C-interface:
 
-``` code
+```
+
 static foreign_t
 pl_hello(PlTerm a1)
 { ...
@@ -2826,7 +2908,8 @@ Discards the query, but does not delete an of the data created by the query. If 
 
 Below is an example listing the currently defined Prolog modules to the terminal.
 
-``` code
+```
+
 PREDICATE(list_modules, 0)
 { PlTermv av(1);
 
@@ -2846,7 +2929,7 @@ Creates a `PlQuery` from the arguments generates the first **next_solution()** a
 `int` **PlCall**(`const char *module, const char *predicate, const PlTermv &av`)  
 Same, locating the predicate in the named module.
 
-`int` **PlCall**(`const wchar_t *goal`)  
+`int` **PlCall**(`const wchar_t *goal`)\
 `int` **PlCall**(`const std::string& goal`)  
 Translates `goal` into a term and calls this term as the other [PlCall()](#PlCall()) variations. Especially suitable for simple goals such as making Prolog load a file.
 
@@ -2860,7 +2943,8 @@ Same as [PlTerm::call()](#PlTerm::call()) but specifying the module.
 
 As documented with **PL_unify()**, if a unification call fails and control isn't made immediately to Prolog, any changes made by unification must be undone. The functions **PL_open_foreign_frame()**, **PL_rewind_foreign_frame()**, **PL_discard_foreign_frame()**, and **PL_close_foreign_frame()** are encapsulated in the class `PlFrame`, whose destructor calls **PL_close_foreign_frame()**. Using this, the example code with **PL_unify()** can be written:
 
-``` code
+```
+
 PREDICATE(can_unify_ffi, 2)
 { fid_t fid = PL_open_foreign_frame();
 
@@ -2870,7 +2954,8 @@ PREDICATE(can_unify_ffi, 2)
 }
 ```
 
-``` code
+```
+
     /* equivalent to the Prolog code
        T1 = T2 -> do_one_thing ; do_another_thing */
     { PlFrame fr;
@@ -2886,7 +2971,8 @@ PREDICATE(can_unify_ffi, 2)
 
 The following is C++ version of the code example for **PL_open_foreign_frame()**. The calls to **PL_close_foreign_frame()** and the check for **PL_exception(0)** in the C code aren't needed in the C++ code:
 
-``` code
+```
+
 static std::vector<std::string> lookup_unifies =
   { "item(one, 1)", "item(two, 2)", "item(three, 3)" };
 
@@ -2904,7 +2990,8 @@ PREDICATE(lookup_unify, 1)
 
 or using this convenience wrapper:
 
-``` code
+```
+
     if ( RewindOnFail([t1=A1,t2=A2]()->bool
                       { return t1.unify_term(t2); }) )
       do_one_thing(...);
@@ -2940,7 +3027,8 @@ is a convenience function that does a frame rewind if a function call fails (typ
 
 A typical use for `PlFrame` is the definition of C++ functions that call Prolog and may be called repeatedly from C++. Consider the definition of **assertWord()**, adding a fact to word/1; the `PlFrame` removes the new term `av[0]` from the stack, which prevents the stack from growing each time **assertWord()** is called:
 
-``` code
+```
+
 void
 assertWord(const char *word)
 { PlFrame fr;
@@ -2954,7 +3042,8 @@ assertWord(const char *word)
 
 The following example uses `PlFrame` in the context of a foreign predicate. The can_unify/2’s truth-value is the same as for Prolog unification (=/2), but has no side effects. In Prolog one would use double negation to achieve this:
 
-``` code
+```
+
 PREDICATE(can_unify, 2)
 { PlFrame fr;
 
@@ -2966,7 +3055,8 @@ PREDICATE(can_unify, 2)
 
 Here is an example of using [PlRewindOnFail()](#PlRewindOnFail()), where `name_to_terms` contains a map from names to terms (which are made global by using the **PL_record()** function). The frame rewind is needed in the situation where the first **unify_term()** succeeds and the second one fails.
 
-``` code
+```
+
 static const std::map<const std::string, PlRecord> name_to_term =
     { {"a", PlTerm(...).record(), PlTerm(...).record()},
     ... };
@@ -2983,7 +3073,8 @@ PREDICATE(name_to_terms, 3)
 
 The equivalent code without using [PlRewindOnFail()](#PlRewindOnFail()) is:
 
-``` code
+```
+
 PREDICATE(name_to_terms, 3)
 { PlTerm key(A1), term1(A2), term2(A3);
   const auto it = name_to_term.find(key.as_string());
@@ -3004,13 +3095,15 @@ PREDICATE(name_to_terms, 3)
 
 The PREDICATE macro is there to make your code look nice, taking care of the interface to the C-defined SWI-Prolog kernel as well as mapping exceptions. Using the macro
 
-``` code
+```
+
 PREDICATE(hello, 1)
 ```
 
 is the same as writing:^(30There are a few more details, such as catching `std::bad_alloc`.):
 
-``` code
+```
+
 static foreign_t pl_hello__1(PlTermv PL_av);
 
 static foreign_t
@@ -3046,7 +3139,8 @@ This is the same as PREDICATE(name, 0). It avoids a compiler warning that `PL_av
 **NAMED_PREDICATE**(`plname, cname, arity`)  
 This version can be used to create predicates whose name is not a valid C++ identifier. Here is a ---hypothetical--- example, which unifies the second argument with a stringified version of the first. The `cname` is used to create a name for the functions. The concrete name does not matter, but must be unique. Typically it is a descriptive name using the limitations imposed by C++ indentifiers.
 
-``` code
+```
+
     NAMED_PREDICATE("#", hash, 2)
     { return A2.unify_string(A1.as_string());
     }
@@ -3067,7 +3161,8 @@ A non-deterministic predicate returns a “context” , which is passed to a sub
 
 The skeleton for a typical non-deterministic predicate is as follows. The test for `PL_PRUNED` is done first to avoid an unneeded `PlFrame` and also to ensure that `A1`, `A2`, etc. aren't used when they have the value `PlTerm::null`.^(31This code could be structured as a `switch` statement, but typically the `PL_FIRST_CALL` case falls through to the `PL_REDO` case.) There are a number of examples of non-deterministic predicates in the test code `test_cpp.cpp`.
 
-``` code
+```
+
 struct PredContext { ... }; // The "context" for retries
 
 PREDICATE_NONDET(pred, <arity>)
@@ -3116,7 +3211,8 @@ With no special precautions, the predicates are defined into the module from whi
 
 Alternatively, *before* loading the SWI-Prolog include file, the macro PROLOG_MODULE may be defined to a string containing the name of the destination module. A module name may only contain alpha-numerical characters (letters, digits, \_). See the example below:
 
-``` code
+```
+
 #define PROLOG_MODULE "math"
 #include <SWI-Prolog.h>
 #include <math.h>
@@ -3126,7 +3222,8 @@ PREDICATE(pi, 1)
 }
 ```
 
-``` code
+```
+
 ?- math:pi(X).
 
 X = 3.14159
@@ -3140,7 +3237,8 @@ Prolog exceptions are mapped to C++ exceptions using the class `PlException` (a 
 
 For some commonly used exceptions, convenience functions have been created to exploit both their constructors for easy creation of these exceptions. If you wish to trap these, you should use `PlException` or `PlExceptionBase` and then look for the appropriate error name. For example, the following code catches `"type_error"` and passes all other exceptions:
 
-``` code
+```
+
 try
 { do_something(...);
 } catch ( const PlException& e)
@@ -3153,7 +3251,7 @@ try
 }
 ```
 
-The convenience functions are **PlTypeEror()** and **PlDomainError()**, **PlDomainError()**, **PlInstantiationError()**, **PlExistenceError()**, **PlUninstantiationError()**, **PlRepresentationError()**, **PlPermissionError()**, **PlResourceError()**, **PlUnknownError()**.
+The convenience functions are **PlTypeEror()** and **PlDomainError()**, **PlDomainError()**, **PlInstantiationError()**, **PlExistenceError()**, **PlUninstantiationError()**, **PlRepresentationError()**, **PlPermissionError()**, **PlResourceError()**, **PlUnknownError()**. **PlRepresentationError(resource, culprit)** creates `representation_error(resource(culprit))`, which includes the value that cannot be represented (see **PL_representation_error_culprit()**).
 
 There is also a **PlGeneralError(inside_term)** that creates `error(Inside_term,_)` terms and is used by the other error convience functions.
 
@@ -3161,7 +3259,8 @@ The easiest way to access the exception from [PlCall()](#PlCall()) is by using `
 
 To throw an exception, create an instance of `PlException` and use `throw`. This is intercepted by the PREDICATE macro and turned into a Prolog exception. See [section 1.17.2](#sec:1.17.2).
 
-``` code
+```
+
   char *data = "users";
 
   throw PlGeneralError(PlCompound("no_database", PlTerm(data)));
@@ -3169,7 +3268,8 @@ To throw an exception, create an instance of `PlException` and use `throw`. This
 
 Sometimes, you may need to more control over the exception term or you may need to copy a term (e.g., **PL_clear_exception()** clears the error term, so it may need to be copied for a rethrow); for this, use **PlExceptionFromTerm()**. Note that unlike the other ways of creating exceptions, this does not create a term of the form `error(Term,_)`; if you wish to create your own form of an error, you should use **PlGeneralError()**. But if you need to create a term that isn't the functor `error`, you can do something like this:
 
-``` code
+```
+
   throw PlExceptionFromTerm(
            PlCompound("my_weird_error_term",
                       PlTermv(t, PlTerm_var())));
@@ -3189,7 +3289,8 @@ You cannot create a `PlExceptionBase` or `PlException` because their constructor
 
 In this diagram, names with `()` are functions; the others are classes.
 
-``` code
+```
+
 std::exception
 *-- PlExceptionBase
     *-- PlException
@@ -3214,7 +3315,8 @@ std::exception
 
 Note that everything under `PlException` can contain a Prolog term; if the [what()](#what()) method is called, it must be within the context of a Prolog frame. If you wish to pass the exception outside the frame, you can use the [set_what_str()](#set_what_str()) method to avoid evaluating the term after it has been freed by Prolog:
 
-``` code
+```
+
   try
   { PlCall("p(123)");
       ...
@@ -3235,7 +3337,8 @@ See ctype**std::exception::what()**. Note that if this is called outside the Pro
 `std::string` **as_string**()  
 The exception is translated into a message as produced by print_message/2. Note that if this is called outside the Prolog frame where the exception was created, there must have been a call to **PlException::set_what_str()** inside the Prolog frame. See also **std::exception::what()**.
 
-``` code
+```
+
   ...;
   try
   { PlCall("consult(load)");
@@ -3265,7 +3368,7 @@ Creates an ISO standard Prolog error term expressing a the `expected` domain and
 
 ## 1.16 Embedded applications
 
-Most of the above assumes Prolog is‘in charge’of the application and C++ is used to add functionality to Prolog, either for accessing external resources or for performance reasons. In some applications, there is a *main-program* and we want to use Prolog as a *logic server*. For these applications, the class `PlEngine` has been defined.
+Most of the above assumes Prolog is ‘in charge’ of the application and C++ is used to add functionality to Prolog, either for accessing external resources or for performance reasons. In some applications, there is a *main-program* and we want to use Prolog as a *logic server*. For these applications, the class `PlEngine` has been defined.
 
 Only a single instance of this class can exist in a process. When used in a multi-threading application, only one thread at a time may have a running query on this engine. Applications should ensure this using proper locking techniques.^(32For Unix, there is a multi-threaded version of SWI-Prolog. In this version each thread can create and destroy a thread-engine. There is currently no C++ interface defined to access this functionality, though ---of course--- you can use the C-functions.)
 
@@ -3306,7 +3409,8 @@ In order to always preserve Prolog exceptions and return as quickly as possible 
 
 Sometimes it is convenient to put constant terms and atoms as global variables in a file (with a `static` qualifier), so that they are only created (and looked up) cone. This is fine for atoms and functors, which can be created by something like this:
 
-``` code
+```
+
 static PlAtom ATOM_foo("foo");
 static PlFunctor FUNCTOR_ff_2("ff", 2);
 ```
@@ -3315,7 +3419,8 @@ C++ makes no guarantees about the order of creating global variables across “t
 
 Global Terms need a bit of care. For one thing, terms are ephemeral, so it is wrong to have a `PlTerm` static variable - instead, a `PlRecord` must be used, which will provide a fresh copy of the term using **PlRecord::term()**. There is no guarantee that the Prolog runtime has initialized everything needed for creating entries in the recorded database (see [Recorded database](https://www.swi-prolog.org/pldoc/man?section=foreign-recorded)). Therefore, global recorded terms must be wrapped inside a function. C++ will call the constructor upon first use. For example:
 
-``` code
+```
+
 static PlTerm
 term_foo_bar()
 { static PlRecord r(PlCompound("foo", PlTermv(PlTerm_atom("bar"))).record());
@@ -3331,7 +3436,8 @@ The keys in the map must be standard Prolog atoms and not blobs - the code depen
 
 The `AtomMap` is thread-safe (it contains a mutex). It also takes care of reference counts for both the key and the value. Here is a typical use case:
 
-``` code
+```
+
 static AtomMap<PlAtom, PlAtom> map_atom_my_blob("alias", "my_blob");
 
 // look up an entry:
@@ -3396,7 +3502,7 @@ Especially the smooth integration between C++ and Prolog exceptions reduce the c
 
 # Index
 
-?  
+?\
 add/3  
 [1.7.2](#idx:add3:34)
 
@@ -3406,8 +3512,8 @@ add_num/3
 arg/3  
 [1.11.4](#idx:arg3:37)
 
-[as_string()](#as_string())  
-[as_wstring()](#as_wstring())  
+[as_string()](#as_string())\
+[as_wstring()](#as_wstring())\
 assert  
 [1.13.1](#idx:assert:42)
 
@@ -3417,34 +3523,34 @@ at_halt/1
 atom_chars/2  
 [1.6.6](#idx:atomchars2:22) [1.11.8](#idx:atomchars2:39)
 
-[atom_or_string_as_string()](#atom_or_string_as_string())  
+[atom_or_string_as_string()](#atom_or_string_as_string())\
 atomic/1  
 [1.11.5](#idx:atomic1:38)
 
-[atomic_as_string()](#atomic_as_string())  
+[atomic_as_string()](#atomic_as_string())\
 average/3  
 [1.3](#idx:average3:5) [1.7.3](#idx:average3:35)
 
 between/3  
 [1.3](#idx:between3:15)
 
-[blob_data()](#blob_data())  
-[call()](#call())  
+[blob_data()](#blob_data())\
+[call()](#call())\
 can_unify/2  
 [1.3](#idx:canunify2:6) [1.13.1](#idx:canunify2:44)
 
 cappend/3  
 [1.3](#idx:cappend3:12)
 
-[check_stream()](#check_stream())  
+[check_stream()](#check_stream())\
 close_my_blob/1  
 [1.6.8.6](#idx:closemyblob1:23) [1.6.8.6](#idx:closemyblob1:25) [1.6.8.6](#idx:closemyblob1:29)
 
 create_my_blob/2  
 [1.6.8.6](#idx:createmyblob2:28)
 
-[data()](#data())  
-[duplicate()](#duplicate())  
+[data()](#data())\
+[duplicate()](#duplicate())\
 entry/1  
 [1.11.11](#idx:entry1:41)
 
@@ -3457,14 +3563,14 @@ eq2/2
 eq3/2  
 [1.3](#idx:eq32:10)
 
-[erase()](#erase())  
+[erase()](#erase())\
 error/2  
 [1.17.2](#idx:error2:48)
 
 fail/0  
 [1.5](#idx:fail0:20)
 
-[find()](#find())  
+[find()](#find())\
 functor/3  
 [1.3](#idx:functor3:4)
 
@@ -3477,8 +3583,8 @@ hello/1
 int_info/2  
 [1.3](#idx:intinfo2:16)
 
-[is_null()](#is_null())  
-[is_valid()](#is_valid())  
+[is_null()](#is_null())\
+[is_valid()](#is_valid())\
 likes/2  
 [1.3](#idx:likes2:17)
 
@@ -3494,22 +3600,22 @@ my_file_close/1
 my_file_open/4  
 [1.6.8.8](#idx:myfileopen4:30)
 
-[name_arity()](#name_arity())  
+[name_arity()](#name_arity())\
 name_arity/3  
 [1.3](#idx:namearity3:3)
 
-[nify_term()](#nify_term())  
-[not_null()](#not_null())  
+[nify_term()](#nify_term())\
+[not_null()](#not_null())\
 open/3  
 [1.15.1.3](#idx:open3:47)
 
-[operator!=()](#operator!=())  
-[operator\<()](#operator%3C())  
-[operator\<=()](#operator%3C=())  
-[operator=()](#operator=())  
-[operator==()](#operator==())  
-[operator\>()](#operator%3E())  
-[operator\>=()](#operator%3E=())  
+[operator!=()](#operator!=())\
+[operator\<()](#operator%3C())\
+[operator\<=()](#operator%3C=())\
+[operator=()](#operator=())\
+[operator==()](#operator==())\
+[operator\>()](#operator%3E())\
+[operator\>=()](#operator%3E=())\
 print_message/2  
 [1.15.1.1](#idx:printmessage2:46)
 
@@ -3522,225 +3628,225 @@ range_cpp/3
 read/1  
 [1.11.9](#idx:read1:40)
 
-[register_atom()](#register_atom())  
-[reset()](#reset())  
-[reset_term_refs()](#reset_term_refs())  
-[set_what_str()](#set_what_str())  
-[size_tindex()](#size_tindex())  
+[register_atom()](#register_atom())\
+[reset()](#reset())\
+[reset_term_refs()](#reset_term_refs())\
+[set_what_str()](#set_what_str())\
+[size_tindex()](#size_tindex())\
 square_roots/2  
 [1.3](#idx:squareroots2:13)
 
-[term()](#term())  
+[term()](#term())\
 throw/1  
 [1.1](#idx:throw1:1) [1.5](#idx:throw1:21)
 
 unifiable/3  
 [1.3](#idx:unifiable3:7)
 
-[unregister_atom()](#unregister_atom())  
+[unregister_atom()](#unregister_atom())\
 use_foreign_library/1  
 [1.5](#idx:useforeignlibrary1:19)
 
-[what()](#what())  
+[what()](#what())\
 word/1  
 [1.13.1](#idx:word1:43)
 
-[write()](#write())  
+[write()](#write())\
 write/1  
 [1.7.1](#idx:write1:33) [1.11.1](#idx:write1:36)
 
 write_list/1  
 [1.3](#idx:writelist1:11)
 
-[NAMED_PREDICATE()](#NAMED_PREDICATE())  
-[NAMED_PREDICATE_NONDET()](#NAMED_PREDICATE_NONDET())  
-P  
-[PlAtom!=()](#PlAtom!=())  
-[PlAtom()](#PlAtom())  
-[PlAtom==()](#PlAtom==())  
-[PlAtomkey,ValueTypevalue()](#PlAtomkey,ValueTypevalue())  
-[PlBlob::acquire()](#PlBlob::acquire())  
-[PlBlob::compare_fields()](#PlBlob::compare_fields())  
-[PlBlob::write_fields()](#PlBlob::write_fields())  
-[PlBlob::PlBlob::load()](#PlBlob::PlBlob::load())  
-[PlBlob::PlBlob::pre_delete()](#PlBlob::PlBlob::pre_delete())  
-[PlBlob::PlBlob::save()](#PlBlob::PlBlob::save())  
-[PlCall()](#PlCall())  
-[PlCheckFail()](#PlCheckFail())  
-[PlEx()](#PlEx())  
-[PlFrame::close()](#PlFrame::close())  
-[PlFrame::discard()](#PlFrame::discard())  
-[PlFrame::rewind()](#PlFrame::rewind())  
+[NAMED_PREDICATE()](#NAMED_PREDICATE())\
+[NAMED_PREDICATE_NONDET()](#NAMED_PREDICATE_NONDET())\
+P\
+[PlAtom!=()](#PlAtom!=())\
+[PlAtom()](#PlAtom())\
+[PlAtom==()](#PlAtom==())\
+[PlAtomkey,ValueTypevalue()](#PlAtomkey,ValueTypevalue())\
+[PlBlob::acquire()](#PlBlob::acquire())\
+[PlBlob::compare_fields()](#PlBlob::compare_fields())\
+[PlBlob::write_fields()](#PlBlob::write_fields())\
+[PlBlob::PlBlob::load()](#PlBlob::PlBlob::load())\
+[PlBlob::PlBlob::pre_delete()](#PlBlob::PlBlob::pre_delete())\
+[PlBlob::PlBlob::save()](#PlBlob::PlBlob::save())\
+[PlCall()](#PlCall())\
+[PlCheckFail()](#PlCheckFail())\
+[PlEx()](#PlEx())\
+[PlFrame::close()](#PlFrame::close())\
+[PlFrame::discard()](#PlFrame::discard())\
+[PlFrame::rewind()](#PlFrame::rewind())\
 PlQuery  
 [1.10.1](#sec:1.10.1) [1.13](#sec:1.13)
 
-[PlQuery::cut()](#PlQuery::cut())  
-[PlQuery::next_solution()](#PlQuery::next_solution())  
-[PlRecord()](#PlRecord())  
-[ PlRecord()](#~PlRecord())  
-[PREDICATE()](#PREDICATE())  
-[PREDICATE0()](#PREDICATE0())  
-[PREDICATE_NONDET()](#PREDICATE_NONDET())  
-[PlRewindOnFail()](#PlRewindOnFail())  
-[PlStream::release()](#PlStream::release())  
-[PlTerm!=()](#PlTerm!=())  
-[PlTerm::arity()](#PlTerm::arity())  
-[PlTerm::as_atom()](#PlTerm::as_atom())  
-[PlTerm::as_bool()](#PlTerm::as_bool())  
-[PlTerm::as_double()](#PlTerm::as_double())  
-[PlTerm::as_float()](#PlTerm::as_float())  
-[PlTerm::as_int()](#PlTerm::as_int())  
-[PlTerm::as_int32_t()](#PlTerm::as_int32_t())  
-[PlTerm::as_int64_t()](#PlTerm::as_int64_t())  
-[PlTerm::as_long()](#PlTerm::as_long())  
-[PlTerm::as_nil()](#PlTerm::as_nil())  
-[PlTerm::as_pointer()](#PlTerm::as_pointer())  
-[PlTerm::as_size_t()](#PlTerm::as_size_t())  
-[PlTerm::as_string()](#PlTerm::as_string())  
-[PlTerm::as_uint()](#PlTerm::as_uint())  
-[PlTerm::as_uint32_t()](#PlTerm::as_uint32_t())  
-[PlTerm::as_uint64_t()](#PlTerm::as_uint64_t())  
-[PlTerm::as_ulong()](#PlTerm::as_ulong())  
-[PlTerm::as_wstring()](#PlTerm::as_wstring())  
-[PlTerm::call()](#PlTerm::call())  
-[PlTerm::compare()](#PlTerm::compare())  
-[PlTerm::copy_term_ref()](#PlTerm::copy_term_ref())  
-[PlTerm::eq_if_atom()](#PlTerm::eq_if_atom())  
-[PlTerm::free_term_ref()](#PlTerm::free_term_ref())  
-[PlTerm::free_term_ref_reset()](#PlTerm::free_term_ref_reset())  
-[PlTerm::get_arg()](#PlTerm::get_arg())  
-[PlTerm::get_atom()](#PlTerm::get_atom())  
-[PlTerm::get_atom_ex()](#PlTerm::get_atom_ex())  
-[PlTerm::get_atom_nchars()](#PlTerm::get_atom_nchars())  
-[PlTerm::get_attr()](#PlTerm::get_attr())  
-[PlTerm::get_blob()](#PlTerm::get_blob())  
-[PlTerm::get_bool()](#PlTerm::get_bool())  
-[PlTerm::get_bool_ex()](#PlTerm::get_bool_ex())  
-[PlTerm::get_char_ex()](#PlTerm::get_char_ex())  
-[PlTerm::get_chars()](#PlTerm::get_chars())  
-[PlTerm::get_compound_name_arity()](#PlTerm::get_compound_name_arity())  
-[PlTerm::get_dict_key()](#PlTerm::get_dict_key())  
-[PlTerm::get_file_name()](#PlTerm::get_file_name())  
-[PlTerm::get_float()](#PlTerm::get_float())  
-[PlTerm::get_float_ex()](#PlTerm::get_float_ex())  
-[PlTerm::get_functor()](#PlTerm::get_functor())  
-[PlTerm::get_head()](#PlTerm::get_head())  
-[PlTerm::get_int64_ex()](#PlTerm::get_int64_ex())  
-[PlTerm::get_integer()](#PlTerm::get_integer())  
-[PlTerm::get_integer_ex()](#PlTerm::get_integer_ex())  
-[PlTerm::get_intptr()](#PlTerm::get_intptr())  
-[PlTerm::get_intptr_ex()](#PlTerm::get_intptr_ex())  
-[PlTerm::get_list()](#PlTerm::get_list())  
-[PlTerm::get_list_chars()](#PlTerm::get_list_chars())  
-[PlTerm::get_list_ex()](#PlTerm::get_list_ex())  
-[PlTerm::get_list_nchars()](#PlTerm::get_list_nchars())  
-[PlTerm::get_long()](#PlTerm::get_long())  
-[PlTerm::get_long_ex()](#PlTerm::get_long_ex())  
-[PlTerm::get_module()](#PlTerm::get_module())  
-[PlTerm::get_name_arity()](#PlTerm::get_name_arity())  
-[PlTerm::get_nchars()](#PlTerm::get_nchars())  
-[PlTerm::get_nil()](#PlTerm::get_nil())  
-[PlTerm::get_nil_ex()](#PlTerm::get_nil_ex())  
-[PlTerm::get_pointer()](#PlTerm::get_pointer())  
-[PlTerm::get_pointer_ex()](#PlTerm::get_pointer_ex())  
-[PlTerm::get_size_ex()](#PlTerm::get_size_ex())  
-[PlTerm::get_tail()](#PlTerm::get_tail())  
-[PlTerm::get_uint64_ex()](#PlTerm::get_uint64_ex())  
-[PlTerm::get_wchars()](#PlTerm::get_wchars())  
-[PlTerm::integer()](#PlTerm::integer())  
-[PlTerm::is_acyclic()](#PlTerm::is_acyclic())  
-[PlTerm::is_atom()](#PlTerm::is_atom())  
-[PlTerm::is_atom_or_string()](#PlTerm::is_atom_or_string())  
-[PlTerm::is_atomic()](#PlTerm::is_atomic())  
-[PlTerm::is_attvar()](#PlTerm::is_attvar())  
-[PlTerm::is_blob()](#PlTerm::is_blob())  
-[PlTerm::is_callable()](#PlTerm::is_callable())  
-[PlTerm::is_compound()](#PlTerm::is_compound())  
-[PlTerm::is_dict()](#PlTerm::is_dict())  
-[PlTerm::is_float()](#PlTerm::is_float())  
-[PlTerm::is_functor()](#PlTerm::is_functor())  
-[PlTerm::is_ground()](#PlTerm::is_ground())  
-[PlTerm::is_integer()](#PlTerm::is_integer())  
-[PlTerm::is_list()](#PlTerm::is_list())  
-[PlTerm::is_number()](#PlTerm::is_number())  
-[PlTerm::is_pair()](#PlTerm::is_pair())  
-[PlTerm::is_rational()](#PlTerm::is_rational())  
-[PlTerm::is_string()](#PlTerm::is_string())  
-[PlTerm::is_variable()](#PlTerm::is_variable())  
-[PlTerm::must_be_acyclic()](#PlTerm::must_be_acyclic())  
-[PlTerm::must_be_atom()](#PlTerm::must_be_atom())  
-[PlTerm::must_be_atom_or_string()](#PlTerm::must_be_atom_or_string())  
-[PlTerm::must_be_atomic()](#PlTerm::must_be_atomic())  
-[PlTerm::must_be_attvar()](#PlTerm::must_be_attvar())  
-[PlTerm::must_be_callable()](#PlTerm::must_be_callable())  
-[PlTerm::must_be_compound()](#PlTerm::must_be_compound())  
-[PlTerm::must_be_dict()](#PlTerm::must_be_dict())  
-[PlTerm::must_be_float()](#PlTerm::must_be_float())  
-[PlTerm::must_be_ground()](#PlTerm::must_be_ground())  
-[PlTerm::must_be_integer()](#PlTerm::must_be_integer())  
-[PlTerm::must_be_list()](#PlTerm::must_be_list())  
-[PlTerm::must_be_number()](#PlTerm::must_be_number())  
-[PlTerm::must_be_pair()](#PlTerm::must_be_pair())  
-[PlTerm::must_be_rational()](#PlTerm::must_be_rational())  
-[PlTerm::must_be_string()](#PlTerm::must_be_string())  
-[PlTerm::must_be_variable()](#PlTerm::must_be_variable())  
-[PlTerm::name()](#PlTerm::name())  
-[PlTerm::put_atom()](#PlTerm::put_atom())  
-[PlTerm::put_atom_chars()](#PlTerm::put_atom_chars())  
-[PlTerm::put_atom_nchars()](#PlTerm::put_atom_nchars())  
-[PlTerm::put_blob()](#PlTerm::put_blob())  
-[PlTerm::put_bool()](#PlTerm::put_bool())  
-[PlTerm::put_chars()](#PlTerm::put_chars())  
-[PlTerm::put_float()](#PlTerm::put_float())  
-[PlTerm::put_functor()](#PlTerm::put_functor())  
-[PlTerm::put_integer()](#PlTerm::put_integer())  
-[PlTerm::put_list()](#PlTerm::put_list())  
-[PlTerm::put_list_chars()](#PlTerm::put_list_chars())  
-[PlTerm::put_list_codes()](#PlTerm::put_list_codes())  
-[PlTerm::put_list_nchars()](#PlTerm::put_list_nchars())  
-[PlTerm::put_list_ncodes()](#PlTerm::put_list_ncodes())  
-[PlTerm::put_nil()](#PlTerm::put_nil())  
-[PlTerm::put_pointer()](#PlTerm::put_pointer())  
-[PlTerm::put_string_chars()](#PlTerm::put_string_chars())  
-[PlTerm::put_string_nchars()](#PlTerm::put_string_nchars())  
-[PlTerm::put_term()](#PlTerm::put_term())  
-[PlTerm::put_variable()](#PlTerm::put_variable())  
-[PlTerm::record()](#PlTerm::record())  
-[PlTerm::type()](#PlTerm::type())  
-[PlTerm::unify_atom()](#PlTerm::unify_atom())  
-[PlTerm::unify_blob()](#PlTerm::unify_blob())  
-[PlTerm::unify_bool()](#PlTerm::unify_bool())  
-[PlTerm::unify_bool_ex()](#PlTerm::unify_bool_ex())  
-[PlTerm::unify_chars()](#PlTerm::unify_chars())  
-[PlTerm::unify_float()](#PlTerm::unify_float())  
-[PlTerm::unify_functor()](#PlTerm::unify_functor())  
-[PlTerm::unify_integer()](#PlTerm::unify_integer())  
-[PlTerm::unify_list()](#PlTerm::unify_list())  
-[PlTerm::unify_list_chars()](#PlTerm::unify_list_chars())  
-[PlTerm::unify_list_codes()](#PlTerm::unify_list_codes())  
-[PlTerm::unify_list_ex()](#PlTerm::unify_list_ex())  
-[PlTerm::unify_nil()](#PlTerm::unify_nil())  
-[PlTerm::unify_nil_ex()](#PlTerm::unify_nil_ex())  
-[PlTerm::unify_pointer()](#PlTerm::unify_pointer())  
-[PlTerm::unify_string()](#PlTerm::unify_string())  
-[PlTerm::unify_term()](#PlTerm::unify_term())  
-[PlTerm\<()](#PlTerm%3C())  
-[PlTerm\<=()](#PlTerm%3C=())  
-[PlTerm==()](#PlTerm==())  
-[PlTerm\>()](#PlTerm%3E())  
-[PlTerm\>=()](#PlTerm%3E=())  
-[PlTerm\[\]()](#PlTerm\%5B%5D())  
-[PlTerm_tail::append()](#PlTerm_tail::append())  
-[PlTerm_tail::close()](#PlTerm_tail::close())  
-[PlTerm_tail::next()](#PlTerm_tail::next())  
-[PlTermScoped::get()](#PlTermScoped::get())  
-[PlTermScoped::release()](#PlTermScoped::release())  
-[PlTermScoped::reset()](#PlTermScoped::reset())  
-[PlTermScoped::swap()](#PlTermScoped::swap())  
-[PlTermScoped=()](#PlTermScoped=())  
-[PlTerm::get_file_nameW()](#PlTerm::get_file_nameW())  
-[PlWrap()](#PlWrap())  
-T  
-[plThrow()](#plThrow())  
-V  
+[PlQuery::cut()](#PlQuery::cut())\
+[PlQuery::next_solution()](#PlQuery::next_solution())\
+[PlRecord()](#PlRecord())\
+[ PlRecord()](#~PlRecord())\
+[PREDICATE()](#PREDICATE())\
+[PREDICATE0()](#PREDICATE0())\
+[PREDICATE_NONDET()](#PREDICATE_NONDET())\
+[PlRewindOnFail()](#PlRewindOnFail())\
+[PlStream::release()](#PlStream::release())\
+[PlTerm!=()](#PlTerm!=())\
+[PlTerm::arity()](#PlTerm::arity())\
+[PlTerm::as_atom()](#PlTerm::as_atom())\
+[PlTerm::as_bool()](#PlTerm::as_bool())\
+[PlTerm::as_double()](#PlTerm::as_double())\
+[PlTerm::as_float()](#PlTerm::as_float())\
+[PlTerm::as_int()](#PlTerm::as_int())\
+[PlTerm::as_int32_t()](#PlTerm::as_int32_t())\
+[PlTerm::as_int64_t()](#PlTerm::as_int64_t())\
+[PlTerm::as_long()](#PlTerm::as_long())\
+[PlTerm::as_nil()](#PlTerm::as_nil())\
+[PlTerm::as_pointer()](#PlTerm::as_pointer())\
+[PlTerm::as_size_t()](#PlTerm::as_size_t())\
+[PlTerm::as_string()](#PlTerm::as_string())\
+[PlTerm::as_uint()](#PlTerm::as_uint())\
+[PlTerm::as_uint32_t()](#PlTerm::as_uint32_t())\
+[PlTerm::as_uint64_t()](#PlTerm::as_uint64_t())\
+[PlTerm::as_ulong()](#PlTerm::as_ulong())\
+[PlTerm::as_wstring()](#PlTerm::as_wstring())\
+[PlTerm::call()](#PlTerm::call())\
+[PlTerm::compare()](#PlTerm::compare())\
+[PlTerm::copy_term_ref()](#PlTerm::copy_term_ref())\
+[PlTerm::eq_if_atom()](#PlTerm::eq_if_atom())\
+[PlTerm::free_term_ref()](#PlTerm::free_term_ref())\
+[PlTerm::free_term_ref_reset()](#PlTerm::free_term_ref_reset())\
+[PlTerm::get_arg()](#PlTerm::get_arg())\
+[PlTerm::get_atom()](#PlTerm::get_atom())\
+[PlTerm::get_atom_ex()](#PlTerm::get_atom_ex())\
+[PlTerm::get_atom_nchars()](#PlTerm::get_atom_nchars())\
+[PlTerm::get_attr()](#PlTerm::get_attr())\
+[PlTerm::get_blob()](#PlTerm::get_blob())\
+[PlTerm::get_bool()](#PlTerm::get_bool())\
+[PlTerm::get_bool_ex()](#PlTerm::get_bool_ex())\
+[PlTerm::get_char_ex()](#PlTerm::get_char_ex())\
+[PlTerm::get_chars()](#PlTerm::get_chars())\
+[PlTerm::get_compound_name_arity()](#PlTerm::get_compound_name_arity())\
+[PlTerm::get_dict_key()](#PlTerm::get_dict_key())\
+[PlTerm::get_file_name()](#PlTerm::get_file_name())\
+[PlTerm::get_float()](#PlTerm::get_float())\
+[PlTerm::get_float_ex()](#PlTerm::get_float_ex())\
+[PlTerm::get_functor()](#PlTerm::get_functor())\
+[PlTerm::get_head()](#PlTerm::get_head())\
+[PlTerm::get_int64_ex()](#PlTerm::get_int64_ex())\
+[PlTerm::get_integer()](#PlTerm::get_integer())\
+[PlTerm::get_integer_ex()](#PlTerm::get_integer_ex())\
+[PlTerm::get_intptr()](#PlTerm::get_intptr())\
+[PlTerm::get_intptr_ex()](#PlTerm::get_intptr_ex())\
+[PlTerm::get_list()](#PlTerm::get_list())\
+[PlTerm::get_list_chars()](#PlTerm::get_list_chars())\
+[PlTerm::get_list_ex()](#PlTerm::get_list_ex())\
+[PlTerm::get_list_nchars()](#PlTerm::get_list_nchars())\
+[PlTerm::get_long()](#PlTerm::get_long())\
+[PlTerm::get_long_ex()](#PlTerm::get_long_ex())\
+[PlTerm::get_module()](#PlTerm::get_module())\
+[PlTerm::get_name_arity()](#PlTerm::get_name_arity())\
+[PlTerm::get_nchars()](#PlTerm::get_nchars())\
+[PlTerm::get_nil()](#PlTerm::get_nil())\
+[PlTerm::get_nil_ex()](#PlTerm::get_nil_ex())\
+[PlTerm::get_pointer()](#PlTerm::get_pointer())\
+[PlTerm::get_pointer_ex()](#PlTerm::get_pointer_ex())\
+[PlTerm::get_size_ex()](#PlTerm::get_size_ex())\
+[PlTerm::get_tail()](#PlTerm::get_tail())\
+[PlTerm::get_uint64_ex()](#PlTerm::get_uint64_ex())\
+[PlTerm::get_wchars()](#PlTerm::get_wchars())\
+[PlTerm::integer()](#PlTerm::integer())\
+[PlTerm::is_acyclic()](#PlTerm::is_acyclic())\
+[PlTerm::is_atom()](#PlTerm::is_atom())\
+[PlTerm::is_atom_or_string()](#PlTerm::is_atom_or_string())\
+[PlTerm::is_atomic()](#PlTerm::is_atomic())\
+[PlTerm::is_attvar()](#PlTerm::is_attvar())\
+[PlTerm::is_blob()](#PlTerm::is_blob())\
+[PlTerm::is_callable()](#PlTerm::is_callable())\
+[PlTerm::is_compound()](#PlTerm::is_compound())\
+[PlTerm::is_dict()](#PlTerm::is_dict())\
+[PlTerm::is_float()](#PlTerm::is_float())\
+[PlTerm::is_functor()](#PlTerm::is_functor())\
+[PlTerm::is_ground()](#PlTerm::is_ground())\
+[PlTerm::is_integer()](#PlTerm::is_integer())\
+[PlTerm::is_list()](#PlTerm::is_list())\
+[PlTerm::is_number()](#PlTerm::is_number())\
+[PlTerm::is_pair()](#PlTerm::is_pair())\
+[PlTerm::is_rational()](#PlTerm::is_rational())\
+[PlTerm::is_string()](#PlTerm::is_string())\
+[PlTerm::is_variable()](#PlTerm::is_variable())\
+[PlTerm::must_be_acyclic()](#PlTerm::must_be_acyclic())\
+[PlTerm::must_be_atom()](#PlTerm::must_be_atom())\
+[PlTerm::must_be_atom_or_string()](#PlTerm::must_be_atom_or_string())\
+[PlTerm::must_be_atomic()](#PlTerm::must_be_atomic())\
+[PlTerm::must_be_attvar()](#PlTerm::must_be_attvar())\
+[PlTerm::must_be_callable()](#PlTerm::must_be_callable())\
+[PlTerm::must_be_compound()](#PlTerm::must_be_compound())\
+[PlTerm::must_be_dict()](#PlTerm::must_be_dict())\
+[PlTerm::must_be_float()](#PlTerm::must_be_float())\
+[PlTerm::must_be_ground()](#PlTerm::must_be_ground())\
+[PlTerm::must_be_integer()](#PlTerm::must_be_integer())\
+[PlTerm::must_be_list()](#PlTerm::must_be_list())\
+[PlTerm::must_be_number()](#PlTerm::must_be_number())\
+[PlTerm::must_be_pair()](#PlTerm::must_be_pair())\
+[PlTerm::must_be_rational()](#PlTerm::must_be_rational())\
+[PlTerm::must_be_string()](#PlTerm::must_be_string())\
+[PlTerm::must_be_variable()](#PlTerm::must_be_variable())\
+[PlTerm::name()](#PlTerm::name())\
+[PlTerm::put_atom()](#PlTerm::put_atom())\
+[PlTerm::put_atom_chars()](#PlTerm::put_atom_chars())\
+[PlTerm::put_atom_nchars()](#PlTerm::put_atom_nchars())\
+[PlTerm::put_blob()](#PlTerm::put_blob())\
+[PlTerm::put_bool()](#PlTerm::put_bool())\
+[PlTerm::put_chars()](#PlTerm::put_chars())\
+[PlTerm::put_float()](#PlTerm::put_float())\
+[PlTerm::put_functor()](#PlTerm::put_functor())\
+[PlTerm::put_integer()](#PlTerm::put_integer())\
+[PlTerm::put_list()](#PlTerm::put_list())\
+[PlTerm::put_list_chars()](#PlTerm::put_list_chars())\
+[PlTerm::put_list_codes()](#PlTerm::put_list_codes())\
+[PlTerm::put_list_nchars()](#PlTerm::put_list_nchars())\
+[PlTerm::put_list_ncodes()](#PlTerm::put_list_ncodes())\
+[PlTerm::put_nil()](#PlTerm::put_nil())\
+[PlTerm::put_pointer()](#PlTerm::put_pointer())\
+[PlTerm::put_string_chars()](#PlTerm::put_string_chars())\
+[PlTerm::put_string_nchars()](#PlTerm::put_string_nchars())\
+[PlTerm::put_term()](#PlTerm::put_term())\
+[PlTerm::put_variable()](#PlTerm::put_variable())\
+[PlTerm::record()](#PlTerm::record())\
+[PlTerm::type()](#PlTerm::type())\
+[PlTerm::unify_atom()](#PlTerm::unify_atom())\
+[PlTerm::unify_blob()](#PlTerm::unify_blob())\
+[PlTerm::unify_bool()](#PlTerm::unify_bool())\
+[PlTerm::unify_bool_ex()](#PlTerm::unify_bool_ex())\
+[PlTerm::unify_chars()](#PlTerm::unify_chars())\
+[PlTerm::unify_float()](#PlTerm::unify_float())\
+[PlTerm::unify_functor()](#PlTerm::unify_functor())\
+[PlTerm::unify_integer()](#PlTerm::unify_integer())\
+[PlTerm::unify_list()](#PlTerm::unify_list())\
+[PlTerm::unify_list_chars()](#PlTerm::unify_list_chars())\
+[PlTerm::unify_list_codes()](#PlTerm::unify_list_codes())\
+[PlTerm::unify_list_ex()](#PlTerm::unify_list_ex())\
+[PlTerm::unify_nil()](#PlTerm::unify_nil())\
+[PlTerm::unify_nil_ex()](#PlTerm::unify_nil_ex())\
+[PlTerm::unify_pointer()](#PlTerm::unify_pointer())\
+[PlTerm::unify_string()](#PlTerm::unify_string())\
+[PlTerm::unify_term()](#PlTerm::unify_term())\
+[PlTerm\<()](#PlTerm%3C())\
+[PlTerm\<=()](#PlTerm%3C=())\
+[PlTerm==()](#PlTerm==())\
+[PlTerm\>()](#PlTerm%3E())\
+[PlTerm\>=()](#PlTerm%3E=())\
+[PlTerm\[\]()](#PlTerm\%5B%5D())\
+[PlTerm_tail::append()](#PlTerm_tail::append())\
+[PlTerm_tail::close()](#PlTerm_tail::close())\
+[PlTerm_tail::next()](#PlTerm_tail::next())\
+[PlTermScoped::get()](#PlTermScoped::get())\
+[PlTermScoped::release()](#PlTermScoped::release())\
+[PlTermScoped::reset()](#PlTermScoped::reset())\
+[PlTermScoped::swap()](#PlTermScoped::swap())\
+[PlTermScoped=()](#PlTermScoped=())\
+[PlTerm::get_file_nameW()](#PlTerm::get_file_nameW())\
+[PlWrap()](#PlWrap())\
+T\
+[plThrow()](#plThrow())\
+V\
 [template\<ValueType,StoredValueType\>AtomMap::AtomMap()](#template%3CValueType,StoredValueType%3EAtomMap::AtomMap())  

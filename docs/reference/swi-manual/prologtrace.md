@@ -1,16 +1,17 @@
 
-## A.43 library(prolog_trace): Print access to predicates
+## A.45 library(prolog_trace): Print access to predicates
 
 See also  
 `library(debug)` for adding conditional print statements to a program.
 
 This library prints accesses to specified predicates by wrapping the predicate.
 
-\[det\]**trace**(`:Pred`)  
+\[det\]**trace**(`:Pred`)\
 \[det\]**trace**(`:Pred, +PortSpec`)  
-Print passes through *ports* of specified predicates. `Pred` is a, possible partial, specification of a predicate as it is also used be [spy/1](debugger.html#spy/1) and similar predicates. Where a full predicate specification is of the shape `Module:Name/Arity` (or‘`//`Arity for non-terminals), both the module and arity may be omitted in which case `Pred` refers to all matching predicates. `PortSpec` is either a single port (`call`, `exit`, `fail` or `redo`), preceded with `+` or `-` or a list of these. The predicate modifies the current trace specification and then installs a suitable wrapper for the predicate using wrap_predicate/4. For example:
+Print passes through *ports* of specified predicates. `Pred` is a, possible partial, specification of a predicate as it is also used be [spy/1](debugger.html#spy/1) and similar predicates. Where a full predicate specification is of the shape `Module:Name/Arity` (or ‘`//`Arity for non-terminals), both the module and arity may be omitted in which case `Pred` refers to all matching predicates. `PortSpec` is either a single port (`call`, `exit`, `fail` or `redo`), preceded with `+` or `-` or a list of these. The predicate modifies the current trace specification and then installs a suitable wrapper for the predicate using wrap_predicate/4. For example:
 
-``` code
+```
+
 ?- trace(append).
 %     lists:append/2: [all]
 %     lists:append/3: [all]
@@ -36,7 +37,8 @@ The text between `[]` indicates the call depth (first number) and for all ports 
 
 In addition, **conditions** may be specified. In this case the the specification takes the shape `trace(:Head, Port(Condition))`. For example:
 
-``` code
+```
+
 ?- trace(current_prolog_flag(Flag, Value), call(var(Flag))).
 ?- list_tracing.
 % Trace points (see trace/1,2) on:

@@ -13,7 +13,7 @@ The overhead of calling a goal through [catch/3](exception.html#catch/3) is comp
 \[ISO\]**throw**(`+Exception`)  
 Raise an exception. The system looks for the innermost [catch/3](exception.html#catch/3) ancestor for which `Exception` unifies with the `Catcher` argument of the [catch/3](exception.html#catch/3) call. See [catch/3](exception.html#catch/3) for details.
 
-ISO demands that [throw/1](exception.html#throw/1) make a copy of `Exception`, walk up the stack to a [catch/3](exception.html#catch/3) call, backtrack and try to unify the copy of `Exception` with `Catcher`. SWI-Prolog delays backtracking until it actually finds a matching [catch/3](exception.html#catch/3) goal. The advantage is that we can start the debugger at the first possible location while preserving the entire exception context if there is no matching [catch/3](exception.html#catch/3) goal. This approach can lead to different behaviour if `Goal` and `Catcher` of [catch/3](exception.html#catch/3) call shared variables. We assume this to be highly unlikely and could not think of a scenario where this is useful.^(82I'd like to acknowledge Bart Demoen for his clarifications on these matters.)
+ISO demands that [throw/1](exception.html#throw/1) make a copy of `Exception`, walk up the stack to a [catch/3](exception.html#catch/3) call, backtrack and try to unify the copy of `Exception` with `Catcher`. SWI-Prolog delays backtracking until it actually finds a matching [catch/3](exception.html#catch/3) goal. The advantage is that we can start the debugger at the first possible location while preserving the entire exception context if there is no matching [catch/3](exception.html#catch/3) goal. This approach can lead to different behaviour if `Goal` and `Catcher` of [catch/3](exception.html#catch/3) call shared variables. We assume this to be highly unlikely and could not think of a scenario where this is useful.^(84I'd like to acknowledge Bart Demoen for his clarifications on these matters.)
 
 In addition to explicit calls to [throw/1](exception.html#throw/1), many built-in predicates throw exceptions directly from C. If the `Exception` term cannot be copied due to lack of stack space, the following actions are tried in order:
 
@@ -26,7 +26,8 @@ If an exception is raised in a call-back from C (see [chapter 12](foreign.html#s
 **catch_with_backtrace**(`:Goal, +Catcher, :Recover`)  
 As [catch/3](exception.html#catch/3), but if library `library(prolog_stack)` is loaded and an exception of the shape `error(Format, Context)` is raised `Context` is extended with a backtrace. To catch an error and print its message including a backtrace, use the following template:
 
-``` code
+```
+
 :- use_module(library(prolog_stack)).
 
     ...,
@@ -41,13 +42,15 @@ This is good practice for a *catch-all* wrapper around an application. See also 
 
 Starting with SWI-Prolog 9.3.13, SWI-Prolog introduces a new class of reserved exceptions. An exception of the shape `unwind(Term)` is handled special by [catch/3](exception.html#catch/3) and friends. Rather than simply calling the `Recover` goal (third argument), [catch/3](exception.html#catch/3) acts as if called as
 
-``` code
+```
+
     catch(Goal, Ball, call_cleanup(once(Recover), throw(Ball)))
 ```
 
 The above implies that cleanup that may be required on exceptions should use [call_cleanup/2](metacall.html#call_cleanup/2) (or one of its variations) or should perform the cleanup in the `Recover` goal. For example, the following does **not properly cleanup after an exception**:
 
-``` code
+```
+
     (   catch(Goal, Error, true)
     ->  (   var(Error)
         ->  <no exception>
@@ -98,9 +101,9 @@ If we do not take special precautions, the context information associated with a
 
 If the system is in a non-interactive call-back from foreign code and there is no [catch/3](exception.html#catch/3) active in the current context, it cannot determine whether or not the exception will be caught by the external routine calling Prolog. It will then base its behaviour on the Prolog flag [debug_on_error](flags.html#flag:debug_on_error):
 
-- *current_prolog_flag(debug_on_error, false)*  
+- *current_prolog_flag(debug_on_error, false)*\
   The exception does not trap the debugger and is returned to the foreign routine calling Prolog, where it can be accessed using [PL_exception()](foreigninclude.html#PL_exception()). This is the default.
-- *current_prolog_flag(debug_on_error, true)*  
+- *current_prolog_flag(debug_on_error, true)*\
   If the exception is not caught by Prolog in the current context, it will trap the tracer to help analyse the context of the error.
 
 While looking for the context in which an exception takes place, it is advised to switch on debug mode using the predicate [debug/0](debugger.html#debug/0). The hook prolog_exception_hook/5 can be used to add more debugging facilities to exceptions. An example is the library `library(http/http_error)`, generating a full stack trace on errors in the HTTP server library.
@@ -111,14 +114,15 @@ While looking for the context in which an exception takes place, it is advised t
 
 The predicate [throw/1](exception.html#throw/1) takes a single argument, the *exception term*, and the ISO standard stipulates that the exception term be of the form `error(Formal, Context)` with:
 
-- *`Formal`*  
-  the‘formal’description of the error, as listed in chapter 7.12.2 pp. 62-63 ("Error classification") of the ISO standard. It indicates the *error class* and possibly relevant *error context* information. It may be a compound term of arity 1,2 or 3 - or simply an atom if there is no relevant error context information.
-- *`Context`*  
+- *`Formal`*\
+  the ‘formal’ description of the error, as listed in chapter 7.12.2 pp. 62-63 ("Error classification") of the ISO standard. It indicates the *error class* and possibly relevant *error context* information. It may be a compound term of arity 1,2 or 3 - or simply an atom if there is no relevant error context information.
+- *`Context`*\
   additional context information beyond the one in `Formal`. If may be unset, i.e. a fresh variable, or set to something that hopefully will help the programmer in debugging. The structure of `Context` is left unspecified by the ISO Standard, so SWI-Prolog creates it own convention (see below).
 
 Thus, constructing an error term and throwing it might take this form (although you would not use the illustrative explicit naming given here; instead composing the exception term directly in a one-liner):
 
-``` code
+```
+
 Exception = error(Formal, Context),
 Context   = ... some local convention ...,
 Formal    = type_error(ValidType, Culprit), % for "type error" for example
@@ -141,9 +145,9 @@ Notably, exceptions of the shape `error(Formal,Context)` are recognised by the d
 
 In SWI-Prolog, the second argument of the exception term, i.e., the `Context` argument, is generally of the form `context(Location, Message)`, where:
 
-- *`Location`*  
+- *`Location`*\
   describes the execution context in which the exception occurred. While the `Location` argument may be specified as a predicate indicator (`Name`/`Arity`), it is typically filled by the `library(prolog_stack)` library. This library recognises uncaught errors or errors caught by [catch_with_backtrace/3](exception.html#catch_with_backtrace/3) and fills the `Location` argument with a *backtrace*.
-- *`Message`*  
+- *`Message`*\
   provides an additional description of the error or can be left as a fresh variable if there is nothing appropriate to fill in.
 
 ISO standard exceptions can be thrown via the predicates exported from `library(error)`. Termwise, these predicates look exactly like the `Formal` of the ISO standard error term they throw:

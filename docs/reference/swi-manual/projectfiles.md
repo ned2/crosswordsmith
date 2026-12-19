@@ -31,7 +31,8 @@ Suppose you have extensive library packages on graph algorithms, set operations 
 
 Next, there are three options. One is to add the sub-projects to the directory hierarchy of the current project. Another is to use a completely dislocated directory. Third, the sub-project can be added to the SWI-Prolog hierarchy. Using local installation, a typical [file_search_path/2](consulting.html#file_search_path/2) is:
 
-``` code
+```
+
 :- prolog_load_context(directory, Dir),
    asserta(user:file_search_path(myapp, Dir)).
 
@@ -47,13 +48,13 @@ Extensive sub-projects with a small well-defined API should define a load file w
 
 There are a number of tasks you typically carry out on your project, such as loading it, creating a saved state, debugging it, etc. Good practice on large projects is to define small files that hold the commands to execute such a task, name this file after the task and give it a file extension that makes starting easy (see [section 3.1.1.1](projectfiles.html#sec:3.1.1.1)). The task *load* is generally central to these tasks. Here is a tentative list:
 
-- *`load.pl`*  
+- *`load.pl`*\
   Use this file to set up the environment (Prolog flags and file search paths) and load the sources. Quite commonly this file also provides convenient predicates to parse command line options and start the application.
-- *`run.pl`*  
+- *`run.pl`*\
   Use this file to start the application. Normally it loads `load.pl` in silent-mode, and calls one of the starting predicates from `load.pl`.
-- *`save.pl`*  
+- *`save.pl`*\
   Use this file to create a saved state of the application by loading `load.pl` and calling [qsave_program/2](saved-states.html#qsave_program/2) to generate a saved state with the proper options.
-- *`debug.pl`*  
+- *`debug.pl`*\
   Loads the program for debugging. In addition to loading `load.pl` this file defines rules for [portray/1](termrw.html#portray/1) to modify printing rules for complex terms and customisation rules for the debugger and editing environment. It may start some of these tools.
 
 ### 3.1.3 International source files
@@ -64,9 +65,9 @@ SWI-Prolog can read files in any of the encodings described in [section 2.18](wi
 
 If one wants to represent non US-ASCII text as Prolog terms in a source file, there are several options:
 
-- *Use escape sequences*  
-  This approach describes NON-ASCII as sequences of the form `\`*octal*`\`. The numerical argument is interpreted as a UNICODE character.^(45To my knowledge, the ISO escape sequence is limited to 3 octal digits, which means most characters cannot be represented.) The resulting Prolog file is strict 7-bit US-ASCII, but if there are many NON-ASCII characters it becomes very unreadable.
-- *Use local conventions*  
+- *Use escape sequences*\
+  This approach describes NON-ASCII as sequences of the form `\`*octal*`\`. The numerical argument is interpreted as a UNICODE character.^(47To my knowledge, the ISO escape sequence is limited to 3 octal digits, which means most characters cannot be represented.) The resulting Prolog file is strict 7-bit US-ASCII, but if there are many NON-ASCII characters it becomes very unreadable.
+- *Use local conventions*\
   Alternatively the file may be specified using local conventions, such as the EUC encoding for Japanese text. The disadvantage is portability. If the file is moved to another machine, this machine must use the same *locale* or the file is unreadable. There is no elegant way if files from multiple locales must be united in one application using this technique. In other words, it is fine for local projects in countries with uniform locale conventions.
-- *Using UTF-8 files*  
+- *Using UTF-8 files*\
   The best way to specify source files with many NON-ASCII characters is definitely the use of UTF-8 encoding. Prolog can be notified of this encoding in two ways, using a UTF-8 *BOM* (see [section 2.18.1.1](widechars.html#sec:2.18.1.1)) or using the directive `:- encoding(utf8).` Many of today's text editors, including PceEmacs, are capable of editing UTF-8 files. Projects that were started using local conventions can be re-coded using the Unix **iconv** tool or often using commands offered by the editor.

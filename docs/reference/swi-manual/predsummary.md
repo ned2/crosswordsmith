@@ -371,6 +371,14 @@ Concatenate list of inputs to a string
 
 Concatenate list of inputs to a string
 
+[automaton_minimal/2](manipterm.html#automaton_minimal/2)
+
+Minimise an automaton under bisimulation
+
+[automaton_minimal/3](manipterm.html#automaton_minimal/3)
+
+Minimise an automaton, reporting the classes
+
 [autoload/1](module-autoload.html#autoload/1)
 
 Declare a file for autoloading
@@ -418,6 +426,10 @@ Integer range checking/generating
 [blob/2](typetest.html#blob/2)
 
 Type check for a blob
+
+[blob_released/1](typetest.html#blob_released/1)
+
+True if a blob's data was released
 
 [bounded_number/3](arith.html#bounded_number/3)
 
@@ -567,13 +579,17 @@ UNIX: Close shared library (.so file)
 
 Sort key for locale dependent ordering
 
-comment_hook/3
+comment_hook/4
 
 *(hook)* handle comments in sources
 
 [compare/3](compare.html#compare/3)
 
 Compare, using a predicate to determine the order
+
+[partial_compare/3](compare.html#partial_compare/3)
+
+Compare, refusing to decide on a variable
 
 [compile_aux_clauses/1](consulting.html#compile_aux_clauses/1)
 
@@ -1463,6 +1479,10 @@ Verify association list
 
 WASM: Test Prolog can call [await/2](wasm-js-call.html#await/2)
 
+[is_address/1](typetest.html#is_address/1)
+
+Type check for a C pointer
+
 [is_dict/1](bidicts.html#is_dict/1)
 
 Type check for a dict
@@ -1957,14 +1977,6 @@ Parse text to a time-stamp
 
 Parse text to a time-stamp
 
-[pce_dispatch/1](mt-xpce.html#pce_dispatch/1)
-
-Run XPCE GUI in separate thread
-
-pce_call/1
-
-Run goal in XPCE GUI thread
-
 [peek_byte/1](chario.html#peek_byte/1)
 
 Read byte without removing
@@ -2012,6 +2024,10 @@ Query/change environment parameters
 [plus/3](arith.html#plus/3)
 
 Logical integer addition
+
+[pop_prolog_flag/1](flags.html#pop_prolog_flag/1)
+
+Restore a flag saved by [push_prolog_flag/2](flags.html#push_prolog_flag/2)
 
 [portray/1](termrw.html#portray/1)
 
@@ -2123,7 +2139,7 @@ Allow debugging a thread
 
 [prolog_list_goal/1](intlibs.html#prolog_list_goal/1)
 
-*(hook)* Intercept tracer’L’command
+*(hook)* Intercept tracer ’L’ command
 
 [prolog_listen/2](prolog-event.html#prolog_listen/2)
 
@@ -2188,6 +2204,10 @@ On what file is user interaction logged
 [public/1](dynamic.html#public/1)
 
 Declaration that a predicate may be called
+
+[push_prolog_flag/2](flags.html#push_prolog_flag/2)
+
+Save a flag and set a new value
 
 [put/1](chario.html#put/1)
 
@@ -2769,6 +2789,22 @@ Query current output stream
 
 *(hook)* Convert term before compilation
 
+[term_factorized/3](manipterm.html#term_factorized/3)
+
+Replace repeated subterms by variables
+
+[term_factorized/4](manipterm.html#term_factorized/4)
+
+Replace repeated subterms by variables
+
+[term_minimal/2](manipterm.html#term_minimal/2)
+
+Share all subterms denoting the same tree
+
+[term_automaton/2](manipterm.html#term_automaton/2)
+
+Convert between a term and its automaton
+
 [term_singletons/2](manipterm.html#term_singletons/2)
 
 Find singleton variables in a term
@@ -2912,6 +2948,10 @@ Determine time needed to execute goal
 [time_file/2](files.html#time_file/2)
 
 Get last modification time of file
+
+[tmp_directory/2](files.html#tmp_directory/2)
+
+Create a temporary directory
 
 [tmp_file/2](files.html#tmp_file/2)
 

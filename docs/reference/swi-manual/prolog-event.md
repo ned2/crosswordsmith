@@ -3,7 +3,7 @@
 
 Version 8.1.9 introduces a uniform mechanism to listen to events that happen in the Prolog engine. It replaces and generalises prolog_event_hook/1 , a hook that was introduced to support the graphical debugger. The current implementation deals with debug, thread and dynamic database events. We expect this mechanism to deal with more hooks in the future.
 
-**prolog_listen**(`+Channel, :Closure`)  
+**prolog_listen**(`+Channel, :Closure`)\
 **prolog_listen**(`+Channel, :Closure, +Options`)  
 Call `Closure` if an event that matches `Channel` happens inside Prolog. Possible choice points are pruned as by [once/1](metacall.html#once/1). Possible failure is ignored, but exceptions are propagated into the environment. Multiple closures can be associated with the same channel. Execution of the list of closures may be terminated by an exception. Options:
 
@@ -39,7 +39,8 @@ Thread local version of the `thread_exit` channel that is also used by the `at_e
 **PredicateIndicator**(`Action, Context`)  
 Track changes to a predicate. This notably allows tracking modifications to dynamic predicates. The channel also allows tracking changes to *monotonic* tables ([section 7.8](tabling-monotonic.html#sec:7.8)). Both monotonic and incremental tabling use this to track changes to `incremental` and `monotonic` dynamic predicates. Below is an example illustrating events from changing a dynamic predicate.
 
-``` code
+```
+
 :- dynamic p/1.
 :- prolog_listen(p/1, updated(p/1)).
 
@@ -47,7 +48,8 @@ updated(Pred, Action, Context) :-
     format('Updated ~p: ~p ~p~n', [Pred, Action, Context]).
 ```
 
-``` code
+```
+
 ?- assert(p(a)).
 Updated p/1: assertz <clause>(0x55db261709d0)
 ?- retractall(p(_)).
@@ -56,7 +58,7 @@ Updated p/1: retract <clause>(0x55db261719c0)
 Updated p/1: retractall end(user:p(_12294))
 ```
 
-**asserta**  
+**asserta**\
 **assertz**  
 A new clauses has been added as first (last) for the given predicate. `Context` is a clause reference. The hook is called after the clause has been added. If the hook fails the clause is removed.
 

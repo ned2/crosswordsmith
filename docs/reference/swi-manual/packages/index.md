@@ -190,6 +190,12 @@ Installed
 
 YAML parser and generator
 
+[graphviz](graphviz.html)
+
+Installed
+
+Graph layout using the Graphviz libraries
+
 sweep
 
 Installed

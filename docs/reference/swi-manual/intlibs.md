@@ -4,7 +4,7 @@
 Some libraries realise an entirely new programming paradigm on top of Prolog. An example is XPCE which adds an object system to Prolog as well as an extensive set of graphical primitives. SWI-Prolog provides several hooks to improve the integration of such libraries. See also [section A.24](listing.html#sec:A.24) for editing hooks and [section 4.11](printmsg.html#sec:4.11) for hooking into the message system.
 
 **prolog_list_goal**(`:Goal`)  
-Hook, normally not defined. This hook is called by the’L’command of the tracer in the module `user` to list the currently called predicate. This hook may be defined to list only relevant clauses of the indicated `Goal` and/or show the actual source code in an editor. See also [portray/1](termrw.html#portray/1) and [multifile/1](dynamic.html#multifile/1).
+Hook, normally not defined. This hook is called by the ’L’ command of the tracer in the module `user` to list the currently called predicate. This hook may be defined to list only relevant clauses of the indicated `Goal` and/or show the actual source code in an editor. See also [portray/1](termrw.html#portray/1) and [multifile/1](dynamic.html#multifile/1).
 
 **prolog:debug_control_hook**(`:Action`)  
 Hook for the debugger control predicates that allows the creator of more high-level programming languages to use the common front-end predicates to control the debugger. For example, XPCE uses these hooks to allow for spying methods rather than predicates. `Action` is one of:

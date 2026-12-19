@@ -177,11 +177,11 @@ test(exolve_circle_decorator_and_colour_lines) :-
     atomic_list_concat(Lines, '\n', Text),
     memberchk('    C@AT', Lines),
     memberchk('    W..', Lines),
-    append(_, [ '    W..',
-                '  exolve-colour: #c8e6c9 r2c1',
-                '  exolve-colour: #fff9c4 r1c2',
-                '  exolve-across:' | _ ],
-           Lines).
+    once(append(_, [ '    W..',
+                     '  exolve-colour: #c8e6c9 r2c1',
+                     '  exolve-colour: #fff9c4 r1c2',
+                     '  exolve-across:' | _ ],
+                Lines)).
 
 % A PRESENT `color` that is not a non-empty string is gate-passing malformed
 % content: both transforms FAIL by design with no partial output (P17).

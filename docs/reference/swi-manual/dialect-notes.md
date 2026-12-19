@@ -5,7 +5,7 @@ The level of maturity of the various dialect emulation implementations varies en
 
 ### C.2.1 Notes on specific dialects
 
-[XSB](http://xsb.sourceforge.net/) Prolog compatibility emerged from a project to integrate XSB's advanced tabling support in SWI-Prolog (see [section 7](tabling.html#sec:7)). This project has been made possible by [Kyndi](https://kyndi.com/).^(257This project was initiated by Benjamin Grosof and carried out in cooperation with Theresa Swift, David S. Warren and Fabrizio Riguzzi.) The XSB dialect implementation has been created to share as much as possible of the XSB test suite as well as some larger programs to evaluate both tabling implementations. The dialect emulation was extended to support [Pharos](https://github.com/cmu-sei/pharos).^(258Pharos was used to evaluate *incremental tabling* ([section 7.7](tabling-incremental.html#sec:7.7)), a protect with Edward Schwatz and Cory Cohen from CMU).
+[XSB](http://xsb.sourceforge.net/) Prolog compatibility emerged from a project to integrate XSB's advanced tabling support in SWI-Prolog (see [section 7](tabling.html#sec:7)). This project has been made possible by [Kyndi](https://kyndi.com/).^(258This project was initiated by Benjamin Grosof and carried out in cooperation with Theresa Swift, David S. Warren and Fabrizio Riguzzi.) The XSB dialect implementation has been created to share as much as possible of the XSB test suite as well as some larger programs to evaluate both tabling implementations. The dialect emulation was extended to support [Pharos](https://github.com/cmu-sei/pharos).^(259Pharos was used to evaluate *incremental tabling* ([section 7.7](tabling-incremental.html#sec:7.7)), a protect with Edward Schwatz and Cory Cohen from CMU).
 
 Emulating XSB is relatively complicated due to the large distance from the Quintus descendant Prolog systems. Notably XSB's name based module system is hard to map on SWI-Prolog's predicate based module system. As a result, only non-modular projects or projects with basic usage of modules are supported. For the development of new projects that require modules more advanced module support we suggest using [Logtalk](https://logtalk.org/).
 
@@ -18,7 +18,8 @@ SWI-Prolog's emulation of XSB depends on the XSB preferred file name extension `
 
 To load a project in both XSB and SWI-Prolog it is advised to make sure all source files use the `.P` file name extension. Next, write a SWI-Prolog loader in a `.pl` file that contains e.g.,
 
-``` code
+```
+
 :- use_module(library(dialect/xsb/source)).
 
 :- [main_file].
@@ -26,7 +27,8 @@ To load a project in both XSB and SWI-Prolog it is advised to make sure all sour
 
 It is also possible to put the able [use_module/1](import.html#use_module/1) directive in your personal initialization file (see [section 2.2](initfile.html#sec:2.2)), after which XSB files can be loaded as normal SWI-Prolog files using
 
-``` code
+```
+
 % swipl file.P
 ```
 
@@ -36,7 +38,8 @@ XSB code may depend on the **gpp** preprocessor. We do not provide **gpp**. It i
 
 The XSB import directive takes the form as below.
 
-``` code
+```
+
 :- import p/1, q/2, ... from <lib>.
 ```
 

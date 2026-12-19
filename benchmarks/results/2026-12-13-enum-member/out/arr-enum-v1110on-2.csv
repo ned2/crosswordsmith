@@ -1,0 +1,16 @@
+# tool: crosswordsmith-arrange-bench
+# swi_prolog: 11.1.0
+# metric_note: search inferences are same-SWI regression signals; wall/rss are machine-dependent; rss is whole-process footprint
+fixture,size,mode,iterations,expected,cmd_wall_min_ms,cmd_wall_med_ms,cmd_rss_med_kib,search_wall_min_ms,search_wall_med_ms,search_inf_min,search_inf_med,rest_med_ms,search_share_pct
+ladder_09x09_08w.pl,9,size,20,placed,80.000,80.000,18224,1.429,1.654,20259,20259,78.346,2.07
+ladder_15x15_12w.pl,15,size,20,placed,80.000,90.000,18272,4.121,4.342,66329,66329,85.658,4.82
+ladder_21x21_25w.pl,21,size,20,placed,90.000,100.000,19050,12.688,13.300,195056,195056,86.700,13.30
+ladder_15x15_28w.pl,15,size,15,placed,90.000,100.000,18884,13.829,14.351,217641,217641,85.649,14.35
+ladder_15x15_32w.pl,15,size,10,placed,120.000,120.000,19374,33.695,34.438,572330,572330,85.562,28.70
+ladder_09x09_16w.pl,9,size,3,placed,100.000,100.000,18420,23.118,23.935,389517,389517,76.065,23.94
+ladder_21x21_80w.pl,21,size,2,placed,260.000,265.000,25158,169.896,171.496,2832914,2832914,93.504,64.72
+ladder_15x15_34w.pl,15,size,1,placed,480.000,480.000,19484,398.122,398.122,7203450,7203450,81.878,82.94
+ladder_15x15_36w.pl,15,size,1,placed,800.000,800.000,20424,708.550,708.550,12646285,12646285,91.450,88.57
+ladder_09x09_17w.pl,9,size,1,placed,1110.000,1110.000,19660,999.903,999.903,17929702,17929702,110.097,90.08
+ladder_15x15_40w.pl,15,size,2,placed,320.000,320.000,20284,229.899,230.396,4077911,4077911,89.604,72.00
+ladder_21x21_82w.pl,21,size,2,placed,310.000,315.000,25356,211.246,216.309,3426557,3426557,98.691,68.67

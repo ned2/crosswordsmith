@@ -22,15 +22,16 @@ Predicates that process options are particularly a problem when writing a compat
 
 ### A.39.2 Options as arguments or environment?
 
-We distinguish two views on options. One is to see them as additional parameters that require strict existence, type and domain-checking and the other is to consider them‘locally scoped environment variables’. Most systems adopt the first option. SWI-Prolog adopts the second: it silently ignores options that are not supported but does type and domain checking of option-values. The‘environment’view is commonly used in applications to create predicates supporting more options using the skeleton below. This way of programming requires that *pred1* and *pred2* do not interpret the same option differently. In cases where this is not true, the options must be distributed by *some_pred*. We have been using this programming style for many years and in practice it turns out that the need for active distribution of options is rare. I.e., options either have distinct names or multiple predicates implement the same option but this has the desired effect. An example of the latter is the `encoding` option, which typically needs to be applied consistently.
+We distinguish two views on options. One is to see them as additional parameters that require strict existence, type and domain-checking and the other is to consider them ‘locally scoped environment variables’. Most systems adopt the first option. SWI-Prolog adopts the second: it silently ignores options that are not supported but does type and domain checking of option-values. The ‘environment’ view is commonly used in applications to create predicates supporting more options using the skeleton below. This way of programming requires that *pred1* and *pred2* do not interpret the same option differently. In cases where this is not true, the options must be distributed by *some_pred*. We have been using this programming style for many years and in practice it turns out that the need for active distribution of options is rare. I.e., options either have distinct names or multiple predicates implement the same option but this has the desired effect. An example of the latter is the `encoding` option, which typically needs to be applied consistently.
 
-``` code
+```
+
 some_pred(..., Options) :-
       pred1(..., Options),
       pred2(..., Options).
 ```
 
-As stated before, options provide a readable alternative to high-arity predicates and offer a robust mechanism to evolve the API, but at the cost of some runtime overhead and weaker consistency checking, both at compiletime and runtime. From our experience, the‘environment’approach is productive, but the consequence is that mistyped options are silently ignored. The option infrastructure described in this section tries to remedy these problems.
+As stated before, options provide a readable alternative to high-arity predicates and offer a robust mechanism to evolve the API, but at the cost of some runtime overhead and weaker consistency checking, both at compiletime and runtime. From our experience, the ‘environment’ approach is productive, but the consequence is that mistyped options are silently ignored. The option infrastructure described in this section tries to remedy these problems.
 
 ### A.39.3 Improving on the current situation
 
@@ -40,7 +41,8 @@ Whether we see options as arguments or locally scoped environment variables, the
 
 An obvious approach to deal with options is to define the different possible option values as a type and type the argument that processes the option as list(\<option_type\>), as illustrated below. Considering options as types fully covers the case where we consider options as additional parameters.
 
-``` code
+```
+
 :- type open_option ---> type(stream_type) |
                          alias(atom) | ... .
 :- pred open(source_sink, open_mode, stream, list(open_option)).
@@ -49,7 +51,7 @@ An obvious approach to deal with options is to define the different possible opt
 There are three reasons for considering a different approach:
 
 - There is no consensus about types in the Prolog world, neither about what types should look like, nor whether or not they are desirable. It is not likely that this debate will be resolved shortly.
-- Considering options as types does not support the‘environment’view, which we consider the most productive.
+- Considering options as types does not support the ‘environment’ view, which we consider the most productive.
 - Even when using types, we need reflective access to what options are provided in order to be able to write compile or runtime conditional code.
 
 #### A.39.3.2 Reflective access to options
@@ -64,7 +66,8 @@ Declare that the predicate `PI` processes options on `Arg`. `Options` is a list 
 
 Below is an example that processes the option `header(boolean)` and passes all options to [open/4](IO.html#open/4):
 
-``` code
+```
+
 :- predicate_options(write_xml_file/3, 3,
                      [ header(boolean),
                        pass_to(open/4, 4)
@@ -89,7 +92,8 @@ The predicates below realise the support for compile and runtime checking for su
 \[nondet\]**current_predicate_option**(`:PI, ?Arg, ?Option`)  
 True when `Arg` of `PI` processes `Option`. For example, the following is true:
 
-``` code
+```
+
 ?- current_predicate_option(open/4, 4, type(text)).
 true.
 ```
@@ -100,7 +104,7 @@ This predicate is intended to support conditional compilation using [if/1](consu
 Verify predicate options at runtime. Similar to [current_predicate_option/3](predicate_options.html#current_predicate_option/3), but intended to support runtime checking.
 
 Errors  
-\- `existence_error(option, OptionName)` if the option is not supported by `PI`.  
+\- `existence_error(option, OptionName)` if the option is not supported by `PI`.\
 - `type_error(Type, Value)` if the option is supported but the value does not match the option type. See [must_be/2](error.html#must_be/2).
 
 The predicates below can be used in a development environment to inform the user about supported options. PceEmacs uses this for colouring option names and values.

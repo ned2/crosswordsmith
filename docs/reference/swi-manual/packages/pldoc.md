@@ -1,8 +1,8 @@
 SWI-Prolog Source Documentation Version 2
 
-Jan Wielemaker  
-VU University, Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+VU University, Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@vu.nl](mailto:J.Wielemaker@vu.nl)
 
 Abstract
@@ -100,12 +100,14 @@ The `/*`...`*/` style comment starts with `/**`\<`white`\>. The type and mode de
 
 The `%`-style line comments start with `%!`\<`white`\> or, for compatibility reasons, with `%%`\<`white`\>.^(2The `%%` leader was considered to give too many false positives on arbitrary source code. It is still accepted, but invalid comments are silently ignored, while invalid comments that start with `%!` result in a warning.) The type and mode declaration is ended by the first line that starts with a single %. E.g., the following two fragments are identical wrt. PlDoc. Skipping blank-lines in `/**` comments allows to start the comment on the second line.
 
-``` code
+```
+
 %!      predicate(-Arg:type) is nondet
 %       Predicate ...
 ```
 
-``` code
+```
+
 /**
  * predicate(-Arg:type) is nondet
  *
@@ -123,7 +125,8 @@ The general comment-structure for module comments is to use a type identifier be
 
 ### Example
 
-``` code
+```
+
 /** <module> Prolog documentation processor
 
 This module processes structured comments and generates both formal
@@ -190,7 +193,8 @@ In the current version, argument *types* are represented by an arbitrary term wi
 
 ### Examples
 
-``` code
+```
+
 %!      length(+List:list, -Length:int) is det.
 %!      length(?List:list, -Length:int) is nondet.
 %!      length(?List:list, +Length:int) is det.
@@ -264,7 +268,8 @@ The wiki knows three types of lists: *bullet lists* (HTML `ul`), *numbered lists
 **Term lists**  
 Especially when describing option lists or different accepted types, it is common to describe the behaviour on different terms. Such lists must be written as below. \<`Term1`\>, etc. must be valid Prolog terms and end in the newline. The Wiki adds `' . '` to the text and reads it using the operator definitions also used to read the mode terms. See [section 5](#sec:5). Variable names encountered in the `Term` are used for indentifying variables in the following `Description`. At least one `Description` must be non-empty to avoid confusion with a simple item list.
 
-``` code
+```
+
    * Term1
      Description
    * Term2
@@ -274,7 +279,8 @@ Especially when describing option lists or different accepted types, it is commo
 **Predicate description lists**  
 Especially for processing Wiki files, the Wiki notation allows for including the description of a predicate‘in-line’, where the documentation is extracted from a loaded source file. For example:
 
-``` code
+```
+
 The following predicates are considered Prolog's prime list processing
 primitives:
 
@@ -285,7 +291,8 @@ primitives:
 **Tables**  
 The Wiki provides only for limited support for tables. A table-row is started by a `|` sign and the cells are separated by the same character. The last cell must be ended with `|`. Multiple lines that parse into a table-row together form a table. Example:
 
-``` code
+```
+
         | Algorithm    | Time (sec) |
         | Depth first  | 1.0        |
         | Breath first | 0.7        |
@@ -295,7 +302,8 @@ The Wiki provides only for limited support for tables. A table-row is started by
 **Section Headers**  
 Section headers are creates using one of the constructs below taken from TWiki. Section headers are normally not used in the source-code, but can be useful inside README and TODO files. See [section 8](#sec:8).
 
-``` code
+```
+
 ---+ Section level 1
 ---++ Section level 2
 ---+++ Section level 3
@@ -304,7 +312,8 @@ Section headers are creates using one of the constructs below taken from TWiki. 
 
 In addition, PlDoc recognises the *markdown* syntax, including named sections as defined by **doxygen**. A section is named (labeled) using an optional sequence `{\#`*name*`}`. The three code sections below provide examples. Note that `#` section headers should be positioned at the left margin and the `#` must be followed by blank space. If the header is underlined, the underline is a line that only contains `=` or `-` characters. There must be a minimum of three^(4Markdown demands two, but this results in ambiguities with the `==` fence for code blocks.) of such characters.
 
-``` code
+```
+
 Section level 1
 ===============
 
@@ -312,14 +321,16 @@ Section level 2
 ---------------
 ```
 
-``` code
+```
+
 # Section level 1
 ## Section level 2
 ### Section level 3
 #### Section level 4
 ```
 
-``` code
+```
+
 Section level 1         {#label}
 ===============
 
@@ -329,14 +340,16 @@ Section level 1         {#label}
 **Code blocks**  
 There are two ways to write a code block. The first one is *fenced*. Here, the block is preceeded and followed by a fence line. The traditional PlDoc fence line is `==`. Doxygen fence lines are also accepted. They contain at least three tilde (`~`) characters, where the opening fence line may be followed by a file extension between curly brackets. In all cases, the code is indented relative to the indentation of the fence line. Below are two examples, the first being the traditional PlDoc style. The second is the Doxygen style, showing a code block that is indented (because it is a body fragment) and that is flagged as Prolog source. Note that the `{.pl}` is optional.
 
-``` code
+```
+
   ==
   small(X) :-
      X < 2.
   ==
 ```
 
-``` code
+```
+
   ~~~{.pl}
     ...,
     format('Hello ~w~n', [World]),
@@ -349,7 +362,8 @@ The second form of code blocks are *indented blocks*. Such a block must be inden
 **Rulers**  
 PlDoc accepts both the original PlDoc and markdown conventions for rulers. A PlDoc ruler is a line with at least two dashes (-) that starts at the left-most column. A markdown ruler holds at least three ruler characters and any number of spaces. The ruler characters are the dash (-), underscore (`_`) or asterisk (`*`). Below are three examples, the last two of which are valid markdown.
 
-``` code
+```
+
 --
 ***
                 - - -
@@ -420,13 +434,15 @@ In addition, compound terms in canonical notation (i.e., *functor*`(`,*...args..
 
 Images can be included in the documentation by referencing an image file using one of the extensions `.gif`, `.png`, `.jpeg`, `.jpg` or `.svg`.^(6SVG images are included using the `object` element. This is supported by many modern browsers. When using IE, one needs at least IE9.) By default this creates a link to the image file that must be visited to see the image. Inline images can be created by enclosing the filename in double square brackets. For example
 
-``` code
+```
+
 The [[open.png]] icon is used open an existing file.
 ```
 
 The markdown alternative for images is also supported, and looks as below. The current implementation only deals with image *files*, not external resources.
 
-``` code
+```
+
     ![Caption](File)
 ```
 
@@ -438,14 +454,16 @@ A directory index consists of the contents of the file `README` (or `README.TXT`
 
 Sometimes it is desirable to document aspects of a package outside the source-files. For this reason the system creates a link to files using the extension `.txt`. The referenced file is processed as Wiki source. The two fragments below illustrate the relation between an `.pl` file and a `.txt` file.
 
-``` code
+```
+
 %!      read_setup(+File, -Setup) is det.
 %
 %       Read application setup information from File.  The details
 %       on setup are described in setup.txt.
 ```
 
-``` code
+```
+
 ---+ Application setup data
 
 If a file =|.myapprc|= exists in the user's home directory the
@@ -458,7 +476,8 @@ application will process this data using setup.pl. ...
 
 To support the developer with an up-to-date version of the documentation of both the application under development and the system libraries the developer can start an HTTP documentation server using the command `doc_server(?Port)`. A good way to deploy PlDoc for program development is to write a file called e.g., `debug.pl` that sets up the preferred development environment and loads your program. below is an example `debug.pl` that starts PlDoc and prints strings as text before loading the remainder of your program.
 
-``` code
+```
+
 :- doc_server(4000).    % Start PlDoc at port 4000
 :- portray_text(true).  % Enable portray of strings
 
@@ -505,7 +524,8 @@ The library `library(pldoc/doc_library)` defines [doc_load_library/0](#doc_load_
 **doc_load_library**  
 Load all library files. This is intended to set up a local documentation server. A typical scenario, making the server available at port 4000 of the hosting machine from all locations in a domain is given below.
 
-``` code
+```
+
 :- doc_server(4000,
               [ allow('.my.org')
               ]).
@@ -535,13 +555,13 @@ The two radio-buttons below the search box can be used to limit the search. **Al
 
 The web-browser supports several views, which we briefly summarise here:
 
-- *Directory*  
+- *Directory*\
   In directory-view mode, the contents of a directory holding Prolog source-files is shown file-by-file in a summary-table. In addition, the contents of the `README` and `TODO` files is given.
-- *Source File*  
+- *Source File*\
   When showing a Prolog source-file it displays the module documentation from the `/** <module ... */` comment and the public predicates with their full documentation. Using the **zoom** button the user can select to view both public and documentated private predicates. Using the **source** button, the system shows the source with syntax highlighting as in PceEmacs and formatted structured comments.^(7This mode is still incomplete. It would be nice to add line-numbers and links to documentation and definitions in the sources.)
-- *Predicate*  
+- *Predicate*\
   When selecting a predicate link the system presents a page with the documentation of the predicate. The navigation bar allows switching to the Source File if the documentation comes from source or the containing section if the documentation comes from a manual.
-- *Section*  
+- *Section*\
   Section from the manual. The navigation bars allows viewing the enclosing section (*Up*).
 
 #### 10.3.3 Editing
@@ -593,14 +613,16 @@ The LaTeX backend aims at producing quality paper documentation as well as integ
 
 The best practice for using the LaTeX backend is yet to be established. For now we anticipate processing a Wiki document saved in a .txt file using [doc_latex/3](#doc_latex/3) to produce either a simple complete LaTeX document or a partial document that is included into the the main document using the LaTeX `\input` command. Typically, this is best established by writing a *Prolog Script* that generates the required LaTeX document and call this from a *Makefile*. We give a simple example from PlDoc, creating this section from the wiki-file `latex.txt` below.
 
-``` code
+```
+
 :- use_module(library(doc_latex)).
 :- [my_program].
 ```
 
 We generate latex.tex from `latex.txt` using this Makefile fragment:
 
-``` code
+```
+
 .SUFFIXES: .txt .tex
 
 .txt.tex:
@@ -717,7 +739,7 @@ Alan Mycroft and Richard A. O'Keefe. A polymorphic type system for prolog. *Art
 
 # Index
 
-?  
+?\
 absolute_file_name/3  
 [7.2.2](#idx:absolutefilename3:6)
 
@@ -727,19 +749,19 @@ catch/3
 [doc_browser/0](#doc_browser/0)  
 [10.1](#idx:docbrowser0:9)
 
-[doc_browser/1](#doc_browser/1)  
+[doc_browser/1](#doc_browser/1)\
 [doc_collect/1](#doc_collect/1)  
 [10.1](#idx:doccollect1:10)
 
-[doc_latex/3](#doc_latex/3)  
+[doc_latex/3](#doc_latex/3)\
 [doc_load_library/0](#doc_load_library/0)  
 [10.2](#idx:docloadlibrary0:13)
 
-[doc_save/2](#doc_save/2)  
+[doc_save/2](#doc_save/2)\
 [doc_server/1](#doc_server/1)  
 [10.1](#idx:docserver1:8) [10.3](#idx:docserver1:14)
 
-[doc_server/2](#doc_server/2)  
+[doc_server/2](#doc_server/2)\
 edit/1  
 [10.1](#idx:edit1:12) [10.3.3](#idx:edit1:15)
 
@@ -749,9 +771,9 @@ expand_url_path/2
 ip/4  
 [10.1](#idx:ip4:11)
 
-[latex_for_file/3](#latex_for_file/3)  
-[latex_for_predicates/3](#latex_for_predicates/3)  
-[latex_for_wiki_file/3](#latex_for_wiki_file/3)  
+[latex_for_file/3](#latex_for_file/3)\
+[latex_for_predicates/3](#latex_for_predicates/3)\
+[latex_for_wiki_file/3](#latex_for_wiki_file/3)\
 nb_setarg/3  
 [5](#idx:nbsetarg3:5)
 

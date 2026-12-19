@@ -19,6 +19,7 @@ Other differences are listed below.
 
 - Operator declarations are local to a module and may be exported. In Quintus and SICStus all operators are global. YAP and Ciao also use local operators. SWI-Prolog provides global operator declarations from within a module by explicitly qualifying the operator name with the `user` module. I.e., operators are inherited from the *import modules* (see above).
 
-  ``` code
+  ```
+
   :- op(precedence, type, user:(operatorname)).
   ```

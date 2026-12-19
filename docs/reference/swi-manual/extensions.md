@@ -15,7 +15,7 @@ While many programs run unmodified in SWI-Prolog version 7, some require modifi
 
 [5.1 Lists are special](ext-lists.html)
 
-[5.1.1 Motivating‘`[|]`’and `[]` for lists](ext-lists.html#sec:5.1.1)
+[5.1.1 Motivating ‘`[|]`’ and `[]` for lists](ext-lists.html#sec:5.1.1)
 
 [5.2 The string type and its double quoted syntax](string.html)
 

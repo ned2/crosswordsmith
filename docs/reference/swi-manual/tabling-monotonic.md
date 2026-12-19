@@ -5,7 +5,8 @@
 
 The example below defines the transitive closure of a bi-directional graph using monotonic tabling. This program builds tables for the connected/2 and maintains these tables when new facts are added for link/2 .
 
-``` code
+```
+
 :- table connected/2 as monotonic.
 :- dynamic link/2 as monotonic.
 
@@ -32,7 +33,8 @@ The list below describes properties of monotonic tabling and relation to other t
 
 There are two types of monotonic tabling. The default is *eager*, which implies that an asserted clause is immediately propagated through the dependency network. Possibly resulting new answers can be tracked as described in [section 7.8.2](tabling-monotonic.html#sec:7.8.2). The alternative is *lazy*. A predicate is marked for lazy using the `lazy` option as shown below, or by setting the **table_monotonic** flag to `lazy`.
 
-``` code
+```
+
 :- table p/1 as (monotonic,lazy).
 ```
 
@@ -44,17 +46,20 @@ Lazy monotonic tables may depend on eager monotonic tables. There is no point in
 
 The [prolog_listen/2](prolog-event.html#prolog_listen/2) interface allows for tracking new facts that are added to monotonic tables. For example, we can print new possible connections from the above program using this code:
 
-``` code
+```
+
 :- prolog_listen(connected/2, connection_change).
 
 connection_change(new_answer, _:connected(From, To)) :-
     format('~p and ~p are now connected~n', [From, To]).
 ```
-Currently, *failure* of the hook are ignored. If the hook throws an exception this is propagated. The hook is executed outside the current tabling context.^(189The final behavior may be different in both aspects.)
 
-After loading the connected/2 program and the above declarations we can observe the interaction below. Note that query 1 establishes the dependencies and fills the tables using normal tabling. In the current implementation, possibly discovered connections do not trigger the hook.^(190This is likely to change in the future.). Adding a single link/2 fact links both locations to itself and to each other in both directions. Adding a second fact extends the network.
+Currently, *failure* of the hook are ignored. If the hook throws an exception this is propagated. The hook is executed outside the current tabling context.^(190The final behavior may be different in both aspects.)
 
-``` code
+After loading the connected/2 program and the above declarations we can observe the interaction below. Note that query 1 establishes the dependencies and fills the tables using normal tabling. In the current implementation, possibly discovered connections do not trigger the hook.^(191This is likely to change in the future.). Adding a single link/2 fact links both locations to itself and to each other in both directions. Adding a second fact extends the network.
+
+```
+
 1 ?- connected(_,_).
 false.
 
@@ -82,7 +87,8 @@ true.
 
 Monotonic tables depend on monotonic dynamic predicates. In some situations there is external dynamic data such as a database. One solution is to maintain a shadow copy of all the external data in a dynamic predicate. This wastes resources and introduces maintenance problems. The system allows to use this information directly from the external source. To do this, create a dynamic and monotonic predicate that accesses the data:
 
-``` code
+```
+
 :- dynamic my_data/2 as monotonic.
 
 my_data(X, Y) :-
@@ -91,7 +97,8 @@ my_data(X, Y) :-
 
 Any monotonic table that depends on my_data/2 will be populated correctly and build a dependency. Next, if a new answer is added to the external data the user must call [incr_propagate_calls/1](tabling-monotonic.html#incr_propagate_calls/1) from the Prolog library `library(increval)`. Similarly, when an answer is removed from the external data we use [incr_invalidate_calls/1](increval.html#incr_invalidate_calls/1). Both notification calls must be made *after* the external data has been updated, i.e., my_data/2 must reflect the new situation before calling [incr_propagate_calls/1](tabling-monotonic.html#incr_propagate_calls/1) or [incr_invalidate_calls/1](increval.html#incr_invalidate_calls/1).
 
-``` code
+```
+
 :- use_module(library(increval)).
 
 on_new_my_data(X, Y) :-
@@ -106,4 +113,4 @@ Activate the monotonic answer propagation similarly to when a new fact is assert
 
 **Status**
 
-Monotonic tabling is experimental and incomplete. Notably support for *answer subsumption* and *call subsumption* is probably possible and may greatly improve the application domain and resource usage. Monotonic tabling should work with both shared and private tables. Concurrency issues have not yet been tested though.
+Monotonic tabling is experimental and incomplete. Notably support for *answer subsumption* and *call subsumption* is probably possible and may greatly improve the application domain and resource usage. Monotonic tabling works with both shared and private tables.

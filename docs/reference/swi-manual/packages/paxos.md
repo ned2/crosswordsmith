@@ -1,8 +1,8 @@
 Paxos -- a SWI-Prolog replicating key-value store
 
-Jeffrey Rosenwald and Jan Wielemaker  
-CWI, Amsterdam  
-The Netherlands  
+Jeffrey Rosenwald and Jan Wielemaker\
+CWI, Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@cwi.nl](mailto:J.Wielemaker@cwi.nl)
 
 Abstract
@@ -60,7 +60,7 @@ True if `Property` is a current property for the paxos network. Defined properti
 \[semidet\]**paxos_set**(`+Term`)  
 Equivalent to `paxos_key(Term,Key)`, `pasox_set(Key,Term)`. I.e., `Term` is a ground compound term and its key is the name/arity pair. This version provides compatibility with older versions of this library.
 
-\[semidet\]**paxos_set**(`+Key, +Value`)  
+\[semidet\]**paxos_set**(`+Key, +Value`)\
 \[semidet\]**paxos_set**(`+Key, +Value, +Options`)  
 negotiates to have `Key`-`Value` recorded in the ledger for each of the quorum's members. This predicate succeeds if the quorum unanimously accepts the proposed term. If no such entry exists in the Paxon's ledger, then one is silently created. [paxos_set/1](#paxos_set/1) will retry the transaction several times (default: 20) before failing. Failure is rare and is usually the result of a collision of two or more writers writing to the same term at precisely the same time. On failure, it may be useful to wait some random period of time, and then retry the transaction. By specifying a retry count of zero, [paxos_set/2](#paxos_set/2) will succeed iff the first ballot succeeds.
 
@@ -96,7 +96,7 @@ Set/query the interviewed quorum as a bitmask
 \[semidet\]**paxos_get**(`?Term`)  
 Equivalent to `paxos_key(Term,Key)`, `pasox_get(Key,Term)`. I.e., `Term` is a compound term and its key is the name/arity pair. This version provides compatibility with older versions of this library.
 
-\[semidet\]**paxos_get**(`+Key, +Value`)  
+\[semidet\]**paxos_get**(`+Key, +Value`)\
 \[semidet\]**paxos_get**(`+Key, +Value, +Options`)  
 unifies Term with the entry retrieved from the Paxon's ledger. If no such entry exists in the member's local cache, then the quorum is asked to provide a value, which is verified for consistency. An implied [paxos_set/1](#paxos_set/1) follows. This predicate succeeds if a term with the same functor and arity exists in the Paxon's ledger, and fails otherwise.
 
@@ -118,7 +118,7 @@ Replicate a `Key` to `Nodes`. If `Key` is unbound, a random key is selected.
 **timeout**(`+Seconds`)  
 Max time to wait for the forum to reply. Defaults to the *setting* `response_timeout` (0.020, 20ms).
 
-\[det\]**paxos_on_change**(`?Term, :Goal`)  
+\[det\]**paxos_on_change**(`?Term, :Goal`)\
 \[det\]**paxos_on_change**(`?Key, ?Value, :Goal`)  
 Executes the specified `Goal` when `Key` changes. [paxos_on_change/2](#paxos_on_change/2) listens for `paxos_changed(Key,Value)` notifications for `Key`, which are emitted as the result of successful [paxos_set/3](#paxos_set/3) transactions. When one is received for `Key`, then `Goal` is executed in a separate thread of execution.
 
@@ -147,17 +147,17 @@ Accept new keys in a new node or node that has been offline for some time.
 
 # Index
 
-?  
-[paxos_get/1](#paxos_get/1)  
-[paxos_get/2](#paxos_get/2)  
-[paxos_get/3](#paxos_get/3)  
-[paxos_initialize/1](#paxos_initialize/1)  
-[paxos_ledger_hook/5](#paxos_ledger_hook/5)  
-[paxos_on_change/2](#paxos_on_change/2)  
-[paxos_on_change/3](#paxos_on_change/3)  
-[paxos_property/1](#paxos_property/1)  
-[paxos_quorum_ask/4](#paxos_quorum_ask/4)  
-[paxos_replicate_key/3](#paxos_replicate_key/3)  
-[paxos_set/1](#paxos_set/1)  
-[paxos_set/2](#paxos_set/2)  
+?\
+[paxos_get/1](#paxos_get/1)\
+[paxos_get/2](#paxos_get/2)\
+[paxos_get/3](#paxos_get/3)\
+[paxos_initialize/1](#paxos_initialize/1)\
+[paxos_ledger_hook/5](#paxos_ledger_hook/5)\
+[paxos_on_change/2](#paxos_on_change/2)\
+[paxos_on_change/3](#paxos_on_change/3)\
+[paxos_property/1](#paxos_property/1)\
+[paxos_quorum_ask/4](#paxos_quorum_ask/4)\
+[paxos_replicate_key/3](#paxos_replicate_key/3)\
+[paxos_set/1](#paxos_set/1)\
+[paxos_set/2](#paxos_set/2)\
 [paxos_set/3](#paxos_set/3)  

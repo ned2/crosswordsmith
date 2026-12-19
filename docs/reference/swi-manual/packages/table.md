@@ -1,9 +1,9 @@
 Managing external tables for SWI-Prolog
 
-Jan Wielemaker  
-Human Computer Studies (HCS),  
-University of Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+Human Computer Studies (HCS),\
+University of Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@uva.nl](mailto:J.Wielemaker@uva.nl)
 
 Abstract
@@ -173,14 +173,16 @@ If the match contains a specified field that has the property `unique` set (see 
 
 [in_table/3](#in_table/3) may be comfortable used to bind the table transparently to a predicate. For example, we have a file with lines of the format.^(1This is the `disproot.dat` table from the AAT database used in GRASP)
 
-``` code
+```
+
     C1C2,Full Name
     
 ```
 
 `C1C2` is a two-character identifier used in the other tables, and `FullName` is the description of the identifier. We want to have a predicate identifier_name(?Id, ?FullName) to reflect this table. The code below does the trick:
 
-``` code
+```
+
     :- dynamic stored_idtable_handle/1.
 
     idtable(Handle) :-
@@ -254,13 +256,15 @@ Succeeds if `Sub` is a substring of `String` using the named `Table`.
 
 The Unix passwd file is a file with records spanning a single line each. The fields are separated by a single‘:’character. Here is an example of a line:
 
-``` code
+```
+
 joe:hgdu3r3bce:53:100:Joe Johnson:/users/joe:/bin/bash
 ```
 
 The following call defines a table for it:
 
-``` code
+```
+
 ?- new_table('/etc/passwd',
              [ user(atom),
                passwd(code_list),
@@ -277,6 +281,7 @@ The following call defines a table for it:
 
 To find all people of group `100`, use:
 
-``` code
+```
+
 ?- findall(User, in_table(H, [user(User), gid(100)], _), Users).
 ```

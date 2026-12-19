@@ -10,7 +10,8 @@ Load the file(s) specified with `Files` just like [ensure_loaded/1](consulting.h
 
 The imported predicates act as *weak symbols* in the module into which they are imported. This implies that a local definition of a predicate overrides (clobbers) the imported definition. If the flag [warn_override_implicit_import](flags.html#flag:warn_override_implicit_import) is `true` (default), a warning is printed. Below is an example of a module that uses library(lists), but redefines [flatten/2](lists.html#flatten/2), giving it a totally different meaning:
 
-``` code
+```
+
 :- module(shapes, []).
 :- use_module(library(lists)).
 
@@ -20,20 +21,22 @@ flatten(ball, circle).
 
 Loading the above file prints the following message:
 
-``` code
+```
+
 Warning: /home/janw/Bugs/Import/t.pl:5:
         Local definition of shapes:flatten/2
         overrides weak import from lists
 ```
 
-This warning can be avoided by (1) using [use_module/2](import.html#use_module/2) to only import the predicates from the `lists` library that are actually used in the‘shapes’module, (2) using the `except([`[`flatten/2`](lists.html#flatten/2)`])` option of [use_module/2](import.html#use_module/2), (3) use `:- abolish(`[`flatten/2`](lists.html#flatten/2)`).` before the local definition or (4) setting [warn_override_implicit_import](flags.html#flag:warn_override_implicit_import) to `false`. Globally disabling this warning is only recommended if overriding imported predicates is common as a result of design choices or the program is ported from a system that silently overrides imported predicates.
+This warning can be avoided by (1) using [use_module/2](import.html#use_module/2) to only import the predicates from the `lists` library that are actually used in the ‘shapes’ module, (2) using the `except([`[`flatten/2`](lists.html#flatten/2)`])` option of [use_module/2](import.html#use_module/2), (3) use `:- abolish(`[`flatten/2`](lists.html#flatten/2)`).` before the local definition or (4) setting [warn_override_implicit_import](flags.html#flag:warn_override_implicit_import) to `false`. Globally disabling this warning is only recommended if overriding imported predicates is common as a result of design choices or the program is ported from a system that silently overrides imported predicates.
 
 Note that it is always an error to import two modules with [use_module/1](import.html#use_module/1) that export the same predicate. Such conflicts must be resolved with [use_module/2](import.html#use_module/2) as described above.
 
 **use_module**(`+File, +ImportList`)  
 Load `File`, which must be a module file, and import the predicates as specified by `ImportList`. `ImportList` is a list of predicate indicators specifying the predicates that will be imported from the loaded module. `ImportList` also allows for renaming or import-everything-except. See also the `import` option of [load_files/2](consulting.html#load_files/2). The first example below loads [member/2](lists.html#member/2) from the `lists` library and [append/2](lists.html#append/2) under the name `list_concat`, which is how this predicate is named in YAP. The second example loads all exports from library `option` except for [meta_options/3](option.html#meta_options/3). These renaming facilities are generally used to deal with portability issues with as few changes as possible to the actual code. See also [section C](dialect.html#sec:C) and [section 6.8](reexport.html#sec:6.8).
 
-``` code
+```
+
 :- use_module(library(lists), [ member/2,
                                 append/2 as list_concat
                               ]).

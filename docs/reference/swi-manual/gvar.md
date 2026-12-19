@@ -14,7 +14,7 @@ Both [b_setval/2](gvar.html#b_setval/2) and [nb_setval/2](gvar.html#nb_setval/2)
 Global variables may be initialised from directives to make them available during the program lifetime, but some considerations are necessary for saved states and threads. Saved states do not store global variables, which implies they have to be declared with [initialization/1](consulting.html#initialization/1) to recreate them after loading the saved state. Each thread has its own set of global variables, starting with an empty set. Using [thread_initialization/1](threadcreate.html#thread_initialization/1) to define a global variable it will be defined, restored after reloading a saved state and created in all threads that are created *after* the registration. Finally, global variables can be initialised using the exception hook [exception/3](exception3.html#exception/3). See also [nb_current/2](gvar.html#nb_current/2) and [nb_delete/1](gvar.html#nb_delete/1).
 
 **b_setval**(`+Name, +Value`)  
-Associate the term `Value` with the atom `Name` or replace the currently associated value with `Value`. On backtracking the assignment is reversed. If the variable `Name` did not exist before calling [b_setval/2](gvar.html#b_setval/2), backtracking causes the variable to be deleted.^(147Prior to version 8.3.28 backtracking over the variable creation caused the variable to get the value `[]`, i.e., the empty list. If this is desirable use `nb_setval(Var, [])` before [b_setval/2](gvar.html#b_setval/2).)
+Associate the term `Value` with the atom `Name` or replace the currently associated value with `Value`. On backtracking the assignment is reversed. If the variable `Name` did not exist before calling [b_setval/2](gvar.html#b_setval/2), backtracking causes the variable to be deleted.^(148Prior to version 8.3.28 backtracking over the variable creation caused the variable to get the value `[]`, i.e., the empty list. If this is desirable use `nb_setval(Var, [])` before [b_setval/2](gvar.html#b_setval/2).)
 
 **b_getval**(`+Name, -Value`)  
 Get the value associated with the global variable `Name` and unify it with `Value`. Note that this unification may further instantiate the value of the global variable. If this is undesirable the normal precautions (double negation or [copy_term/2](manipterm.html#copy_term/2)) must be taken. The [b_getval/2](gvar.html#b_getval/2) predicate generates errors if `Name` is not an atom or the requested variable does not exist.
@@ -24,7 +24,8 @@ Get the value associated with the global variable `Name` and unify it with `Valu
 **nb_setval**(`+Name, +Value`)  
 Associates a copy of `Value` created with [duplicate_term/2](manipterm.html#duplicate_term/2) with the atom `Name`. Note that this can be used to set an initial value other than `[]` prior to backtrackable assignment. Starting with version 9.3.18, if the new `Value` contains the old value, the old value is **not** copied. This implies that push/1 below has complexity O(1), regardless of the length of the list `Old`.
 
-``` code
+```
+
 push(Var, Value) :-
     nb_getval(Var, Old),
     nb_setval(Var, [Value|Old]).
@@ -36,7 +37,8 @@ The [nb_getval/2](gvar.html#nb_getval/2) predicate is a synonym for [b_getval/2]
 **nb_linkval**(`+Name, +Value`)  
 Associates the term `Value` with the atom `Name` without copying it. This is a fast special-purpose variation of [nb_setval/2](gvar.html#nb_setval/2) intended for expert users only because the semantics on backtracking to a point before creating the link are poorly defined for compound terms. The principal term is always left untouched, but backtracking behaviour on arguments is undone if the original assignment was *trailed* and left alone otherwise, which implies that the history that created the term affects the behaviour on backtracking. Consider the following example:
 
-``` code
+```
+
 demo_nb_linkval :-
         T = nice(N),
         (   N = world,

@@ -1,8 +1,8 @@
 SWI-Prolog C-library
 
-Jan Wielemaker  
-VU University of Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+VU University of Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@vu.nl](mailto:J.Wielemaker@vu.nl)
 
 Abstract
@@ -17,55 +17,59 @@ On Windows systems, the `library(unix)` library can only be used if the whole SW
 
 [2 library(process): Create processes and redirect I/O](#sec:2)
 
-[3 library(filesex): Extended operations on files](#sec:3)
+[3 library(desktop): Interact with the desktop environment](#sec:3)
 
-[4 library(uid): User and group management on Unix systems](#sec:4)
+[4 library(filesex): Extended operations on files](#sec:4)
 
-[5 library(syslog): Unix syslog interface](#sec:5)
+[5 library(uid): User and group management on Unix systems](#sec:5)
 
-[6 library(socket): Network socket (TCP and UDP) library](#sec:6)
+[6 library(syslog): Unix syslog interface](#sec:6)
 
-[6.1 Client applications](#sec:6.1)
+[7 library(socket): Network socket (TCP and UDP) library](#sec:7)
 
-[6.2 Server applications](#sec:6.2)
+[7.1 Client applications](#sec:7.1)
 
-[6.3 Socket exceptions](#sec:6.3)
+[7.2 Server applications](#sec:7.2)
 
-[6.4 Socket addresses (families)](#sec:6.4)
+[7.3 Socket exceptions](#sec:7.3)
 
-[6.5 Socket predicate reference](#sec:6.5)
+[7.4 Socket addresses (families)](#sec:7.4)
 
-[7 The stream_pool library](#sec:7)
+[7.5 Socket predicate reference](#sec:7.5)
 
-[8 library(uri): Process URIs](#sec:8)
+[8 The stream_pool library](#sec:8)
 
-[9 CGI Support library](#sec:9)
+[9 library(uri): Process URIs](#sec:9)
 
-[9.1 Some considerations](#sec:9.1)
+[10 CGI Support library](#sec:10)
 
-[10 Password encryption library](#sec:10)
+[10.1 Some considerations](#sec:10.1)
 
-[11 SHA\* Secure Hash Algorithms](#sec:11)
+[11 Password encryption library](#sec:11)
 
-[11.1 License terms](#sec:11.1)
+[12 library(uuid): Universally Unique Identifier (UUID) Library](#sec:12)
 
-[12 library(md5): MD5 hashes](#sec:12)
+[13 SHA\* Secure Hash Algorithms](#sec:13)
 
-[13 library(hash_stream): Maintain a hash on a stream](#sec:13)
+[13.1 License terms](#sec:13.1)
 
-[14 Memory files](#sec:14)
+[14 library(md5): MD5 hashes](#sec:14)
 
-[15 library(time): Time and alarm library](#sec:15)
+[15 library(hash_stream): Maintain a hash on a stream](#sec:15)
 
-[16 library(unix): Unix specific operations](#sec:16)
+[16 Memory files](#sec:16)
 
-[17 Limiting process resources](#sec:17)
+[17 library(time): Time and alarm library](#sec:17)
 
-[18 library(udp_broadcast): A UDP broadcast proxy](#sec:18)
+[18 library(unix): Unix specific operations](#sec:18)
 
-[18.1 Caveats](#sec:18.1)
+[19 Limiting process resources](#sec:19)
 
-[19 library(prolog_stream): A stream with Prolog callbacks](#sec:19)
+[20 library(udp_broadcast): A UDP broadcast proxy](#sec:20)
+
+[20.1 Caveats](#sec:20.1)
+
+[21 library(prolog_stream): A stream with Prolog callbacks](#sec:21)
 
 ## 1 Introduction
 
@@ -78,23 +82,20 @@ This document describes `library(unix)` to deal with the Unix process API, `libr
 Compatibility  
 SICStus 4
 
-To be done  
-Implement detached option in [process_create/3](#process_create/3)
-
 The module `library(process)` implements interaction with child processes and unifies older interfaces such as shell/\[1,2\], `open(pipe(command), ...)` etc. This library is modelled after SICStus 4.
 
 The main interface is formed by [process_create/3](#process_create/3). If the process id is requested the process must be waited for using [process_wait/2](#process_wait/2). Otherwise the process resources are reclaimed automatically.
 
 In addition to the predicates, this module defines a file search path (see user:file_search_path/2 and absolute_file_name/3) named `path` that locates files on the system's search path for executables. E.g. the following finds the executable for `ls`:
 
-``` code
+```
+
 ?- absolute_file_name(path(ls), Path, [access(execute)]).
 ```
 
 **Incompatibilities and current limitations**
 
 - Where SICStus distinguishes between an internal process id and the OS process id, this implementation does not make this distinction. This implies that [is_process/1](#is_process/1) is incomplete and unreliable.
-- It is unclear what the `detached(true)` option is supposed to do. Disable signals in the child? Use `setsid()` to detach from the session? The current implementation uses `setsid()` on Unix systems.
 - An extra option `env([Name=Value, ...])` is added to [process_create/3](#process_create/3). As of version 4.1 SICStus added `environment(List)` which *modifies* the environment. A compatible option was added to SWI-Prolog 7.7.23.
 - Using `prolog(Tool)` for `Exe` is a SWI-Prolog extension.
 
@@ -105,8 +106,8 @@ Create a new process running the file `Exe` and using arguments from the given l
 
 `Options`:
 
-**stdin**(`Spec`)  
-**stdout**(`Spec`)  
+**stdin**(`Spec`)\
+**stdout**(`Spec`)\
 **stderr**(`Spec`)  
 Bind the standard streams of the new process. `Spec` is one of the terms below. If `pipe(Pipe)` is used, the Prolog stream is a stream in text-mode using the encoding of the default locale. The encoding can be changed using set_stream/2, or by using the two-argument form of `pipe`, which accepts an `encoding(Encoding)` option. The options `stdout` and `stderr` may use the same stream, in which case both output streams are connected to the same Prolog stream.
 
@@ -116,7 +117,7 @@ Just share with the Prolog I/O streams. On Unix, if the `user_input`, etc. are b
 **null**  
 Bind to a *null* stream. Reading from such a stream returns end-of-file, writing produces no output
 
-**pipe**(`-Stream`)  
+**pipe**(`-Stream`)\
 **pipe**(`-Stream, +StreamOptions`)  
 Attach input and/or output to a Prolog stream. The optional `StreamOptions` argument is a list of options that affect the stream. Currently only the options `type(+Type)` and `encoding(+Encoding)` are supported, which have the same meaning as the stream properties of the same name (see stream_property/2). `StreamOptions` is provided mainly for SICStus compatibility - the SWI-Prolog predicate set_stream/2 can be used for the same purpose.
 
@@ -136,7 +137,9 @@ Specify *additional* environment variables for the new process. `List` is a list
 Unify `PID` with the process id of the created process.
 
 **detached**(`+Bool`)  
-In Unix: If `true`, detach the process from the terminal Currently mapped to `setsid()`; Also creates a new process group for the child In Windows: If `true`, detach the process from the current job via the CREATE_BREAKAWAY_FROM_JOB flag. In Vista and beyond, processes launched from the shell directly have the’compatibility assistant’attached to them automatically unless they have a UAC manifest embedded in them. This means that you will get a permission denied error if you try and assign the newly-created PID to a job you create yourself.
+In Unix: If `true`, detach the process from the terminal Currently mapped to `setsid()`; Also creates a new process group for the child. On Windows, if `true`, detach the process from the current job via the CREATE_BREAKAWAY_FROM_JOB flag. If Prolog runs in a job that does not allow this, as happens when it is started from some shells and terminals, the process is created without the flag and stays in that job.
+
+If neither `process(PID)` nor any pipe is used the process is moreover *not waited for*: [process_create/3](#process_create/3) returns as soon as the process is started and its exit status is not available. On POSIX systems this is realised using a second `fork()`, such that the process is inherited by `init` rather than by us.
 
 **window**(`+Bool`)  
 If `true`, create a window for the process (Windows only)
@@ -144,7 +147,7 @@ If `true`, create a window for the process (Windows only)
 **priority**(`+Priority`)  
 In Unix: specifies the process priority for the newly created process. `Priority` must be an integer between -20 and 19. Positive values are nicer to others, and negative values are less so. The default is zero. Users are free to lower their own priority. Only the super-user may *raise* it to less-than zero.
 
-If the user specifies the `process(-PID)` option, he **must** call [process_wait/2](#process_wait/2) to reclaim the process. Without this option, the system will wait for completion of the process after the last pipe stream is closed.
+If the user specifies the `process(-PID)` option, he **must** call [process_wait/2](#process_wait/2) to reclaim the process. Without this option, the system will wait for completion of the process after the last pipe stream is closed, unless `detached(true)` is used.
 
 If the process is not waited for, it must succeed with status 0. If not, an process_error is raised.
 
@@ -158,13 +161,15 @@ The CreateProcess() API has many options. Currently only the `CREATE_NO_WINDOW` 
 
 First, a very simple example that behaves the same as `shell('ls -l')`, except for error handling:
 
-``` code
+```
+
 ?- process_create(path(ls), ['-l'], []).
 ```
 
 The following example uses grep to find all matching lines in a file.
 
-``` code
+```
+
 grep(File, Pattern, Lines) :-
         setup_call_cleanup(
             process_create(path(grep), [ Pattern, file(File) ],
@@ -193,6 +198,26 @@ On Windows, `environment(List)` is handled as `env(List)`, i.e., the environment
 \[semidet\]**process_which**(`+Exe, -Path`)  
 True when `Path` is an absolute file name for the specification `Exe`. This deals with the search path as well as extensions used by the OS.
 
+\[det\]**process_command_line**(`?Text, ?Argv:list`)  
+True when the command line `Text` is split into the arguments `Argv`, a list of atoms. If `Text` is unbound, it is unified with a string that quotes the arguments that need it. The rules are those of the platform.
+
+On Windows, `Text` and `Argv` follow the rules of the C runtime (CommandLineToArgvW()), which [process_create/3](#process_create/3) uses to build the command line of a Windows process:
+
+- Arguments are separated by spaces and tabs.
+- `Text` between double quotes is part of a single argument. The quotes are removed. Inside quotes, `""` is a literal ‘"\`.
+- A backslash is literal, except before a double quote, where 2N backslashes give N backslashes and 2N+1 backslashes give N backslashes and a literal ‘"\`.
+
+Backslashes thus need no escaping, so a Windows file name such as ‘C:`\`Program Files`\`Git`\`usr`\`bin`\`grep.exe\` may be written as ‘"C:`\`Program Files`\`Git`\`usr`\`bin`\`grep.exe"\`. Single quotes have no special meaning.
+
+On other platforms, `Text` and `Argv` follow the quoting rules of the POSIX shell:
+
+- Arguments are separated by spaces, tabs and newlines.
+- `Text` between single quotes is literal.
+- Inside double quotes, a backslash only escapes ‘"\`, `\`, `$` and the backquote, and a backslash followed by a newline is removed.
+- Outside quotes, a backslash escapes the next character, and a backslash followed by a newline is removed.
+
+Only the quoting is processed: there is no expansion of variables, wildcards or `~`, and characters such as ‘`|`‘, `;` and `>` are part of the arguments. When building `Text`, an argument that needs it is put between single quotes, writing a single quote as `'\''`.
+
 \[det\]**process_id**(`-PID`)  
 True if `PID` is the process id of the running Prolog process.
 
@@ -208,7 +233,7 @@ True if `PID` might be a process. Succeeds for any positive integer.
 **process_release**(`+PID`)  
 Release process handle. In this implementation this is the same as `process_wait(PID, _)`.
 
-\[det\]**process_wait**(`+PID, -Status`)  
+\[det\]**process_wait**(`+PID, -Status`)\
 \[det\]**process_wait**(`+PID, -Status, +Options`)  
 True if `PID` completed with `Status`. This call normally blocks until the process is finished. `Options`:
 
@@ -222,14 +247,14 @@ Do/do not release the process. We do not support this flag and a domain_error is
 |----|----|
 | `Status` | is one of `exit(Code)` or `killed(Signal)`, where Code and Signal are integers. If the `timeout` option is used `Status` is unified with `timeout` after the wait timed out. |
 
-\[det\]**process_kill**(`+PID`)  
+\[det\]**process_kill**(`+PID`)\
 \[det\]**process_kill**(`+PID, +Signal`)  
 Send signal to process `PID`. Default is `term`. `Signal` is an integer, Unix signal name (e.g. `SIGSTOP`) or the more Prolog friendly variation one gets after removing `SIG` and downcase the result: `stop`. On Windows systems, `Signal` is ignored and the process is terminated using the TerminateProcess() API. On Windows systems `PID` must be obtained from [process_create/3](#process_create/3), while any `PID` is allowed on Unix systems.
 
 Compatibility  
 SICStus does not accept the prolog friendly version. We choose to do so for compatibility with on_signal/3.
 
-\[det\]**process_group_kill**(`+PID`)  
+\[det\]**process_group_kill**(`+PID`)\
 \[det\]**process_group_kill**(`+PID, +Signal`)  
 Send signal to the group containing process `PID`. Default is `term`. See process_wait/1 for a description of signal handling. In Windows, the same restriction on `PID` applies: it must have been created from [process_create/3](#process_create/3), and the the group is terminated via the TerminateJobObject API.
 
@@ -240,7 +265,42 @@ The problem is to be understood as follows. The official portable and safe metho
 
 Summarizing, the default is safe and tries to be as fast as possible. On some scenarios and on some OSes it is possible to do better. It is generally a good idea to avoid using the `cwd(Dir)` option of [process_create/3](#process_create/3) as without we can use `posix_spawn()`.
 
-## 3 library(filesex): Extended operations on files
+## 3 library(desktop): Interact with the desktop environment
+
+This library provides access to the desktop environment of the user. Currently it only provides [desktop_open/1](#desktop_open/1),2, which hands a document over to the application the desktop associates with it.
+
+\[det\]**desktop_open**(`+Document`)\
+\[det\]**desktop_open**(`+Document, +Options`)  
+Open `Document` using the application the desktop associates with it, e.g., a PDF viewer for a ‘.pdf\` file or a file browser if `Document` is a directory. `Document` is one of
+
+- A URL, i.e., text for which [uri_is_global/1](#uri_is_global/1) is true, such as `https://www.swi-prolog.org` or `mailto:bugs@example.com`. The URL is passed to the *opener* unmodified.
+- A file or directory. This is either a plain file name, a term Dir/File or a file *alias* such as `library(lists)`. If a plain file name does not exist as given it is expanded using expand_file_name/2, i.e., `~`, `$var` and wildcards are expanded and all matching files are opened.
+
+`Options` processed:
+
+**opener**(`+Command`)  
+Use `Command` instead of the platform default. `Command` is a specification for [process_which/2](#process_which/2), a term `prolog(Tool)` to run a Prolog utility as [process_create/3](#process_create/3) does, a term `Command-Args` to pass the arguments Args before `Document` or `win_shell` to use the Windows ShellExecute() API.
+
+**wait**(`+Boolean`)  
+If `true`, wait for the *opener* to complete and raise an exception if it fails. This does **not** wait for the application: openers such as `xdg-open` merely hand the document to the desktop and complete immediately, normally with success regardless of what the desktop does with it. Default is `false`, which starts the opener using the `detached(true)` option of [process_create/3](#process_create/3). The option is ignored if `win_shell` is used, which never waits.
+
+The command to use is taken from the first of these that yields an available command:
+
+1.  The option `opener(Command)`
+2.  The Prolog flag **desktop_opener** if it is not `default`. It uses the same syntax as the `opener(Command)` option.
+3.  The Windows ShellExecute() API (see win_shell/2)
+4.  `open` on MacOS
+5.  `cygstart` (Cygwin), `termux-open` (Android/Termux) or `wslview` (WSL without a Linux desktop)
+6.  `xdg-open` (freedesktop.org), followed by the desktop specific `gio`, `gnome-open`, `kde-open`, `kde-open5` and `exo-open`
+7.  `wslview`, `handlr`, `mimeopen` or `run-mailcap`
+8.  `open`, unless we are on Linux, where `open` is an alias for `openvt(1)` rather than a document opener.
+
+Errors  
+\- `existence_error(source_sink, Document)` if `Document` does not exist.\
+- `existence_error(config, desktop_opener)` if no command to open documents is available.\
+- `process_error(Command, exit(Status))` if `wait(true)` is used and Command does not exit successfully.
+
+## 4 library(filesex): Extended operations on files
 
 This module provides additional operations on files. This covers both more obscure and possible non-portable low-level operations and high-level utilities.
 
@@ -260,7 +320,8 @@ Describes the time the file-structure itself was changed by adding (`link()`) or
 
 Below are some example queries. The first retrieves the access-time, while the second sets the last-modified time to the current time.
 
-``` code
+```
+
 ?- set_time_file(foo, [access(Access)], []).
 ?- set_time_file(foo, [], [modified(now)]).
 ```
@@ -273,11 +334,12 @@ With some limitations, these functions also work on Windows. First of all, the u
 Errors  
 `domain_error(link_type, Type)` if the requested link-type is unknown or not supported on the target OS.
 
-\[det\]**relative_file_name**(`+Path:atom, +RelToFile:atom, -RelPath:atom`)  
+\[det\]**relative_file_name**(`+Path:atom, +RelToFile:atom, -RelPath:atom`)\
 \[det\]**relative_file_name**(`-Path:atom, +RelToFile:atom, +RelPath:atom`)  
 True when `RelPath` is `Path`, relative to the *file* `RelToFile`. `Path` and RelTo are first handed to absolute_file_name/2, which makes the absolute **and** canonical. Below are two examples:
 
-``` code
+```
+
 ?- relative_file_name('/home/janw/nice',
                       '/home/janw/deep/dir/file', Path).
 Path = '../../nice'.
@@ -288,7 +350,8 @@ Path = '/home/janw/nice'.
 
 Add a terminating `/` to get a path relative to a *directory*, e.g.
 
-``` code
+```
+
 ?- relative_file_name('/home/janw/deep/dir/file', './', Path).
 Path = 'deep/dir/file'.
 ```
@@ -300,7 +363,7 @@ Path = 'deep/dir/file'.
 bug  
 It would probably have been cleaner to use a directory as second argument. We can not do such dynamically as this predicate is defined as a *syntactical* operation, which implies it may be used for non-existing paths and URLs.
 
-\[det\]**directory_file_path**(`+Directory, +File, -Path`)  
+\[det\]**directory_file_path**(`+Directory, +File, -Path`)\
 \[det\]**directory_file_path**(`?Directory, ?File, +Path`)  
 True when `Path` is the full path-name for `File` in Dir. This is comparable to `atom_concat(Directory, File, Path)`, but it ensures there is exactly one / between the two parts. Notes:
 
@@ -345,7 +408,7 @@ This predicate is safe against cycles introduced by symbolic links to directorie
 The idea for a non-deterministic file search predicate comes from Nicos Angelopoulos.
 
 \[det\]**copy_file**(`+From, +To`)  
-Copy a file into a new file or directory. The data is copied as binary data.
+Copy a file into a new file or directory. The data is copied as binary data. If the destination file does not exist, it is created with the same permissions as `From`. If it exists, its permissions are not changed. Copying a file onto itself raises a permission error.
 
 \[det\]**make_directory_path**(`+Dir`)  
 Create `Dir` and all required components (like mkdir -p). Can raise various file-specific exceptions.
@@ -354,7 +417,7 @@ Create `Dir` and all required components (like mkdir -p). Can raise various file
 Ensure the directory `Dir` exists. Similar to [make_directory_path/1](#make_directory_path/1), but creates at most one new directory, i.e., the directory or its direct parent must exist.
 
 \[det\]**copy_directory**(`+From, +To`)  
-Copy the contents of the directory `From` to `To` (recursively). If `To` is the name of an existing directory, the *contents* of `From` are copied into `To`. I.e., no subdirectory using the basename of `From` is created.
+Copy the contents of the directory `From` to `To` (recursively). If `To` is the name of an existing directory, the *contents* of `From` are copied into `To`. I.e., no subdirectory using the basename of `From` is created. Symbolic links inside `From` are copied as symbolic links rather than following them.
 
 \[det\]**delete_directory_and_contents**(`+Dir`)  
 Recursively remove the directory `Dir` and its contents. If `Dir` is a symbolic link or symbolic links inside `Dir` are encountered, the links are removed rather than their content. Use with care!
@@ -365,11 +428,12 @@ Remove all content from directory `Dir`, without removing `Dir` itself. Similar 
 \[det\]**chmod**(`+File, +Spec`)  
 Set the mode of the target file. `Spec` is one of `+Mode`, `-Mode` or a plain `Mode`, which adds new permissions, revokes permissions or sets the exact permissions. `Mode` itself is an integer, a POSIX mode name or a list of POSIX mode names. Defines names are `suid`, `sgid`, `svtx` and all names defined by the regular expression `[ugo]*[rwx]*`. Specifying none of "ugo" is the same as specifying all of them. For example, to make a file executable for the owner (user) and group, we can use:
 
-``` code
+```
+
 ?- chmod(myfile, +ugx).
 ```
 
-## 4 library(uid): User and group management on Unix systems
+## 5 library(uid): User and group management on Unix systems
 
 See also  
 Please check the documentation of your OS for details on the semantics of this predicates.
@@ -457,15 +521,15 @@ Initialise the group access list of the calling process to the registered groups
 \[det\]**setgroups**(`+Groups:list(integer)`)  
 Set the group access list of the caling process to the indicated groups. This predicate is only available if the underlying OS provides it.
 
-\[det\]**set_user_and_group**(`+User`)  
+\[det\]**set_user_and_group**(`+User`)\
 \[det\]**set_user_and_group**(`+User, +Group`)  
 Set the UID and GID to the `User`. `User` is either a UID or a user name. If `Group` is not specified, the primary group of `User` is used. If [initgroups/2](#initgroups/2) is available, the resulting group access list of the calling process consists of the registered groups for `User` and the specified `Group`.
 
-## 5 library(syslog): Unix syslog interface
+## 6 library(syslog): Unix syslog interface
 
 See also  
-\- [detach_IO/1](#detach_IO/1) to detach normal I/O of the process and remove it from the process group.  
-- [fork/1](#fork/1) to create a daemon process.  
+\- [detach_IO/1](#detach_IO/1) to detach normal I/O of the process and remove it from the process group.\
+- [fork/1](#fork/1) to create a daemon process.\
 - `library(uid)` to manage user identifiers (e.g., drop root privileges).
 
 This library provides an interface to the Unix `syslog()` facility. The interface is an almost direct translation of the POSIX syslog API, with two additions:
@@ -500,18 +564,19 @@ Close the system log.
 \[semidet,multifile\]prolog:**debug_print_hook**(`+Topic, +Format, +Args`)  
 Integration of debug/3 with the syslog facility. If syslog is enabled, debug/3 is re-routed to use the syslog facilities. If the *topic* of the debug message matches one of the sylog *priority* values (see [syslog/2](#syslog/2)), the message is sent with the corresponding syslog priority. Otherwise it it sent with the `debug` priority.
 
-## 6 library(socket): Network socket (TCP and UDP) library
+## 7 library(socket): Network socket (TCP and UDP) library
 
 The `library(socket)` provides TCP and UDP inet-domain sockets from SWI-Prolog, both client and server-side communication. The interface of this library is very close to the Unix socket interface, also supported by the MS-Windows *winsock* API. SWI-Prolog applications that wish to communicate with multiple sources have two options:
 
 - Use I/O multiplexing based on wait_for_input/3. On Windows systems this can only be used for sockets, not for general (device-) file handles.
 - Use multiple threads, handling either a single blocking socket or a pool using I/O multiplexing as above.
 
-### 6.1 Client applications
+### 7.1 Client applications
 
 Using this library to establish a TCP connection to a server is as simple as opening a file. See also http_open/3.
 
-``` code
+```
+
 dump_swi_homepage :-
     setup_call_cleanup(
         tcp_connect('www.swi-prolog.org':http, Stream, []),
@@ -527,11 +592,12 @@ dump_swi_homepage :-
 
 To deal with timeouts and multiple connections, threads, wait_for_input/3 and/or non-blocking streams (see [tcp_fcntl/3](#tcp_fcntl/3)) can be used.
 
-### 6.2 Server applications
+### 7.2 Server applications
 
 The typical sequence for generating a server application is given below. To close the server, use close/1 on the `StreamPair`.
 
-``` code
+```
+
 create_server(Port) :-
       tcp_socket(Socket),
       tcp_bind(Socket, Port),
@@ -545,7 +611,8 @@ There are various options for \<dispatch\>. The most commonly used option is to 
 
 Below is the typical example using a thread. Note the use of setup_call_cleanup/3 to guarantee that all resources are reclaimed, also in case of failure or exceptions.
 
-``` code
+```
+
 dispatch(AcceptFd) :-
         tcp_accept(AcceptFd, Socket, Peer),
         thread_create(process_client(Socket, Peer), _,
@@ -563,17 +630,18 @@ handle_service(StreamPair) :-
         ...
 ```
 
-### 6.3 Socket exceptions
+### 7.3 Socket exceptions
 
 Errors that are trapped by the low-level library are mapped to an exception of the shape below. In this term, `Code` is a lower case atom that corresponds to the C macro name, e.g., `epipe` for a broken pipe. `Message` is the human readable string for the error code returned by the OS or the same as `Code` if the OS does not provide this functionality. Note that `Code` is derived from a static set of macros that may or may not be defines for the target OS. If the macro name is not known, `Code` is `ERROR_nnn`, where *nnn* is an integer.
 
-``` code
+```
+
 error(socket_error(Code, Message), _)
 ```
 
 Note that on Windows `Code` is a `wsa*` code which makes it hard to write portable code that handles specific socket errors. Even on POSIX systems the exact set of errors produced by the network stack is not defined.
 
-### 6.4 Socket addresses (families)
+### 7.4 Socket addresses (families)
 
 The library supports both IP4 and IP6 addresses. On Unix systems it also supports *Unix domain sockets* (`AF_UNIX`). The address of a Unix domain sockets is a file name. Unix domain sockets are created using [socket_create/2](#socket_create/2) or [unix_domain_socket/1](#unix_domain_socket/1).
 
@@ -587,7 +655,7 @@ Represents an IP6 address. Each field is an integer in the range 0..65535 (16 bi
 
 The predicate [ip_name/2](#ip_name/2) translates between the canonical textual representation and the above defined address terms.
 
-### 6.5 Socket predicate reference
+### 7.5 Socket predicate reference
 
 \[det\]**socket_create**(`-SocketId, +Options`)  
 Create a socket according to `Options`. Supported `Options` are:
@@ -626,7 +694,8 @@ New code should use [tcp_open_socket/2](#tcp_open_socket/2) because closing a st
 \[det\]**tcp_bind**(`SocketId, ?Address`)  
 Bind the socket to `Address` on the current machine. This operation, together with [tcp_listen/2](#tcp_listen/2) and [tcp_accept/3](#tcp_accept/3) implement the *server-side* of the socket interface. `Address` is either an plain `Port` or a term HostPort. The first form binds the socket to the given port on all interfaces, while the second only binds to the matching interface. A typical example is below, causing the socket to listen only on port 8080 on the local machine's network.
 
-``` code
+```
+
   tcp_bind(Socket, localhost:8080)
 ```
 
@@ -641,7 +710,8 @@ This predicate waits on a server socket for a connection request by a client. On
 \[det\]**tcp_connect**(`+SocketId, +Address`)  
 Connect `SocketId`. After successful completion, [tcp_open_socket/3](#tcp_open_socket/3) can be used to create I/O-Streams to the remote socket. This predicate is part of the low level client API. A connection to a particular host and port is realised using these steps:
 
-``` code
+```
+
     tcp_socket(Socket),
     tcp_connect(Socket, Host:Port),
     tcp_open_socket(Socket, StreamPair)
@@ -649,7 +719,8 @@ Connect `SocketId`. After successful completion, [tcp_open_socket/3](#tcp_open_s
 
 Typical client applications should use the high level interface provided by [tcp_connect/3](#tcp_connect/3) which avoids resource leaking if a step in the process fails, and can be hooked to support proxies. For example:
 
-``` code
+```
+
     setup_call_cleanup(
         tcp_connect(Host:Port, StreamPair, []),
         talk(StreamPair),
@@ -661,12 +732,13 @@ If `SocketId` is an AF_UNIX socket (see [unix_domain_socket/1](#unix_domain_sock
 \[nondet,multifile\]**rewrite_host**(`+HostIn, -HostOut, +Socket`)  
 Allow rewriting the host for [tcp_connect/2](#tcp_connect/2) and therefore all other predicates to connect a socket.
 
-This hook is currently defined in Windows to map `localhost` to `ip(127,0,0,1)` as resolving `localhost` on Windows is often very slow. Note that we do not want to do that in general as a system may prefer to map `localhost` to‘::1\`, i.e., the IPv6 loopback address.
+This hook is currently defined in Windows to map `localhost` to `ip(127,0,0,1)` as resolving `localhost` on Windows is often very slow. Note that we do not want to do that in general as a system may prefer to map `localhost` to ‘::1\`, i.e., the IPv6 loopback address.
 
 \[det\]**tcp_connect**(`+Socket, +Address, -Read, -Write`)  
 Connect a (client) socket to `Address` and return a bi-directional connection through the stream-handles `Read` and `Write`. This predicate may be hooked by defining socket:tcp_connect_hook/4 with the same signature. Hooking can be used to deal with proxy connections. E.g.,
 
-``` code
+```
+
 :- multifile socket:tcp_connect_hook/4.
 
 socket:tcp_connect_hook(Socket, Address, Read, Write) :-
@@ -679,7 +751,7 @@ socket:tcp_connect_hook(Socket, Address, Read, Write) :-
 deprecated  
 New code should use [tcp_connect/3](#tcp_connect/3) called as `tcp_connect(+Address, -StreamPair, +Options)`.
 
-\[det\]**tcp_connect**(`+Address, -StreamPair, +Options`)  
+\[det\]**tcp_connect**(`+Address, -StreamPair, +Options`)\
 \[det\]**tcp_connect**(`+Socket, +Address, -StreamPair`)  
 Establish a TCP communication as a client. The +,-,+ mode is the preferred way for a client to establish a connection. This predicate can be hooked to support network proxies. To use a proxy, the hook [proxy_for_url/3](#proxy_for_url/3) must be defined. Permitted options are:
 
@@ -690,7 +762,16 @@ Defaults to `false`. If `true`, do not attempt to use any proxies to obtain the 
 Defaults to `false`. If `true`, set nodelay on the resulting socket using `tcp_setopt(Socket, nodelay)`
 
 **domain**(`+Domain`)  
-One of‘inet’or `inet6`. When omitted we use host_address/2 with `type(stream)` and try the returned addresses in order.
+One of ‘inet’ or `inet6`. When omitted we use host_address/2 with `type(stream)` and try the returned addresses in order.
+
+**address_filter**(`:Filter`)  
+Only connect to an IP address if `call(Filter, Host, IP)` succeeds, where Host is the host as given in `Address` and IP is the resolved address (see [ip_name/2](#ip_name/2)). Addresses for which `Filter` fails are skipped. If no address remains, raise a `permission_error(connect, address, Host:IP)`. The check is performed on the address the socket connects to, so it cannot be bypassed by a host name that resolves differently on a later lookup. Connections to AF_UNIX sockets are refused. If a proxy is used (see [proxy_for_url/3](#proxy_for_url/3)), `Filter` is not applied and the proxy is responsible for refusing undesired targets. Typically used together with [ip_class/2](#ip_class/2) to prevent connecting to internal services on behalf of an untrusted party, e.g.,
+
+```
+
+public_address(_Host, IP) :-
+    ip_class(IP, global).
+```
 
 The +,+,- mode is deprecated and does not support proxies. It behaves like [tcp_connect/4](#tcp_connect/4), but creates a stream pair (see stream_pair/3).
 
@@ -703,6 +784,32 @@ Errors
 
 See also  
 `library(http/http_proxy)` defines a hook that allows to connect through HTTP proxies that support the `CONNECT` method.
+
+\[det\]**ip_class**(`+IP, -Class`)  
+Classify an `IP` address as represented by ip/4 (IPv4) or ip/8 (IPv6) terms. `Class` is one of
+
+**global**  
+A globally routable (public) address.
+
+**loopback**  
+127.0.0.0/8 or ::1
+
+**private**  
+10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, the shared address space 100.64.0.0/10 and the IPv6 unique local (fc00::/7) and deprecated site local (fec0::/10) addresses.
+
+**link_local**  
+169.254.0.0/16 or fe80::/10. This includes the *metadata* service of many cloud providers (169.254.169.254).
+
+**multicast**  
+224.0.0.0/4 or ff00::/8
+
+**unspecified**  
+0.0.0.0/8 or ::
+
+**reserved**  
+Other special purpose addresses: 192.0.0.0/24, the documentation and benchmark ranges, 240.0.0.0/4 (including the broadcast address), 2001:db8::/32 and IPv6 addresses outside 2000::/3 that are not covered above.
+
+IPv6 addresses that embed an IPv4 address (IPv4-mapped ::ffff:0:0/96 and NAT64 64:ff9b::/96) are classified by the embedded IPv4 address. This predicate is intended to decide whether connecting to an address on behalf of an untrusted party is safe; see the `address_filter` option of [tcp_connect/3](#tcp_connect/3).
 
 **tcp_select**(`+ListOfStreams, -ReadyList, +TimeOut`)  
 Same as the built-in wait_for_input/3. Used to allow for interrupts and timeouts on Windows. A redesign of the Windows socket interface makes it impossible to do better than Windows `select()` call underlying wait_for_input/3. As input multiplexing typically happens in a background thread anyway we accept the loss of timeouts and interrupts.
@@ -752,7 +859,8 @@ Specify the maximum number of bytes to read from a UDP datagram. `Size` must be 
 
 For example:
 
-``` code
+```
+
 receive(Port) :-
     udp_socket(Socket),
     tcp_bind(Socket, Port),
@@ -769,11 +877,12 @@ Send a UDP message. `Data` is a string, atom or code-list providing the data. `T
 Specifies the encoding to use for the string. See [udp_receive/4](#udp_receive/4) for details
 
 **as**(`+Type`)  
-This uses the same values for `Type` as the `as(Type)` option of [udp_receive/4](#udp_receive/4). The are interpreted differently though. No `Type` corresponds to CVT_ALL of PL_get_chars(). Using atom corresponds to CVT_ATOM and any of string or codes is mapped to CVT_STRING`|`CVT_LIST, allowing for a SWI-Prolog string object, list of character codes or list of characters. Finally, `term` maps to CVT_WRITE_CANONICAL. This implies that arbitrary Prolog terms can be sent reliably using the option list‘\[`as(term)`,`encoding(utf8)`\])\`, using the same option list for [udp_receive/4](#udp_receive/4).
+This uses the same values for `Type` as the `as(Type)` option of [udp_receive/4](#udp_receive/4). The are interpreted differently though. No `Type` corresponds to CVT_ALL of PL_get_chars(). Using atom corresponds to CVT_ATOM and any of string or codes is mapped to CVT_STRING`|`CVT_LIST, allowing for a SWI-Prolog string object, list of character codes or list of characters. Finally, `term` maps to CVT_WRITE_CANONICAL. This implies that arbitrary Prolog terms can be sent reliably using the option list ‘\[`as(term)`,`encoding(utf8)`\])\`, using the same option list for [udp_receive/4](#udp_receive/4).
 
 For example
 
-``` code
+```
+
 send(Host, Port, Message) :-
     udp_socket(S),
     udp_send(S, Message, Host:Port, []),
@@ -791,23 +900,24 @@ Allow servers to reuse a port without the system being completely sure the port 
 **bindtodevice**(`+Device`)  
 Bind the socket to `Device` (an atom). For example, the code below binds the socket to the *loopback* device that is typically used to realise the *localhost*. See the manual pages for `setsockopt()` and the socket interface (e.g., `socket(7)` on Linux) for details.
 
-``` code
+```
+
 tcp_socket(Socket),
 tcp_setopt(Socket, bindtodevice(lo))
 ```
 
-**nodelay**  
+**nodelay**\
 **nodelay**(`true`)  
 If `true`, disable the Nagle optimization on this socket, which is enabled by default on almost all modern TCP/IP stacks. The Nagle optimization joins small packages, which is generally desirable, but sometimes not. Please note that the underlying TCP_NODELAY setting to `setsockopt()` is not available on all platforms and systems may require additional privileges to change this option. If the option is not supported, [tcp_setopt/2](#tcp_setopt/2) raises a domain_error exception. See [Wikipedia](http://en.wikipedia.org/wiki/Nagle's_algorithm) for details.
 
 **broadcast**  
 UDP sockets only: broadcast the package to all addresses matching the address. The address is normally the address of the local subnet (i.e. 192.168.1.255). See [udp_send/4](#udp_send/4).
 
-**ip_add_membership**(`+MultiCastGroup`)  
-**ip_add_membership**(`+MultiCastGroup, +LocalInterface`)  
-**ip_add_membership**(`+MultiCastGroup, +LocalInterface, +InterfaceIndex`)  
-**ip_drop_membership**(`+MultiCastGroup`)  
-**ip_drop_membership**(`+MultiCastGroup, +LocalInterface`)  
+**ip_add_membership**(`+MultiCastGroup`)\
+**ip_add_membership**(`+MultiCastGroup, +LocalInterface`)\
+**ip_add_membership**(`+MultiCastGroup, +LocalInterface, +InterfaceIndex`)\
+**ip_drop_membership**(`+MultiCastGroup`)\
+**ip_drop_membership**(`+MultiCastGroup, +LocalInterface`)\
 **ip_drop_membership**(`+MultiCastGroup, +LocalInterface, +InterfaceIndex`)  
 Join/leave a multicast group. Calls `setsockopt()` with the corresponding arguments.
 
@@ -820,7 +930,8 @@ Sets the send buffer size to `Integer` (bytes). On Windows this defaults (now) t
 \[det\]**tcp_fcntl**(`+Stream, +Action, ?Argument`)  
 Interface to the `fcntl()` call. Currently only suitable to deal switch stream to non-blocking mode using:
 
-``` code
+```
+
   tcp_fcntl(Stream, setfl, nonblock),
 ```
 
@@ -832,7 +943,7 @@ Get information about `Socket`. Defined properties are below. Requesting an unkn
 **file_no**(`-File`)  
 Get the OS file handle as an integer. This may be used for debugging and integration.
 
-\[nondet\]**host_address**(`+HostName, -Address, +Options`)  
+\[nondet\]**host_address**(`+HostName, -Address, +Options`)\
 \[det\]**host_address**(`-HostName, +Address, +Options`)  
 Translate between a machines host-name and it's (IP-)address. Supported options:
 
@@ -871,7 +982,8 @@ Return the canonical fully qualified name of this host. This is achieved by call
 \[det\]**ip_name**(`?IP, ?Name`)  
 Translate between the textual representation of an `IP` address and the Prolog data structure. Prolog represents ip4 addresses as `ip(A,B,C,D)` and ip6 addresses as `ip(A,B,C,D,E,F,H)`. For example:
 
-``` code
+```
+
 ?- ip_name(ip(1,2,3,4), Name)
 Name = '1.2.3.4'.
 ?- ip_name(IP, '::').
@@ -889,7 +1001,7 @@ Negotiate a connection to `DesiredEndpoint` over `StreamPair`. `DesiredEndpoint`
 Errors  
 `socks_error(Details)` if the SOCKS negotiation failed.
 
-## 7 The stream_pool library
+## 8 The stream_pool library
 
 The `library(streampool)` library dispatches input from multiple streams based on wait_for_input/3. It is part of the clib package as it is used most of the time together with the `library(socket)` library. On non-Unix systems it often can only be used with socket streams.
 
@@ -914,7 +1026,8 @@ Calls [dispatch_stream_pool/1](#dispatch_stream_pool/1) in a loop until the pool
 
 Below is a very simple example that reads the first line of input and echos it back.
 
-``` code
+```
+
 :- use_module(library(streampool)).
 
 server(Port) :-
@@ -938,11 +1051,12 @@ client(In, Out, _Peer) :-
         delete_stream_from_pool(In).
 ```
 
-## 8 library(uri): Process URIs
+## 9 library(uri): Process URIs
 
 This library provides high-performance C-based primitives for manipulating URIs. We decided for a C-based implementation for the much better performance on raw character manipulation. Notably, URI handling primitives are used in time-critical parts of RDF processing. This implementation is based on RFC-3986:
 
-``` code
+```
+
 http://labs.apache.org/webarch/uri/rfc/rfc3986.html
 ```
 
@@ -952,11 +1066,12 @@ Earlier experience has shown that strict enforcement of the URI syntax results i
 
 This library provides explicit support for URN URIs.
 
-\[det\]**uri_components**(`+URI, -Components`)  
+\[det\]**uri_components**(`+URI, -Components`)\
 \[det\]**uri_components**(`-URI, +Components`)  
 Break a `URI` into its 5 basic components according to the RFC-3986 regular expression:
 
-``` code
+```
+
 ^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?
  12            3  4          5       6  7        8 9
 ```
@@ -965,7 +1080,7 @@ If the schema is `urn`, it is broken into its schema, NSI (*Namespace Identifier
 
 [TABLE]
 
-\[semidet\]**uri_data**(`+Field, +Components, -Data`)  
+\[semidet\]**uri_data**(`+Field, +Components, -Data`)\
 \[nondet\]**uri_data**(`-Field, +Components, -Data`)  
 Provide access the `uri_components` or `urn_components` structure. The `Field` `scheme` is always present. Other fields depend on the scheme. The `urn` scheme provides `nid` and `nss`. Other schems provide `authority`, `path`, `search` and `fragment`
 
@@ -973,7 +1088,7 @@ Provide access the `uri_components` or `urn_components` structure. The `Field` `
 `NewComponents` is the same as `Components` with `Field` set to `Data`.
 
 Errors  
-\- `domain_error(uri_field, Field)` if `Field` is invalid.  
+\- `domain_error(uri_field, Field)` if `Field` is invalid.\
 - instantiation_error if `Field` or `Components` is unbound.
 
 \[det\]**uri_normalized**(`+URI, -NormalizedURI:atom`)  
@@ -1001,7 +1116,8 @@ See also
 \[semidet\]**uri_is_global**(`+URI`)  
 True if `URI` has a scheme. The semantics is the same as the code below, but the implementation is more efficient as it does not need to parse the other components, nor needs to bind the scheme. The condition to demand a scheme of more than one character is added to avoid confusion with DOS path names.
 
-``` code
+```
+
 uri_is_global(URI) :-
         uri_components(URI, Components),
         uri_data(scheme, Components, Scheme),
@@ -1016,7 +1132,8 @@ Resolve a possibly local `URI` relative to `Base`. This implements [http://labs.
 \[det\]**uri_normalized**(`+URI, +Base, -NormalizedGlobalURI:atom`)  
 `NormalizedGlobalURI` is the normalized global version of `URI`. Behaves as if defined by:
 
-``` code
+```
+
 uri_normalized(URI, Base, NormalizedGlobalURI) :-
         uri_resolve(URI, Base, GlobalURI),
         uri_normalized(GlobalURI, NormalizedGlobalURI).
@@ -1028,17 +1145,19 @@ uri_normalized(URI, Base, NormalizedGlobalURI) :-
 \[det\]**uri_normalized_iri**(`+URI, +Base, -NormalizedGlobalIRI:atom`)  
 `NormalizedGlobalIRI` is the normalized global IRI of `URI`. Behaves as if defined by:
 
-``` code
+```
+
 uri_normalized(URI, Base, NormalizedGlobalIRI) :-
         uri_resolve(URI, Base, GlobalURI),
         uri_normalized_iri(GlobalURI, NormalizedGlobalIRI).
 ```
 
-\[det\]**uri_query_components**(`+String, -Query:atom`)  
+\[det\]**uri_query_components**(`+String, -Query:atom`)\
 \[det\]**uri_query_components**(`-String, +Query`)  
 Perform encoding and decoding of an URI query string. `Query` is a list of fully decoded (Unicode) Name=Value pairs. In mode (-,+), query elements of the forms Name(Value) and Name-Value are also accepted to enhance interoperability with the option and pairs libraries. E.g.
 
-``` code
+```
+
 ?- uri_query_components(QS, [a=b, c('d+w'), n-'VU Amsterdam']).
 QS = 'a=b&c=d%2Bw&n=VU%20Amsterdam'.
 
@@ -1046,14 +1165,14 @@ QS = 'a=b&c=d%2Bw&n=VU%20Amsterdam'.
 Q = [a=b, c='d+w', n='VU Amsterdam'].
 ```
 
-\[det\]**uri_authority_components**(`+Authority, -Components`)  
+\[det\]**uri_authority_components**(`+Authority, -Components`)\
 \[det\]**uri_authority_components**(`-Authority:atom, +Components`)  
-Break-down the authority component of a URI. The fields of the structure `Components` can be accessed using [uri_authority_data/3](#uri_authority_data/3). This predicate deals with IPv6 addresses written as `[ip]`, returning the *ip* as `host`, without the enclosing `[]`. When constructing an authority string and the host contains `:`, the host is embraced in `[]`. If `[]` is not used correctly, the behavior should be considered poorly defined. If there is no balancing‘\]\` or the host part does not end with‘\]\`, these characters are considered normal characters and part of the (invalid) host name.
+Break-down the authority component of a URI. The fields of the structure `Components` can be accessed using [uri_authority_data/3](#uri_authority_data/3). This predicate deals with IPv6 addresses written as `[ip]`, returning the *ip* as `host`, without the enclosing `[]`. When constructing an authority string and the host contains `:`, the host is embraced in `[]`. If `[]` is not used correctly, the behavior should be considered poorly defined. If there is no balancing ‘\]\` or the host part does not end with ‘\]\`, these characters are considered normal characters and part of the (invalid) host name.
 
 \[semidet\]**uri_authority_data**(`+Field, ?Components, ?Data`)  
 Provide access the uri_authority structure. Defined field-names are: `user`, `password`, `host` and `port`
 
-\[det\]**uri_encoded**(`+Component, +Value, -Encoded:atom`)  
+\[det\]**uri_encoded**(`+Component, +Value, -Encoded:atom`)\
 \[det\]**uri_encoded**(`+Component, -Value:atom, +Encoded`)  
 `Encoded` is the URI encoding for `Value`. When encoding (`Value``->``Encoded`), `Component` specifies the URI component where the value is used. It is one of `query_value`, `fragment`, `path` or `segment`. Besides alphanumerical characters, the following characters are passed verbatim (the set is split in logical groups according to RFC3986).
 
@@ -1066,14 +1185,14 @@ Provide access the uri_authority structure. Defined field-names are: `user`, `pa
 **segment**  
 "-.\_`~`" `|` "!\$&’()\*,;=" `|` "@"
 
-\[det\]**uri_iri**(`+URI, -IRI:atom`)  
+\[det\]**uri_iri**(`+URI, -IRI:atom`)\
 \[det\]**uri_iri**(`-URI:atom, +IRI`)  
 Convert between a `URI`, encoded in US-ASCII and an `IRI`. An `IRI` is a fully expanded Unicode string. Unicode strings are first encoded into UTF-8, after which %-encoding takes place.
 
 Errors  
 `syntax_error(Culprit)` in mode (+,-) if `URI` is not a legally percent-encoded UTF-8 string.
 
-\[semidet\]**uri_file_name**(`+URI, -FileName:atom`)  
+\[semidet\]**uri_file_name**(`+URI, -FileName:atom`)\
 \[det\]**uri_file_name**(`-URI:atom, +FileName`)  
 Convert between a `URI` and a local file_name. This protocol is covered by RFC 1738. Please note that file-URIs use *absolute* paths. The mode (-, +) translates a possible relative path into an absolute one.
 
@@ -1099,7 +1218,7 @@ Add/set the port of the authority component.
 Set/extend the `path` component. If `Path` is not absolute it is taken relative to the path of `URI0`.
 
 **search**(`+KeyValues`)  
-Extend the `Key=Value` pairs of the current search (query) component. New values replace existing values. If `KeyValues` is written as =(`KeyValues`) the current search component is ignored. `KeyValues` is a list, whose elements are one of `Key=Value`, `Key-Value` or‘Key(Value)\`.
+Extend the `Key=Value` pairs of the current search (query) component. New values replace existing values. If `KeyValues` is written as =(`KeyValues`) the current search component is ignored. `KeyValues` is a list, whose elements are one of `Key=Value`, `Key-Value` or ‘Key(Value)\`.
 
 **fragment**(`+Fragment`)  
 Set the `Fragment` of the uri.
@@ -1116,7 +1235,7 @@ Components can be *removed* by using a variable as value, except from `path` whi
 |--------|-----------------------------------------------------|
 | `URI0` | is either a valid uri or a variable to start fresh. |
 
-## 9 CGI Support library
+## 10 CGI Support library
 
 This is currently a very simple library, providing support for obtaining the form-data for a CGI script:
 
@@ -1125,11 +1244,13 @@ Decodes standard input and the environment variables to obtain a list of argumen
 
 Below is a very simple CGI script that prints the passed parameters. To test it, compile this program using the command below, copy it to your cgi-bin directory (or make it otherwise known as a CGI-script) and make the query `http://myhost.mydomain/cgi-bin/cgidemo?hello=world`
 
-``` code
+```
+
 % pl -o cgidemo --goal=main --toplevel=halt -c cgidemo.pl
 ```
 
-``` code
+```
+
 :- use_module(library(cgi)).
 
 main :-
@@ -1152,7 +1273,7 @@ print_args([A0|T]) :-
         print_args(T).
 ```
 
-### 9.1 Some considerations
+### 10.1 Some considerations
 
 Printing an HTML document using format/2 is not a neat way of producing HTML because it is vulnerable to required escape sequences. A high-level alternative is provided by `library(http/html_write)` from the HTTP library.
 
@@ -1160,9 +1281,9 @@ The startup-time of Prolog is relatively long, in particular if the program is l
 
 The CGI standard is unclear about handling Unicode data. The above two declarations ensure the CGI script will send all data in UTF-8 and thus provide full support of Unicode. It is assumed that browsers generally send form-data using the same encoding as the page in which the form appears, UTF-8 or ISO Latin-1. The current version of [cgi_get_form/1](#cgi_get_form/1) assumes the CGI data is in UTF-8.
 
-## 10 Password encryption library
+## 11 Password encryption library
 
-The `library(crypt)` library defines [crypt/2](#crypt/2) for encrypting and testing passwords. The clib package also provides crytographic hashes as described in [section 11](#sec:11)
+The `library(crypt)` library defines [crypt/2](#crypt/2) for encrypting and testing passwords. The clib package also provides crytographic hashes as described in [section 13](#sec:13)
 
 **crypt**(`+Plain, ?Encrypted`)  
 This predicate can be used in three modes. To test whether a password matches an encrypted version thereof, simply run with both arguments fully instantiated. To generate a default encrypted version of `Plain`, run with unbound `Encrypted` and this argument is unified to a list of character codes holding an encrypted version.
@@ -1171,7 +1292,8 @@ The library supports two encryption formats: traditional Unix DES-hashes^(2On no
 
 Salt and algorithm can be forced by instantiating the start of `Encrypted` with it. This is typically used to force MD5 hashes:
 
-``` code
+```
+
 ?- phrase("$1$", E, _),
    crypt("My password", E),
    format('~s~n', [E]).
@@ -1185,9 +1307,66 @@ $1$qdaDeDZn$ZUxSQEESEHIDCHPNc3fxZ1
 
 **NOTE**: [crypt/2](#crypt/2) provides an interface to the Unix password hashing API. Above we already introduced support for classical DES and MD5 hashes, both hashes that are considered *insecure* by today's standards.^(3*Insecure* means that the password can realistically be derived from the password hash using a brute-force attack. This implies that leaking the password database is an immediate security risk.) The **crypt()** API of modern Unix systems typically support more secure hashes. Using [crypt/2](#crypt/2) is suitable if compatibility with OS passwords is required. If strong hashes and platform independence are important to you, use crypto_password_hash/2 provided by library `library(crypto)` from the [ssl package](http://www.swi-prolog.org/pldoc/package/ssl.html).
 
-## 11 SHA\* Secure Hash Algorithms
+## 12 library(uuid): Universally Unique Identifier (UUID) Library
 
-The library `library(sha)` provides *Secure Hash Algorihms* approved by FIPS (*Federal Information Processing Standard*). Quoting [Wikipedia](http://en.wikipedia.org/wiki/SHA-1): *“The SHA (Secure Hash Algorithm) hash functions refer to five FIPS-approved algorithms for computing a condensed digital representation (known as a message digest) that is, to a high degree of probability, unique for a given input data sequence (the message). These algorithms are called‘secure’because (in the words of the standard), “for a given algorithm, it is computationally infeasible 1) to find a message that corresponds to a given message digest, or 2) to find two different messages that produce the same message digest. Any change to a message will, with a very high probability, result in a different message digest.”*
+See also  
+\- [http://www.ossp.org/pkg/lib/uuid/](http://www.ossp.org/pkg/lib/uuid/)\
+- [https://en.wikipedia.org/wiki/Universally_unique_identifier](https://en.wikipedia.org/wiki/Universally_unique_identifier)
+
+To be done  
+Compare UUIDs, extract time and version from UUIDs
+
+The library provides operations on UUIDs. Please consult other sources for understanding UUIDs and the implications of the different UUID versions. Some typical calls are given below:
+
+```
+
+?- uuid(X).
+X = 'ea6589fa-19dd-11e2-8a49-001d92e1879d'.
+
+?- uuid(X, [url('http://www.swi-prolog.org')]).
+X = '73a07870-6a90-3f2e-ae2b-ffa538dc7c2c'.
+```
+
+\[det\]**uuid**(`-UUID`)  
+`UUID` is an atom representing a new `UUID`. This is the same as calling `uuid(UUID, [])`. See [uuid/2](#uuid/2) for options.
+
+\[det\]**uuid**(`-UUID, +Options`)  
+Create a new `UUID` according to `Options`. The following options are defined:
+
+**version**(`+Versions`)  
+Integer in the range 1..5, which specifies the `UUID` version that is created. Default is 1.
+
+**dns**(`DNS`)\
+**url**(`URL`)\
+**oid**(`OID`)\
+**x500**(`X500`)  
+Provide additional context information for UUIDs using version 3 or 5. If there is no explicit version option, `UUID` version 3 is used.
+
+**format**(`+Format`)  
+Representation of the `UUID`. Default is `atom`, yielding atoms such as `8304efdd-bd6e-5b7c-a27f-83f3f05c64e0`. The alternative is `integer`, returning a large integer that represents the 128 bits of the `UUID`.
+
+If SWI-Prolog was not built with the OSSP `UUID` dependency library a simple Prolog alternative that only implements version 4 random UUIDs is provided. In this case the default version is 4 and the only admissible options are `version(4)` and `format(Format)`.
+
+Note that the default version 1 UUIDs contain the time and MAC address and the Prolog fallback uses random/1, which is not a cryptographically secure random generator. UUIDs should not be used as secrets, e.g., session keys.
+
+**uuid_property**(`+UUID, ?Property`)  
+True when `UUID` is a property of the given `UUID`. Supported properties are:
+
+**version**(`V`)  
+Return the version of the `UUID` (1..5)
+
+**time**(`-Stamp`)  
+Time using SWI-Prolog's time stamp (float with seconds since January 1, 1970, UTC). Only for version 1 and 2 UUIDs
+
+To be done  
+Implement more properties.
+
+\[semidet\]**is_uuid**(`@UUID`)  
+True when `UUID` is a `UUID` represented as an atom. It merely validates that the length is 36 characters, there are `-` at the right place and all other characters are hexadecimal.
+
+## 13 SHA\* Secure Hash Algorithms
+
+The library `library(sha)` provides *Secure Hash Algorihms* approved by FIPS (*Federal Information Processing Standard*). Quoting [Wikipedia](http://en.wikipedia.org/wiki/SHA-1): *“The SHA (Secure Hash Algorithm) hash functions refer to five FIPS-approved algorithms for computing a condensed digital representation (known as a message digest) that is, to a high degree of probability, unique for a given input data sequence (the message). These algorithms are called ‘secure’ because (in the words of the standard), “for a given algorithm, it is computationally infeasible 1) to find a message that corresponds to a given message digest, or 2) to find two different messages that produce the same message digest. Any change to a message will, with a very high probability, result in a different message digest.”*
 
 The current library supports all 5 approved algorithms, both computing the hash-key from data and the *hash Message Authentication Code* (HMAC).
 
@@ -1214,14 +1393,15 @@ See also crypto_data_hash/3 from `library(crypto)` library provided by the SSL p
 **hash_atom**(`+Hash, -HexAtom`)  
 True when `HexAtom` is the commonly used hexadecimal encoding of the hash code. E.g.,
 
-``` code
+```
+
 ?- sha_hash('SWI-Prolog', Hash, []),
    hash_atom(Hash, Hex).
 Hash = [61, 128, 252, 38, 121, 69, 229, 85, 199|...],
 Hex = '3d80fc267945e555c730403bd0ab0716e2a68c68'.
 ```
 
-### 11.1 License terms
+### 13.1 License terms
 
 The underlying SHA-2 library is an unmodified copy created by Dr Brian Gladman, Worcester, UK. It is distributed under the license conditions below.
 
@@ -1233,7 +1413,7 @@ The free distribution and use of this software in both source and binary form is
 
 ALTERNATIVELY, provided that this notice is retained in full, this product may be distributed under the terms of the GNU General Public License (GPL), in which case the provisions of the GPL apply INSTEAD OF those given above.
 
-## 12 library(md5): MD5 hashes
+## 14 library(md5): MD5 hashes
 
 See also  
 `library(sha)`, `library(hash_stream)` and `library(crypto)`.
@@ -1251,7 +1431,7 @@ If `Data` is a sequence of character *codes*, this must be translated into a seq
 | `Data` | is either an atom, string, code-list or char-list. |
 | `Hash` | is an atom holding 32 characters, representing the hash in hexadecimal notation |
 
-## 13 library(hash_stream): Maintain a hash on a stream
+## 15 library(hash_stream): Maintain a hash on a stream
 
 See also  
 In addition to this hash library, SWI-Prolog provides `library(md5)`, `library(sha)` and hash functions through `library(crypto)`, part of the `ssl` package.
@@ -1260,7 +1440,8 @@ This library defines a filter stream that maintains a hash of the data that pass
 
 A typical processing sequence is illustrated below, where process/2 somehow processed the data and save_result/3 records the result as obtained from `URL` with content digest `SHA256` its `Result`.
 
-``` code
+```
+
     ...,
     http_open(URL, In0, []),
     open_hash_stream(In0, In, [algorithm(sha256)]),
@@ -1272,7 +1453,8 @@ A typical processing sequence is illustrated below, where process/2 somehow proc
 
 This library can also be used to compute the hash for the content of a file. The advantage is that this code doesn't rely on external tools. It is considerably faster for short files, but considerably slower on large files because Prolog I/O is based on character streams rather than blocks.
 
-``` code
+```
+
 file_hash(Algorithm, File, Hash) :-
     setup_call_cleanup(
         open(File, read, In0, [type(binary)]),
@@ -1303,7 +1485,7 @@ If `true` (default), closing the filter stream also closes the original (parent)
 \[det\]**stream_hash**(`+HashStream, -Digest:atom`)  
 Unify `Digest` with a hash for the bytes send to or read from `HashStream`. Note that the hash is computed on the stream buffers. If the stream is an output stream, it is first flushed and the `Digest` represents the hash at the current location. If the stream is an input stream the `Digest` represents the hash of the processed input including the already buffered data.
 
-## 14 Memory files
+## 16 Memory files
 
 The `library(memfile)` provides an alternative to temporary files, intended for temporary buffering of data. Memory files in general are faster than temporary files and do not suffer from security risks or naming conflicts associated with temporary-file management.
 
@@ -1368,50 +1550,56 @@ Return the content of the memory-file as a string in `String`, pretending the da
 **memory_file_line_position**(`+MF, ?Line, ?LinePos, ?Offset`)  
 True if the character offset `Offset` corresponds with the `LinePos` character on line `Line`. Lines are counted from one (1). Note that `LinePos` is *not* the *column* as each character counts for one, including backspace and tab.
 
-## 15 library(time): Time and alarm library
+## 17 library(time): Time and alarm library
 
 The `library(time)` provides timing and alarm functions. Alarms are thread-specific, i.e., creating an alarm causes the alarm goal to be called in the thread that created it. The predicate [current_alarm/4](#current_alarm/4) only reports alarms that are related to the calling thread. If a thread terminates, all remaining alarms are silently removed. Most applications use [call_with_time_limit/2](#call_with_time_limit/2).
 
-\[det\]**alarm**(`+Time, :Callable, -Id`)  
+\[det\]**alarm**(`+Time, :Callable, -Id`)\
 \[det\]**alarm**(`+Time, :Callable, -Id, +Options`)  
 Set up an alarm to be signaled `Time` seconds from now. If the alarm expires, `Callable` is called asynchronously. `Callable` can be used to raise an exception using throw/1 to abort some execution.
 
 `Options` is a list of Name(Value) options. Currently defined options are:
 
 **remove**(`Bool`)  
-If `true` (default `false`), remove the alarm-event (as [remove_alarm/1](#remove_alarm/1)) after it has been fired.
+If `true` (default `false`), remove the alarm-event (as [remove_alarm/1](#remove_alarm/1)) after it has been fired. `Id` remains valid, i.e., it is safe to call [remove_alarm/1](#remove_alarm/1) on `Id` regardless of whether or not the alarm has fired.
 
 **install**(`Bool`)  
 If `false` (default `true`) do not install the alarm. It must be installed separately using [install_alarm/1](#install_alarm/1).
 
-\[det\]**alarm_at**(`+Time, :Callable, -Id`)  
+\[det\]**alarm_at**(`+Time, :Callable, -Id`)\
 \[det\]**alarm_at**(`+Time, :Callable, -Id, +Options`)  
 As [alarm/3](#alarm/3) and [alarm/4](#alarm/4), but schedule the alarm at an absolute point in time.
 
 See also  
 date_time_stamp/2.
 
-\[det\]**install_alarm**(`+Id`)  
+\[det\]**install_alarm**(`+Id`)\
 \[det\]**install_alarm**(`+Id, +RelTime`)  
 Install an alarm allocated using [alarm/4](#alarm/4) with the `install(false)` option or de-activated using [uninstall_alarm/1](#uninstall_alarm/1). With a given `RelTime`, the alarm is scheduled at the `RelTime` from now. Otherwise it is scheduled on the same (absolute) time on which is was created.
+
+Errors  
+`existence_error(alarm, Id)` if the alarm has been removed.
 
 \[det\]**uninstall_alarm**(`+Id`)  
 De-activate an alarm. This does *not* invalidate `Id`, but ensures that the alarm will not fire. The alarm can be rescheduled to the original time using [install_alarm/1](#install_alarm/1) or to a new time using [install_alarm/2](#install_alarm/2).
 
+Errors  
+`existence_error(alarm, Id)` if the alarm has been removed.
+
 \[det\]**remove_alarm**(`+Id`)  
-Remove an alarm. If it has not yet been fired, it never will.
+Remove an alarm. If it has not yet been fired, it never will. Succeeds silently if the alarm was already removed, either by [remove_alarm/1](#remove_alarm/1) or due to the `remove(true)` option of [alarm/4](#alarm/4).
 
 \[nondet\]**current_alarm**(`?Time, :Goal, ?Id, ?Status`)  
 Enumerate the alarms in the schedule. `Time` is the absolute time the event is scheduled for (see also get_time/1). `Goal` is the goal to execute, `Id` is the identifier and `Status` is the scheduling status. It takes the value `done` if the alarm has been fired, `next` if the event is the next to be executed and `scheduled` otherwise.
 
-\[det\]**call_with_time_limit**(`+Time, :Goal`)  
+\[det\]**call_with_time_limit**(`+Time, :Goal`)\
 \[det\]**call_with_time_limit**(`+Time, :Goal, +Context`)  
 Call `Goal`, while watching out for a (wall-time) limit. If this limit is exceeded, the exception `time_limit_exceeded` is raised. [call_with_time_limit/3](#call_with_time_limit/3) throws `time_limit_exceeded(Context)`. `Goal` is called as in once/1.
 
 throws  
 `time_limit_exceeded` ([call_with_time_limit/2](#call_with_time_limit/2)) or `time_limit_exceeded(Context)` ([call_with_time_limit/3](#call_with_time_limit/3)).
 
-## 16 library(unix): Unix specific operations
+## 18 library(unix): Unix specific operations
 
 See also  
 `library(process)` provides a portable high level interface to create and manage processes.
@@ -1431,7 +1619,8 @@ Errors
 \[det\]**fork_exec**(`+Command`)  
 Fork (as [fork/1](#fork/1)) and exec (using [exec/1](#exec/1)) the child immediately. This behaves as the code below, but bypasses the check for the existence of other threads because this is a safe scenario.
 
-``` code
+```
+
 fork_exec(Command) :-
       (   fork(child)
       ->  exec(Command)
@@ -1447,7 +1636,8 @@ Replace the running program by starting `Command`. `Command` is a callable term.
 
 Unix `exec()` is the only way to start an executable file executing. It is commonly used together with [fork/1](#fork/1). For example to start netscape on an URL in the background, do:
 
-``` code
+```
+
 run_netscape(URL) :-
         (    fork(child),
              exec(netscape(URL))
@@ -1466,7 +1656,8 @@ Deliver a software interrupt to the process with identifier `Pid` using software
 \[det\]**pipe**(`-InSream, -OutStream`)  
 Create a communication-pipe. This is normally used to make a child communicate to its parent. After [pipe/2](#pipe/2), the process is cloned and, depending on the desired direction, both processes close the end of the pipe they do not use. Then they use the remaining stream to communicate. Here is a simple example:
 
-``` code
+```
+
 :- use_module(library(unix)).
 
 fork_demo(Result) :-
@@ -1497,7 +1688,8 @@ This predicate is intended to create Unix *deamon* processes. It performs two ac
 
 To ignore all output, it may be rebound to a null stream. For example:
 
-``` code
+```
+
       ...,
       open_null_stream(Out),
       detach_IO(Out).
@@ -1509,7 +1701,7 @@ See also
 [detach_IO/0](#detach_IO/0) and `library(syslog)`.
 
 \[det\]**detach_IO**  
-Detach I/O similar to [detach_IO/1](#detach_IO/1). The output streams are bound to a file `/tmp/pl-out.<pid>`. Output is line buffered (see set_stream/2).
+Detach I/O similar to [detach_IO/1](#detach_IO/1). The output streams are bound to a file `/tmp/pl-out.<pid>`. Output is line buffered (see set_stream/2). Raises a permission error if this file (or a symbolic link with this name) already exists.
 
 See also  
 `library(syslog)` allows for sending output to the Unix logging service.
@@ -1529,7 +1721,7 @@ Get the value of the dumpable flag.
 \[semidet\]**sysconf**(`+Conf`)  
 Access system configuration. See `sysconf(1)` for details. `Conf` is a term Config(Value), where Value is always an integer. Config is the `sysconf()` name after removing =\_SC\_= and conversion to lowercase. Currently support the following configuration info: `arg_max`, `child_max`, `clk_tck`, `open_max`, `pagesize`, `phys_pages`, `avphys_pages`, `nprocessors_conf` and `nprocessors_onln`. Note that not all values may be supported on all operating systems.
 
-## 17 Limiting process resources
+## 19 Limiting process resources
 
 The `library(rlimit)` library provides an interface to the POSIX **getrlimit()**/**setrlimit()** API that control the maximum resource-usage of a process or group of processes. This call is especially useful for servers such as CGI scripts and inetd-controlled servers to avoid an uncontrolled script claiming too much resources.
 
@@ -1549,9 +1741,10 @@ Query and/or set the limit for `Resource`. Time-values are in seconds and size-v
 > | `nofile`  | max number of open files     |
 > | `memlock` | max locked-in-memory address |
 
-When the process hits a limit POSIX systems normally send the process a signal that terminates it. These signals may be caught using SWI-Prolog's on_signal/3 primitive. The code below illustrates this behaviour. Please note that asynchronous signal handling is dangerous, especially when using threads. 100% fail-safe operation cannot be guaranteed, but this procedure will inform the user properly‘most of the time’.
+When the process hits a limit POSIX systems normally send the process a signal that terminates it. These signals may be caught using SWI-Prolog's on_signal/3 primitive. The code below illustrates this behaviour. Please note that asynchronous signal handling is dangerous, especially when using threads. 100% fail-safe operation cannot be guaranteed, but this procedure will inform the user properly ‘most of the time’.
 
-``` code
+```
+
 rlimit_demo :-
         rlimit(cpu, _, 2),
         on_signal(xcpu, _, cpu_exceeded),
@@ -1562,7 +1755,7 @@ cpu_exceeded(_Sig) :-
         halt(1).
 ```
 
-## 18 library(udp_broadcast): A UDP broadcast proxy
+## 20 library(udp_broadcast): A UDP broadcast proxy
 
 author  
 Jeffrey Rosenwald (JeffRose@acm.org), Jan Wielemaker
@@ -1592,7 +1785,8 @@ A broadcast/1 or broadcast_request/1 of the shape `udp(Scope, Term)` or `udp(Sco
 
 An example of three separate processes cooperating in the same *scope* called `peers`:
 
-``` code
+```
+
 Process A:
 
    ?- listen(number(X), between(1, 5, X)).
@@ -1619,7 +1813,8 @@ It is also possible to carry on a private dialog with a single responder. To do 
 
 For example, in order to discover who responded with a particular value:
 
-``` code
+```
+
 Host B Process 1:
 
    ?- listen(number(X), between(1, 5, X)).
@@ -1650,7 +1845,7 @@ Host A Process 2:
 
 All incomming trafic is handled by a single thread with the alias `udp_inbound_proxy`. This thread also performs the internal dispatching using broadcast/1 and broadcast_request/1. Future versions may provide for handling these requests in separate threads.
 
-### 18.1 Caveats
+### 20.1 Caveats
 
 While the implementation is mostly transparent, there are some important and subtle differences that must be taken into consideration:
 
@@ -1693,15 +1888,15 @@ Public port to use. Default is 20005.
 Use UDP broadcast messages to the LAN. This is the default
 
 **multicast**  
-Use UDP multicast messages. This can be used on WAN networks, provided the intermediate routers understand multicast.
+Use UDP multicast messages. This can be used on WAN networks, provided the intermediate routers understand multicast. Note that messages are accepted from any host that can send UDP datagrams to the port.
 
 **unicast**  
 Send the messages individually to all registered peers.
 
 For compatibility reasons `Options` may be the subnet mask.
 
-\[det\]**udp_peer_add**(`+Scope, +Address`)  
-\[det\]**udp_peer_del**(`+Scope, ?Address`)  
+\[det\]**udp_peer_add**(`+Scope, +Address`)\
+\[det\]**udp_peer_del**(`+Scope, ?Address`)\
 \[nondet\]**udp_peer**(`?Scope, ?Address`)  
 Manage and query the set of known peers for a unicast network. `Address` is either a term IP:Port or a plain IP address. In the latter case the default port registered with the scope is used.
 
@@ -1709,7 +1904,7 @@ Manage and query the set of known peers for a unicast network. `Address` is eith
 |-----------|----------------------------------------|
 | `Address` | has canonical form `ip(A,B,C,D)`:Port. |
 
-\[det,multifile\]**udp_term_string_hook**(`+Scope, +Term, -String`)  
+\[det,multifile\]**udp_term_string_hook**(`+Scope, +Term, -String`)\
 \[semidet,multifile\]**udp_term_string_hook**(`+Scope, -Term, +String`)  
 Hook for serializing the message `Term`. The default writes `%prolog\n`, followed by the Prolog term in quoted notation while ignoring operators. This hook may use alternative serialization such as fast_term_serialized/2, use `library(ssl)` to realise encrypted messages, etc.
 
@@ -1723,24 +1918,27 @@ This multifile hook is called if an UDP package is received on the port of the u
 
 This hook is intended to initiate a new node joining the network of peers. We could in theory also omit the in-scope test and use a normal broadcast to join. Using a different channal however provides a basic level of security. A possibe implementation is below. The first fragment is a hook added to the server, the second is a predicate added to a client and the last initiates the request in the client. The excanged term (`join(X)`) can be used to exchange a welcome handshake.
 
-``` code
+```
+
 :- multifile udp_broadcast:udp_unicast_join_hook/3.
 udp_broadcast:udp_unicast_join_hook(Scope, From, join(welcome)) :-
     udp_peer_add(Scope, From),
 ```
 
-``` code
+```
+
 join_request(Scope, Address, Reply) :-
     udp_peer_add(Scope, Address),
     broadcast_request(udp(Scope, join(X))).
 ```
 
-``` code
+```
+
 ?- join_request(myscope, "1.2.3.4":10001, Reply).
 Reply = welcome.
 ```
 
-## 19 library(prolog_stream): A stream with Prolog callbacks
+## 21 library(prolog_stream): A stream with Prolog callbacks
 
 This library defines a Prolog stream that realises its low-level I/O with callbacks to Prolog. The library was developed to bind normal Prolog I/O to Pengines I/O. This type of I/O redirection is probably the primary use case.
 
@@ -1767,7 +1965,8 @@ Futher versions might require additional callbacks. As we demand all callbacks t
 
 ## NetBSD Crypt license
 
-``` code
+```
+
  * Copyright (c) 1989, 1993
  *      The Regents of the University of California.  All rights reserved.
  *
@@ -1801,232 +2000,240 @@ Futher versions might require additional callbacks. As we demand all callbacks t
 
 # Index
 
-?  
+?\
 [add_stream_to_pool/2](#add_stream_to_pool/2)  
-[7](#idx:addstreamtopool2:3)
+[8](#idx:addstreamtopool2:3)
 
-[alarm/3](#alarm/3)  
-[alarm/4](#alarm/4)  
-[alarm_at/3](#alarm_at/3)  
-[alarm_at/4](#alarm_at/4)  
-[atom_to_memory_file/2](#atom_to_memory_file/2)  
+[alarm/3](#alarm/3)\
+[alarm/4](#alarm/4)\
+[alarm_at/3](#alarm_at/3)\
+[alarm_at/4](#alarm_at/4)\
+[atom_to_memory_file/2](#atom_to_memory_file/2)\
 atom_to_term/3  
-[14](#idx:atomtoterm3:17)
+[16](#idx:atomtoterm3:17)
 
-[call_with_time_limit/2](#call_with_time_limit/2)  
-[call_with_time_limit/3](#call_with_time_limit/3)  
+[call_with_time_limit/2](#call_with_time_limit/2)\
+[call_with_time_limit/3](#call_with_time_limit/3)\
 catch/3  
-[17](#idx:catch3:31)
+[19](#idx:catch3:31)
 
 [cgi_get_form/1](#cgi_get_form/1)  
-[9.1](#idx:cgigetform1:7)
+[10.1](#idx:cgigetform1:7)
 
-[chmod/2](#chmod/2)  
+[chmod/2](#chmod/2)\
 close/1  
-[14](#idx:close1:20)
+[16](#idx:close1:20)
 
 [close_stream_pool/0](#close_stream_pool/0)  
-[7](#idx:closestreampool0:2)
+[8](#idx:closestreampool0:2)
 
-[closelog/0](#closelog/0)  
-[copy_directory/2](#copy_directory/2)  
-[copy_file/2](#copy_file/2)  
+[closelog/0](#closelog/0)\
+[copy_directory/2](#copy_directory/2)\
+[copy_file/2](#copy_file/2)\
 [crypt/2](#crypt/2)  
-[10](#idx:crypt2:8) [10](#idx:crypt2:9) [10](#idx:crypt2:10)
+[11](#idx:crypt2:8) [11](#idx:crypt2:9) [11](#idx:crypt2:10)
 
 crypto_data_hash/3  
-[11](#idx:cryptodatahash3:14)
+[13](#idx:cryptodatahash3:14)
 
 crypto_password_hash/2  
-[10](#idx:cryptopasswordhash2:11)
+[11](#idx:cryptopasswordhash2:11)
 
-[current_alarm/4](#current_alarm/4)  
-[delete_directory_and_contents/1](#delete_directory_and_contents/1)  
-[delete_directory_contents/1](#delete_directory_contents/1)  
-[delete_memory_file/3](#delete_memory_file/3)  
-[delete_stream_from_pool/1](#delete_stream_from_pool/1)  
-[directory_file_path/3](#directory_file_path/3)  
-[directory_member/3](#directory_member/3)  
+[current_alarm/4](#current_alarm/4)\
+[delete_directory_and_contents/1](#delete_directory_and_contents/1)\
+[delete_directory_contents/1](#delete_directory_contents/1)\
+[delete_memory_file/3](#delete_memory_file/3)\
+[delete_stream_from_pool/1](#delete_stream_from_pool/1)\
+[desktop_open/1](#desktop_open/1)\
+[desktop_open/2](#desktop_open/2)\
+[directory_file_path/3](#directory_file_path/3)\
+[directory_member/3](#directory_member/3)\
 [dispatch_stream_pool/1](#dispatch_stream_pool/1)  
-[7](#idx:dispatchstreampool1:5)
+[8](#idx:dispatchstreampool1:5)
 
-[dup/2](#dup/2)  
-[ensure_directory/1](#ensure_directory/1)  
-[exec/1](#exec/1)  
-[fork/1](#fork/1)  
-[fork_exec/1](#fork_exec/1)  
+[dup/2](#dup/2)\
+[ensure_directory/1](#ensure_directory/1)\
+[exec/1](#exec/1)\
+[fork/1](#fork/1)\
+[fork_exec/1](#fork_exec/1)\
 format/2  
-[9.1](#idx:format2:6)
+[10.1](#idx:format2:6)
 
 format/3  
-[14](#idx:format3:16)
+[16](#idx:format3:16)
 
 [free_memory_file/1](#free_memory_file/1)  
-[14](#idx:freememoryfile1:25)
+[16](#idx:freememoryfile1:25)
 
-[getegid/1](#getegid/1)  
-[geteuid/1](#geteuid/1)  
-[getgid/1](#getgid/1)  
-[getgroups/1](#getgroups/1)  
-[gethostname/1](#gethostname/1)  
-[getuid/1](#getuid/1)  
-[group_data/3](#group_data/3)  
-[group_info/2](#group_info/2)  
+[getegid/1](#getegid/1)\
+[geteuid/1](#geteuid/1)\
+[getgid/1](#getgid/1)\
+[getgroups/1](#getgroups/1)\
+[gethostname/1](#gethostname/1)\
+[getuid/1](#getuid/1)\
+[group_data/3](#group_data/3)\
+[group_info/2](#group_info/2)\
 [hash_atom/2](#hash_atom/2)  
-[11](#idx:hashatom2:12)
+[13](#idx:hashatom2:12)
 
-[hmac_sha/4](#hmac_sha/4)  
-[host_address/3](#host_address/3)  
-[initgroups/2](#initgroups/2)  
-[insert_memory_file/3](#insert_memory_file/3)  
-[install_alarm/1](#install_alarm/1)  
-[install_alarm/2](#install_alarm/2)  
-[ip_name/2](#ip_name/2)  
-[iri_normalized/2](#iri_normalized/2)  
-[iri_normalized/3](#iri_normalized/3)  
-[is_process/1](#is_process/1)  
-[kill/2](#kill/2)  
-[link_file/3](#link_file/3)  
-[make_directory_path/1](#make_directory_path/1)  
-[md5_hash/3](#md5_hash/3)  
-[memory_file_line_position/4](#memory_file_line_position/4)  
-[memory_file_substring/5](#memory_file_substring/5)  
-[memory_file_to_atom/2](#memory_file_to_atom/2)  
-[memory_file_to_atom/3](#memory_file_to_atom/3)  
-[memory_file_to_codes/2](#memory_file_to_codes/2)  
-[memory_file_to_codes/3](#memory_file_to_codes/3)  
-[memory_file_to_string/2](#memory_file_to_string/2)  
-[memory_file_to_string/3](#memory_file_to_string/3)  
-[negotiate_socks_connection/2](#negotiate_socks_connection/2)  
-[new_memory_file/1](#new_memory_file/1)  
+[hmac_sha/4](#hmac_sha/4)\
+[host_address/3](#host_address/3)\
+[initgroups/2](#initgroups/2)\
+[insert_memory_file/3](#insert_memory_file/3)\
+[install_alarm/1](#install_alarm/1)\
+[install_alarm/2](#install_alarm/2)\
+[ip_class/2](#ip_class/2)\
+[ip_name/2](#ip_name/2)\
+[iri_normalized/2](#iri_normalized/2)\
+[iri_normalized/3](#iri_normalized/3)\
+[is_process/1](#is_process/1)\
+[is_uuid/1](#is_uuid/1)\
+[kill/2](#kill/2)\
+[link_file/3](#link_file/3)\
+[make_directory_path/1](#make_directory_path/1)\
+[md5_hash/3](#md5_hash/3)\
+[memory_file_line_position/4](#memory_file_line_position/4)\
+[memory_file_substring/5](#memory_file_substring/5)\
+[memory_file_to_atom/2](#memory_file_to_atom/2)\
+[memory_file_to_atom/3](#memory_file_to_atom/3)\
+[memory_file_to_codes/2](#memory_file_to_codes/2)\
+[memory_file_to_codes/3](#memory_file_to_codes/3)\
+[memory_file_to_string/2](#memory_file_to_string/2)\
+[memory_file_to_string/3](#memory_file_to_string/3)\
+[negotiate_socks_connection/2](#negotiate_socks_connection/2)\
+[new_memory_file/1](#new_memory_file/1)\
 on_signal/3  
-[17](#idx:onsignal3:32)
+[19](#idx:onsignal3:32)
 
 open/4  
-[14](#idx:open4:24)
+[16](#idx:open4:24)
 
 open_chars_stream/2  
-[14](#idx:opencharsstream2:26)
+[16](#idx:opencharsstream2:26)
 
 open_codes_stream/3  
-[14](#idx:opencodesstream3:15)
+[16](#idx:opencodesstream3:15)
 
-[open_hash_stream/3](#open_hash_stream/3)  
+[open_hash_stream/3](#open_hash_stream/3)\
 [open_memory_file/3](#open_memory_file/3)  
-[14](#idx:openmemoryfile3:23)
+[16](#idx:openmemoryfile3:23)
 
-[open_memory_file/4](#open_memory_file/4)  
-[open_prolog_stream/4](#open_prolog_stream/4)  
-[openlog/3](#openlog/3)  
-[pipe/2](#pipe/2)  
-[prctl/1](#prctl/1)  
-[process_create/3](#process_create/3)  
-[process_group_kill/1](#process_group_kill/1)  
-[process_group_kill/2](#process_group_kill/2)  
-[process_id/1](#process_id/1)  
-[process_id/2](#process_id/2)  
-[process_kill/1](#process_kill/1)  
-[process_kill/2](#process_kill/2)  
-[process_release/1](#process_release/1)  
-[process_set_method/1](#process_set_method/1)  
-[process_wait/2](#process_wait/2)  
-[process_wait/3](#process_wait/3)  
-[process_which/2](#process_which/2)  
-[prolog:debug_print_hook/3](#prolog:debug_print_hook/3)  
-[proxy_for_url/3](#proxy_for_url/3)  
-[relative_file_name/3](#relative_file_name/3)  
-[remove_alarm/1](#remove_alarm/1)  
-[rewrite_host/3](#rewrite_host/3)  
-[rlimit/3](#rlimit/3)  
+[open_memory_file/4](#open_memory_file/4)\
+[open_prolog_stream/4](#open_prolog_stream/4)\
+[openlog/3](#openlog/3)\
+[pipe/2](#pipe/2)\
+[prctl/1](#prctl/1)\
+[process_command_line/2](#process_command_line/2)\
+[process_create/3](#process_create/3)\
+[process_group_kill/1](#process_group_kill/1)\
+[process_group_kill/2](#process_group_kill/2)\
+[process_id/1](#process_id/1)\
+[process_id/2](#process_id/2)\
+[process_kill/1](#process_kill/1)\
+[process_kill/2](#process_kill/2)\
+[process_release/1](#process_release/1)\
+[process_set_method/1](#process_set_method/1)\
+[process_wait/2](#process_wait/2)\
+[process_wait/3](#process_wait/3)\
+[process_which/2](#process_which/2)\
+[prolog:debug_print_hook/3](#prolog:debug_print_hook/3)\
+[proxy_for_url/3](#proxy_for_url/3)\
+[relative_file_name/3](#relative_file_name/3)\
+[remove_alarm/1](#remove_alarm/1)\
+[rewrite_host/3](#rewrite_host/3)\
+[rlimit/3](#rlimit/3)\
 seek/4  
-[14](#idx:seek4:21)
+[16](#idx:seek4:21)
 
 set_stream_position/2  
-[14](#idx:setstreamposition2:22)
+[16](#idx:setstreamposition2:22)
 
-[set_time_file/3](#set_time_file/3)  
-[set_user_and_group/1](#set_user_and_group/1)  
-[set_user_and_group/2](#set_user_and_group/2)  
-[setegid/1](#setegid/1)  
-[seteuid/1](#seteuid/1)  
-[setgid/1](#setgid/1)  
-[setgroups/1](#setgroups/1)  
-[setuid/1](#setuid/1)  
+[set_time_file/3](#set_time_file/3)\
+[set_user_and_group/1](#set_user_and_group/1)\
+[set_user_and_group/2](#set_user_and_group/2)\
+[setegid/1](#setegid/1)\
+[seteuid/1](#seteuid/1)\
+[setgid/1](#setgid/1)\
+[setgroups/1](#setgroups/1)\
+[setuid/1](#setuid/1)\
 [sha_hash/3](#sha_hash/3)  
-[11](#idx:shahash3:13)
+[13](#idx:shahash3:13)
 
-[size_memory_file/2](#size_memory_file/2)  
-[size_memory_file/3](#size_memory_file/3)  
-[socket_create/2](#socket_create/2)  
-[stream_hash/2](#stream_hash/2)  
-[stream_pool_main_loop/0](#stream_pool_main_loop/0)  
+[size_memory_file/2](#size_memory_file/2)\
+[size_memory_file/3](#size_memory_file/3)\
+[socket_create/2](#socket_create/2)\
+[stream_hash/2](#stream_hash/2)\
+[stream_pool_main_loop/0](#stream_pool_main_loop/0)\
 sub_atom/5  
-[14](#idx:subatom5:29)
+[16](#idx:subatom5:29)
 
 sub_string/5  
-[14](#idx:substring5:28) [14](#idx:substring5:30)
+[16](#idx:substring5:28) [16](#idx:substring5:30)
 
-[sysconf/1](#sysconf/1)  
-[syslog/2](#syslog/2)  
-[syslog/3](#syslog/3)  
-[tcp_accept/3](#tcp_accept/3)  
-[tcp_bind/2](#tcp_bind/2)  
-[tcp_close_socket/1](#tcp_close_socket/1)  
-[tcp_connect/2](#tcp_connect/2)  
-[tcp_connect/3](#tcp_connect/3)  
-[tcp_connect/4](#tcp_connect/4)  
-[tcp_fcntl/3](#tcp_fcntl/3)  
-[tcp_getopt/2](#tcp_getopt/2)  
-[tcp_host_to_address/2](#tcp_host_to_address/2)  
-[tcp_listen/2](#tcp_listen/2)  
-[tcp_open_socket/2](#tcp_open_socket/2)  
-[tcp_open_socket/3](#tcp_open_socket/3)  
-[tcp_select/3](#tcp_select/3)  
-[tcp_setopt/2](#tcp_setopt/2)  
-[tcp_socket/1](#tcp_socket/1)  
+[sysconf/1](#sysconf/1)\
+[syslog/2](#syslog/2)\
+[syslog/3](#syslog/3)\
+[tcp_accept/3](#tcp_accept/3)\
+[tcp_bind/2](#tcp_bind/2)\
+[tcp_close_socket/1](#tcp_close_socket/1)\
+[tcp_connect/2](#tcp_connect/2)\
+[tcp_connect/3](#tcp_connect/3)\
+[tcp_connect/4](#tcp_connect/4)\
+[tcp_fcntl/3](#tcp_fcntl/3)\
+[tcp_getopt/2](#tcp_getopt/2)\
+[tcp_host_to_address/2](#tcp_host_to_address/2)\
+[tcp_listen/2](#tcp_listen/2)\
+[tcp_open_socket/2](#tcp_open_socket/2)\
+[tcp_open_socket/3](#tcp_open_socket/3)\
+[tcp_select/3](#tcp_select/3)\
+[tcp_setopt/2](#tcp_setopt/2)\
+[tcp_socket/1](#tcp_socket/1)\
 term_string/2  
-[14](#idx:termstring2:19)
+[16](#idx:termstring2:19)
 
 term_to_atom/2  
-[14](#idx:termtoatom2:18)
+[16](#idx:termtoatom2:18)
 
-[try_proxy/4](#try_proxy/4)  
-[udp_broadcast_close/1](#udp_broadcast_close/1)  
-[udp_broadcast_initialize/2](#udp_broadcast_initialize/2)  
-[udp_peer/2](#udp_peer/2)  
-[udp_peer_add/2](#udp_peer_add/2)  
-[udp_peer_del/2](#udp_peer_del/2)  
-[udp_receive/4](#udp_receive/4)  
-[udp_send/4](#udp_send/4)  
-[udp_socket/1](#udp_socket/1)  
-[udp_term_string_hook/3](#udp_term_string_hook/3)  
-[udp_unicast_join_hook/3](#udp_unicast_join_hook/3)  
-[uninstall_alarm/1](#uninstall_alarm/1)  
-[unix_domain_socket/1](#unix_domain_socket/1)  
-[uri_authority_components/2](#uri_authority_components/2)  
-[uri_authority_data/3](#uri_authority_data/3)  
-[uri_components/2](#uri_components/2)  
-[uri_data/3](#uri_data/3)  
-[uri_data/4](#uri_data/4)  
-[uri_edit/3](#uri_edit/3)  
-[uri_encoded/3](#uri_encoded/3)  
-[uri_file_name/2](#uri_file_name/2)  
-[uri_iri/2](#uri_iri/2)  
-[uri_is_global/1](#uri_is_global/1)  
-[uri_normalized/2](#uri_normalized/2)  
-[uri_normalized/3](#uri_normalized/3)  
-[uri_normalized_iri/2](#uri_normalized_iri/2)  
-[uri_normalized_iri/3](#uri_normalized_iri/3)  
-[uri_query_components/2](#uri_query_components/2)  
-[uri_resolve/3](#uri_resolve/3)  
-[user_data/3](#user_data/3)  
-[user_info/2](#user_info/2)  
-[wait/2](#wait/2)  
+[try_proxy/4](#try_proxy/4)\
+[udp_broadcast_close/1](#udp_broadcast_close/1)\
+[udp_broadcast_initialize/2](#udp_broadcast_initialize/2)\
+[udp_peer/2](#udp_peer/2)\
+[udp_peer_add/2](#udp_peer_add/2)\
+[udp_peer_del/2](#udp_peer_del/2)\
+[udp_receive/4](#udp_receive/4)\
+[udp_send/4](#udp_send/4)\
+[udp_socket/1](#udp_socket/1)\
+[udp_term_string_hook/3](#udp_term_string_hook/3)\
+[udp_unicast_join_hook/3](#udp_unicast_join_hook/3)\
+[uninstall_alarm/1](#uninstall_alarm/1)\
+[unix_domain_socket/1](#unix_domain_socket/1)\
+[uri_authority_components/2](#uri_authority_components/2)\
+[uri_authority_data/3](#uri_authority_data/3)\
+[uri_components/2](#uri_components/2)\
+[uri_data/3](#uri_data/3)\
+[uri_data/4](#uri_data/4)\
+[uri_edit/3](#uri_edit/3)\
+[uri_encoded/3](#uri_encoded/3)\
+[uri_file_name/2](#uri_file_name/2)\
+[uri_iri/2](#uri_iri/2)\
+[uri_is_global/1](#uri_is_global/1)\
+[uri_normalized/2](#uri_normalized/2)\
+[uri_normalized/3](#uri_normalized/3)\
+[uri_normalized_iri/2](#uri_normalized_iri/2)\
+[uri_normalized_iri/3](#uri_normalized_iri/3)\
+[uri_query_components/2](#uri_query_components/2)\
+[uri_resolve/3](#uri_resolve/3)\
+[user_data/3](#user_data/3)\
+[user_info/2](#user_info/2)\
+[uuid/1](#uuid/1)\
+[uuid/2](#uuid/2)\
+[uuid_property/2](#uuid_property/2)\
+[wait/2](#wait/2)\
 wait_for_input/3  
-[7](#idx:waitforinput3:1) [7](#idx:waitforinput3:4)
+[8](#idx:waitforinput3:1) [8](#idx:waitforinput3:4)
 
 writeq/1  
-[14](#idx:writeq1:27)
+[16](#idx:writeq1:27)
 
-[detach_IO/0](#detach_IO/0)  
+[detach_IO/0](#detach_IO/0)\
 [detach_IO/1](#detach_IO/1)  

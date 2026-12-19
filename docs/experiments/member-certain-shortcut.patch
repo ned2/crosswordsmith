@@ -1,0 +1,102 @@
+PARKED (2026-12-13): experimental SWI-Prolog kernel shortcut for member/2 redo,
+prototyped while investigating SWI-Prolog/swipl-devel#1660. NOT applied anywhere;
+upstream fixed the issue differently (8f44045e0, B_MEMBER + member_unifies()).
+See docs/research/swi-member-1660.md.
+
+Applies to swipl-devel 2ecdb58d4 (src/pl-prims.c). Adds '$member_certain'/2
+(PL_FA_LIGHT) and '$member_fast'/4: proves a match on the current cell without
+a trial unification when functors are identical, arity <= 4, and distinct plain
+variables sit opposite atomic values (one unary wrapper allowed per argument);
+otherwise falls back to the original '$member'/4 seek from the same cell.
+The Prolog side replaces lists:member_/3's second clause with:
+
+    member_(L, E, _) :- L = [_|_], '$member_fast'(E, L, H, T), member_(T, E, H).
+
+Measured on dense p/2 lists: 28-43% faster than 2ecdb58d4's built-in, ~2x the
+pre-815d55342 loop; no gain for 8-argument records or list-shaped elements.
+
+--- a/src/pl-prims.c
++++ b/src/pl-prims.c
+@@ -996,6 +996,73 @@
+   }
+ }
+ 
++/* Sufficient, never necessary. At most four distinct free variables
++   opposite atomic values. Allow one unary wrapper per argument.
++   No allocation, binding, callbacks or saved pointers. */
++static inline bool
++member_certain(Word e, Word h)
++{ deRef(e);
++  deRef(h);
++  if ( !isTerm(*e) || !isTerm(*h) )
++    return false;
++  Functor f = valueTerm(*e);
++  Functor g = valueTerm(*h);
++  if ( f->definition != g->definition )
++    return false;
++  size_t n = arityFunctor(f->definition);
++  if ( n > 4 )
++    return false;
++  Word seen[4];
++  size_t count = 0;
++  for(size_t i=0; i<n; i++)
++  { Word a = &f->arguments[i];
++    Word b = &g->arguments[i];
++    deRef(a);
++    deRef(b);
++    if ( isTerm(*a) && isTerm(*b) &&
++         valueTerm(*a)->definition == valueTerm(*b)->definition &&
++         arityFunctor(valueTerm(*a)->definition) == 1 )
++    { a = argTermP(*a, 0);
++      b = argTermP(*b, 0);
++      deRef(a);
++      deRef(b);
++    }
++    if ( !isAtomic(*b) )
++      return false;
++    if ( *a == *b )
++      continue;
++    if ( !isVar(*a) )
++      return false;
++    for(size_t j=0; j<count; j++)
++      if ( seen[j] == a )
++        return false;
++    seen[count++] = a;
++  }
++  return true;
++}
++
++static
++PRED_IMPL("$member_certain", 2, member_certain, 0)
++{ PRED_LD
++  return member_certain(valTermRef(A1), valTermRef(A2));
++}
++
++static
++PRED_IMPL("$member_fast", 4, member_fast, 0)
++{ PRED_LD
++  Word l = valTermRef(A2);
++  deRef(l);
++  if ( isList(*l) && member_certain(valTermRef(A1), argTermP(*l,0)) )
++  { if ( !unify_ptrs(valTermRef(A3), argTermP(*l,0), ALLOW_GC|ALLOW_SHIFT) )
++      return false;
++    l = valTermRef(A2);
++    deRef(l);
++    return unify_ptrs(valTermRef(A4), argTermP(*l,1), ALLOW_GC|ALLOW_SHIFT);
++  }
++  return pl_member4_va(PL__t0, PL__ac, PL__ctx);
++}
++
++
+ 
+ 		/********************************
+ 		*         TYPE CHECKING         *
+@@ -6953,6 +7020,8 @@
+   PRED_DEF("=", 2, unify, PL_FA_ISO)
+   PRED_DEF("\\=", 2, not_unify, PL_FA_ISO)
+   PRED_DEF("unify_with_occurs_check", 2, unify_with_occurs_check, PL_FA_ISO|PL_FA_LIGHT)
++  PRED_DEF("$member_fast", 4, member_fast, 0)
++  PRED_DEF("$member_certain", 2, member_certain, PL_FA_LIGHT)
+   PRED_DEF("$member", 4, member, 0)
+   PRED_DEF("subsumes_term", 2, subsumes_term, PL_FA_ISO)
+   PRED_DEF("nonvar", 1, nonvar, PL_FA_ISO)

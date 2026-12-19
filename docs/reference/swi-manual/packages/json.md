@@ -1,8 +1,8 @@
 SWI-Prolog JSON library
 
-Jan Wielemaker  
-SWI-Prolog Solutions b.v.  
-The Netherlands  
+Jan Wielemaker\
+SWI-Prolog Solutions b.v.\
+The Netherlands\
 E-mail: [jan@swi-prolog.org](mailto:jan@swi-prolog.org)
 
 Abstract
@@ -35,19 +35,22 @@ From [http://json.org](http://json.org), " JSON (JavaScript Object Notation) is 
 
 Although JSON is nowadays used a lot outside the context of web applications, SWI-Prolog's support for JSON started life as part of the HTTP package. SWI-Prolog supports two Prolog representations for JSON terms. The first and oldest map JSON objects to a term `json(PropertyList)` and use the `@` functor to disambiguate e.g. `null` from the string `"null"`, leading to `@(null)`. As of SWI-Prolog version 7, JSON objects may be represented using *dict* objects and JSON strings using Prolog strings. Predicates following this convention are suffixed with `_dict`, e.g. [json_read_dict/2](#json_read_dict/2). For example, given the JSON document
 
-``` code
+```
+
 { "name": "Bob", "children": ["Mary", "John"], "age":42, "married": true }
 ```
 
 we get either (using [json_read/2](#json_read/2)):
 
-``` code
+```
+
 json([name='Bob', children=['Mary', 'John'], age=42, married= @(true)]).
 ```
 
 or (using [json_read_dict/2](#json_read_dict/2)):
 
-``` code
+```
+
 #{age:42, children:["Mary", "John"], married:true, name:"Bob"}
 ```
 
@@ -64,7 +67,7 @@ The SWI-Prolog JSON interface consists of the following libraries:
   ### 1.1 library(json): Reading and writing JSON serialization
 
   See also  
-  \- `http_json.pl` links JSON to the HTTP client and server modules.  
+  \- `http_json.pl` links JSON to the HTTP client and server modules.\
   - `json_convert.pl` converts JSON Prolog terms to more comfortable terms.
 
   This module supports reading and writing JSON objects. This library supports two Prolog representations (the *new* representation is only supported in SWI-Prolog version 7 and later):
@@ -80,7 +83,7 @@ The SWI-Prolog JSON interface consists of the following libraries:
   **as**(`Type`)  
   defines the output type, which is one of `atom` (default), `string`, `codes` or `chars`.
 
-  \[det\]**json_read**(`+Stream, -Term`)  
+  \[det\]**json_read**(`+Stream, -Term`)\
   \[det\]**json_read**(`+Stream, -Term, +Options`)  
   Read next JSON value from `Stream` into a Prolog term. The canonical representation for `Term` is:
 
@@ -93,7 +96,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
 
   Here is a complete example in JSON and its corresponding Prolog term.
 
-  ``` code
+  ```
+
   { "name":"Demo term",
     "created": {
       "day":null,
@@ -105,7 +109,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
   }
   ```
 
-  ``` code
+  ```
+
   json([ name='Demo term',
          created=json([day= @null, month='December', year=2007]),
          confirmed= @true,
@@ -138,7 +143,7 @@ The SWI-Prolog JSON interface consists of the following libraries:
   See also  
   [json_read_dict/3](#json_read_dict/3) to read a JSON term using the version 7 extended data types.
 
-  \[det\]**json_write**(`+Stream, +Term`)  
+  \[det\]**json_write**(`+Stream, +Term`)\
   \[det\]**json_write**(`+Stream, +Term, +Options`)  
   Write a JSON term to `Stream`. The JSON object is of the same format as produced by [json_read/2](#json_read/2), though we allow for some more flexibility with regard to pairs in objects. All of Name=Value, Name-Value and Name(Value) produce the same output.
 
@@ -148,7 +153,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
 
   The version 7 *dict* type is supported as well. Optionally, if the dict has a *tag*, a property "type":"tag" can be added to the object. This behaviour can be controlled using the `tag` option (see below). For example:
 
-  ``` code
+  ```
+
   ?- json_write(current_output, point{x:1,y:2}).
   {
     "x":1,
@@ -156,7 +162,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
   }
   ```
 
-  ``` code
+  ```
+
   ?- json_write(current_output, point{x:1,y:2}, [tag(type)]).
   {
     "type":"point",
@@ -193,11 +200,11 @@ The SWI-Prolog JSON interface consists of the following libraries:
   \[semidet,multifile\]**json_dict_pairs**(`+Dict, -Pairs`)  
   This hook may be used to order the keys of an object. If it fails, dict_pairs/3 is used which produces an ordered list of keys.
 
-  \[semidet\]**is_json_term**(`@Term`)  
+  \[semidet\]**is_json_term**(`@Term`)\
   \[semidet\]**is_json_term**(`@Term, +Options`)  
   True if `Term` is a json term. `Options` are the same as for [json_read/2](#json_read/2), defining the Prolog representation for the JSON `true`, `false` and `null` constants.
 
-  \[det\]**json_read_dict**(`+Stream, -Dict`)  
+  \[det\]**json_read_dict**(`+Stream, -Dict`)\
   \[det\]**json_read_dict**(`+Stream, -Dict, +Options`)  
   Read a JSON object, returning objects as a dicts. The representation depends on the options, where the default is:
 
@@ -229,11 +236,11 @@ The SWI-Prolog JSON interface consists of the following libraries:
   **value_string_as**(`+Type`)  
   Prolog type used for strings used as value. Default is `string`. The alternative is `atom`, producing a packed string object.
 
-  \[det\]**json_write_dict**(`+Stream, +Dict`)  
+  \[det\]**json_write_dict**(`+Stream, +Dict`)\
   \[det\]**json_write_dict**(`+Stream, +Dict, +Options`)  
   Write a JSON term, represented using dicts. This is the same as [json_write/3](#json_write/3), but assuming the default representation of JSON objects as dicts.
 
-  \[det\]**atom_json_dict**(`+Atom, -JSONDict, +Options`)  
+  \[det\]**atom_json_dict**(`+Atom, -JSONDict, +Options`)\
   \[det\]**atom_json_dict**(`-Text, +JSONDict, +Options`)  
   Convert between textual representation and a JSON term represented as a dict. `Options` are as for [json_read/3](#json_read/3). In *write* mode, the additional option
 
@@ -243,7 +250,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
   \[det\]**json**(`+Content, +Vars, +VarDict, -JSON`)  
   The predicate [json/4](#json/4) implements `JSON` quasi quotations. These quotations produce a `JSON` dict that is suitable for [json_write_dict/2](#json_write_dict/2). The quasi quoter only accepts valid, but possibly partial `JSON` documents. The quoter replaces content whose value is a Prolog variable that appears in the argument list of the `json` indicator. Notably, you can't use a Prolog variable in place of an object key. Here is an example.
 
-  ``` code
+  ```
+
     {|json(Name)||
         { "name": Name,
           "created": {
@@ -360,7 +368,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
 
   For example:
 
-  ``` code
+  ```
+
   :- json_method
       subtract(#{type:number}, #{type:number}): #{type:number}.
 
@@ -369,7 +378,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
 
   `Methods` with *named arguments* can be implemented using a single argument that is an object with specified properties. For example, the program below implements a depositing to a bank account. The method takes an `account` and `amount` parameter and returns the new balance. The [json_rpc_error/2](#json_rpc_error/2) throws a JSON RPC *application error*.
 
-  ``` code
+  ```
+
   :- json_method
       deposit(#{ properties:
                  #{ account: #{type:string},
@@ -396,7 +406,7 @@ The SWI-Prolog JSON interface consists of the following libraries:
   **json_rpc_dispatch_request**(`+Module, +Stream, +Request, +Options`)  
   Handle a request that has been read from `Stream`, possibly sending a reply to `Stream`.
 
-  **json_rpc_error**(`+Code, +Message`)  
+  **json_rpc_error**(`+Code, +Message`)\
   **json_rpc_error**(`+Code, +Message, +Data`)  
   Normally called from a method implementation to raise an *application error*.
 
@@ -412,10 +422,11 @@ The SWI-Prolog JSON interface consists of the following libraries:
   ### 1.5 library(json_convert): Convert between JSON terms and Prolog application terms
 
   To be done  
-  \- Ignore extra fields. Using a partial list of *extra*?  
+  \- Ignore extra fields. Using a partial list of *extra*?\
   - Consider a sensible default for handling JSON `null`. Conversion to Prolog could translate @null into a variable if the desired type is not `any`. Conversion to JSON could map variables to `null`, though this may be unsafe. If the Prolog term is known to be non-ground and JSON @null is a sensible mapping, we can also use this simple snippet to deal with that fact.
 
-  ``` code
+  ```
+
           term_variables(Term, Vars),
           maplist(=(@null), Vars).
   ```
@@ -424,14 +435,16 @@ The SWI-Prolog JSON interface consists of the following libraries:
 
   This module allows for defining records (just like `library(record)`) that provide transparent two-way transformation between the two representations.
 
-  ``` code
+  ```
+
   :- json_object
           point(x:integer, y:integer).
   ```
 
   This declaration causes [prolog_to_json/2](#prolog_to_json/2) to translate the native Prolog representation into a JSON Term:
 
-  ``` code
+  ```
+
   ?- prolog_to_json(point(25,50), X).
 
   X = json([x=25, y=50])
@@ -441,14 +454,16 @@ The SWI-Prolog JSON interface consists of the following libraries:
 
   JSON objects have no *type*. This can be solved by adding an extra field to the JSON object, e.g. `{"type":"point", "x":25, "y":50}`. As Prolog records are typed by their functor we need some notation to handle this gracefully. This is achieved by adding +Fields to the declaration. I.e.
 
-  ``` code
+  ```
+
   :- json_object
           point(x:integer, y:integer) + [type=point].
   ```
 
   Using this declaration, the conversion becomes:
 
-  ``` code
+  ```
+
   ?- prolog_to_json(point(25,50), X).
 
   X = json([x=25, y=50, type=point])
@@ -462,7 +477,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
   **json_object**(`+Declaration`)  
   Declare a JSON object. The declaration takes the same format as using in record/1 from `library(record)`. E.g.
 
-  ``` code
+  ```
+
   ?- json_object
         point(x:int, y:int, z:int=0).
   ```
@@ -483,7 +499,7 @@ The SWI-Prolog JSON interface consists of the following libraries:
   Translate a Prolog application `Term` into a JSON object term. This transformation is based on `:-` [json_object/1](#json_object/1) declarations. If a [json_object/1](#json_object/1) declaration declares a field of type `boolean`, commonly used truth-values in Prolog are converted to JSON booleans. Boolean translation accepts one of `true`, `on`, `1`, @true, `false`, `fail`, `off` or `0`, @false.
 
   Errors  
-  \- `type_error(json_term, X)`  
+  \- `type_error(json_term, X)`\
   - instantiation_error
 
   \[det\]**json_to_prolog**(`+JSON, -Term`)  
@@ -494,8 +510,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
   ### 1.6 library(http/http_json): HTTP JSON Plugin module
 
   See also  
-  \- JSON Requests are discussed in [http://json.org/JSONRequest.html](http://json.org/JSONRequest.html)  
-  - `json.pl` describes how JSON objects are represented in Prolog terms.  
+  \- JSON Requests are discussed in [http://json.org/JSONRequest.html](http://json.org/JSONRequest.html)\
+  - `json.pl` describes how JSON objects are represented in Prolog terms.\
   - `json_convert.pl` converts between more natural Prolog terms and json terms.
 
   Most code doesn't need to use this directly; instead use `library(http/http_server)`, which combines this library with the typical HTTP libraries that most servers need.
@@ -517,7 +533,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
 
   Typically JSON is used by Prolog HTTP servers. This module supports two JSON representations: the classical representation and the new representation supported by the SWI-Prolog version 7 extended data types. Below is a skeleton for handling a JSON request, answering in JSON using the classical interface.
 
-  ``` code
+  ```
+
   handle(Request) :-
         http_read_json(Request, JSONIn),
         json_to_prolog(JSONIn, PrologIn),
@@ -528,7 +545,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
 
   When using dicts, the conversion step is generally not needed and the code becomes:
 
-  ``` code
+  ```
+
   handle(Request) :-
         http_read_json_dict(Request, DictIn),
         <compute>(DictIn, DictOut),
@@ -537,7 +555,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
 
   This module also integrates JSON support into the http client provided by `http_client.pl`. Posting a JSON query and processing the JSON reply (or any other reply understood by http_read_data/3) is as simple as below, where Term is a JSON term as described in `json.pl` and reply is of the same format if the server replies with JSON.
 
-  ``` code
+  ```
+
         ...,
         http_post(URL, json(Term), Reply, [])
   ```
@@ -561,7 +580,8 @@ The SWI-Prolog JSON interface consists of the following libraries:
   \[semidet,multifile\]http:**post_data_hook**(`+Data, +Out:stream, +HdrExtra`)  
   Hook implementation that allows http_post_data/3 posting JSON objects using one of the forms below.
 
-  ``` code
+  ```
+
   http_post(URL, json(Term), Reply, Options)
   http_post(URL, json(Term, Options), Reply, Options)
   ```
@@ -574,7 +594,7 @@ The SWI-Prolog JSON interface consists of the following libraries:
   To be done  
   avoid creation of intermediate data using chunked output.
 
-  \[det\]**http_read_json**(`+Request, -JSON`)  
+  \[det\]**http_read_json**(`+Request, -JSON`)\
   \[det\]**http_read_json**(`+Request, -JSON, +Options`)  
   Extract `JSON` data posted to this HTTP request. `Options` are passed to [json_read/3](#json_read/3). In addition, this option is processed:
 
@@ -582,14 +602,13 @@ The SWI-Prolog JSON interface consists of the following libraries:
   One of `term` (default) to generate a classical Prolog term or `dict` to exploit the SWI-Prolog version 7 data type extensions. See [json_read_dict/3](#json_read_dict/3).
 
   Errors  
-  \- `domain_error(mimetype, Found)` if the mimetype is not known (see [json_type/1](#json_type/1)).  
+  \- `domain_error(mimetype, Found)` if the mimetype is not known (see [json_type/1](#json_type/1)).\
   - `domain_error(method, Method)` if the request method is not a `POST`, `PUT` or `PATCH`.
 
-  \[det\]**http_read_json_dict**(`+Request, -Dict`)  
+  \[det\]**http_read_json_dict**(`+Request, -Dict`)\
   \[det\]**http_read_json_dict**(`+Request, -Dict, +Options`)  
   Similar to [http_read_json/2](#http_read_json/2),3, but by default uses the version 7 extended datatypes.
-
-  \[det\]**reply_json**(`+JSONTerm`)  
+  \[det\]**reply_json**(`+JSONTerm`)\
   \[det\]**reply_json**(`+JSONTerm, +Options`)  
   Formulate a JSON HTTP reply. See [json_write/2](#json_write/2) for details. The processed options are listed below. Remaining options are forwarded to [json_write/3](#json_write/3).
 
@@ -602,54 +621,54 @@ The SWI-Prolog JSON interface consists of the following libraries:
   **json_object**(`+As`)  
   One of `term` (classical json representation) or `dict` to use the new dict representation. If omitted and Term is a dict, `dict` is assumed. SWI-Prolog Version 7.
 
-  \[det\]**reply_json_dict**(`+JSONTerm`)  
+  \[det\]**reply_json_dict**(`+JSONTerm`)\
   \[det\]**reply_json_dict**(`+JSONTerm, +Options`)  
   As [reply_json/1](#reply_json/1) and [reply_json/2](#reply_json/2), but assumes the new dict based data representation. Note that this is the default if the outer object is a dict. This predicate is needed to serialize a list of objects correctly and provides consistency with [http_read_json_dict/2](#http_read_json_dict/2) and friends.
 
 # Index
 
-?  
-[atom_json_dict/3](#atom_json_dict/3)  
-[atom_json_term/3](#atom_json_term/3)  
-[current_json_object/3](#current_json_object/3)  
-[http:post_data_hook/3](#http:post_data_hook/3)  
-[http_client:http_convert_data/4](#http_client:http_convert_data/4)  
-[http_read_json/2](#http_read_json/2)  
-[http_read_json/3](#http_read_json/3)  
-[http_read_json_dict/2](#http_read_json_dict/2)  
-[http_read_json_dict/3](#http_read_json_dict/3)  
-[is_json_content_type/1](#is_json_content_type/1)  
-[is_json_term/1](#is_json_term/1)  
-[is_json_term/2](#is_json_term/2)  
-[json/4](#json/4)  
-[json_batch/5](#json_batch/5)  
-[json_call/4](#json_call/4)  
-[json_check/3](#json_check/3)  
-[json_compile_schema/3](#json_compile_schema/3)  
-[json_dict_pairs/2](#json_dict_pairs/2)  
-[json_full_duplex/2](#json_full_duplex/2)  
-[json_method/1](#json_method/1)  
-[json_notify/3](#json_notify/3)  
-[json_object/1](#json_object/1)  
-[json_read/2](#json_read/2)  
-[json_read/3](#json_read/3)  
-[json_read_dict/2](#json_read_dict/2)  
-[json_read_dict/3](#json_read_dict/3)  
-[json_rpc_dispatch/2](#json_rpc_dispatch/2)  
-[json_rpc_dispatch_request/4](#json_rpc_dispatch_request/4)  
-[json_rpc_error/2](#json_rpc_error/2)  
-[json_rpc_error/3](#json_rpc_error/3)  
-[json_to_prolog/2](#json_to_prolog/2)  
-[json_type/1](#json_type/1)  
-[json_validate/3](#json_validate/3)  
-[json_write/2](#json_write/2)  
-[json_write/3](#json_write/3)  
-[json_write_dict/2](#json_write_dict/2)  
-[json_write_dict/3](#json_write_dict/3)  
-[json_write_hook/4](#json_write_hook/4)  
-[prolog_bool_to_json/2](#prolog_bool_to_json/2)  
-[prolog_to_json/2](#prolog_to_json/2)  
-[reply_json/1](#reply_json/1)  
-[reply_json/2](#reply_json/2)  
-[reply_json_dict/1](#reply_json_dict/1)  
+?\
+[atom_json_dict/3](#atom_json_dict/3)\
+[atom_json_term/3](#atom_json_term/3)\
+[current_json_object/3](#current_json_object/3)\
+[http:post_data_hook/3](#http:post_data_hook/3)\
+[http_client:http_convert_data/4](#http_client:http_convert_data/4)\
+[http_read_json/2](#http_read_json/2)\
+[http_read_json/3](#http_read_json/3)\
+[http_read_json_dict/2](#http_read_json_dict/2)\
+[http_read_json_dict/3](#http_read_json_dict/3)\
+[is_json_content_type/1](#is_json_content_type/1)\
+[is_json_term/1](#is_json_term/1)\
+[is_json_term/2](#is_json_term/2)\
+[json/4](#json/4)\
+[json_batch/5](#json_batch/5)\
+[json_call/4](#json_call/4)\
+[json_check/3](#json_check/3)\
+[json_compile_schema/3](#json_compile_schema/3)\
+[json_dict_pairs/2](#json_dict_pairs/2)\
+[json_full_duplex/2](#json_full_duplex/2)\
+[json_method/1](#json_method/1)\
+[json_notify/3](#json_notify/3)\
+[json_object/1](#json_object/1)\
+[json_read/2](#json_read/2)\
+[json_read/3](#json_read/3)\
+[json_read_dict/2](#json_read_dict/2)\
+[json_read_dict/3](#json_read_dict/3)\
+[json_rpc_dispatch/2](#json_rpc_dispatch/2)\
+[json_rpc_dispatch_request/4](#json_rpc_dispatch_request/4)\
+[json_rpc_error/2](#json_rpc_error/2)\
+[json_rpc_error/3](#json_rpc_error/3)\
+[json_to_prolog/2](#json_to_prolog/2)\
+[json_type/1](#json_type/1)\
+[json_validate/3](#json_validate/3)\
+[json_write/2](#json_write/2)\
+[json_write/3](#json_write/3)\
+[json_write_dict/2](#json_write_dict/2)\
+[json_write_dict/3](#json_write_dict/3)\
+[json_write_hook/4](#json_write_hook/4)\
+[prolog_bool_to_json/2](#prolog_bool_to_json/2)\
+[prolog_to_json/2](#prolog_to_json/2)\
+[reply_json/1](#reply_json/1)\
+[reply_json/2](#reply_json/2)\
+[reply_json_dict/1](#reply_json_dict/1)\
 [reply_json_dict/2](#reply_json_dict/2)  

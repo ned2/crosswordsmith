@@ -2,23 +2,25 @@
 ## 4.30 Finding all Solutions to a Goal
 
 \[ISO\]**findall**(`+Template, :Goal, -Bag`)  
-Create a list of the instantiations `Template` gets successively on backtracking over `Goal` and unify the result with `Bag`. Succeeds with an empty list if `Goal` has no solutions.  
+Create a list of the instantiations `Template` gets successively on backtracking over `Goal` and unify the result with `Bag`. Succeeds with an empty list if `Goal` has no solutions.\
 
 [findall/3](allsolutions.html#findall/3) is equivalent to [bagof/3](allsolutions.html#bagof/3) with all *free* variables appearing in `Goal` scoped to the `Goal` with an existential (caret) operator (**`^`**), except that [bagof/3](allsolutions.html#bagof/3) fails when `Goal` has no solutions.
 
 **findall**(`+Template, :Goal, -Bag, +Tail`)  
 As [findall/3](allsolutions.html#findall/3), but returns the result as the difference list `Bag`-`Tail`. The 3-argument version is defined as
 
-``` code
+```
+
 findall(Templ, Goal, Bag) :-
         findall(Templ, Goal, Bag, [])
 ```
 
-\[nondet\]**findnsols**(`+N, @Template, :Goal, -List`)  
+\[nondet\]**findnsols**(`+N, @Template, :Goal, -List`)\
 \[nondet\]**findnsols**(`+N, @Template, :Goal, -List, ?Tail`)  
 As [findall/3](allsolutions.html#findall/3) and [findall/4](allsolutions.html#findall/4), but generates at most `N` solutions. If `N` solutions are returned, this predicate succeeds with a choice point if `Goal` has a choice point. Backtracking returns the next chunk of (at most) `N` solutions. In addition to passing a plain integer for `N`, a term of the form `count(N)` is accepted. Using `count(N)`, the size of the next chunk can be controlled using [nb_setarg/3](manipterm.html#nb_setarg/3). The non-deterministic behaviour used to implement the *chunk* option in `library(pengines)`. Based on Ciao, but the Ciao version is deterministic. Portability can be achieved by wrapping the goal in [once/1](metacall.html#once/1). Below are three examples. The first illustrates standard chunking of answers. The second illustrates that the chunk size can be adjusted dynamically and the last illustrates that no choice point is left if `Goal` leaves no choice-point after the last solution.
 
-``` code
+```
+
 ?- findnsols(5, I, between(1, 12, I), L).
 L = [1, 2, 3, 4, 5] ;
 L = [6, 7, 8, 9, 10] ;
@@ -40,7 +42,8 @@ Unify `Bag` with the alternatives of `Template`. If `Goal` has free variables be
 
 The example below illustrates [bagof/3](allsolutions.html#bagof/3) and the **`^`** operator. The variable bindings are printed together on one line to save paper.
 
-``` code
+```
+
 2 ?- listing(foo).
 foo(a, b, c).
 foo(a, b, d).

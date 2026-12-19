@@ -21,7 +21,8 @@ Succeeds of `Sub` is not equal (`==`) to any subterm of `Term`
 \[det\]**occurrences_of_term**(`@SubTerm, @Term, ?Count`)  
 `Count` the number of SubTerms in `Term` that *unify* with `SubTerm`. As this predicate is implemented using backtracking, `SubTerm` and `Term` are not further instantiated. Possible constraints are enforced. For example, we can count the integers in `Term` using
 
-``` code
+```
+
 ?- freeze(S, integer(S)), occurrences_of_term(S, f(1,2,a), C).
 C = 2,
 freeze(S, integer(S)).

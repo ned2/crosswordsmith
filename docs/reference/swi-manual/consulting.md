@@ -4,7 +4,7 @@
 This section deals with loading Prolog source files. A Prolog source file is a plain text file containing a Prolog program or part thereof. Prolog source files come in three flavours:
 
 **A traditional**  
-Prolog source file contains Prolog clauses and directives, but no *module declaration* (see [module/1](mtoplevel.html#module/1)). They are normally loaded using [consult/1](consulting.html#consult/1) or [ensure_loaded/1](consulting.html#ensure_loaded/1). Currently, a non-module file can only be loaded into a single module.^(54This limitation may be lifted in the future. Existing limitations in SWI-Prolog's source code administration make this non-trivial.)
+Prolog source file contains Prolog clauses and directives, but no *module declaration* (see [module/1](mtoplevel.html#module/1)). They are normally loaded using [consult/1](consulting.html#consult/1) or [ensure_loaded/1](consulting.html#ensure_loaded/1). Currently, a non-module file can only be loaded into a single module.^(56This limitation may be lifted in the future. Existing limitations in SWI-Prolog's source code administration make this non-trivial.)
 
 **A module**  
 Prolog source file starts with a module declaration. The subsequent Prolog code is loaded into the specified module, and only the *exported* predicates are made available to the context loading the module. Module files are normally loaded with [use_module/\[1,2\]](import.html#use_module/1). See [chapter 6](modules.html#sec:6) for details.
@@ -14,7 +14,8 @@ Prolog source file is loaded using the [include/1](consulting.html#include/1) di
 
 Prolog source files are located using [absolute_file_name/3](files.html#absolute_file_name/3) with the following options:
 
-``` code
+```
+
 locate_prolog_file(Spec, Path) :-
         absolute_file_name(Spec,
                            [ file_type(prolog),
@@ -25,15 +26,17 @@ locate_prolog_file(Spec, Path) :-
 
 The `file_type(prolog)` option is used to determine the extension of the file using [prolog_file_type/2](consulting.html#prolog_file_type/2). The default extension is `.pl`. `Spec` allows for the *path alias* construct defined by [absolute_file_name/3](files.html#absolute_file_name/3). The most commonly used path alias is `library(LibraryFile)`. The example below loads the library file `ordsets.pl` (containing predicates for manipulating ordered sets).
 
-``` code
+```
+
 :- use_module(library(ordsets)).
 ```
 
-SWI-Prolog recognises grammar rules (DCG) as defined in [Clocksin & Melish, 1987](Bibliography.html#Clocksin:87). The user may define additional compilation of the source file by defining the dynamic multifile predicates [term_expansion/2](consulting.html#term_expansion/2), [term_expansion/4](consulting.html#term_expansion/4), [goal_expansion/2](consulting.html#goal_expansion/2) and [goal_expansion/4](consulting.html#goal_expansion/4). It is not allowed to use [assert/1](db.html#assert/1), [retract/1](db.html#retract/1) or any other database predicate in [term_expansion/2](consulting.html#term_expansion/2) other than for local computational purposes.^(55It does work for normal loading, but not for [qcompile/1](consulting.html#qcompile/1).) Code that needs to create additional clauses must use [compile_aux_clauses/1](consulting.html#compile_aux_clauses/1). See `library(library(apply_macros))` for an example.
+SWI-Prolog recognises grammar rules (DCG) as defined in [Clocksin & Melish, 1987](Bibliography.html#Clocksin:87). The user may define additional compilation of the source file by defining the dynamic multifile predicates [term_expansion/2](consulting.html#term_expansion/2), [term_expansion/4](consulting.html#term_expansion/4), [goal_expansion/2](consulting.html#goal_expansion/2) and [goal_expansion/4](consulting.html#goal_expansion/4). It is not allowed to use [assert/1](db.html#assert/1), [retract/1](db.html#retract/1) or any other database predicate in [term_expansion/2](consulting.html#term_expansion/2) other than for local computational purposes.^(57It does work for normal loading, but not for [qcompile/1](consulting.html#qcompile/1).) Code that needs to create additional clauses must use [compile_aux_clauses/1](consulting.html#compile_aux_clauses/1). See `library(library(apply_macros))` for an example.
 
 A *directive* is an instruction to the compiler. Directives are used to set (predicate) properties (see [section 4.15](dynamic.html#sec:4.15)), set flags (see [set_prolog_flag/2](flags.html#set_prolog_flag/2)) and load files (this section). Directives are terms of the form `:-` \<`term`\>. . Here are some examples:
 
-``` code
+```
+
 :- use_module(library(lists)).
 :- dynamic
         store/2.                % Name, Value
@@ -47,7 +50,7 @@ SWI-Prolog does not have a separate reconsult/1 predicate. Reconsulting is impli
 
 Advanced topics are handled in subsequent sections: mutually dependent files ([section 4.3.2.2](consulting.html#sec:4.3.2.2)), multithreaded loading ([section 4.3.2.3](consulting.html#sec:4.3.2.3)) and reloading running code ([section 4.3.2](consulting.html#sec:4.3.2)).
 
-The core of the family of loading predicates is [load_files/2](consulting.html#load_files/2). The predicates [consult/1](consulting.html#consult/1), [ensure_loaded/1](consulting.html#ensure_loaded/1), [use_module/1](import.html#use_module/1), [use_module/2](import.html#use_module/2) and [reexport/1](reexport.html#reexport/1) pass the file argument directly to [load_files/2](consulting.html#load_files/2) and pass additional options as expressed in the [table 4](consulting.html#tab:loadpreds):
+The core of the family of loading predicates is [load_files/2](consulting.html#load_files/2). The predicates [consult/1](consulting.html#consult/1), [ensure_loaded/1](consulting.html#ensure_loaded/1), [use_module/1](import.html#use_module/1), [use_module/2](import.html#use_module/2) and [reexport/1](reexport.html#reexport/1) pass the file argument directly to [load_files/2](consulting.html#load_files/2) and pass additional options as expressed in the [table 5](consulting.html#tab:loadpreds):
 
 |  |  |  |  |
 |----|:--:|:--:|:--:|
@@ -59,7 +62,7 @@ The core of the family of loading predicates is [load_files/2](consulting.html#l
 | [reexport/1](reexport.html#reexport/1) | `not_loaded` | `true` | all |
 | [reexport/2](reexport.html#reexport/2) | `not_loaded` | `true` | specified |
 
-**Table 4 :** Properties of the file-loading predicates. The *import* column specifies what is imported if the loaded file is a module file.
+**Table 5 :** Properties of the file-loading predicates. The *import* column specifies what is imported if the loaded file is a module file.
 
 **load_files**(`:Files`)  
 Equivalent to `load_files(Files,[])`. Same as [consult/1](consulting.html#consult/1), See [load_files/2](consulting.html#load_files/2) for supported options.
@@ -117,7 +120,7 @@ Default. Do not use qcompile unless called explicitly.
 Use qcompile for all writeable files. See comment below.
 
 **large**  
-Use qcompile if the file is‘large’. Currently, files larger than 100 Kbytes are considered large.
+Use qcompile if the file is ‘large’. Currently, files larger than 100 Kbytes are considered large.
 
 **part**  
 If [load_files/2](consulting.html#load_files/2) appears in a directive of a file that is compiled into Quick Load Format using [qcompile/1](consulting.html#qcompile/1), the contents of the argument files are included in the `.qlf` file instead of the loading directive.
@@ -168,7 +171,7 @@ If the file is not already loaded, this is equivalent to [consult/1](consulting.
 
 With this semantics, we hope to get as close as possible to the clear semantics without the presence of a module system. Applications using modules should consider using [use_module/\[1,2\]](import.html#use_module/1).
 
-Equivalent to `load_files(Files, [if(not_loaded)]).`^(56On older versions the condition used to be `if(changed)`. Poor time management on some machines or copying often caused problems. The [make/0](consulting.html#make/0) predicate deals with updating the running system after changing the source code.)
+Equivalent to `load_files(Files, [if(not_loaded)]).`^(58On older versions the condition used to be `if(changed)`. Poor time management on some machines or copying often caused problems. The [make/0](consulting.html#make/0) predicate deals with updating the running system after changing the source code.)
 
 \[ISO\]**include**(`+File`)  
 Textually include the content of `File` at the position where the *directive* `:- include(File).` appears. The include construct is only honoured if it appears as a directive in a source file. *Textual* include (similar to C/C++ \#include) is obviously useful for sharing declarations such as [dynamic/1](dynamic.html#dynamic/1) or [multifile/1](dynamic.html#multifile/1) by including a file with directives from multiple files that use these predicates.
@@ -187,7 +190,7 @@ To accommodate included files holding clauses, SWI-Prolog distinguishes between 
 **require**(`+Predicates`)  
 Declare that this file/module requires the specified predicates to be defined “with their commonly accepted definition” . `Predicates` is either a list of predicate indicators or a *comma-list* of predicate indicators. First, all built-in predicates are removed from the set. The remaining predicates are searched using the library index used for autoloading and mapped to a set of [autoload/2](module-autoload.html#autoload/2) directives. This implies that the targets will be loaded lazily if autoloading is not completely disabled and loaded using [use_module/2](import.html#use_module/2) otherwise. See [autoload](flags.html#flag:autoload).
 
-The [require/1](consulting.html#require/1) directive provides less control over the exact nature and location of the predicate. As [autoload/2](module-autoload.html#autoload/2), it prevents a local definition of this predicate. As SWI-Prolog guarantees that the set of built-in predicates and predicates available for autoloading is unambiguous (i.e., has no duplicates) the specification is unambiguous. It provides four advantages over [autoload/2](module-autoload.html#autoload/2): (1) the user does not have to remember the exact library, (2) the directive can be supported in other Prolog systems^(57SICStus provides it), providing compatibility despite differences in library and built-in predicate organization, (3) it is robust against changes to the SWI-Prolog libraries and (4) it is less typing.
+The [require/1](consulting.html#require/1) directive provides less control over the exact nature and location of the predicate. As [autoload/2](module-autoload.html#autoload/2), it prevents a local definition of this predicate. As SWI-Prolog guarantees that the set of built-in predicates and predicates available for autoloading is unambiguous (i.e., has no duplicates) the specification is unambiguous. It provides four advantages over [autoload/2](module-autoload.html#autoload/2): (1) the user does not have to remember the exact library, (2) the directive can be supported in other Prolog systems^(59SICStus provides it), providing compatibility despite differences in library and built-in predicate organization, (3) it is robust against changes to the SWI-Prolog libraries and (4) it is less typing.
 
 **encoding**(`+Encoding`)  
 This directive can appear anywhere in a source file to define how characters are encoded in the remainder of the file. It can be used in files that are encoded with a superset of US-ASCII, currently UTF-8 and ISO Latin-1. See also [section 2.18.1](widechars.html#sec:2.18.1).
@@ -199,9 +202,10 @@ Consult all source files that have been changed since they were consulted. It ch
 Dynamic predicate used to specify library directories. Defaults to `app_config(lib)` (see [file_search_path/2](consulting.html#file_search_path/2)) and the system's library (in this order) are defined. The user may add library directories using [assertz/1](db.html#assertz/1), [asserta/1](db.html#asserta/1) or remove system defaults using [retract/1](db.html#retract/1). Deprecated. New code should use [file_search_path/2](consulting.html#file_search_path/2).
 
 **file_search_path**(`+Alias, -Path`)  
-Dynamic multifile hook predicate used to specify‘path aliases’. This hook is called by [absolute_file_name/3](files.html#absolute_file_name/3) to search files specified as `Alias(Name)`, e.g., `library(lists)`. This feature is best described using an example. Given the definition:
+Dynamic multifile hook predicate used to specify ‘path aliases’. This hook is called by [absolute_file_name/3](files.html#absolute_file_name/3) to search files specified as `Alias(Name)`, e.g., `library(lists)`. This feature is best described using an example. Given the definition:
 
-``` code
+```
+
 file_search_path(demo, '/usr/lib/prolog/demo').
 ```
 
@@ -209,7 +213,8 @@ the file specification `demo(myfile)` will be expanded to `/usr/lib/prolog/demo/
 
 Below is the initial definition of the file search path. This path implies `swi(<``Path``>)` and refers to a file in the SWI-Prolog home directory. The alias `foreign(<``Path``>)` is intended for storing shared libraries (`.so` or `.DLL` files). See also [use_foreign_library/1](foreignlink.html#use_foreign_library/1).
 
-``` code
+```
+
 user:(file_search_path(library, Dir) :-
         library_directory(Dir)).
 user:file_search_path(swi, Home) :-
@@ -276,7 +281,8 @@ Unifies `Path` with all possible expansions of the filename specification `Spec`
 **prolog_file_type**(`?Extension, ?Type`)  
 This dynamic multifile predicate defined in module `user` determines the extensions considered by [file_search_path/2](consulting.html#file_search_path/2). `Extension` is the filename extension without the leading dot, and `Type` denotes the type as used by the `file_type(Type)` option of [file_search_path/2](consulting.html#file_search_path/2). Here is the initial definition of [prolog_file_type/2](consulting.html#prolog_file_type/2):
 
-``` code
+```
+
 user:prolog_file_type(pl,       prolog).
 user:prolog_file_type(Ext,      prolog) :-
         current_prolog_flag(associate, Ext),
@@ -292,7 +298,7 @@ Users can add extensions for Prolog source files to avoid conflicts (for example
 True if `File` is a loaded Prolog source file. `File` is the absolute and canonical path to the source file.
 
 **source_file**(`:Pred, ?File`)  
-True if the predicate specified by `Pred` is owned by file `File`, where `File` is an absolute path name (see [absolute_file_name/2](files.html#absolute_file_name/2)). Can be used with any instantiation pattern, but the database only maintains the source file for each predicate. If `Pred` is a *multifile* predicate this predicate succeeds for all files that contribute clauses to `Pred`.^(58The current implementation performs a linear scan through all clauses to establish this set of files.) See also [clause_property/2](examineprog.html#clause_property/2). Note that the relation between files and predicates is more complicated if [include/1](consulting.html#include/1) is used. The predicate describes the *owner* of the predicate. See [include/1](consulting.html#include/1) for details.
+True if the predicate specified by `Pred` is owned by file `File`, where `File` is an absolute path name (see [absolute_file_name/2](files.html#absolute_file_name/2)). Can be used with any instantiation pattern, but the database only maintains the source file for each predicate. If `Pred` is a *multifile* predicate this predicate succeeds for all files that contribute clauses to `Pred`.^(60The current implementation performs a linear scan through all clauses to establish this set of files.) See also [clause_property/2](examineprog.html#clause_property/2). Note that the relation between files and predicates is more complicated if [include/1](consulting.html#include/1) is used. The predicate describes the *owner* of the predicate. See [include/1](consulting.html#include/1) for details.
 
 **source_file_property**(`?File, ?Property`)  
 True when `Property` is a property of the loaded file `File`. If `File` is non-var, it can be a file specification that is valid for [load_files/2](consulting.html#load_files/2). Defined properties are:
@@ -312,7 +318,10 @@ True when `Property` is a property of the loaded file `File`. If `File` is non-v
 **load_count**(`-Count`)  
 `Count` is the number of times the file have been loaded, i.e., 1 (one) if the file has been loaded once.
 
-**modified**(`Stamp`)  
+**loaded**(`-Stamp`)  
+Available if the file was loaded at `Stamp`.
+
+**modified**(`-Stamp`)  
 File modification time when `File` was loaded. This is used by [make/0](consulting.html#make/0) to find files whose modification time is different from when it was loaded.
 
 **source**(`Source`)  
@@ -330,7 +339,8 @@ Present if the file is currently being **re**loaded.
 \[semidet\]**exists_source**(`+Source`)  
 True if `Source` (a term valid for [load_files/2](consulting.html#load_files/2)) exists. Fails without error if this is not the case. The predicate is intended to be used with *conditional compilation* (see [section 4.3.1.2](consulting.html#sec:4.3.1.2) For example:
 
-``` code
+```
+
 :- if(exists_source(library(error))).
 :- use_module_library(error).
 :- endif.
@@ -360,13 +370,14 @@ Obtain context information during compilation. This predicate can be used from d
 | `script` | Boolean that indicates whether the file is loaded as a script file (see **-s**) |
 | `source` | File being loaded (absolute path). If the system is processing an included file, the value is the *main* file. Returns the original Prolog file when loading a `.qlf` file. |
 | `stream` | Stream identifier (see [current_input/1](IO.html#current_input/1)) |
-| `term_position` | Start position of last term read. See also [stream_property/2](IO.html#stream_property/2) (`position` property and [stream_position_data/3](IO.html#stream_position_data/3).^(59Up to version 7.1.22, the position term carried fake data except for the `line_count` and had **five** arguments, where the position property of a stream only has **four**.) |
+| `term_position` | Start position of last term read. See also [stream_property/2](IO.html#stream_property/2) (`position` property and [stream_position_data/3](IO.html#stream_position_data/3).^(61Up to version 7.1.22, the position term carried fake data except for the `line_count` and had **five** arguments, where the position property of a stream only has **four**.) |
 | `term` | Term being expanded by [expand_term/2](consulting.html#expand_term/2). |
-| `variable_names` | A list of‘`Name` = `Var`’of the last term read. See [read_term/2](termrw.html#read_term/2) for details. |
+| `variable_names` | A list of ‘`Name` = `Var`’ of the last term read. See [read_term/2](termrw.html#read_term/2) for details. |
 
 The `directory` is commonly used to add rules to [file_search_path/2](consulting.html#file_search_path/2), setting up a search path for finding files with [absolute_file_name/3](files.html#absolute_file_name/3). For example:
 
-``` code
+```
+
 :- dynamic user:file_search_path/2.
 :- multifile user:file_search_path/2.
 
@@ -410,7 +421,7 @@ Execute `Goal` after loading the program text in which the directive appears. Th
 Execute `Goal` as part of [qsave_program/2](saved-states.html#qsave_program/2). This hook can be used for example to eagerly execute initialization that is normally done lazily on first usage.
 
 **restore_state**  
-Do not execute `Goal` while loading the program, but *only* when restoring a saved state.^(60Used to be called `restore`. `restore` is still accepted for backward compatibility.)
+Do not execute `Goal` while loading the program, but *only* when restoring a saved state.^(62Used to be called `restore`. `restore` is still accepted for backward compatibility.)
 
 **program**  
 Execute `Goal` once after executing the **-g** goals at program startup. Registered goals are executed in the order encountered and a failure or exception causes the Prolog to exit with non-zero exit status. These goals are *not* executed if the **-l** is given to merely *load* files. In that case they may be executed explicitly using [initialize/0](consulting.html#initialize/0). See also [section 2.11.1.1](compilation.html#sec:2.11.1.1).
@@ -445,7 +456,8 @@ Controlled interaction is provided between macro expansion defined in a module a
 
 *Scoping*, i.e., make a rule defined in a module only active if this module is imported into the module being compiled, can be emulated by defining the macro globally in the `user` module and using [prolog_load_context/2](consulting.html#prolog_load_context/2) and some logic to verify the macro expansion should apply. If (goal) expansion effectively defined *inlining* it is good practice to also define the predicate and have the macro expansion check that the predicate is in scope. Here is an example.
 
-``` code
+```
+
 :- module(m1, [double/2]).
 
 double(X, D) :- D is X*2.
@@ -460,7 +472,7 @@ For term expansion that is not related to a specific predicate we can define a s
 **expand_term**(`+Term1, -Term2`)  
 This predicate is normally called by the compiler on terms read from the input to perform preprocessing. It consists of four steps, where each step processes the output of the previous step.
 
-1.  Test conditional compilation directives and translate all input to `[]` if we are in a‘false branch’of the conditional compilation. See [section 4.3.1.2](consulting.html#sec:4.3.1.2).
+1.  Test conditional compilation directives and translate all input to `[]` if we are in a ‘false branch’ of the conditional compilation. See [section 4.3.1.2](consulting.html#sec:4.3.1.2).
 2.  Call [term_expansion/2](consulting.html#term_expansion/2). This predicate is first tried in the module that is being compiled and then in modules from which this module inherits according to [default_module/2](importmodule.html#default_module/2). The output of the expansion in a module is used as input for the next module. Using the default setup and when compiling a normal application module `M`, this implies expansion is executed in `M`, `user` and finally in `system`. Library modules inherit directly from `system` and can thus not be re-interpreted by term expansion rules in `user`.
 3.  Call DCG expansion ([dcg_translate_rule/2](consulting.html#dcg_translate_rule/2)).
 4.  Call [expand_goal/2](consulting.html#expand_goal/2) on each body term that appears in the output of the previous steps.
@@ -470,16 +482,17 @@ Like [term_expansion/2](consulting.html#term_expansion/2), [goal_expansion/2](co
 
 The predicate [goal_expansion/2](consulting.html#goal_expansion/2) is first called in the module that is being compiled, and then follows the module inheritance path as defined by [default_module/2](importmodule.html#default_module/2), i.e., by default `user` and `system`. If `Goal` is of the form `Module`:`Goal` where `Module` is instantiated, [goal_expansion/2](consulting.html#goal_expansion/2) is called on `Goal` using rules from module `Module` followed by default modules for `Module`.
 
-Only goals appearing in the body of clauses when reading a source file are expanded using this mechanism, and only if they appear literally in the clause, or as an argument to a defined meta-predicate that is annotated using‘0’(see [meta_predicate/1](metapred.html#meta_predicate/1)). Other cases need a real predicate definition.
+Only goals appearing in the body of clauses when reading a source file are expanded using this mechanism, and only if they appear literally in the clause, or as an argument to a defined meta-predicate that is annotated using ‘0’ (see [meta_predicate/1](metapred.html#meta_predicate/1)). Other cases need a real predicate definition.
 
 The expansion hook can use [prolog_load_context/2](consulting.html#prolog_load_context/2) to obtain information about the context in which the goal is expanded such as the module, variable names or the encapsulating term.
 
 **expand_goal**(`+Goal1, -Goal2`)  
 This predicate is normally called by the compiler to perform preprocessing using [goal_expansion/2](consulting.html#goal_expansion/2). The predicate computes a fixed-point by applying transformations until there are no more changes. If optimisation is enabled (see **-O** and [optimise](flags.html#flag:optimise)), [expand_goal/2](consulting.html#expand_goal/2) simplifies the result by removing unneeded calls to [true/0](control.html#true/0) and [fail/0](control.html#fail/0) as well as trivially unreachable branches.
 
-If [goal_expansion/2](consulting.html#goal_expansion/2) *wraps* a goal as in the example below the system still reaches fixed-point as it prevents re-expanding the expanded term while recursing. It does re-enable expansion on the *arguments* of the expanded goal as illustrated in t2/1 in the example.^(61After discussion with Peter Ludemann and Paulo Moura on the forum.)
+If [goal_expansion/2](consulting.html#goal_expansion/2) *wraps* a goal as in the example below the system still reaches fixed-point as it prevents re-expanding the expanded term while recursing. It does re-enable expansion on the *arguments* of the expanded goal as illustrated in t2/1 in the example.^(63After discussion with Peter Ludemann and Paulo Moura on the forum.)
 
-``` code
+```
+
 :- meta_predicate run(0).
 
 may_not_fail(test(_)).
@@ -494,7 +507,8 @@ t2(X) :- run(run(X)).
 
 Is expanded into
 
-``` code
+```
+
 t1(X) :-
     (   test(X)
     *-> true
@@ -538,10 +552,10 @@ This sections documents extended versions of the program transformation predicat
 - More reliable setting of breakpoints
 - More reliable source layout information in the graphical debugger.
 
-**expand_goal**(`+Goal1, ?Layout1, -Goal2, -Layout2`)  
-**goal_expansion**(`+Goal1, ?Layout1, -Goal2, -Layout2`)  
-**expand_term**(`+Term1, ?Layout1, -Term2, -Layout2`)  
-**term_expansion**(`+Term1, ?Layout1, -Term2, -Layout2`)  
+**expand_goal**(`+Goal1, ?Layout1, -Goal2, -Layout2`)\
+**goal_expansion**(`+Goal1, ?Layout1, -Goal2, -Layout2`)\
+**expand_term**(`+Term1, ?Layout1, -Term2, -Layout2`)\
+**term_expansion**(`+Term1, ?Layout1, -Term2, -Layout2`)\
 **dcg_translate_rule**(`+In, ?LayoutIn, -Out, -LayoutOut`)  
 These versions are called *before* their 2-argument counterparts. The input layout term is either a variable (if no layout information is available) or a term carrying detailed layout information as returned by the `subterm_positions` of [read_term/2](termrw.html#read_term/2). The output layout should be a variable if no layout information can be computed for the expansion; a sub-term can also be a variable to indicate “don't know” .
 
@@ -549,7 +563,8 @@ These versions are called *before* their 2-argument counterparts. The input layo
 
 Conditional compilation builds on the same principle as [term_expansion/2](consulting.html#term_expansion/2), [goal_expansion/2](consulting.html#goal_expansion/2) and the expansion of grammar rules to compile sections of the source code conditionally. One of the reasons for introducing conditional compilation is to simplify writing portable code. See [section C](dialect.html#sec:C) for more information. Here is a simple example:
 
-``` code
+```
+
 :- if(\+source_exports(library(lists), suffix/2)).
 
 suffix(Suffix, List) :-
@@ -560,7 +575,8 @@ suffix(Suffix, List) :-
 
 Note that these directives can only appear as separate terms in the input. SWI-Prolog accommodates syntax extensions under conditional compilation by silently ignoring syntax errors when in the *false* branch. This allow, for example, for the code below. With rational number support `1r3` denotes the rational number 1/3 while without it is a syntax error. Note that this only works properly if (1) the syntax error still allows to re-synchronize on the full stop of the invalid clause and (2) the subsequent conditional compilation directive is valid.
 
-``` code
+```
+
 :- if(current_prolog_flag(bounded, false)).
 one_third(1r3).
 :- endif.
@@ -579,7 +595,8 @@ Compile subsequent code only if `Goal` succeeds. For enhanced portability, `Goal
 :- **elif**(`:Goal`)  
 Equivalent to `:- else. :-if(Goal).` ... `:- endif.` In a sequence as below, the section below the first matching `elif` is processed. If no test succeeds, the else branch is processed.
 
-``` code
+```
+
 :- if(test1).
 section_1.
 :- elif(test2).
@@ -592,7 +609,7 @@ section_else.
 ```
 
 :- **else**  
-Start‘else’branch.
+Start ‘else’ branch.
 
 :- **endif**  
 End of conditional compilation.
@@ -607,14 +624,14 @@ Traditionally, Prolog environments allow for reloading files holding currently a
 - Fix the sources and reload them using [make/0](consulting.html#make/0)
 - Exit the break, *retry* executing the now fixed predicate using the **r** command
 
-*Reloading* a previously loaded file is safe, both in the debug scenario above and when the code is being executed by another *thread*. Executing threads switch atomically to the new definition of modified predicates, while clauses that belong to the old definition are (eventually) reclaimed by [garbage_collect_clauses/0](memory.html#garbage_collect_clauses/0).^(62As of version 7.3.12. Older versions wipe all clauses originating from the file before loading the new clauses. This causes threads that executes the code to (typically) die with an *undefined predicate* exception.) Below we describe the steps taken for *reloading* a file to help understanding the limitations of the process.
+*Reloading* a previously loaded file is safe, both in the debug scenario above and when the code is being executed by another *thread*. Executing threads switch atomically to the new definition of modified predicates, while clauses that belong to the old definition are (eventually) reclaimed by [garbage_collect_clauses/0](memory.html#garbage_collect_clauses/0).^(64As of version 7.3.12. Older versions wipe all clauses originating from the file before loading the new clauses. This causes threads that executes the code to (typically) die with an *undefined predicate* exception.) Below we describe the steps taken for *reloading* a file to help understanding the limitations of the process.
 
 1.  If a file is being reloaded, a *reload context* is associated to the file administration. This context includes a table keeping track of predicates and a table keeping track of the module(s) associated with this source.
 2.  If a new predicate is found, an entry is added to the context predicate table. Three options are considered:
     1.  The predicate is new. It is handled the same as if the file was loaded for the first time.
     2.  The predicate is foreign or thread local. These too are treated as if the file was loaded for the first time.
     3.  Normal predicates. Here we initialise a pointer to the *current clause*.
-3.  New clauses for‘normal predicates’are considered as follows:
+3.  New clauses for ‘normal predicates’ are considered as follows:
     1.  If the clause's byte-code is the same as the predicates current clause, discard the clause and advance the current clause pointer.
     2.  If the clause's byte-code is the same as some clause further into the clause list of the predicate, discard the new clause, mark all intermediate clauses for future deletion, and advance the current clause pointer to the first clause after the matched one.
     3.  If the clause's byte-code matches no clause, insert it for *future activation* before the current clause and keep the current clause.
@@ -623,14 +640,14 @@ Traditionally, Prolog environments allow for reloading files holding currently a
 6.  When the end-of-file is reached, the following fixup steps are taken
     1.  For each predicate
         1.  The current clause and subsequent clauses are marked for future deletion.
-        2.  All clauses marked for future deletion or creation are (in)activated by changing their‘erased’or‘created’ *generation*. Erased clauses are (eventually) reclaimed by the *clause garbage collector*, see [garbage_collect_clauses/0](memory.html#garbage_collect_clauses/0).
+        2.  All clauses marked for future deletion or creation are (in)activated by changing their ‘erased’ or ‘created’ *generation*. Erased clauses are (eventually) reclaimed by the *clause garbage collector*, see [garbage_collect_clauses/0](memory.html#garbage_collect_clauses/0).
         3.  Pending predicate property changes are applied.
     2.  For each module
         1.  Exported predicates that are not encountered in the reload context are removed from the export list.
 
 The above generally ensures that changes to the *content* of source files can typically be activated safely using [make/0](consulting.html#make/0). Global changes such as operator changes, changes of module names, changes to multi-file predicates, etc. sometimes require a restart. In almost all cases, the need for restart is indicated by permission or syntax errors during the reload or existence errors while running the program.
 
-In some cases the content of a source file refers‘to itself’. This is notably the case if local rules for [goal_expansion/2](consulting.html#goal_expansion/2) or [term_expansion/2](consulting.html#term_expansion/2) are defined or goals are executed using *directives*.^(63Note that [initialization/1](consulting.html#initialization/1) directives are executed *after* loading the file. SWI-Prolog allows for directives that are executed *while* loading the file using `:- Goal.` or [initialization/2](consulting.html#initialization/2)). Up to version 7.5.12 it was typically needed to reload the file *twice*, once for updating the code that was used for compiling the remainder of the file and once to effectuate this. As of version 7.5.13, conventional *transaction semantics* apply. This implies that for the thread performing the reload the file's content is first wiped and gradually rebuilt, while other threads see an *atomic* update from the old file content to the new.^(64This feature was implemented by Keri Harris.)
+In some cases the content of a source file refers ‘to itself’. This is notably the case if local rules for [goal_expansion/2](consulting.html#goal_expansion/2) or [term_expansion/2](consulting.html#term_expansion/2) are defined or goals are executed using *directives*.^(65Note that [initialization/1](consulting.html#initialization/1) directives are executed *after* loading the file. SWI-Prolog allows for directives that are executed *while* loading the file using `:- Goal.` or [initialization/2](consulting.html#initialization/2)). Up to version 7.5.12 it was typically needed to reload the file *twice*, once for updating the code that was used for compiling the remainder of the file and once to effectuate this. As of version 7.5.13, conventional *transaction semantics* apply. This implies that for the thread performing the reload the file's content is first wiped and gradually rebuilt, while other threads see an *atomic* update from the old file content to the new.^(66This feature was implemented by Keri Harris.)
 
 #### 4.3.2.1 Errors and warnings during compilation
 
@@ -638,7 +655,8 @@ Errors and warnings reported while compiling a file are reported using [print_me
 
 Merely reporting error messages and warnings is typically desirable for interactive usage. Non-interactive applications often require to be notified of such issues, typically using the *exit code* of the process. We can distinguish two types of errors and warnings: (1) those resulting from loading an invalid program and (2) messages that result from running the program. A typical example is user code that wishes to try something and in case of an error report this and continue.
 
-``` code
+```
+
     ...,
     E = error(_,_),
     catch(do_something, E,
@@ -655,7 +673,8 @@ Here, `File` is the raw file specification handed to [load_files/2](consulting.h
 
 This allows the user to fine tune the behaviour on errors and, for example, halt the process on a non-zero error count right after loading the file with errors using the code below.
 
-``` code
+```
+
 :- multifile prolog:message_action/2.
 
 prolog:message_action(load_file_errors(_File, Errors, _Warnings),
@@ -682,16 +701,18 @@ The current implementation does not detect such cases and the involved threads w
 
 ### 4.3.3 Quick load files
 
-SWI-Prolog supports compilation of individual or multiple Prolog source files into‘Quick Load Files’. A‘Quick Load File’(`.qlf` file) stores the contents of the file in a precompiled format.
+SWI-Prolog supports compilation of individual or multiple Prolog source files into ‘Quick Load Files’. A ‘Quick Load File’ (`.qlf` file) stores the contents of the file in a precompiled format.
 
 These files load considerably faster than source files and are normally more compact. They are machine-independent and may thus be loaded on any implementation of SWI-Prolog. Note, however, that clauses are stored as virtual machine instructions. Changes to the compiler will generally make old compiled files unusable.
 
-Quick Load Files are created using [qcompile/1](consulting.html#qcompile/1). They are loaded using [consult/1](consulting.html#consult/1) or one of the other file-loading predicates described in [section 4.3](consulting.html#sec:4.3). If [consult/1](consulting.html#consult/1) is given an explicit `.pl` file, it will load the Prolog source. When given a `.qlf` file, it will load the file. When no extension is specified, it will load the `.qlf` file when present and the `.pl` file otherwise.
+Quick Load Files are created using [qcompile/1](consulting.html#qcompile/1). They are loaded using [consult/1](consulting.html#consult/1) or one of the other file-loading predicates described in [section 4.3](consulting.html#sec:4.3). If [consult/1](consulting.html#consult/1) is given an explicit `.pl` file, it will load the Prolog source. When given a `.qlf` file, it will load the file. When no extension is specified, it will load the `.qlf` file when present and up-to-date, and the `.pl` file otherwise.
+
+A `.qlf` file is up-to-date if the source it was compiled from has not changed since. Whether it changed is decided by the *content* of the source, a hash of which is stored in the `.qlf` file, and not by its modification time: a tree that arrives by checkout, copy, unpack or install carries times of its own, in either direction. A source that is newer but unchanged is thus still loaded from its `.qlf` file. If the source did change, the `.qlf` file is recompiled when it can be written and the source is loaded without it otherwise. Set the [source](flags.html#flag:source) flag to ignore `.qlf` files altogether.
 
 **qcompile**(`:File`)  
 Takes a file specification as [consult/1](consulting.html#consult/1), etc., and, in addition to the normal compilation, creates a *Quick Load File* from `File`. The file extension of this file is `.qlf`. The basename of the Quick Load File is the same as the input file.
 
-If the file contains‘`:- consult(``+File``)`’,‘`:- [``+File``]`’or‘`:- load_files(``+File``, [qcompile(part), ...])`’statements, the referred files are compiled into the same `.qlf` file. Other directives will be stored in the `.qlf` file and executed in the same fashion as when loading the `.pl` file.
+If the file contains ‘`:- consult(``+File``)`’, ‘`:- [``+File``]`’ or ‘`:- load_files(``+File``, [qcompile(part), ...])`’ statements, the referred files are compiled into the same `.qlf` file. Other directives will be stored in the `.qlf` file and executed in the same fashion as when loading the `.pl` file.
 
 For [term_expansion/2](consulting.html#term_expansion/2), the same rules as described in [section 2.11](compilation.html#sec:2.11) apply.
 

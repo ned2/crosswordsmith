@@ -3,9 +3,9 @@
 
 SWI-Prolog can be executed in one of the following modes:
 
-**`swipl --help`**  
-**`swipl --version`**  
-**`swipl --arch`**  
+**`swipl --help`**\
+**`swipl --version`**\
+**`swipl --arch`**\
 **`swipl --dump-runtime-variables`**  
 These options must appear as only option. They cause Prolog to print an informational message and exit. See [section 2.4.1](cmdline.html#sec:2.4.1).
 
@@ -29,7 +29,8 @@ When given as the only option, it prints the architecture identifier (see Prolog
 **--dump-runtime-variables** `[=format]`  
 When given as the only option, it prints a sequence of variable settings that can be used in shell scripts to deal with Prolog parameters. This feature is also used by **swipl-ld** (see [section 12.5](plld.html#sec:12.5)). Below is a typical example of using this feature.
 
-``` code
+```
+
 eval `swipl --dump-runtime-variables`
 cc -I$PLBASE/include -L$PLBASE/lib/$PLARCH ...
 ```
@@ -47,7 +48,7 @@ Print a key (string) that represents the binary compatibility on a number of asp
 
 ### 2.4.2 Command line options for running Prolog
 
-Note that *boolean options* may be written as `--name` (true), `--noname` or `--no-name` (false). They are written as `--no-name` below as the default is‘true’.
+Note that *boolean options* may be written as `--name` (true), `--noname` or `--no-name` (false). They are written as `--no-name` below as the default is ‘true’.
 
 **-D** `name[=value]`  
 Set the Prolog flag `name` to `value`. The flags are set immediately after loading the initial *saved state*. If the flag is already defined, `value` is converted to the type of the flag. If the flag is undefined it is set to a number of `value` represents a number and an atom otherwise. If no `=``value` is given, a Boolean value is used. If `name` is `no-``flag`, `flag` is set to `false`. Otherwise, the flag `name` is set to `true`. The `name[=value]` may follow the `-D` immediately or appear as the next commandline argument.
@@ -97,7 +98,7 @@ Unix only. Switches controlling the terminal for allowing single-character comma
 This option is available only in **swipl-win.exe** and is used for the start-menu item. If causes **plwin** to start in the folder `...\My Documents\Prolog` or local equivalent thereof (see [win_folder/2](system.html#win_folder/2)). The `Prolog` subdirectory is created if it does not exist.
 
 **-O**  
-Optimised compilation. See [current_prolog_flag/2](flags.html#current_prolog_flag/2) flag [optimise](flags.html#flag:optimise) for details.
+Optimised compilation. See [current_prolog_flag/2](flags.html#current_prolog_flag/2) flag [optimise](flags.html#flag:optimise) for details. This option also sets the flag [validate_api](flags.html#flag:validate_api) to `false`.
 
 **-l** `file`  
 Load `file`. This flag provides compatibility with some other Prolog systems.^(10YAP, SICStus) It is used in SWI-Prolog to skip the program initialization specified using [initialization/2](consulting.html#initialization/2) directives. See also [section 2.11.1.1](compilation.html#sec:2.11.1.1), and [initialize/0](consulting.html#initialize/0).
@@ -106,7 +107,7 @@ Load `file`. This flag provides compatibility with some other Prolog systems.^(1
 Use `file` as a script file. The script file is loaded after the initialisation file specified with the **-f** `file` option. Unlike **-f** `file`, using **-s** does not stop Prolog from loading the personal initialisation file.
 
 **-f** `file`  
-Use `file` as initialisation file instead of the default `init.pl`.‘**-f** `none`’stops SWI-Prolog from searching for a startup file. This option can be used as an alternative to **-s** `file` that stops Prolog from loading the personal initialisation file. See also [section 2.2](initfile.html#sec:2.2).
+Use `file` as initialisation file instead of the default `init.pl`. ‘**-f** `none`’ stops SWI-Prolog from searching for a startup file. This option can be used as an alternative to **-s** `file` that stops Prolog from loading the personal initialisation file. See also [section 2.2](initfile.html#sec:2.2).
 
 **-F** `script`  
 Select a startup script from the SWI-Prolog home directory. The script file is named `<``script``>.rc`. The default `script` name is deduced from the executable, taking the leading alphanumerical characters (letters, digits and underscore) from the program name. **-F** `none` stops looking for a script. Intended for simple management of slightly different versions. One could, for example, write a script `iso.rc` and then select ISO compatibility mode using `pl -F iso` or make a link from **iso-pl** to **pl**.
@@ -129,7 +130,8 @@ As of version 7.7.14 the stacks are no longer limited individually. Instead, onl
 
 For example, to limit the stacks to 32Gb use the command below. Note that the stack limits apply *per thread*. Individual threads may be controlled using the `stack_limit(+Bytes)` option of thread_create. Any thread can call `set_prolog_flag(stack_limit, Limit)` (see [stack_limit](flags.html#flag:stack_limit)) to adjust the stack limit. This limit is inherited by threads created from this thread.
 
-``` code
+```
+
 $ swipl --stack-limit=32g
 ```
 
@@ -147,17 +149,18 @@ Limit for the table space for *shared* tables. See [section 7.9](tabling-shared.
 **-g** `goal`  
 `Goal` is executed just before entering the top level. This option may appear multiple times. See [section 2.3](initgoal.html#sec:2.3) for details. If no initialization goal is present the system calls [version/0](printmsg.html#version/0) to print the welcome message. The welcome message can be suppressed with **--quiet**, but also with **-g** `true`. `goal` can be a complex term. In this case quotes are normally needed to protect it from being expanded by the shell. A safe way to run a goal non-interactively is below. If go/0 succeeds **-g** `halt` causes the process to stop with exit code 0. If it fails, the exit code is 1; and if it raises an exception, the exit code is 2.
 
-``` code
+```
+
 % swipl <options> -g go -g halt
 ```
 
 **-t** `goal`  
-Use `goal` as interactive top level instead of the default goal [prolog/0](toplevel.html#prolog/0). The `goal` can be a complex term. If the top-level goal succeeds SWI-Prolog exits with status 0. If it fails the exit status is 1. If the top level raises an exception, this is printed as an uncaught error and the top level is *restarted*. This flag also determines the goal started by [break/0](toplevel.html#break/0) and [abort/0](toplevel.html#abort/0). If you want to prevent the user from entering interactive mode, start the application with‘**-g** `goal` **-t** `halt`’.
+Use `goal` as interactive top level instead of the default goal [prolog/0](toplevel.html#prolog/0). The `goal` can be a complex term. If the top-level goal succeeds SWI-Prolog exits with status 0. If it fails the exit status is 1. If the top level raises an exception, this is printed as an uncaught error and the top level is *restarted*. This flag also determines the goal started by [break/0](toplevel.html#break/0) and [abort/0](toplevel.html#abort/0). If you want to prevent the user from entering interactive mode, start the application with ‘**-g** `goal` **-t** `halt`’.
 
 ### 2.4.5 Compilation options
 
 **-c** `file ...`  
-Compile files into an‘intermediate code file’. See [section 2.11](compilation.html#sec:2.11).
+Compile files into an ‘intermediate code file’. See [section 2.11](compilation.html#sec:2.11).
 
 **-o** `output`  
 Used in combination with **-c** or **-b** to determine output file for compilation.

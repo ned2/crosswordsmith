@@ -1,0 +1,30 @@
+swipl -q benchmarks/check_fill_baseline.pl --exact
+crosswordsmith fill - exact inference check (+heavy tail)
+
+exact SWI: 11.1.1 -> 11.1.1 (same)
+rung              metric                    baseline      measured   exact status
+sq04_full         search_inf               3,311,914     3,290,730   decrease
+sq04_full         load_inf                12,403,434    12,395,204   decrease
+g11_full          search_inf               3,453,628     3,426,933   decrease
+g11_full          load_inf                12,403,434    12,395,204   decrease
+g11_full_seed     search_inf               3,413,209     3,387,769   decrease
+g11_full_seed     load_inf                12,403,434    12,395,204   decrease
+sq05_full         search_inf               3,382,490     3,359,939   decrease
+sq05_full         load_inf                12,403,434    12,395,204   decrease
+g17_full          search_inf               3,732,919     3,687,249   decrease
+g17_full          load_inf                12,403,434    12,395,204   decrease
+g21_full          search_inf               7,159,846     6,824,643   decrease
+g21_full          load_inf                12,403,434    12,395,204   decrease
+g13_full          search_inf               3,591,396     3,559,742   decrease
+g13_full          load_inf                12,403,434    12,395,204   decrease
+sq04_50k          search_inf               1,153,850     1,131,583   decrease
+sq04_50k          load_inf                 3,622,940     3,614,714   decrease
+g15_full          search_inf               3,674,209     3,636,377   decrease
+g15_full          load_inf                12,403,434    12,395,204   decrease
+g17_50k           search_inf               8,677,583     8,382,998   decrease
+g17_50k           load_inf                 3,622,940     3,614,714   decrease
+g09_full          search_inf               3,663,689     3,621,348   decrease
+g09_full          load_inf                12,403,434    12,395,204   decrease
+
+EXACT RESULT: FAIL (22 exact comparison failure(s))
+make: *** [Makefile:289: bench-fill-exact] Error 1

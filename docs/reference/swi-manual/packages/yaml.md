@@ -1,9 +1,9 @@
 SWI-Prolog YAML library
 
-Jan Wielemaker  
-VU University Amsterdam  
-CWI, Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+VU University Amsterdam\
+CWI, Amsterdam\
+The Netherlands\
 E-mail: [J.Wielemaker@vu.nl](mailto:J.Wielemaker@vu.nl)
 
 Abstract
@@ -39,7 +39,7 @@ Parse `Input` to a YAML `DOM`. The `DOM` representation uses the following mappi
 bug  
 YAML defines that floats do not require a digit after the decimal dot. We use the Prolog parser which does require the decimal dot to be followed by at least one digit. Because the YAML spec intends to match JSON which does require a digit, we ignore this incompatibility, expecting it will be addressed in the next YAML version.
 
-\[det\]**yaml_write**(`+Out:stream, +DOM`)  
+\[det\]**yaml_write**(`+Out:stream, +DOM`)\
 \[det\]**yaml_write**(`+Out:stream, +DOM, +Options`)  
 Emit a YAML `DOM` object as a serialized YAML document to the stream `Out`. `Options` processed are:
 
@@ -60,8 +60,8 @@ Hook that allows convering `!!tag` values to be decoded or encoded.
 
 # Index
 
-?  
-[tagged/3](#tagged/3)  
-[yaml_read/2](#yaml_read/2)  
-[yaml_write/2](#yaml_write/2)  
+?\
+[tagged/3](#tagged/3)\
+[yaml_read/2](#yaml_read/2)\
+[yaml_write/2](#yaml_write/2)\
 [yaml_write/3](#yaml_write/3)  

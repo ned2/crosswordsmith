@@ -1,5 +1,5 @@
 
-## A.53 library(settings): Setting management
+## A.55 library(settings): Setting management
 
 author  
 Jan Wielemaker
@@ -9,7 +9,8 @@ See also
 
 This library allows management of configuration settings for Prolog applications. Applications define settings in one or multiple files using the directive [setting/4](settings.html#setting/4) as illustrated below:
 
-``` code
+```
+
 :- use_module(library(settings)).
 
 :- setting(version, atom,   '1.0', 'Current version').
@@ -38,21 +39,22 @@ True when `Name` is a currently defined setting with `Value`. Note that `setting
 Errors  
 `existence_error(setting, Name)`
 
-\[det\]**env**(`+Name:atom, -Value:number`)  
+\[det\]**env**(`+Name:atom, -Value:number`)\
 \[det\]**env**(`+Name:atom, +Default:number, -Value:number`)  
 Evaluate environment variables on behalf of arithmetic expressions.
 
 \[det\]**set_setting**(`:Name, +Value`)  
 Change a setting. Performs existence and type-checking for the setting. If the effective value of the setting is changed it broadcasts the event below.
 
-``` code
+```
+
 settings(changed(Module:Name, Old, New))
 ```
 
 Note that modified settings are **not** automatically persistent. The application should call [save_settings/0](settings.html#save_settings/0) to persist the changes.
 
 Errors  
-\- `existence_error(setting, Name)`  
+\- `existence_error(setting, Name)`\
 - `type_error(Type, Value)`
 
 \[det\]**restore_setting**(`:Name`)  
@@ -61,7 +63,7 @@ Restore the value of setting `Name` to its default. Broadcast a change like [set
 \[det\]**set_setting_default**(`:Name, +Default`)  
 Change the default for a setting. The effect is the same as [set_setting/2](settings.html#set_setting/2), but the new value is considered the default when saving and restoring a setting. It is intended to change application defaults in a particular context.
 
-\[det\]**load_settings**(`File`)  
+\[det\]**load_settings**(`File`)\
 \[det\]**load_settings**(`File, +Options`)  
 Load local settings from `File`. Succeeds if `File` does not exist, setting the default save-file to `File`. `Options` are:
 
@@ -70,7 +72,7 @@ Define how to handle settings that are not defined. When `error`, an error is pr
 
 If possibly changed settings need to be persistent, the application must call [save_settings/0](settings.html#save_settings/0) as part of its shutdown. In simple cases calling `at_halt(save_settings)` is sufficient.
 
-\[semidet\]**save_settings**  
+\[semidet\]**save_settings**\
 \[semidet\]**save_settings**(`+File`)  
 Save modified settings to `File`. Fails silently if the settings file cannot be written. The [save_settings/0](settings.html#save_settings/0) only attempts to save the settings file if some setting was modified using [set_setting/2](settings.html#set_setting/2).
 
@@ -80,11 +82,11 @@ Errors
 \[nondet\]**current_setting**(`?Setting`)  
 True if `Setting` is a currently defined setting
 
-\[det\]**setting_property**(`+Setting, +Property`)  
+\[det\]**setting_property**(`+Setting, +Property`)\
 \[nondet\]**setting_property**(`?Setting, ?Property`)  
 Query currently defined settings. `Property` is one of
 
-**comment**(`-Atom`)  
+**comment**(`-Atom`)\
 **type**(`-Type`)  
 `Type` of the setting.
 
@@ -94,7 +96,7 @@ Query currently defined settings. `Property` is one of
 **source**(`-File:-Line`)  
 Location where the setting is defined.
 
-\[det\]**list_settings**  
+\[det\]**list_settings**\
 \[det\]**list_settings**(`+Module`)  
 List settings to `current_output`. The second form only lists settings on the matching module.
 

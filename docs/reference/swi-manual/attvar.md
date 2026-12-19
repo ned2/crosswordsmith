@@ -5,7 +5,8 @@
 
 Binding an attributed variable schedules a goal to be executed at the first possible opportunity. In the current implementation the hooks are executed immediately after a successful unification of the clause-head or successful completion of a foreign language (built-in) predicate. Each attribute is associated to a module, and the hook ([attr_unify_hook/2](attvar.html#attr_unify_hook/2)) is executed in this module. The example below realises a very simple and incomplete finite domain reasoner:
 
-``` code
+```
+
 :- module(domain,
           [ domain/2                    % Var, ?Domain
           ]).

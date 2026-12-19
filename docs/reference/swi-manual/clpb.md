@@ -16,7 +16,8 @@ Benchmarks and usage examples of this library are available from: [**https:`//`w
 
 We recommend the following references for citing this library in scientific publications:
 
-``` code
+```
+
 @inproceedings{Triska2016,
   author    = "Markus Triska",
   title     = "The {Boolean} Constraint Solver of {SWI-Prolog}:
@@ -98,7 +99,8 @@ The unification of a CLP(B) variable *X* with a term *T* is equivalent to postin
 
 Here is an example session with a few queries and their answers:
 
-``` code
+```
+
 ?- use_module(library(clpb)).
 true.
 
@@ -136,7 +138,8 @@ The pending residual goals constrain remaining variables to Boolean expressions 
 
 By default, CLP(B) residual goals appear in (approximately) algebraic normal form (ANF). This projection is often computationally expensive. We can set the Prolog flag **clpb_residuals** to the value `bdd` to see the BDD representation of all constraints. This results in faster projection to residual goals, and is also useful for learning more about BDDs. For example:
 
-``` code
+```
+
 ?- set_prolog_flag(clpb_residuals, bdd).
 true.
 
@@ -150,7 +153,8 @@ Note that this representation cannot be pasted back on the toplevel, and its det
 
 The variable order of the BDD is determined by the order in which the variables first appear in constraints. To obtain different orders, we can for example use:
 
-``` code
+```
+
 ?- sat(+[1,Y,X]), sat(X#Y).
 node(3)- (v(Y, 0)->node(2);node(1)),
 node(1)- (v(X, 1)->true;false),
@@ -161,7 +165,8 @@ node(2)- (v(X, 1)->false;true).
 
 In the default execution mode, CLP(B) constraints are *not* monotonic. This means that *adding* constraints can yield new solutions. For example:
 
-``` code
+```
+
 ?-          sat(X=:=1), X = 1+0.
 false.
 
@@ -173,7 +178,8 @@ This behaviour is highly problematic from a logical point of view, and it may re
 
 Set the flag **clpb_monotonic** to `true` to make CLP(B) **monotonic**. If this mode is enabled, then you must wrap CLP(B) variables with the functor v/1. For example:
 
-``` code
+```
+
 ?- set_prolog_flag(clpb_monotonic, true).
 true.
 
@@ -187,7 +193,8 @@ In this example, we are attempting to place *I* pigeons into *J* holes in such a
 
 In the following, we use [**Prolog DCG notation**](https://www.metalevel.at/prolog/dcg) to describe a list `Cs` of CLP(B) constraints that must all be satisfied.
 
-``` code
+```
+
 :- use_module(library(clpb)).
 :- use_module(library(clpfd)).
 
@@ -203,7 +210,8 @@ all_cards([Ls|Lss], Cs) --> [card(Cs,Ls)], all_cards(Lss, Cs).
 
 Example queries:
 
-``` code
+```
+
 ?- pigeon(9, 8, Rows, Cs), sat(*(Cs)).
 false.
 
@@ -219,7 +227,8 @@ etc.
 
 Consider a Boolean circuit that express the Boolean function `XOR` with 4 `NAND` gates. We can model such a circuit with CLP(B) constraints as follows:
 
-``` code
+```
+
 :- use_module(library(clpb)).
 
 nand_gate(X, Y, Z) :- sat(Z =:= ~(X*Y)).
@@ -233,7 +242,8 @@ xor(X, Y, Z) :-
 
 Using universally quantified variables, we can show that the circuit does compute `XOR` as intended:
 
-``` code
+```
+
 ?- xor(x, y, Z).
 sat(Z=:=x#y).
 ```
@@ -268,7 +278,8 @@ A common form of invocation is `sat_count(+[1|Vs], Count)`: This counts the numb
 
 Examples:
 
-``` code
+```
+
 ?- sat(A =< B), Vs = [A,B], sat_count(+[1|Vs], Count).
 Vs = [A, B],
 Count = 3,
@@ -289,7 +300,8 @@ This predicate can also be used to *minimize* a linear Boolean program, since ne
 
 Example:
 
-``` code
+```
+
 ?- sat(A#B), weighted_maximum([1,2,1], [A,B,C], Maximum).
 A = 0, B = 1, C = 1, Maximum = 3.
 ```

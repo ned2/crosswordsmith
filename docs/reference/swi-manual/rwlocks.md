@@ -1,9 +1,9 @@
 
-## A.52 library(rwlocks): Read/write locks
+## A.54 library(rwlocks): Read/write locks
 
 This library implements *read/write* locks on top of [with_mutex/2](threadsync.html#with_mutex/2). *Read/write* locks are synchronization objects that allow for multiple readers or a single writer to be active.
 
-**with_rwlock**(`+LockId, :Goal, +ModeSpec`)  
+**with_rwlock**(`+LockId, :Goal, +ModeSpec`)\
 **with_rwlock**(`+LockId, :Goal, +ModeSpec, +Options`)  
 Run `Goal`, synchronized with `LockId` in `ModeSpec`. `ModeSpec` is one of `read`, `write`, `read(Priority)` or `write(Priority)`. The default `read` priority is 100 and the default `write` priority is 200. These values prioritize writers over readers. `Goal` may start if
 

@@ -1,6 +1,6 @@
 Google's Protocol Buffers Library
 
-Jeffrey Rosenwald, Peter Ludemann  
+Jeffrey Rosenwald, Peter Ludemann\
 E-mail: [JeffRose@acm.org](mailto:JeffRose@acm.org), [peter.ludemann@gmail.com](mailto:peter.ludemann@gmail.com)
 
 Abstract
@@ -69,26 +69,30 @@ A protobuf ".proto" file can be processed by the protobuf compiler (`protoc`), u
 
 When using `protoc`, it's important to specify the `--protopath` (or `-I`) and files correctly. The idea of `protopath` is that it gives a list of source "roots", and the files are specified relative to that. If you want to include the current directory, you must also specify it (e.g., `protoc -I. swipl_out=. foo.proto`). For example, when bootstrapping the "swipl" plugin, these are used:
 
-``` code
+```
+
 protoc -I/usr/include --swipl_out=gen_pb google/include/descriptor.proto google/include/compiler/plugin.proto
 ```
 
 which creates these files:
 
-``` code
+```
+
 gen_pb/google/protobuf/descriptor_pb.pl
 gen_pb/google/protobuf/compiler/plugin_pb.pl
 ```
 
 The `plugin_pb` is used by:
 
-``` code
+```
+
 :- use_module(gen_pb/google/protobuf/compiler/plugin_pb)
 ```
 
 which has this (import is relative to the current module):
 
-``` code
+```
+
 :- use_module('../descriptor_pb').
 ```
 
@@ -106,7 +110,8 @@ The Prolog term corresponding to a protobuf `message` is a [dict](/pldoc/man?sec
 
 When serializing, the dict tag is treated as a comment and is ignored. So, you can use any dict tags when creating data for output. For example, both of these will generate the same output:
 
-``` code
+```
+
 protobuf_serialize_to_codes(_{people:[_{id:1234,name:"John Doe"}]}, 'tutorial.AddressBook', WireCodes).
 protobuf_serialize_to_codes('tutorial.AddressBook'{people:['tutorial.Person'{name:"John Doe",id:1234}]}, 'tutorial.AddressBook', WireCodes).
 ```
@@ -123,7 +128,8 @@ The "oneof" feature causes a slightly different behavior. Only the field that's 
 
 Currently, there is no special support for the protobuf "map" feature. It is treated as an ordinary message field. The convenience predicates protobuf_field_is_map/3 and [protobuf_map_pairs/3](#protobuf_map_pairs/3) can be used to convert between a "map" field and a key-value list, which gives you the freedom to use any kind of association list for the map. See also [Issue \#12](https://github.com/SWI-Prolog/contrib-protobufs/issues/12) For example:
 
-``` code
+```
+
 message MapMessage {
   map<string, sint64> number_ints = 5;
 }
@@ -131,7 +137,8 @@ message MapMessage {
 
 is treated as if it is
 
-``` code
+```
+
 message MapMessage {
   message KeyValue {
     optional string  Key = 1;
@@ -143,14 +150,16 @@ message MapMessage {
 
 You can handle this on input by
 
-``` code
+```
+
 protobuf_parse_from_codes(WireCodes, 'MapMessage', Term),
 protobuf_map_pairs(Term.number_ints, _, Pairs).
 ```
 
 and on output by
 
-``` code
+```
+
 protobuf_map_pairs(TermNnumberInts, _, Pairs),
 protobuf_serialize_to_codes(_{number_ints:TermNumberInts}, WireCodes).
 ```
@@ -169,7 +178,8 @@ On the Prolog side, you define your message template as a list of predefined Pro
 
 An example template is:
 
-``` code
+```
+
 protobuf([
         unsigned(1, 100),
         string(2, "abcd"),
@@ -186,7 +196,8 @@ protobuf([
 
 This corresponds to a message created with this .proto definition (using proto2 syntax):
 
-``` code
+```
+
 syntax = "proto2";
 package my.protobuf;
 message SomeMessage {
@@ -207,7 +218,8 @@ message SomeMessage {
 
 The wire format message can be displayed:
 
-``` code
+```
+
 $ protoc --decode=my.protobuf.SomeMessage some_message.proto <some_message.wire
 first: 100
 second: "abcd"
@@ -237,7 +249,8 @@ eighth: 1000
 
 and the actual message would be created in Python by code similar to this:
 
-``` code
+```
+
 import some_message_pb2
 
 msg = some_message_pb2.SomeMessage()
@@ -258,7 +271,8 @@ msg.eighth.extend([100,-200,1000])
 
 or
 
-``` code
+```
+
 msg2 = some_message_pb2.SomeMessage(
     first = 100,
     second = "abcd",
@@ -342,7 +356,8 @@ Repeated embedded messages are done by `repeated_embedded(Tag,protobuf([Field1,F
 
 Assume a .proto definition:
 
-``` code
+```
+
 message Command {
   optional string msg_type = 1;
   optional string command  = 2;
@@ -353,7 +368,8 @@ message Command {
 
 Map a Prolog structure to a Protocol Buffer:
 
-``` code
+```
+
 %! command(+Term, -Proto) is det.
 % Map a Prolog term to a corresponding protobuf term.
 command(add(X,Y), Proto) :-
@@ -368,7 +384,8 @@ command(add(X,Y), Proto) :-
 
 Later on:
 
-``` code
+```
+
    ... prepare X, Y for command/2 ...
 
    command(add(X,Y), Proto),
@@ -396,7 +413,8 @@ Also note that the handling of missing fields is slightly different in proto2 an
 
 It is possible to specify homogeneous vectors of things (e.g. lists of numbers) using the `repeated` attribute. You specify a repeated field as follows:
 
-``` code
+```
+
     repeated(22, float([1,2,3,4])),
     repeated(23, enum(tank_state([empty, half_full, full]))).
 ```
@@ -413,7 +431,8 @@ An omitted `optional` field is handled the same way as a `repeated` field with a
 
 The protobuf grammar provides a variant of the `repeated` field known as "packed." This is represented similar to `repeated`, e.g.:
 
-``` code
+```
+
     packed(22, float([1,2,3,4])),
     packed(23, enum(tank_state([empty, half_full, full]))).
 ```
@@ -422,7 +441,8 @@ The protobuf grammar provides a variant of the `repeated` field known as "packed
 
 For input, you can wrap fields in `repeated`, so that if a field is there, it gets a length-1 list and if it's missing, an empty list:
 
-``` code
+```
+
 ?- Codes = [82,9,105,110,112,117,116,84,121,112,101],
    protobuf_message(protobuf([embedded(10, protobuf([repeated(13, integer64(I))]))]),  Codes),
    protobuf_message(protobuf([embedded(10, protobuf([repeated(13, double(D))]))]),  Codes),
@@ -432,7 +452,8 @@ D = [4.272430685433854e+180],
 S = ["inputType"].
 ```
 
-``` code
+```
+
 ?- Codes = [82,9,105,110,112,117,116,84,121,112,101],
       protobuf_message(protobuf([repeated(10, string(S)),
                                  repeated(11, integer64(I))]), Codes).
@@ -442,7 +463,8 @@ I = [].
 
 This technique can also be used for output - a missing field simply produces nothing in the wire format:
 
-``` code
+```
+
 ?- protobuf_message(protobuf([repeated(10, string([]))]), Codes).
 Codes = [].
 ?- protobuf_message(protobuf([repeated(10, string(S))]), []).
@@ -457,7 +479,8 @@ Enumerations are a compact method of sending tokens from one system to another. 
 
 **Note:** You must expose this predicate to the protobufs module by assigning it explicitly.
 
-``` code
+```
+
 protobufs:commands(Key, Value) :-
     commands(Key, Value).
 
@@ -479,7 +502,8 @@ send_command(Command, Vector, WireCodes) :-
 
 Use it as follows:
 
-``` code
+```
+
 ?- send_command(square, double([1,22,3,4]), WireCodes).
 WireCodes = [8, 1, 18, 36, 17, 0, 0, 0, 0, 0, 0, 240, 63, 17, 0, 0, 0, 0, 0,
 0, 54, 64, 17, 0, 0, 0, 0, 0, 0, 8, 64, 17, 0, 0, 0, 0, 0, 0, 16, 64].
@@ -501,7 +525,8 @@ At bottom, a wire-stream is nothing more than a concatenated stream of primitive
 
 Protocol Buffer Groups provide a means for constructing unitary messages consisting of ad-hoc lists of terms. The following protobuf fragment shows the definition of a group carrying a complex number.
 
-``` code
+```
+
      Proto = group(2, [ double(1, Real_part), double(2, Img_part) ]).
 ```
 
@@ -513,7 +538,8 @@ Groups have been replaced by *embedded* messages, which are slightly less expens
 
 Performance can be improved using a strategy of precompiling the constant portions of your message. Enumerations for example, are excellent candidates for precompilation. Using [protobuf_message/3](#protobuf_message/3), the precompiled portion of the message is inserted directly in the wire-stream on encode, and is unified with, and removed from the wire-stream on decode. The following shows how the "send_command" example above, can be converted to precompiled form:
 
-``` code
+```
+
 send_precompiled_command(Command, Vector, WireCodes) :-
     basic_vector(Vector, Proto1),
     % precompiled_message/3 is created by term_expansion
@@ -543,7 +569,7 @@ You can extend the parser to support your own compound host types. These are tre
 
 ### 2.1 Example directories
 
-The examples are in‘/usr/share/swi-prolog/doc/packages/examples/protobufs\`, which is part of the `swi-prolog-doc` package. Each directory has a `README`. To run these, you will need to copy them to a writeable directory.
+The examples are in ‘/usr/share/swi-prolog/doc/packages/examples/protobufs\`, which is part of the `swi-prolog-doc` package. Each directory has a `README`. To run these, you will need to copy them to a writeable directory.
 
 - `bootstrap` - This contains the file `common.mk` file, which is used by the `demo` and `interop` Makefiles.
 
@@ -569,7 +595,8 @@ This is an example of using the low-level interface for implementing a domain-sp
 
 In this example we demonstrate managing a recursive structure like XML. The structure shown in xml_proto/1 below, is similar to the structure returned by load_xml_file/2, which is part of the SGML library. We supply three `message_sequence` decorators: `kv_pair`, `xml_element`, and `aux_xml_element`. These are treated as first class host types.
 
-``` code
+```
+
 :- multifile protobufs:message_sequence//3.
 
 protobufs:message_sequence(Type, Tag, Value)  -->
@@ -643,7 +670,8 @@ Y = [162, 1, 193, 1, 170, 1, 6, 115, 112|...],
 
 A protobuf description that is compatible with the above wire stream follows:
 
-``` code
+```
+
 message kv_pair {
   required string key = 30;
   optional sint64  int_value = 31;
@@ -669,7 +697,8 @@ message XMLFile {
 
 Verify the wire stream using the protobuf compiler's decoder:
 
-``` code
+```
+
 $ protoc --decode=XMLFile pb_vector.proto <tmp98.tmp
 elements {
   name: "space1"
@@ -735,7 +764,8 @@ This is an example of using the low-level interface.
 
 In the Prolog client:
 
-``` code
+```
+
 vector_type(double(_List), 2).
 vector_type(float(_List), 3).
 vector_type(integer(_List), 4).
@@ -754,7 +784,8 @@ vector(Type, B):-
 
 A protobuf description that is compatible with the above wire stream follows:
 
-``` code
+```
+
   message Vector {
   repeated double double_values     = 2;
   repeated float float_values       = 3;
@@ -772,7 +803,8 @@ A typical application might consist of an abstract adapter class along with a co
 
 On the Prolog side:
 
-``` code
+```
+
   :- meta_predicate ~>(0,0).
   :- op(950, xfy, ~>).
 
@@ -792,7 +824,8 @@ On the Prolog side:
 
 Run the Prolog side:
 
-``` code
+```
+
 ?- X is pi,
    write_as_proto(double([-2.2212, -7.6675, X, 0, 1.77e-9, 2.54e222])).
 X = 3.14159.
@@ -804,7 +837,8 @@ Vector = double([-2.2212, -7.6675, 3.14159, 0.0, 1.77e-09, 2.54e+222])
 
 Verify the wire stream using the protobuf compiler's decoder:
 
-``` code
+```
+
 $ protoc --decode=Vector pb_vector.proto <tmp99.tmp
 double_values: -2.2212
 double_values: -7.6675
@@ -820,7 +854,8 @@ This is an example of using the low-level interface.
 
 The following example shows how one can specify a Protocol Buffer message that can deal with variable-length, unstructured bags of numbers:
 
-``` code
+```
+
 compound_protobuf(complex(Real, Img), group(12, [double(1, Real), double(2, Img)])).
 compound_protobuf(float(Val), float(13, Val)).
 compound_protobuf(double(Val), double(14, Val)).
@@ -838,7 +873,8 @@ protobuf_bag([ Type | More], WireCodes) :-
 
 Use it as follows:
 
-``` code
+```
+
 ?- protobuf_bag([complex(2,3), complex(4,5),
                  complex(6,7), 355 rdiv -113, integer(11)], X).
 
@@ -851,7 +887,8 @@ Y = [complex(2.0, 3.0), complex(4.0, 5.0),
 
 A protobuf description that is compatible with the above wire stream follows:
 
-``` code
+```
+
 message compound_protobuf {
 optional group Complex = 12 {
     required double real = 1;
@@ -872,7 +909,8 @@ message protobuf_bag {
 
 Verify the wire stream using the protobuf compiler's decoder:
 
-``` code
+```
+
 $ protoc --decode=protobuf_bag pb_vector.proto <tmp96.tmp
 bag {
   Complex {
@@ -906,11 +944,11 @@ bag {
 ## 3 library(protobufs): Google's Protocol Buffers ("protobufs")
 
 author  
-\- Jeffrey Rosenwald (JeffRose@acm.org)  
+\- Jeffrey Rosenwald (JeffRose@acm.org)\
 - Peter Ludemann (peter.ludemann@gmail.org)
 
 See also  
-\- [https://developers.google.com/protocol-buffers](https://developers.google.com/protocol-buffers)  
+\- [https://developers.google.com/protocol-buffers](https://developers.google.com/protocol-buffers)\
 - [https://developers.google.com/protocol-buffers/docs/encoding](https://developers.google.com/protocol-buffers/docs/encoding)
 
 Compatibility  
@@ -956,27 +994,31 @@ Fails if the message can't be parsed or if the appropriate meta-data from `proto
 
 All fields that are omitted from the `WireCodes` are set to their default values (typically the empty string or 0, depending on the type; or `[]` for repeated groups). There is no way of testing whether a value was specified in `WireCodes` or given its default value (that is, there is no equivalent of the Python implementation's =HasField\`). Optional embedded messages and groups do not have any default value -- you must check their existence by using get_dict/3 or similar. If a field is part of a "oneof" set, then none of the other fields is set. You can determine which field had a value by using get_dict/3.
 
+Messages may be nested at most as deep as the Prolog flag `protobuf_max_depth` (default 100, the default of the C++ implementation).
+
 |  |  |
 |----|----|
 | `WireCodes` | Wire format of the message from e.g., read_stream_to_codes/2. (The stream should have options `encoding(octet)` and `type(binary)`, either as options to read_file_to_codes/3 or by calling set_stream/2 on the stream to read_stream_to_codes/2.) |
-| `MessageType` | Fully qualified message name (from the `.proto` file's `package` and `message`). For example, if the `package` is `google.protobuf` and the message is `FileDescriptorSet`, then you would use `'.google.protobuf.FileDescriptorSet'` or `'google.protobuf.FileDescriptorSet'`. If there's no package name, use e.g.: `'MyMessage` or `'.MyMessage'`. You can see the packages by looking at `protobufs:proto_meta_package(Pkg,File,_)` and the message names and fields by `protobufs:proto_meta_field_name('.google.protobuf.FileDescriptorSet', FieldNumber, FieldName, FqnName)` (the initial’.’is not optional for these facts, only for the top-level name given to [protobuf_serialize_to_codes/3](#protobuf_serialize_to_codes/3)). |
+| `MessageType` | Fully qualified message name (from the `.proto` file's `package` and `message`). For example, if the `package` is `google.protobuf` and the message is `FileDescriptorSet`, then you would use `'.google.protobuf.FileDescriptorSet'` or `'google.protobuf.FileDescriptorSet'`. If there's no package name, use e.g.: `'MyMessage` or `'.MyMessage'`. You can see the packages by looking at `protobufs:proto_meta_package(Pkg,File,_)` and the message names and fields by `protobufs:proto_meta_field_name('.google.protobuf.FileDescriptorSet', FieldNumber, FieldName, FqnName)` (the initial ’.’ is not optional for these facts, only for the top-level name given to [protobuf_serialize_to_codes/3](#protobuf_serialize_to_codes/3)). |
 | `Term` | The generated term, as nested [dict](/pldoc/man?section=bidicts)s. |
 
 Errors  
-`version_error(Module-Version)` you need to recompile the `Module` with a newer version of `protoc`.
+\- `version_error(Module-Version)` you need to recompile the `Module` with a newer version of `protoc`.\
+- `resource_error(protobuf_max_depth(Max))` if messages are nested too deeply.\
+- `syntax_error(illegal_utf8_sequence)` if a string field is not valid UTF-8.
 
 See also  
 `library(protobufs)`: Google's Protocol Buffers ([section 1.3.1](#sec:1.3.1))
 
 bug  
-\- Ignores `.proto` [extensions](https://developers.google.com/protocol-buffers/docs/proto\#extensions).  
-- `map` fields don't get special treatment (but see [protobuf_map_pairs/3](#protobuf_map_pairs/3)).  
+\- Ignores `.proto` [extensions](https://developers.google.com/protocol-buffers/docs/proto\#extensions).\
+- `map` fields don't get special treatment (but see [protobuf_map_pairs/3](#protobuf_map_pairs/3)).\
 - Generates fields in a different order from the C++, Python, Java implementations, which use the field number to determine field order whereas currently this implementation uses field name. (This isn't stricly speaking a bug, because it's allowed by the specification; but it might cause some surprise.)
 
 To be done  
-\- document the generated terms (see `library(json)` and json_read_dict/3)  
-- add options such as `true` and `value_string_as` (similar to json_read_dict/3)  
-- add option for form of the [dict](/pldoc/man?section=bidicts) tags (fully qualified or not)  
+\- document the generated terms (see `library(json)` and json_read_dict/3)\
+- add options such as `true` and `value_string_as` (similar to json_read_dict/3)\
+- add option for form of the [dict](/pldoc/man?section=bidicts) tags (fully qualified or not)\
 - add option for outputting fields in the C++/Python/Java order (by field number rather than by field name).
 
 \[det\]**protobuf_serialize_to_codes**(`+Term:dict, -MessageType:atom, -WireCodes:list(int)`)  
@@ -989,21 +1031,21 @@ Fails if the term isn't of an appropriate form or if the appropriate meta-data f
 |  |  |
 |----|----|
 | `Term` | The Prolog form of the data, as nested [dict](/pldoc/man?section=bidicts)s. |
-| `MessageType` | Fully qualified message name (from the `.proto` file's `package` and `message`). For example, if the `package` is `google.protobuf` and the message is `FileDescriptorSet`, then you would use `'.google.protobuf.FileDescriptorSet'` or `'google.protobuf.FileDescriptorSet'`. If there's no package name, use e.g.: `'MyMessage` or `'.MyMessage'`. You can see the packages by looking at `protobufs:proto_meta_package(Pkg,File,_)` and the message names and fields by `protobufs:proto_meta_field_name('.google.protobuf.FileDescriptorSet', FieldNumber, FieldName, FqnName)` (the initial’.’is not optional for these facts, only for the top-level name given to [protobuf_serialize_to_codes/3](#protobuf_serialize_to_codes/3)). |
+| `MessageType` | Fully qualified message name (from the `.proto` file's `package` and `message`). For example, if the `package` is `google.protobuf` and the message is `FileDescriptorSet`, then you would use `'.google.protobuf.FileDescriptorSet'` or `'google.protobuf.FileDescriptorSet'`. If there's no package name, use e.g.: `'MyMessage` or `'.MyMessage'`. You can see the packages by looking at `protobufs:proto_meta_package(Pkg,File,_)` and the message names and fields by `protobufs:proto_meta_field_name('.google.protobuf.FileDescriptorSet', FieldNumber, FieldName, FqnName)` (the initial ’.’ is not optional for these facts, only for the top-level name given to [protobuf_serialize_to_codes/3](#protobuf_serialize_to_codes/3)). |
 | `WireCodes` | Wire format of the message, which can be output using `format('~s', [WireCodes])`. |
 
 Errors  
-\- `version_error(Module-Version)` you need to recompile the `Module` with a newer version of `protoc`.  
+\- `version_error(Module-Version)` you need to recompile the `Module` with a newer version of `protoc`.\
 - existence_error if a field can't be found in the meta-data
 
 See also  
 `library(protobufs)`: Google's Protocol Buffers ([section 1.3.1](#sec:1.3.1))
 
 bug  
-\- `map` fields don't get special treatment (but see [protobuf_map_pairs/3](#protobuf_map_pairs/3)).  
+\- `map` fields don't get special treatment (but see [protobuf_map_pairs/3](#protobuf_map_pairs/3)).\
 - `oneof` is not checked for validity.
 
-\[semidet\]**protobuf_message**(`?Template, ?WireStream`)  
+\[semidet\]**protobuf_message**(`?Template, ?WireStream`)\
 \[nondet\]**protobuf_message**(`?Template, ?WireStream, ?Rest`)  
 Marshals and unmarshals byte streams encoded using Google's Protobuf grammars. [protobuf_message/2](#protobuf_message/2) provides a bi-directional parser that marshals a Prolog structure to `WireStream`, according to rules specified by `Template`. It can also unmarshal `WireStream` into a Prolog structure according to the same grammar. [protobuf_message/3](#protobuf_message/3) provides a difference list version.
 
@@ -1023,10 +1065,10 @@ Convert between a list of protobuf map entries (in the form `DictTag{key:Key, va
 
 # Index
 
-?  
-[protobuf_field_is_map/2](#protobuf_field_is_map/2)  
-[protobuf_map_pairs/3](#protobuf_map_pairs/3)  
-[protobuf_message/2](#protobuf_message/2)  
-[protobuf_message/3](#protobuf_message/3)  
-[protobuf_parse_from_codes/3](#protobuf_parse_from_codes/3)  
+?\
+[protobuf_field_is_map/2](#protobuf_field_is_map/2)\
+[protobuf_map_pairs/3](#protobuf_map_pairs/3)\
+[protobuf_message/2](#protobuf_message/2)\
+[protobuf_message/3](#protobuf_message/3)\
+[protobuf_parse_from_codes/3](#protobuf_parse_from_codes/3)\
 [protobuf_serialize_to_codes/3](#protobuf_serialize_to_codes/3)  

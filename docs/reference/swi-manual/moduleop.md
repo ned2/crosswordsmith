@@ -5,7 +5,8 @@ Operators ([section 4.25](operators.html#sec:4.25)) are local to modules, where 
 
 In addition to using the [op/3](operators.html#op/3) directive, operators can be declared in the [module/2](defmodule.html#module/2) directive as shown below. Such operator declarations are visible inside the module, and importing such a module makes the operators visible in the target module. Exporting operators is typically used by modules that implement sub-languages such as chr (see [chapter 9](chr.html#sec:9)). The example below is copied from the library `library(clpfd)`.
 
-``` code
+```
+
 :- module(clpfd,
           [ op(760, yfx, #<==>),
             op(750, xfy, #==>),

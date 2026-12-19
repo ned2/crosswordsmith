@@ -3,7 +3,8 @@
 
 Modules are normally created by loading a *module file*. A module file is a file holding a [module/2](defmodule.html#module/2) directive as its first term. The [module/2](defmodule.html#module/2) directive declares the name and the public (i.e., externally visible) predicates of the module. The rest of the file is loaded into the module. Below is an example of a module file, defining [reverse/2](lists.html#reverse/2) and hiding the helper predicate rev/3. A module can use all built-in predicates and, by default, cannot redefine system predicates.
 
-``` code
+```
+
 :- module(reverse, [reverse/2]).
 
 reverse(List1, List2) :-
@@ -24,6 +25,7 @@ Compatible to Ciao Prolog, if `Module` is unbound, it is unified with the basena
 :- **module**(`+Module, +PublicList, +Dialect`)  
 Same as [module/2](defmodule.html#module/2). The additional `Dialect` argument provides a list of *language options*. Each atom in the list `Dialect` is mapped to a [use_module/1](import.html#use_module/1) goal as given below. See also [section C](dialect.html#sec:C). The third argument is supported for compatibility with the [Prolog Commons project](http://prolog-commons.org/).
 
-``` code
+```
+
 :- use_module(library(dialect/LangOption)).
 ```

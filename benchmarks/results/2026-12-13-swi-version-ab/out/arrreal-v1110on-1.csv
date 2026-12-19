@@ -1,0 +1,6 @@
+# tool: crosswordsmith-arrange-bench
+# swi_prolog: 11.1.0
+# metric_note: search inferences are same-SWI regression signals; wall/rss are machine-dependent; rss is whole-process footprint
+fixture,size,mode,iterations,expected,cmd_wall_min_ms,cmd_wall_med_ms,cmd_rss_med_kib,search_wall_min_ms,search_wall_med_ms,search_inf_min,search_inf_med,rest_med_ms,search_share_pct
+real_13x13_12w.pl,13,size,5,placed,190.000,200.000,19336,116.562,117.334,1930021,1930021,82.666,58.67
+real_15x15_18w.pl,15,size,20,placed,90.000,100.000,18924,10.389,10.779,159325,159325,89.221,10.78

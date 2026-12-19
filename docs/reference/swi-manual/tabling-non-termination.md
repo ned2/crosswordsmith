@@ -3,7 +3,8 @@
 
 SLD resolution easily results in an infinite loop due to *left recursion*, a goal that (indirectly) calls a variant of itself or cycles in the input data. Thus, if we have a series of connection/2 statements that define railway connections between two cities, we cannot use the most natural logical definition to express that we can travel between two cities:
 
-``` code
+```
+
 % :- table connection/2.
 
 connection(X, Y) :-
@@ -20,7 +21,8 @@ connection('Haarlem', 'Leiden').
 
 After enabling tabling however, the above works just fine as illustrated in the session below. Where is the magic and what is the price we paid? The magic is, again, the fact that new goals to the tabled predicate suspend. So, all recursive goals are suspended. Eventually, a table for `connection(’Amsterdam’, X)` is created with the two direct connections from Amsterdam. Now, it resumes the first clause using the tabled solutions, continuing the last connection/2 subgoal with `connection(’Schiphol’, X)` and `connection(’Haarlem’, X)`. These two go through the same process, creating new suspended recursive calls and creating tables for the connections from Schiphol and Haarlem. Eventually, we end up with a set of tables for each call variant that is involved in computing the transitive closure of the network starting in Amsterdam. However, if the Japanese rail network would have been in our data as well, we would not have produced tables for that.
 
-``` code
+```
+
 1 ?- connection('Amsterdam', X).
 X = 'Haarlem' ;
 X = 'Schiphol' ;

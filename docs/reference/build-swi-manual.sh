@@ -29,8 +29,13 @@ mkdir -p "$out/packages"
 # -raw_html (writer) strip the wrapper <div>/<span>/<a> HTML so only clean
 # Markdown remains; the sed drops the nav image-link breadcrumb (the only .gif
 # links); cat -s collapses the blank lines that leaves behind.
+# The first sed wraps each <pre class="code"> body in <code>: pandoc 3.11's HTML
+# reader turns a bare <pre> into a hard-line-break paragraph instead of a code
+# block, while <pre><code> converts to a fenced block on old and new pandoc.
+# SWI's docs use only <pre class="code">, so every </pre> closes one.
 convert() {
-    pandoc -f html-native_divs-native_spans -t gfm-raw_html --wrap=none "$1" 2>/dev/null \
+    sed -e 's|<pre class="code">|<pre class="code"><code>|g' -e 's|</pre>|</code></pre>|g' "$1" \
+        | pandoc -f html-native_divs-native_spans -t gfm-raw_html --wrap=none 2>/dev/null \
         | sed -E '/\.gif\)/d' | cat -s > "$2"
 }
 

@@ -1,8 +1,8 @@
 
-## A.64 library(url): Analysing and constructing URL
+## A.67 library(url): Analysing and constructing URL
 
 author  
-\- Jan Wielemaker  
+\- Jan Wielemaker\
 - Lukas Faulstich
 
 deprecated  
@@ -24,7 +24,8 @@ True if `URL` is an absolute `URL`. That is, a `URL` that starts with a protocol
 **http_location**(`?Parts, ?Location`)  
 Construct or analyze an HTTP location. This is similar to [parse_url/2](url.html#parse_url/2), but only deals with the location part of an HTTP URL. That is, the path, search and fragment specifiers. In the HTTP protocol, the first line of a message is
 
-``` code
+```
+
 <Action> <Location> HTTP/<version>
 ```
 
@@ -55,7 +56,8 @@ Search-specification of HTTP `URL`. This is the part after the `?`, normally use
 
 The example below illustrates all of this for an HTTP `URL`.
 
-``` code
+```
+
 ?- parse_url('http://www.xyz.org/hello?msg=Hello+World%21#x',
        P).
 
@@ -73,7 +75,7 @@ By instantiating the parts-list this predicate can be used to create a `URL`.
 \[det\]**parse_url**(`+URL, +BaseURL, -Attributes`)  
 Similar to [parse_url/2](url.html#parse_url/2) for relative URLs. If `URL` is relative, it is resolved using the absolute `URL` `BaseURL`.
 
-\[det\]**www_form_encode**(`+Value, -XWWWFormEncoded`)  
+\[det\]**www_form_encode**(`+Value, -XWWWFormEncoded`)\
 \[det\]**www_form_encode**(`-Value, +XWWWFormEncoded`)  
 En/decode to/from application/x-www-form-encoded. Encoding encodes all characters except RFC 3986 *unreserved* (ASCII `alnum` (see [code_type/2](chartype.html#code_type/2))), and one of "-.\_`~`" using percent encoding. Newline is mapped to `%OD%OA`. When decoding, newlines appear as a single newline (10) character.
 
@@ -88,14 +90,14 @@ Query and set the encoding for URLs. The default is `utf8`. The only other defin
 To be done  
 Having a global flag is highly inconvenient, but a work-around for old sites using ISO Latin 1 encoding.
 
-\[det\]**url_iri**(`+Encoded, -Decoded`)  
+\[det\]**url_iri**(`+Encoded, -Decoded`)\
 \[det\]**url_iri**(`-Encoded, +Decoded`)  
 Convert between a URL, encoding in US-ASCII and an IRI. An IRI is a fully expanded Unicode string. Unicode strings are first encoded into UTF-8, after which %-encoding takes place.
 
 \[det\]**parse_url_search**(`?Spec, ?Fields:list(Name=Value)`)  
 Construct or analyze an HTTP search specification. This deals with form data using the MIME-type `application/x-www-form-urlencoded` as used in HTTP GET requests.
 
-\[det\]**file_name_to_url**(`+File, -URL`)  
+\[det\]**file_name_to_url**(`+File, -URL`)\
 \[semidet\]**file_name_to_url**(`-File, +URL`)  
 Translate between a filename and a file:`//` `URL`.
 

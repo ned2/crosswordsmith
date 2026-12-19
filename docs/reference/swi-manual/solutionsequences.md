@@ -1,8 +1,8 @@
 
-## A.57 library(solution_sequences): Modify solution sequences
+## A.60 library(solution_sequences): Modify solution sequences
 
 See also  
-\- all solution predicates [findall/3](allsolutions.html#findall/3), [bagof/3](allsolutions.html#bagof/3) and [setof/3](allsolutions.html#setof/3).  
+\- all solution predicates [findall/3](allsolutions.html#findall/3), [bagof/3](allsolutions.html#bagof/3) and [setof/3](allsolutions.html#setof/3).\
 - `library(aggregate)`
 
 The meta predicates of this library modify the sequence of solutions of a goal. The modifications and the predicate names are based on the classical database operations DISTINCT, LIMIT, OFFSET, ORDER BY and GROUP BY.
@@ -13,7 +13,8 @@ However, the predicates from this library can also be used to stay longer within
 
 - Avoid duplicates of earlier steps \<br\>
 
-  ``` code
+  ```
+
     setof(X, a(X), Xs),               distinct(a(X)),
     member(X, Xs),                    b(X)
     b(X).
@@ -23,7 +24,8 @@ However, the predicates from this library can also be used to stay longer within
 
 - Only try `b(X)` only for the top-10 `a(X)` \<br\>
 
-  ``` code
+  ```
+
     setof(X, a(X), Xs),               limit(10, order_by([desc(X)], a(X))),
     reverse(Xs, Desc),                b(X)
     first_max_n(10, Desc, Limit),
@@ -33,20 +35,21 @@ However, the predicates from this library can also be used to stay longer within
 
   Here we see power of composing primitives from this library and staying within the paradigm of pure non-deterministic relational predicates.
 
-**distinct**(`:Goal`)  
+**distinct**(`:Goal`)\
 **distinct**(`?Witness, :Goal`)  
 True if `Goal` is true and no previous solution of `Goal` bound `Witness` to the same value. As previous answers need to be copied, equivalence testing is based on *term variance* ([=@=/2](compare.html#=@=/2)). The variant [distinct/1](solutionsequences.html#distinct/1) is equivalent to `distinct(Goal,Goal)`.
 
 If the answers are ground terms, the predicate behaves as the code below, but answers are returned as soon as they become available rather than first computing the complete answer set.
 
-``` code
+```
+
 distinct(Goal) :-
     findall(Goal, Goal, List),
     list_to_set(List, Set),
     member(Goal, Set).
 ```
 
-**reduced**(`:Goal`)  
+**reduced**(`:Goal`)\
 **reduced**(`?Witness, :Goal, +Options`)  
 Similar to [distinct/1](solutionsequences.html#distinct/1), but does not guarantee unique results in return for using a limited amount of memory. Both [distinct/1](solutionsequences.html#distinct/1) and [reduced/1](solutionsequences.html#reduced/1) create a table that block duplicate results. For [distinct/1](solutionsequences.html#distinct/1), this table may get arbitrary large. In contrast, [reduced/1](solutionsequences.html#reduced/1) discards the table and starts a new one of the table size exceeds a specified limit. This filter is useful for reducing the number of answers when processing large or infinite long tail distributions. `Options`:
 

@@ -1,0 +1,5 @@
+136c136,137
+<     member(El, T).
+---
+>     '$member'(El, T, H, T2),
+>     member_(T2, El, H).

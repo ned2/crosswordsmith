@@ -1,6 +1,6 @@
 Transparent Inter-Process Communications (TIPC) libraries
 
-Jeffrey Rosenwald  
+Jeffrey Rosenwald\
 E-mail: [JeffRose@acm.org](mailto:JeffRose@acm.org)
 
 Abstract
@@ -159,7 +159,8 @@ Poll the socket and return immediately. If a message is present, it is returned.
 
 The typical sequence to receive a connectionless TIPC datagram is:
 
-``` code
+```
+
 receive :-
         tipc_socket(S, dgram),
         tipc_bind(S, name(18888, 10, 0), scope(zone)),
@@ -175,7 +176,8 @@ sends a TIPC datagram to one or more destinations. Like its UDP counterpart, `Da
 
 A simple example to send a connectionless TIPC datagram is:
 
-``` code
+```
+
 send(Message) :-
         tipc_socket(S, dgram),
         tipc_send(S, Message, name(18888, 10,0), []),
@@ -190,7 +192,7 @@ Translates a port_id/2 address into canonical TIPC form:
 **tipc_address**(`Zone, Cluster, Node, Reference`)  
 It is provided for debugging an printing purposes only. The canonical address is not used for any other purpose.
 
-\[semidet\]**tipc_service_exists**(`+Address, +Timeout`)  
+\[semidet\]**tipc_service_exists**(`+Address, +Timeout`)\
 \[semidet\]**tipc_service_exists**(`+Address`)  
 Interrogates the TIPC topology server to see if a service is available at an advertised `Address`.
 
@@ -199,7 +201,7 @@ Interrogates the TIPC topology server to see if a service is available at an adv
 | `Address` | is one of: `name(Type, Instance, Domain)` or `name_seq(Type, Lower, Upper)`. A name/3, address is translated to a name_seq/3, following, where Lower and Upper are assigned the value of Instance. Domain is unused and must be zero. A `name_seq(Type, Lower, Upper)` is a multi-cast address. This predicate succeeds if there is at least one service that would answer according to multi-cast addressing rules. |
 | `Timeout` | is optional. It is a non-negative real number that specifies the amount of time in seconds to block and wait for a service to become available. Fractions of a second are also permissible. |
 
-\[nondet\]**tipc_service_probe**(`?Address`)  
+\[nondet\]**tipc_service_probe**(`?Address`)\
 \[nondet\]**tipc_service_probe**(`?Address, ?PortId`)  
 Allows a user to discover the instance ranges and/or port-ids for a particular service.
 
@@ -208,7 +210,7 @@ Allows a user to discover the instance ranges and/or port-ids for a particular s
 | `Address` | is a name_seq/3 address. The address type must be grounded. |
 | `PortId` | is unified with the port-id for a specific name_sequence address. |
 
-\[det\]**tipc_service_port_monitor**(`+Addresses, :Goal`)  
+\[det\]**tipc_service_port_monitor**(`+Addresses, :Goal`)\
 \[det\]**tipc_service_port_monitor**(`+Addresses, :Goal, ?Timeout`)  
 Monitors a collection of worker threads that are bound to a list of `Addresses`. A single port monitor may be used to provide surveillance over workers that are providing a number of different services. For a given address type, discontiguous port ranges may be specified, but overlapping port ranges may not. `Goal` for example, may simply choose to broadcast the notification, thus delegating the notification event handling to others.
 
@@ -243,7 +245,8 @@ A broadcast/1 or broadcast_request/1 that is not directed to one of the six list
 
 An example of three separate processes cooperating on the same Node:
 
-``` code
+```
+
 Process A:
 
    ?- listen(number(X), between(1, 5, X)).
@@ -272,7 +275,8 @@ Although this capability is needed under some circumstances, it has a tendency t
 
 For example, in order to discover who responded with a particular value:
 
-``` code
+```
+
 Process A:
 
    ?- listen(number(X), between(1, 3, X)).
@@ -336,10 +340,10 @@ See tipc:tipc_initialize/0
 
 This module provides compatibility for using paxos over TIPC. As of SWI-Prolog 7.7.15 the core of this module has been moved to the core library as `library(paxos)` and can be used with other distributed implementations of `library(broadcast)` such as `library(udb_broadcast)`.
 
-\[semidet\]**tipc_paxos_set**(`?Term`)  
-\[semidet\]**tipc_paxos_get**(`?Term`)  
-\[semidet\]**tipc_paxos_get**(`?Term, +Options`)  
-\[semidet\]**tipc_paxos_set**(`?Term, +Options`)  
+\[semidet\]**tipc_paxos_set**(`?Term`)\
+\[semidet\]**tipc_paxos_get**(`?Term`)\
+\[semidet\]**tipc_paxos_get**(`?Term, +Options`)\
+\[semidet\]**tipc_paxos_set**(`?Term, +Options`)\
 \[det\]**tipc_paxos_on_change**(`?Term, :Goal`)  
 
 \[semidet\]**tipc_initialize**  
@@ -354,7 +358,7 @@ See also
 Nicholas Carriero and David Gelernter. *How to Write Parallel Programs: A First Course.* The MIT Press, Cambridge, MA, 1990.
 
 Compatibility  
-\- SWI-Prolog for Linux only  
+\- SWI-Prolog for Linux only\
 - tipc_broadcast library
 
 Linda is a framework for building systems that are composed of programs that cooperate among themselves in order to realize a larger goal. A Linda application is composed of two or more processes acting in concert. One process acts as a server and the others act as clients. Fine-grained communications between client and server is provided by way of message passing over sockets and support networks, TIPC sockets in this case. Clients interact indirectly by way of the server. The server is in principle an eraseable blackboard that clients can use to write ([out/1](#out/1)), read ([rd/1](#rd/1)) and remove ([in/1](#in/1)) messages called *tuples.* Some predicates will fail if a requested tuple is not present on the blackboard. Others will block until a tuple instance becomes available. Tuple instances are made available to clients by writing them on the blackboard using [out/1](#out/1).
@@ -367,7 +371,8 @@ Example: A simple producer-consumer.
 
 In client 1:
 
-``` code
+```
+
 init_producer :-
        linda_client(global),
        producer.
@@ -382,7 +387,8 @@ produce(X) :- .....
 
 In client 2:
 
-``` code
+```
+
 init_consumer :-
         linda_client(global),
         consumer.
@@ -397,7 +403,8 @@ consume(A) :- .....
 
 Example: Synchronization
 
-``` code
+```
+
        ...,
        in(ready),  %Waits here until someone does out(ready)
        ...,
@@ -405,7 +412,8 @@ Example: Synchronization
 
 Example: A critical region
 
-``` code
+```
+
        ...,
        in(region_free),  % wait for region to be free
        critical_part,
@@ -415,7 +423,8 @@ Example: A critical region
 
 Example: Reading global data
 
-``` code
+```
+
        ...,
        rd(data(Data)),
        ...,
@@ -423,7 +432,8 @@ Example: Reading global data
 
 or, without blocking:
 
-``` code
+```
+
        ...,
        (rd_noblock(data(Data)) ->
              do_something(Data)
@@ -434,7 +444,8 @@ or, without blocking:
 
 Example: Waiting for any one of several events
 
-``` code
+```
+
        ...,
        in([e(1),e(2),...,e(n)], E),
 %  Here is E instantiated to the first tuple that became available
@@ -443,7 +454,8 @@ Example: Waiting for any one of several events
 
 Example: Producers and Consumers in the same process using `linda_eval` threads and/or `tuple` predicates
 
-``` code
+```
+
   consumer1 :-
         repeat,
         in([p(_), quit], Y),
@@ -490,7 +502,8 @@ The server is the process running the "blackboard process". It is part of TIPC L
 
 To load the package, enter the query:
 
-``` code
+```
+
 ?- use_module(library(tipc/tipc_linda)).
 
 ?- linda.
@@ -504,7 +517,8 @@ The clients are one or more Prolog processes that have `connection(s)` to the se
 
 To load the package, enter the query:
 
-``` code
+```
+
 ?- use_module(library(tipc/tipc_linda)).
 
 ?- linda_client(global).
@@ -512,11 +526,12 @@ To load the package, enter the query:
    true.
 ```
 
-\[det\]**linda**  
+\[det\]**linda**\
 \[det\]**linda**(`:Goal`)  
 Starts a Linda-server in this process. The network address is written to current output stream as a TIPC port_id/2 reference (e.g. `port_id('<1.1.1:3200515722>')` ). This predicates looks to see if a server is already listening on the cluster. If so, it reports the address of the existing server. Otherwise, it registers a new server and reports its address.
 
-``` code
+```
+
 ?- linda.
    TIPC Linda server now listening at: port_id('<1.1.1:3200515722>')
    true.
@@ -528,7 +543,8 @@ Starts a Linda-server in this process. The network address is written to current
 
 The following will call my_init/0 in the current module after the server is successfully started or is found already listening. my_init/0 could start client-processes, initialize the tuple space, etc.
 
-``` code
+```
+
 ?- linda(my_init).
 ```
 
@@ -570,11 +586,12 @@ Succeeds nondeterministically if `Tuple` is available in the tuple-space, fails 
 \[nondet\]**rd**(`?TupleList, -Tuple`)  
 As [in/2](#in/2) but provides a choice point that does not remove any tuples.
 
-\[nondet\]**bagof_in_noblock**(`?Template, ?Tuple, -Bag`)  
+\[nondet\]**bagof_in_noblock**(`?Template, ?Tuple, -Bag`)\
 \[nondet\]**bagof_rd_noblock**(`?Template, ?Tuple, -Bag`)  
 `Bag` is the list of all instances of `Template` such that `Tuple` exists in the tuple-space. The behavior of variables in `Tuple` and `Template` is as in bagof/3. The variables could be existentially quantified with ^/2 as in bagof/3. The operation is performed as an atomic operation. This predicate can fail due to a timeout. Example: Assume that only one client is connected to the server and that the tuple-space initially is empty.
 
-``` code
+```
+
   ?- out(x(a,3)), out(x(a,4)), out(x(b,3)), out(x(c,3)).
 
   true.
@@ -590,9 +607,9 @@ As [in/2](#in/2) but provides a choice point that does not remove any tuples.
   true.
 ```
 
-\[det\]**linda_eval**(`:Goal`)  
-\[det\]**linda_eval**(`?Head, :Goal`)  
-\[det\]**linda_eval_detached**(`:Goal`)  
+\[det\]**linda_eval**(`:Goal`)\
+\[det\]**linda_eval**(`?Head, :Goal`)\
+\[det\]**linda_eval_detached**(`:Goal`)\
 \[det\]**linda_eval_detached**(`?Head, :Goal`)  
 Causes `Goal` to be evaluated in parallel with a parent predicate. The child thread is a full-fledged client, possessing the same capabilities as the parent. Upon successful completion of `Goal`, unbound variables are unified and the result is sent to the Linda server via [out/1](#out/1), where it is made available to others. [linda_eval/2](#linda_eval/2) evaluates `Goal`, then unifies the result with `Head`, providing a means of customizing the resulting output structure. In [linda_eval/1](#linda_eval/1), `Head`, and `Goal` are identical, except that the module name for `Head` is stripped before output. If the child fails or receives an uncaught exception, no such output occurs.
 
@@ -600,7 +617,8 @@ Causes `Goal` to be evaluated in parallel with a parent predicate. The child thr
 
 Here is an example of a parallel quicksort:
 
-``` code
+```
+
 qksort([], []).
 
 qksort([X | List], Sorted) :-
@@ -611,7 +629,7 @@ qksort([X | List], Sorted) :-
       append(SortedLess, [X | SortedMore], Sorted).
 ```
 
-\[det\]**tuple**(`:Goal`)  
+\[det\]**tuple**(`:Goal`)\
 \[det\]**tuple**(`?Head, :Goal`)  
 registers `Head` as a virtual tuple in TIPC Linda's tuple space. On success, any client on the cluster may reference the tuple, `Head`, using [rd/1](#rd/1) or [rd_noblock/1](#rd_noblock/1). On reference, `Goal` is executed by a separate thread of execution in the host client's Prolog process. The result is unified with `Head`, which is then returned to the guest client. As in linda_eval/(1-2) above, `Goal` is evaluated using forall/2. The virtual tuple is unregistered on backtracking into a tuple/(1-2), receipt of uncaught exception, or cut of choice-points. In [tuple/1](#tuple/1), `Head` and `Goal` are identical, except that the module name is stripped from `Head`.
 
@@ -620,7 +638,8 @@ registers `Head` as a virtual tuple in TIPC Linda's tuple space. On success, any
 \[nondet\]**tipc_linda_server**  
 Acts as a stand-alone Linda server. This predicate initializes the TIPC stack and then starts a Linda server in the current thread. If a client performs an `out(server_quit)`, the server's Prolog process will exit via halt/1. It is intended for use in scripting as follows:
 
-``` code
+```
+
 swipl -q -g 'use_module(library(tipc/tipc_linda)),
        tipc_linda_server' -t 'halt(1)'
 ```
@@ -637,52 +656,52 @@ See tipc:tipc_initialize/0.
 
 # Index
 
-?  
-[bagof_in_noblock/3](#bagof_in_noblock/3)  
-[bagof_rd_noblock/3](#bagof_rd_noblock/3)  
-[close_client/0](#close_client/0)  
-[in/1](#in/1)  
-[in/2](#in/2)  
-[in_noblock/1](#in_noblock/1)  
-[linda/0](#linda/0)  
-[linda/1](#linda/1)  
-[linda_client/1](#linda_client/1)  
-[linda_eval/1](#linda_eval/1)  
-[linda_eval/2](#linda_eval/2)  
-[linda_eval_detached/1](#linda_eval_detached/1)  
-[linda_eval_detached/2](#linda_eval_detached/2)  
-[linda_timeout/1](#linda_timeout/1)  
-[linda_timeout/2](#linda_timeout/2)  
-[out/1](#out/1)  
-[rd/1](#rd/1)  
-[rd/2](#rd/2)  
-[rd_noblock/1](#rd_noblock/1)  
-[tipc_accept/3](#tipc_accept/3)  
-[tipc_bind/3](#tipc_bind/3)  
-[tipc_canonical_address/2](#tipc_canonical_address/2)  
-[tipc_close_socket/1](#tipc_close_socket/1)  
-[tipc_connect/2](#tipc_connect/2)  
-[tipc_get_name/2](#tipc_get_name/2)  
-[tipc_get_peer_name/2](#tipc_get_peer_name/2)  
-[tipc_host_to_address/2](#tipc_host_to_address/2)  
-[tipc_initialize/0](#tipc_initialize/0)  
-[tipc_linda_server/0](#tipc_linda_server/0)  
-[tipc_listen/2](#tipc_listen/2)  
-[tipc_open_socket/3](#tipc_open_socket/3)  
-[tipc_paxos_get/1](#tipc_paxos_get/1)  
-[tipc_paxos_get/2](#tipc_paxos_get/2)  
-[tipc_paxos_on_change/2](#tipc_paxos_on_change/2)  
-[tipc_paxos_set/1](#tipc_paxos_set/1)  
-[tipc_paxos_set/2](#tipc_paxos_set/2)  
-[tipc_receive/4](#tipc_receive/4)  
-[tipc_send/4](#tipc_send/4)  
-[tipc_service_exists/1](#tipc_service_exists/1)  
-[tipc_service_exists/2](#tipc_service_exists/2)  
-[tipc_service_port_monitor/2](#tipc_service_port_monitor/2)  
-[tipc_service_port_monitor/3](#tipc_service_port_monitor/3)  
-[tipc_service_probe/1](#tipc_service_probe/1)  
-[tipc_service_probe/2](#tipc_service_probe/2)  
-[tipc_setopt/2](#tipc_setopt/2)  
-[tipc_socket/2](#tipc_socket/2)  
-[tuple/1](#tuple/1)  
+?\
+[bagof_in_noblock/3](#bagof_in_noblock/3)\
+[bagof_rd_noblock/3](#bagof_rd_noblock/3)\
+[close_client/0](#close_client/0)\
+[in/1](#in/1)\
+[in/2](#in/2)\
+[in_noblock/1](#in_noblock/1)\
+[linda/0](#linda/0)\
+[linda/1](#linda/1)\
+[linda_client/1](#linda_client/1)\
+[linda_eval/1](#linda_eval/1)\
+[linda_eval/2](#linda_eval/2)\
+[linda_eval_detached/1](#linda_eval_detached/1)\
+[linda_eval_detached/2](#linda_eval_detached/2)\
+[linda_timeout/1](#linda_timeout/1)\
+[linda_timeout/2](#linda_timeout/2)\
+[out/1](#out/1)\
+[rd/1](#rd/1)\
+[rd/2](#rd/2)\
+[rd_noblock/1](#rd_noblock/1)\
+[tipc_accept/3](#tipc_accept/3)\
+[tipc_bind/3](#tipc_bind/3)\
+[tipc_canonical_address/2](#tipc_canonical_address/2)\
+[tipc_close_socket/1](#tipc_close_socket/1)\
+[tipc_connect/2](#tipc_connect/2)\
+[tipc_get_name/2](#tipc_get_name/2)\
+[tipc_get_peer_name/2](#tipc_get_peer_name/2)\
+[tipc_host_to_address/2](#tipc_host_to_address/2)\
+[tipc_initialize/0](#tipc_initialize/0)\
+[tipc_linda_server/0](#tipc_linda_server/0)\
+[tipc_listen/2](#tipc_listen/2)\
+[tipc_open_socket/3](#tipc_open_socket/3)\
+[tipc_paxos_get/1](#tipc_paxos_get/1)\
+[tipc_paxos_get/2](#tipc_paxos_get/2)\
+[tipc_paxos_on_change/2](#tipc_paxos_on_change/2)\
+[tipc_paxos_set/1](#tipc_paxos_set/1)\
+[tipc_paxos_set/2](#tipc_paxos_set/2)\
+[tipc_receive/4](#tipc_receive/4)\
+[tipc_send/4](#tipc_send/4)\
+[tipc_service_exists/1](#tipc_service_exists/1)\
+[tipc_service_exists/2](#tipc_service_exists/2)\
+[tipc_service_port_monitor/2](#tipc_service_port_monitor/2)\
+[tipc_service_port_monitor/3](#tipc_service_port_monitor/3)\
+[tipc_service_probe/1](#tipc_service_probe/1)\
+[tipc_service_probe/2](#tipc_service_probe/2)\
+[tipc_setopt/2](#tipc_setopt/2)\
+[tipc_socket/2](#tipc_socket/2)\
+[tuple/1](#tuple/1)\
 [tuple/2](#tuple/2)  

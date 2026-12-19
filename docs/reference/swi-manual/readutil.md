@@ -1,8 +1,8 @@
 
-## A.49 library(readutil): Read utilities
+## A.51 library(readutil): Read utilities
 
 See also  
-\- `library(pure_input)` allows for processing files with DCGs.  
+\- `library(pure_input)` allows for processing files with DCGs.\
 - `library(lazy_lists)` for creating lazy lists from input.
 
 This library provides some commonly used reading predicates. As these predicates have proven to be time-critical in some applications we moved them to C. For compatibility as well as to reduce system dependency, we link the foreign code at runtime and fallback to the Prolog implementation if the shared object cannot be found.
@@ -13,7 +13,8 @@ Read the next line of input from `Stream`. Unify content of the lines as a list 
 \[det\]**read_line_to_codes**(`+Stream, -Line, ?Tail`)  
 Difference-list version to read an input line to a list of character codes. Reading stops at the newline or end-of-file character, but unlike [read_line_to_codes/2](readutil.html#read_line_to_codes/2), the newline is retained in the output. This predicate is especially useful for reading a block of lines up to some delimiter. The following example reads an HTTP header ended by a blank line:
 
-``` code
+```
+
 read_header_data(Stream, Header) :-
     read_line_to_codes(Stream, Header, Tail),
     read_header_data(Header, Stream, Tail).
@@ -32,7 +33,7 @@ Read the next line from `Stream` into `String`. `String` does not contain the li
 See also  
 [read_string/5](string.html#read_string/5) can be used to read lines with separated records without creating intermediate strings.
 
-\[det\]**read_stream_to_codes**(`+Stream, -Codes`)  
+\[det\]**read_stream_to_codes**(`+Stream, -Codes`)\
 \[det\]**read_stream_to_codes**(`+Stream, -Codes, ?Tail`)  
 Read input from `Stream` to a list of character codes. The version [read_stream_to_codes/3](readutil.html#read_stream_to_codes/3) creates a difference-list.
 

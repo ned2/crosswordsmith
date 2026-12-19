@@ -1,9 +1,9 @@
 SWI-Prolog RDF parser
 
-Jan Wielemaker  
-HCS,  
-University of Amsterdam  
-The Netherlands  
+Jan Wielemaker\
+HCS,\
+University of Amsterdam\
+The Netherlands\
 E-mail: [jan@swi-prolog.org](mailto:jan@swi-prolog.org)
 
 Abstract
@@ -32,9 +32,9 @@ Abstract
 
 ## 1 Introduction
 
-RDF is a promising standard for representing meta-data about documents on the web as well as exchanging frame-based data (e.g. ontologies). RDF is often associated with‘semantics on the web’. It consists of a formal data-model defined in terms of *triples*. In addition, a *graph* model is defined for visualisation and an XML application is defined for exchange.
+RDF is a promising standard for representing meta-data about documents on the web as well as exchanging frame-based data (e.g. ontologies). RDF is often associated with ‘semantics on the web’. It consists of a formal data-model defined in terms of *triples*. In addition, a *graph* model is defined for visualisation and an XML application is defined for exchange.
 
-‘Semantics on the web’is also associated with the Prolog programming language. It is assumed that Prolog is a suitable vehicle to reason with the data expressed in RDF models. Most of the related web-infra structure (e.g. XML parsers, DOM implementations) are defined in Java, Perl, C or C+`+`.
+‘Semantics on the web’ is also associated with the Prolog programming language. It is assumed that Prolog is a suitable vehicle to reason with the data expressed in RDF models. Most of the related web-infra structure (e.g. XML parsers, DOM implementations) are defined in Java, Perl, C or C+`+`.
 
 Various routes are available to the Prolog user. Low-level XML parsing is due to its nature best done in C or C+`+`. These languages produce fast code. As XML/SGML are at the basis of most of the other web-related formats we will benefit most here. XML and SGML, being very stable specifications, make fast compiled languages even more attractive.
 
@@ -46,11 +46,12 @@ We realised an RDF compiler in Prolog on top of the **sgml2pl** package (providi
 
 The first pass rewrites the XML term into a Prolog term conveying the same information in a more friendly manner. This transformation is defined in a high-level pattern matching language defined on top of Prolog with properties similar to DCG (Definite Clause Grammar).
 
-The source of this translation is very close to the BNF notation used by the [specification](http://www.w3.org/TR/REC-rdf-syntax/), so correctness is‘obvious’. Below is a part of the definition for RDF containers. Note that XML elements are represented using a term of the format:
+The source of this translation is very close to the BNF notation used by the [specification](http://www.w3.org/TR/REC-rdf-syntax/), so correctness is ‘obvious’. Below is a part of the definition for RDF containers. Note that XML elements are represented using a term of the format:
 
 > `element(Name, [AttrName = Value...], [Content ...])`
 
-``` code
+```
+
 memberElt(LI) ::=
         \referencedItem(LI).
 memberElt(LI) ::=
@@ -81,7 +82,8 @@ inlineItem(literal(LI)) ::=
 
 Expression in the rule that are prefixed by the `\` operator acts as invocation of another rule-set. The body-term is converted into a term where all rule-references are replaced by variables. The resulting term is matched and translation of the arguments is achieved by calling the appropriate rule. Below is the Prolog code for the **referencedItem** rule:
 
-``` code
+```
+
 referencedItem(A, element(B, [C], [])) :-
         rdf(li, B),
         resourceAttr(A, C).
@@ -89,7 +91,8 @@ referencedItem(A, element(B, [C], [])) :-
 
 Additional code can be added using a notation close to the Prolog DCG notation. Here is the rule for a description, producing properties both using **propAttrs** and **propertyElts**.
 
-``` code
+```
+
 description(description, About, BagID, Properties) ::=
         element(\rdf('Description'),
                 \attrs([ \?idAboutAttr(About),
@@ -129,7 +132,7 @@ If `true`, `xml:lang` declarations in the document are ignored. This is mostly f
 **convert_typed_literal**(`:ConvertPred`)  
 If the parser finds a literal with the `rdf:datatype`=`Type` attribute, call `ConvertPred(+Type, +Content, -Literal)`. `Content` is the XML element contentas returned by the XML parser (a list). The predicate must unify `Literal` with a Prolog representation of `Content` according to `Type` or throw an exception if the conversion cannot be made.
 
-This option servers two purposes. First of all it can be used to ignore type declarations for backward compatibility of this library. Second it can be used to convert typed literals to a meaningful Prolog representation. E.g. convert’42’to the Prolog integer 42 if the type is `xsd:int` or a related type.
+This option servers two purposes. First of all it can be used to ignore type declarations for backward compatibility of this library. Second it can be used to convert typed literals to a meaningful Prolog representation. E.g. convert ’42’ to the Prolog integer 42 if the type is `xsd:int` or a related type.
 
 **namespaces**(`-List`)  
 Unify `List` with a list of `NS`=`URL` for each encountered `xmlns`:`NS`=`URL` declaration found in the source.
@@ -143,20 +146,21 @@ The `Triples` list is a list of `rdf(Subject, Predicate, Object)` triples. `Subj
 
 The *Object* (3rd) part of a triple can have several different types. If the object is a resource it is returned as either a plain atom or a term `NameSpace`**:**`Name`. If it is a literal it is returned as `literal(Value)`, where `Value` takes one of the formats defined below.
 
-- *An atom*  
+- *An atom*\
   If the literal `Value` is a plain atom is a literal value not subject to a datatype or `xml:lang` qualifier.
-- *`lang(LanguageID, Atom)`*  
+- *`lang(LanguageID, Atom)`*\
   If the literal is subject to an `xml:lang` qualifier `LanguageID` specifies the language and `Atom` the actual text.
-- *A list*  
+- *A list*\
   If the literal is an XML literal as created by parseType="Literal" , the raw output of the XML parser for the content of the element is returned. This content is a list of `element(Name, Attributes, Content)` and atoms for CDATA parts as described with the SWI-Prolog [SGML/XML parser](http://www.swi-prolog.org/packages/sgml2pl.html).
-- *`type(Type, StringValue)`*  
+- *`type(Type, StringValue)`*\
   If the literal has an `rdf:datatype=``Type` a term of this format is returned.
 
 ### 3.2 Name spaces
 
 XML name spaces are identified using a URI. Unfortunately various URI's are in common use to refer to RDF. The `rdf_parser.pl` module therefore defines the namespace as a multifile/1 predicate, that can be extended by the user. For example, to parse the [Netscape OpenDirectory](http://www.mozilla.org/rdf/doc/inference.html) `structure.rdf` file, the following declarations are used:
 
-``` code
+```
+
 :- multifile
         rdf_parser:rdf_name_space/1.
 
@@ -167,7 +171,8 @@ rdf_parser:rdf_name_space('http://dmoz.org/rdf').
 
 The initial definition of this predicate is given below.
 
-``` code
+```
+
 rdf_name_space('http://www.w3.org/1999/02/22-rdf-syntax-ns#').
 rdf_name_space('http://www.w3.org/TR/REC-rdf-syntax').
 ```
@@ -184,7 +189,8 @@ Process an XML term produced by load_structure/3 using the `dialect(xmlns)` outp
 **process_rdf**(`+Input, :OnTriples, +Options`)  
 Exploits the call-back interface of **sgml2pl**, calling `OnTriples``(Triples, File:Line)` with the list of triples resulting from a single top level RDF object for each RDF element in the input as well as the source-location where the description started. `Input` is either a file name or term `stream(Stream)`. When using a stream all triples are associated to the value of the `base_uri` option. This predicate can be used to process arbitrary large RDF files as the file is processed object-by-object. The example below simply asserts all triples into the database:
 
-``` code
+```
+
 assert_list([], _).
 assert_list([H|T], Source) :-
         assert(H),
@@ -205,7 +211,8 @@ The library `library(rdf_write)` provides the inverse of [load_rdf/2](#load_rdf/
 **rdf_write_xml**(`+Stream, +Triples`)  
 Write an RDF/XML document to `Stream` from the list of `Triples`. `Stream` must use one of the following Prolog stream encodings: `ascii`, `iso_latin_1` or `utf8`. Characters that cannot be represented in the encoding are represented as XML entities. Using ASCII is a good idea for documents that can be represented almost completely in ASCII. For more international documents using UTF-8 creates a more compact document that is easier to read.
 
-``` code
+```
+
 rdf_write(File, Triples) :-
         open(File, write, Out, [encoding(utf8)]),
         call_cleanup(rdf_write_xml(Out, Triples),

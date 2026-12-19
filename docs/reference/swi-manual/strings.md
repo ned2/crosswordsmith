@@ -1,8 +1,8 @@
 
-## A.55 library(strings): String utilities
+## A.58 library(strings): String utilities
 
 See also  
-\- [format/3](format.html#format/3) can format to a string as well. The `library(lynx/format)` provides primitive to wrap long strings.  
+\- [format/3](format.html#format/3) can format to a string as well. The `library(lynx/format)` provides primitive to wrap long strings.\
 - The core system provides many additional string processing predicates.
 
 To be done  
@@ -10,7 +10,8 @@ There are probably many other high level string predicates that belong in this l
 
 This module provides string handling utilities, currently notably for dealing with multi-line strings and *interpolation*. The library provides a couple of primitives as well definitions for the `string` *quasi quotation* syntax. The latter allows for constructing both single line and multi-line long strings based on template interpolation. Below is a simple example using the quasi quotation syntax.
 
-``` code
+```
+
 test(To) :-
     write({|string(To)||
            | Dear {To},
@@ -29,7 +30,7 @@ Implements the quasi quotation syntax `string`. If the first character of the co
 If the quasi quotation syntax carries arguments (e.g., `string(To)`), the string is compiled into a function that produces the result of interpolating the arguments into the template. See user functions on dict objects. If there are no arguments, the result is simply the final string.
 
 See also  
-\- [interpolate_string/4](strings.html#interpolate_string/4) for the interpolation syntax.  
+\- [interpolate_string/4](strings.html#interpolate_string/4) for the interpolation syntax.\
 - Section for examples and discussion.
 
 To be done  
@@ -50,7 +51,8 @@ Insert the output (to `current_output`) of `Goal` here. For safety reasons only 
 \[det\]**string_lines**(`?String, ?Lines`)  
 True when `String` represents `Lines`. This follows the normal text convention that a line is defined as a possible empty string followed by a newline character ("`\n`"). E.g.
 
-``` code
+```
+
 ?- string_lines("a\nb\n", L).
 L = ["a", "b"].
 ?- string_lines(S, ["a", "b"]).
@@ -71,7 +73,7 @@ Remove shared indentation for all lines in a string. Lines are separated by "`\n
 Assume tabs at columns of with `N`. When omitted, tabs are taken literally and only exact matches are removed.
 
 **chars**(`CodesOrString`)  
-Characters to remove. This can notably be used to remove additional characters such as `*` or‘`|`‘. Default is `" \t"`.
+Characters to remove. This can notably be used to remove additional characters such as `*` or ‘`|`‘. Default is `" \t"`.
 
 \[det\]**indent_lines**(`+Prefix, +In, -Out`)  
 Add `Prefix` to the beginning of lines in `In`. Lines are separated by "`\n`" -- conversion to and from external forms (such as "`\`r`\n`") are typically done by the I/O predicates. Lines that consist entirely of whitespace are left as-is.
