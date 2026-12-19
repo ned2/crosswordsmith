@@ -64,7 +64,44 @@ function assetName(name) {
   return (ASSET_NAMES && ASSET_NAMES[name]) || name;
 }
 
-// Start the app .qlf download NOW, before importScripts, so it overlaps the
+// Start the engine .wasm download AND its compilation now, so both
+// overlap importScripts(swipl-web.js) below (compilation runs off this thread,
+// so it proceeds even while importScripts blocks). Emscripten would only
+// start them once SWIPL() runs, after the js is loaded. compileStreaming
+// keeps streaming compilation: the module compiles as the bytes arrive.
+// init()'s instantiateWasm hook then only instantiates this module. Failure
+// paths:
+//  - a non-2xx status -> "swipl-web.wasm fetch failed: HTTP <status>";
+//  - streaming refused (e.g. not served as application/wasm) -> fall back the
+//    way Emscripten does (fetch again, compile the ArrayBuffer), with a
+//    console warning so the misconfiguration stays visible;
+//  - a network or compile error -> that error.
+// Every failure rejects init() (see wasmFailed there), never hangs it; the
+// no-op catch only marks the early promise as handled (as for the .qlf below).
+// Issued FIRST and at high priority: on a bandwidth-bound link the .wasm and
+// swipl-web.js are the critical path, the .qlf (below, low priority) is only
+// needed once the engine is up. Priority hints are ignored where unsupported.
+const WASM_URL = new URL("./" + assetName("swipl-web.wasm"), self.location.href).href;
+async function fetchWasm() {
+  const resp = await fetch(WASM_URL, { credentials: "same-origin", priority: "high" });
+  if (!resp.ok) throw new Error("swipl-web.wasm fetch failed: HTTP " + resp.status);
+  return resp;
+}
+const WASM_MODULE = fetchWasm().then(async (resp) => {
+  if (typeof WebAssembly.compileStreaming === "function") {
+    try {
+      return await WebAssembly.compileStreaming(resp);
+    } catch (err) {
+      console.warn("swipl-web.wasm streaming compile failed (" + err +
+                   "); falling back to ArrayBuffer compilation");
+      resp = await fetchWasm();
+    }
+  }
+  return WebAssembly.compile(await resp.arrayBuffer());
+});
+WASM_MODULE.catch(() => {});
+
+// Start the app .qlf download now too, before importScripts, so it overlaps the
 // engine's start-up instead of following it (it used to start only once the
 // runtime was up, one serial request at the end of start-up). init() awaits
 // these bytes where it used to fetch them. The ONE explicit fetch is kept on
@@ -78,10 +115,13 @@ function assetName(name) {
 // (network error, or a non-2xx status) is NOT reported here: it surfaces at
 // init()'s await, exactly where and as it did when the fetch lived there. The
 // no-op catch below only marks the promise as handled, so an early failure
-// can never fire unhandledrejection before init() gets to it.
+// can never fire unhandledrejection before init() gets to it. Low priority:
+// it is not needed until the engine is up, so on a bandwidth-bound link it
+// should not slow the .wasm and swipl-web.js downloads it overlaps.
 performance.mark("xws:qlf-request");
 const QLF_BYTES = fetch(
-  new URL("./" + assetName("crosswordsmith.qlf"), self.location.href).href
+  new URL("./" + assetName("crosswordsmith.qlf"), self.location.href).href,
+  { priority: "low" }
 ).then(async (resp) => {
   if (!resp.ok)
     throw new Error("crosswordsmith.qlf fetch failed: HTTP " + resp.status);
@@ -99,15 +139,31 @@ let ready = null;
 function init() {
   if (ready) return ready;
   performance.mark("xws:boot");
-  ready = SWIPL({
+  // Emscripten's instantiateWasm callback has no way to report failure: if the
+  // early module never arrives, SWIPL() would wait forever. So init() races
+  // SWIPL() against wasmFailed, which the hook below calls on any failure.
+  let wasmFailed;
+  const wasmFailure = new Promise((_, reject) => { wasmFailed = reject; });
+  ready = Promise.race([SWIPL({
     arguments: ["-q"],
-    // Resolve swipl-web.wasm / swipl-web.data relative to this worker,
-    // through the stamped hashed names (ASSET_NAMES).
+    // Resolve swipl-web.data (and anything else Emscripten loads) relative to
+    // this worker, through the stamped hashed names (ASSET_NAMES).
     locateFile: (file) => new URL("./" + assetName(file), self.location.href).href,
+    // Instantiate the module compiled at worker start (WASM_MODULE) instead of
+    // letting Emscripten fetch + compile it now. receiveInstance is
+    // Emscripten's own continuation (it wires up the exports and resolves its
+    // instantiation); any failure, including one thrown by it, goes to
+    // wasmFailed. Returning {} tells Emscripten the result arrives async.
+    instantiateWasm: (imports, receiveInstance) => {
+      WASM_MODULE
+        .then(async (mod) => receiveInstance(await WebAssembly.instantiate(mod, imports), mod))
+        .catch(wasmFailed);
+      return {};
+    },
     // Start-up phase marks (passive: they observe, never replace, Emscripten's
     // own steps). Never pass onRuntimeInitialized (SWI's pre-js overwrites
-    // it) or instantiateWasm (it replaces Emscripten's instantiation and its
-    // ArrayBuffer fallback) for this. preRun runs once the wasm is
+    // it), and keep the marks out of instantiateWasm (above: it does the
+    // instantiation, it is not a timing hook). preRun runs once the wasm is
     // instantiated (`await createWasm(); await run()`, and run() starts with
     // preRun). It MUST be an array: the .data loader pushes its own entry
     // (runWithFS) onto Module.preRun, after ours.
@@ -137,7 +193,7 @@ function init() {
     // removed once runWithFS has unpacked it into the FS, so 0 means its files
     // are in place (startupTiming keeps the first 0 if there were ever more).
     monitorRunDependencies: (n) => { if (n === 0) performance.mark("xws:data"); },
-  }).then(async (module) => {
+  }), wasmFailure]).then(async (module) => {
     performance.mark("xws:runtime");
     Prolog = module.prolog;
     // NB: the search's stack cap is NOT set here. Prolog stacks are heap-backed and

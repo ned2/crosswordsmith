@@ -20,9 +20,13 @@
 //                          growth tab abort. Only holds because the cap is
 //                          applied INSIDE the forEach engine; a parent-set
 //                          limit is ignored by the {engine:true} search.
-//   missing-asset:*        a worker whose stamped asset name points at a
-//                          missing file -> a prompt internal-error envelope
-//                          naming the asset, and no unhandled rejection
+//   missing-asset:*        a worker whose stamped asset name (.qlf, .wasm)
+//                          points at a missing file -> a prompt internal-
+//                          error envelope naming the asset (never a hang),
+//                          and no unhandled rejection
+//   wrong-mime:wasm-*      the wasm served without application/wasm -> the
+//                          worker warns, falls back to ArrayBuffer
+//                          compilation, and still serves
 //
 // Prereq: server for the wasm/ tree on $URL's origin + Playwright in
 // wasm/test. Run: node wasm/test/error_probe.mjs (exit 0 = all pass).
@@ -131,22 +135,46 @@ for (const c of cases) {
 // inside the worker. Only a request is sent, never `warm` (the warm handler's
 // own await is outside this contract).
 const workerSrc = await page.evaluate(() => fetch('./worker.js', { cache: 'no-store' }).then((r) => r.text()));
+const internalError = (re) => ({ reply, unhandled }) => reply.status === 'error'
+  && reply.error?.type === 'internal' && re.test(reply.error.message) && unhandled.length === 0;
 const missingAssetCases = [
   { name: 'missing-asset:qlf', asset: 'crosswordsmith.qlf',
-    want: /crosswordsmith\.qlf fetch failed: HTTP 404/ },
+    ok: internalError(/crosswordsmith\.qlf fetch failed: HTTP 404/) },
+  { name: 'missing-asset:wasm', asset: 'swipl-web.wasm',   // the early compile: must reject, not hang
+    ok: internalError(/swipl-web\.wasm fetch failed: HTTP 404/) },
+  // The real wasm served as application/octet-stream: streaming compile must
+  // refuse it and the worker must fall back (fetch again + ArrayBuffer
+  // compile), warn, and still serve. Needs the page route to reach the
+  // worker's own fetches - if it does not, no warning arrives and this fails.
+  { name: 'wrong-mime:wasm-falls-back', asset: null,
+    wasmContentType: 'application/octet-stream',
+    ok: ({ reply, unhandled, warnings }) => reply.status === 'success' && unhandled.length === 0
+      && warnings.some((w) => /streaming compile failed.*falling back/.test(w)) },
 ];
+const assetNames = JSON.parse(workerSrc.match(/^const ASSET_NAMES = (.*);$/m)[1]);
 for (const c of missingAssetCases) {
-  const hashed = JSON.parse(workerSrc.match(/^const ASSET_NAMES = (.*);$/m)[1])[c.asset];
-  const broken = 'self.addEventListener("unhandledrejection", (e) => postMessage({ type: "unhandled", reason: String(e.reason) }));\n'
-    + workerSrc.replace(`"${hashed}"`, `"missing.${hashed}"`);
-  const route = `**/client/worker-missing-${c.asset}.js`;
-  await page.route(route, (r) => r.fulfill({ contentType: 'text/javascript', body: broken }));
+  const prelude =
+    'self.addEventListener("unhandledrejection", (e) => postMessage({ type: "unhandled", reason: String(e.reason) }));\n'
+    + 'const xwsWarn = console.warn; console.warn = (...a) => { postMessage({ type: "warn", text: a.join(" ") }); xwsWarn(...a); };\n';
+  const body = prelude + (c.asset
+    ? workerSrc.replace(`"${assetNames[c.asset]}"`, `"missing.${assetNames[c.asset]}"`)
+    : workerSrc);
+  const tag = c.name.replace(/[^a-z0-9]+/gi, '-');
+  const routes = [[`**/client/worker-${tag}.js`, (r) => r.fulfill({ contentType: 'text/javascript', body })]];
+  if (c.wasmContentType) {
+    routes.push([`**/client/${assetNames['swipl-web.wasm']}`, async (r) => {
+      const real = await r.fetch();
+      await r.fulfill({ response: real, headers: { ...real.headers(), 'content-type': c.wasmContentType } });
+    }]);
+  }
+  for (const [url, handler] of routes) await page.route(url, handler);
   const r = await page.evaluate(async (url) => {
     const w = new Worker(url);
-    const unhandled = [];
+    const unhandled = [], warnings = [];
     const reply = await new Promise((resolve) => {
       w.onmessage = (ev) => {
         if (ev.data.type === 'unhandled') unhandled.push(ev.data.reason);
+        if (ev.data.type === 'warn') warnings.push(ev.data.text);
         if (ev.data.type === 'response') resolve(ev.data.envelope);
       };
       setTimeout(() => resolve({ status: 'timeout' }), 30000);
@@ -154,15 +182,14 @@ for (const c of missingAssetCases) {
     });
     await new Promise((res) => setTimeout(res, 200));   // let any late rejection report
     w.terminate();
-    return { reply, unhandled };
-  }, `./worker-missing-${c.asset}.js`);
-  await page.unroute(route);
-  const pass = r.reply.status === 'error' && r.reply.error?.type === 'internal'
-    && c.want.test(r.reply.error.message) && r.unhandled.length === 0;
+    return { reply, unhandled, warnings };
+  }, `./worker-${tag}.js`);
+  for (const [url] of routes) await page.unroute(url);
+  const pass = c.ok(r);
   if (!pass) fail++;
   console.log(`  ${pass ? 'PASS' : 'FAIL'}  ${c.name}`);
   console.log(`         reply=${r.reply.status === 'error' ? `error(${r.reply.error.type}: "${String(r.reply.error.message).slice(0, 100)}")` : r.reply.status}`
-    + `  unhandled=${JSON.stringify(r.unhandled)}`);
+    + `  unhandled=${JSON.stringify(r.unhandled)}  warnings=${JSON.stringify(r.warnings).slice(0, 160)}`);
 }
 
 console.log(`\n${fail === 0 ? 'error-paths OK' : `error-paths FAILED (${fail})`}`);

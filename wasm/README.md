@@ -98,7 +98,7 @@ ends a phase:
 | `qlf-request` | at worker start, before `importScripts`: the `.qlf` download starts here, overlapping the engine's start-up | (≈ 0: the download is now off the critical path) |
 | `engine-js` | after `importScripts` | `swipl-web.js` fetch + evaluate |
 | `boot` | `init()`, before `SWIPL({…})` | (gap until the first `warm`) |
-| `wasm` | first `preRun` entry | `.wasm` fetch + streaming compile + instantiate |
+| `wasm` | first `preRun` entry | the remaining wait for the `.wasm` (downloaded and stream-compiled from worker start, overlapping `importScripts`) + instantiate |
 | `data` | `monitorRunDependencies(0)` | `.data` in the FS |
 | `prolog-init` | start of SWI's `onRuntimeInitialized` (wrapped) | Emscripten runtime init |
 | `pl-initialised` | `PL_initialise` returns (wrapped `Module._PL_initialise`) | `PL_initialise`: `boot.prc` |
@@ -110,9 +110,21 @@ There is no `manifest` mark any more: the worker used to fetch
 `build-manifest.json` with a synchronous XHR before `importScripts` (a
 `manifest` mark between `start` and `engine-js`); the hashed names are now
 stamped into `worker.js`, so `start → engine-js` is the `swipl-web.js` load
-alone. The hooks only observe. Never pass `onRuntimeInitialized` (SWI's pre-js
-overwrites it) or `instantiateWasm` (it replaces Emscripten's instantiation)
-for timing; `preRun` must be an array (the `.data` loader pushes onto it).
+alone. The timing hooks only observe. Never pass `onRuntimeInitialized` (SWI's
+pre-js overwrites it); `preRun` must be an array (the `.data` loader pushes onto
+it).
+
+**Early downloads.** The worker starts the `.qlf` download and the `.wasm`
+download + streaming compile (`WebAssembly.compileStreaming`) at worker start,
+before `importScripts(swipl-web.js)`, so neither waits for the engine js. The
+`.wasm` reaches Emscripten through `instantiateWasm`, which only instantiates
+the already-compiled module and hands it to Emscripten's `receiveInstance`.
+That hook cannot report failure, so `init()` races `SWIPL()` against the
+early compile's failure: a missing or non-2xx `.wasm` (or `.qlf`) rejects
+`init()` with `"<asset> fetch failed: HTTP <status>"` instead of hanging, and
+a `.wasm` not served as `application/wasm` falls back to an ArrayBuffer
+compile with a console warning. `error_probe.mjs` covers all three
+(`missing-asset:*`, `wrong-mime:wasm-falls-back`).
 `headless.mjs` checks the exact mark set and order, so an engine bump that
 moves a hook fails the battery instead of silently dropping a mark.
 
