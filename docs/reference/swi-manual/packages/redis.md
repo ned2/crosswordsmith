@@ -331,9 +331,9 @@ Put/get a `Redis` hash as a Prolog dict. Putting a dict first deletes `Key`. Not
 \[det\]**redis_array_dict**(`?Array, ?Tag, ?Dict`)  
 Translate a Redis reply representing hash data into a SWI-Prolog dict. `Array` is either a list of alternating keys and values or a list of *pairs*. When translating to an array, this is always a list of alternating keys and values.
 
-|       |                             |
-|-------|-----------------------------|
-| `Tag` | is the SWI-Prolog dict tag. |
+|  |  |
+|----|----|
+| `Tag` | is the SWI-Prolog dict tag. When translating to a dict and `Tag` is unbound, the tag is `#`. |
 
 \[det\]**redis_scan**(`+Redis, -LazyList, +Options`)\
 \[det\]**redis_sscan**(`+Redis, +Set, -LazyList, +Options`)\

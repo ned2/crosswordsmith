@@ -607,8 +607,6 @@
 
 [7.14 About the tabling implementation](tabling-about.html)
 
-[7.14.1 Status of tabling](tabling-about.html#sec:7.14.1)
-
 [8 Constraint Logic Programming](clp.html)
 
 [8.1 Attributed variables](attvar.html)

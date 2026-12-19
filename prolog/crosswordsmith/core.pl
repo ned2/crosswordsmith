@@ -321,8 +321,8 @@ entry_to_word(Entry, [Answer, Meta]) :-
     ).
 
 % prolog:error_message//1 renders the formal term of an error(Formal, _). It is
-% verified working on SWI 10.1.10 and re-verified on 11.1.0 (2026-11-29) and
-% 11.1.1 (2026-12-13) but is
+% verified working on SWI 10.1.10 and re-verified on 11.1.0 (2026-11-29),
+% 11.1.1 (2026-12-13) and 11.1.2 (2026-12-19) but is
 % undocumented in the manual
 % (which documents prolog:message//1); do not migrate without re-checking.
 :- multifile prolog:error_message//1.
@@ -420,7 +420,7 @@ all_crossword(Strategy, GridLen, Words, StartLoc, Num) :-
 % subgoal form cost 70/74/16 inferences after a strict/greedy/no residue and
 % the module form a constant 67 (9 when empty). Re-probed on 11.1.0
 % (2026-11-29) on the bundled-17 fixture: module form 67/69/11, subgoal form
-% 72/75/17; 11.1.1 (2026-12-13) gives identical numbers. So on 11.x neither
+% 72/75/17; 11.1.1 (2026-12-13) and 11.1.2 (2026-12-19) give identical numbers. So on 11.x neither
 % form is constant: flush cost grows with the
 % number of variant tables in the residue (a synthetic probe flushing 10 vs
 % 100 variants cost 28 vs 208 inferences). The +-2 difference between a
@@ -760,7 +760,7 @@ select_direct(Words, [], direct(Buckets, Residues, _LastLetters, Perturb),
                Tagged, RemWords,
                direct(Buckets, Residues, EntryLetters, Perturb)) :-
     seed_word_order(Words, SeedOrder),
-    enum_member(Tagged, SeedOrder),
+    member(Tagged, SeedOrder),
     Tagged = wid(ID, Entry),
     remove_word_id(ID, Words, RemWords),
     entry_letters(Entry, EntryLetters).
@@ -774,7 +774,7 @@ select_direct(Words, [P|Ps],
                          GridLen, Start, Dir, GIn),
     direct_partitions(Words, Buckets, Ones, Twos),
     direct_order(Perturb, Ones, Twos, Ordered),
-    enum_member(Tagged, Ordered),
+    member(Tagged, Ordered),
     Tagged = wid(ID, Entry),
     remove_word_id(ID, Words, RemWords),
     entry_letters(Entry, EntryLetters).
@@ -1258,29 +1258,12 @@ separator_char('-').
 separator_char('''').
 separator_char('.').
 
-% enum_member(?Elem, +List): member/2 as library(lists) defined it before
-% SWI-Prolog 11.1.1 (upstream 815d55342). 11.1.1 routes a nonvar Elem through a
-% foreign '$member'/4 trial unification, which costs ~3x per solution when most
-% elements unify (member(x(PPos, Pos), Crossings)), and a var Elem through
-% member_var/2 (~8% slower): see
-% https://github.com/SWI-Prolog/swipl-devel/issues/1660. Used only on the arrange
-% hot path over proper lists; same solutions, same order, same determinism, so
-% layouts are byte-identical. Measured 2026-12-13 on 11.1.1: arrange search
-% inferences -5-10% (within 0-3% of 11.1.0), ladder search wall -10% native.
-enum_member(El, [H|T]) :-
-    enum_member_(T, El, H).
-
-enum_member_(_, El, El).
-enum_member_([H|T], El, _) :-
-    enum_member_(T, El, H).
-
-
 %!  shares_letter(+Letters:list, +OtherLetters:list) is semidet.
 %
 %   True iff the two letter lists share at least one letter. Short-circuits
 %   at the first shared letter (P6).
 shares_letter(Letters, OtherLetters) :-
-    enum_member(L, Letters),
+    member(L, Letters),
     memberchk(L, OtherLetters),
     !.
 
@@ -1300,7 +1283,7 @@ shares_letter(Letters, OtherLetters) :-
 find_intersecting_word(_Letters, _WLen, [], _GridLen, _Start, _Dir).
 
 find_intersecting_word(Letters, WLen, PlacedWords, GridLen, Start, Dir) :-
-    enum_member(PW, PlacedWords),
+    member(PW, PlacedWords),
     pw_letters(PW, PLetters),
     pw_dir(PW, PDir),
     pw_start(PW, PStart),
@@ -1309,8 +1292,19 @@ find_intersecting_word(Letters, WLen, PlacedWords, GridLen, Start, Dir) :-
     % pair_crossings/3 (tabled) and replayed here. member/2 walks the precomputed
     % list in the SAME order the former inline intersection/list_to_set/nth1/nth1
     % conjunction produced (HARD requirement: order is golden-visible).
+    %
+    % NB member(Crossing, Crossings) then `Crossing = x(PPos, Pos)`, NOT
+    % member(x(PPos, Pos), Crossings), is deliberate. Since SWI 11.1.1, member/2
+    % with a compound element runs a trial unification per list element
+    % (https://github.com/SWI-Prolog/swipl-devel/issues/1660; partly fixed in
+    % 11.1.2). With a fresh-variable element it takes the cheap path, and the
+    % separate unification is compiled inline. Measured 2026-12-19 on 11.1.2: arrange search
+    % wall -2.3% (ladder) and -2.6% (real fixtures) vs the compound form, same
+    % inference counts, byte-identical layouts. The same applies in
+    % intersecting_source/7 below.
     pair_crossings(Letters, PLetters, Crossings),
-    enum_member(x(PPos, Pos), Crossings),
+    member(Crossing, Crossings),
+    Crossing = x(PPos, Pos),
     calc_num(PDir, GridLen, PPos, PStart, PNum),
     swap_dir(PDir, Dir),
     calc_start(Dir, GridLen, Pos, PNum, Start),
@@ -1320,12 +1314,13 @@ find_intersecting_word(Letters, WLen, PlacedWords, GridLen, Start, Dir) :-
 % verbatim with find_intersecting_word/6 so source/crossing order and proof
 % multiplicity match while existing greedy/assoc callers pay no wrapper call.
 intersecting_source(Letters, WLen, PlacedWords, GridLen, Start, Dir, PW) :-
-    enum_member(PW, PlacedWords),
+    member(PW, PlacedWords),
     pw_letters(PW, PLetters),
     pw_dir(PW, PDir),
     pw_start(PW, PStart),
     pair_crossings(Letters, PLetters, Crossings),
-    enum_member(x(PPos, Pos), Crossings),
+    member(Crossing, Crossings),
+    Crossing = x(PPos, Pos),
     calc_num(PDir, GridLen, PPos, PStart, PNum),
     swap_dir(PDir, Dir),
     calc_start(Dir, GridLen, Pos, PNum, Start),
@@ -1427,7 +1422,7 @@ assign_word(Word, Letters, WLen, Start, Dir, GridLen,
 % scan (member/placed_boundary_cell/memberchk) recomputed per candidate - so the
 % accept/reject is identical, at O(1) per cell instead of O(placed words).
 no_word_merge_bg(Cells, BGrid) :-
-    \+ ( enum_member(Cell, Cells),
+    \+ ( member(Cell, Cells),
          arg(Cell, BGrid, Mark),
          nonvar(Mark) ).
 
@@ -1548,7 +1543,7 @@ assign_letters([L|Ls], Num, Dir, GridLen, [Num|RestCells], Grid, GridOut) :-
 %
 % NB `M == 0` / `M == 1` (term comparison), NOT the arithmetic `=:=`, is
 % DELIBERATE and measured on this per-cell hot path: in compiled clauses SWI
-% (10.1.10; re-verified on 11.1.0, 2026-11-29, and 11.1.1, 2026-12-13:
+% (10.1.10; re-verified on 11.1.0, 2026-11-29, 11.1.1, 2026-12-13, and 11.1.2, 2026-12-19:
 % b_eq_vc vs i_call((=:=)/2))
 % inlines the ==-against-constant condition to a VM instruction (zero
 % inferences) while `=:=` executes as a counted arithmetic call - swapping

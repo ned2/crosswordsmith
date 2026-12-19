@@ -191,7 +191,7 @@ This function must be used to free objects that are allocated by the stream inte
 A stream can be made accessible from Prolog using [PL_unify_stream()](foreign-streams.html#PL_unify_stream()):
 
 `int` **PL_unify_stream**(`term_t t, IOSTREAM *s`)  
-Unify `t` with a *blob* that points at `s`. Note that a blob provides a unique and reliable reference to a stream. Blobs are subject to *atom garbage collection*. If an open stream is garbage collected the behaviour depends on the Prolog flag [agc_close_streams](flags.html#flag:agc_close_streams). See also [Sgcclose()](foreign-streams.html#Sgcclose()). The blob is a thread-local blob (see `PL_BLOB_LOCAL` in [section 12.4.10.1](foreigninclude.html#sec:12.4.10.1)): the thread that creates it reclaims it as soon as it is no longer referenced. If closing is needed, this is left to the atom garbage collector.
+Unify `t` with a *blob* that points at `s`. Note that a blob provides a unique and reliable reference to a stream. Blobs are subject to *atom garbage collection*. If an open stream is garbage collected the behaviour depends on the Prolog flag [agc_close_streams](flags.html#flag:agc_close_streams). See also [Sgcclose()](foreign-streams.html#Sgcclose()). The blob is a thread-local blob (see `PL_BLOB_LOCAL` in [section 12.4.10.1](foreigninclude.html#sec:12.4.10.1)): the thread that creates it reclaims it as soon as it is no longer referenced. If closing is needed, this is left to the atom garbage collector. If `t` is a variable and the stream is already closed, [PL_unify_stream()](foreign-streams.html#PL_unify_stream()) raises `existence_error(stream, ...)` instead of creating a new Prolog registration.
 
 ### 12.9.3 Interacting with foreign streams
 

@@ -63,5 +63,3 @@ Tabling is particularly suited to simplify inference over a highly entangled set
 [7.13 Tabling predicate reference](tabling-preds.html)
 
 [7.14 About the tabling implementation](tabling-about.html)
-
-[7.14.1 Status of tabling](tabling-about.html#sec:7.14.1)

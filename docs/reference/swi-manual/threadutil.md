@@ -31,6 +31,10 @@ See also
 \[det\]**attach_console**(`+Title`)  
 Create a new console and make the standard Prolog streams point to it. If not provided, the title is built using the thread id. Does nothing if the current thread already has a console attached.
 
+\[det\]**interactor**\
+\[det\]**interactor**(`+Title`)  
+Run a Prolog toplevel in another thread with a new console window. If `Title` is given, this will be used as the window title. As of SWI-Prolog version 10, the console is provided by the XPCE graphics library using `library(epilog)`.
+
 \[det\]**tspy**(`:Spec`)\
 \[det\]**tspy**(`:Spec, +ThreadOrClass`)  
 Trap the graphical debugger on reaching `Spec`. The predicate tspy/0 enabled debug mode in all threads using [tdebug/0](threadutil.html#tdebug/0) while [tspy/1](threadutil.html#tspy/1) enables debug mode using [tdebug/1](threadutil.html#tdebug/1).

@@ -1,6 +1,6 @@
 # SWI-Prolog reference manual - topic index
 
-Version **11.1.1** (matches the installed `swipl`). Generated from
+Version **11.1.2** (matches the installed `swipl`). Generated from
 `/home/ned/opt/swipl-devel/lib/swipl/doc/{Manual,packages}/*.html` by `docs/reference/build-swi-manual.sh`.
 Grep across this directory to find a predicate; open a topic file to read it.
 
@@ -123,7 +123,7 @@ Grep across this directory to find a predicate; open a topic file to read it.
 - [import.md](import.md) - 6.3 Importing Predicates into a Module
 - [importmodule.md](importmodule.md) - 6.10 Dynamic importing using import modules
 - [increval.md](increval.md) - A.21 library(increval): Incremental dynamic predicate modification
-- [index.md](index.md) - SWI-Prolog 11.1.1 Reference Manual
+- [index.md](index.md) - SWI-Prolog 11.1.2 Reference Manual
 - [initfile.md](initfile.md) - 2.2 The user's initialisation file
 - [initgoal.md](initgoal.md) - 2.3 Initialisation files and goals
 - [intercept.md](intercept.md) - A.22 library(intercept): Intercept and signal interface

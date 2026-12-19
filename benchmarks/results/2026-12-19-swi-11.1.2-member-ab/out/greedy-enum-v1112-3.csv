@@ -1,0 +1,6 @@
+rung,tier,construction_inf,sweep_inf,postprocess_inf,command_wall_med_ms,command_rss_med_kib
+bundled_17_candidates,core,12613,128703,7482,100.000,20294
+bundled_11_best_effort,core,2002,9783,29,90.000,19692
+benchmark_08_candidates,core,43099,164559,6437,100.000,20262
+real_13x13_12w_best_effort,core,34367,355155,90,110.000,20136
+real_15x15_18w_best_effort,core,93002,610075,130,130.000,20494

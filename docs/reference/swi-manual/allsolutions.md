@@ -53,13 +53,13 @@ foo(c, c, g).
 true.
 
 3 ?- bagof(C, foo(A, B, C), Cs).
-A = a, B = b, C = G308, Cs = [c, d] ;
-A = b, B = c, C = G308, Cs = [e, f] ;
-A = c, B = c, C = G308, Cs = [g].
+A = a, B = b, Cs = [c, d] ;
+A = b, B = c, Cs = [e, f] ;
+A = B, B = c, Cs = [g].
 
 4 ?- bagof(C, A^foo(A, B, C), Cs).
-A = G324, B = b, C = G326, Cs = [c, d] ;
-A = G324, B = c, C = G326, Cs = [e, f, g].
+B = b, Cs = [c, d] ;
+B = c, Cs = [e, f, g].
 
 5 ?-
 ```

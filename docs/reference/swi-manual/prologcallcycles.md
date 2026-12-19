@@ -68,6 +68,9 @@ List of argument abstractions for the call. Each element is one of `fresh` (a va
 **decreasing**  
 `true` if this is a call to the same predicate and some argument is a proper subterm of the same argument in the head.
 
+**steps**  
+If this is a call to the same predicate, a list of I-Dir for each argument I that is the result of an arithmetic step on argument I of the head, such as `N-1`. Dir is `down` or `up`.
+
 **pruned**  
 `true` if a cut can prune the call: a cut after the call in its clause, the cut of the if-then-else whose condition holds the call, [\\/1](control.html#\+/1), [once/1](metacall.html#once/1), [ignore/1](metacall.html#ignore/1) or [forall/2](forall2.html#forall/2). If the callee is tabled and part of the same SCC, such a cut raises a permission error.
 

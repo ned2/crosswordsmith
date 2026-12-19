@@ -2212,7 +2212,7 @@ p1-backtrack-instrumentation.patch).
   `docs/research/benchmark-probe-historical-reconstruction.md`. The retired
   source need not remain live beside the current MAC/dom-wdeg engine.
 
-### SWI 11.1.1 member/2 regression — `enum_member/2` workaround — KEPT (pending pin upgrade)
+### SWI 11.1.1 member/2 regression — `enum_member/2` workaround — REPLACED on 11.1.2 by the `member(X, L)` idiom
 
 - **Trigger:** 11.1.1 raised arrange search inferences 8–11% and wall 5–18% vs
   11.1.0. The cause was upstream `815d55342` (member/2 on a foreign trial
@@ -2228,7 +2228,13 @@ p1-backtrack-instrumentation.patch).
 - **Rejected or parked alongside:** shape dispatch (rejected), a nondeterministic
   foreign seek (not pursued), and a C shortcut proving matches on redo (parked:
   `docs/experiments/member-certain-shortcut.patch`).
-- **Verdict:** **KEEP until the V11.1.2+ pin upgrade re-measures it**, then keep or
-  remove per `docs/research/swi-member-1660.md` §7. Evidence:
-  `benchmarks/results/2026-12-13-enum-member.md` and
-  `benchmarks/results/2026-12-19-swi-member-upstream-fix.md`.
+- **Verdict:** kept on 11.1.1; **replaced on the V11.1.2 pin (2026-12-19).** On
+  11.1.2, library member/2 alone is level with 11.1.0 (ladder search −0.4%). The
+  maintainer's idiom, `member(Crossing, Crossings), Crossing = x(PPos, Pos)` at the two
+  crossing sites, gains the same ~2–3% natively as `enum_member/2` (ladder −2.3% each),
+  and WASM cannot separate them. The idiom won as the simpler, upstream-recommended
+  form; `enum_member/2` was removed and the other six sites use library member/2.
+  Evidence: `benchmarks/results/2026-12-13-enum-member.md`,
+  `benchmarks/results/2026-12-19-swi-member-upstream-fix.md` and
+  `benchmarks/results/2026-12-19-swi-11.1.2-member-ab.md`; reasoning in
+  `docs/research/swi-member-1660.md` §7.

@@ -305,6 +305,7 @@
 |----|----|
 | [dict_fill/4](dicts.html#dict_fill/4) | Implementation for the dicts_to_same_keys/3 ‘OnEmpty\` closure that fills new cells with a copy of ValueIn. |
 | [dict_keys/2](dicts.html#dict_keys/2) | True when Keys is an ordered set of the keys appearing in Dict. |
+| [dict_no_fill/3](dicts.html#dict_no_fill/3) | Can be used instead of dict_fill/4 to raise an exception if some dict is missing a key. |
 | [dict_size/2](dicts.html#dict_size/2) | True when KeyCount is the number of keys in Dict. |
 | [dicts_join/3](dicts.html#dicts_join/3) | Join dicts in Dicts that have the same value for Key, provided they do not have conflicting values on other keys. |
 | [dicts_join/4](dicts.html#dicts_join/4) | Join two lists of dicts (Dicts1 and Dicts2) on Key. |
@@ -371,7 +372,8 @@
 | [help/0](online-help.html#help/0) | Show help for What. |
 | [help/1](online-help.html#help/1) | Show help for What. |
 | [help_apropos/4](online-help.html#help_apropos/4) | Find matching documented objects in the help database. |
-| [help_text/2](online-help.html#help_text/2) | When Predicate is a term of the form ‘Name/Arity\` for which documentation exists, HelpText is the documentation in textual format (parsed from the HTML help). |
+| [help_text/2](online-help.html#help_text/2) | HelpText is the documentation for Object in textual format, rendered from the HTML help. |
+| [help_text/3](online-help.html#help_text/3) | HelpText is the documentation for Object in textual format, rendered from the HTML help. |
 | [show_html_hook/1](online-help.html#show_html_hook/1) | Hook called to display the extracted HTML document. |
 | tty_link_hook/5 | Handle a “man:\`\` or “apropos:\`\` link in an Epilog Terminal. |
 

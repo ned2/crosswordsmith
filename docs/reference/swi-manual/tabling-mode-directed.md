@@ -34,10 +34,10 @@ The mode declaration scheme is equivalent to XSB with partial compatibility supp
 A variable (XSB), the atom `index` (YAP) or a `+` (B-Prolog, YAP) declare that the argument is tabled normally.
 
 **lattice**(`Pred`)  
-`Pred` denotes a predicate with arity 3. It may be specified as an predicate indicator (`Name`/3), plain predicate name (`Name`) or a head term `Name(_,_,_)`. On each answer, `PI` is called with three arguments: the current aggregated answer and the new answer are inputs. The last argument must be unified with a term that represents the new aggregated answer.
+`Pred` denotes a predicate with arity 3. It may be specified as an predicate indicator (`Name`/3), plain predicate name (`Name`) or a head term `Name(_,_,_)`. On each answer, `PI` is called with three arguments: the current aggregated answer and the new answer are inputs. The last argument must be unified with a term that represents the new aggregated answer. The first answer is the initial aggregated answer: there is no identity element as in XSB's `fold(PI, Identity)`, which is not supported.
 
 **po**(`PI`)  
-*Partial Ordering*. The new answer is added iff `call(PI, +Old, +Answer)` succeeds. For example, `po('<'/2)` accumulates the smallest result. In SWI-Prolog the arity (2) may be omitted, resulting in `po(<)`.
+*Partial Ordering*. The old answer is kept if `call(PI, +Old, +Answer)` succeeds. Otherwise the new answer replaces it. For example, `po('<'/2)` accumulates the smallest result. In SWI-Prolog the arity (2) may be omitted, resulting in `po(<)`. Unlike XSB, only a single answer is kept, also if answers are incomparable.
 
 **`-`**\
 **first**  
@@ -53,4 +53,8 @@ The atom `min` (YAP) declares to keep the smallest answer according to the stand
 The atom `max` (YAP) declares to keep the largest answer according to the standard order of terms (see [@\>/2](compare.html#@%3E/2)). Note that in SWI-Prolog the standard order of terms orders numbers by value.
 
 **sum**  
-The atom `sum` (YAP) declares to sum numeric answers.
+The atom `sum` (YAP) declares to sum numeric answers. Each derivation is added, i.e., the same answer derived twice is counted twice.
+
+A moded argument is an output: it must be unbound when the tabled predicate is called. Calling it with a bound moded argument raises an `uninstantiation_error`. To test whether a value is the aggregated answer, call the predicate with a variable and compare the result.
+
+A tabled non-terminal that uses modes must be declared using the full head, including the two arguments for the input list, e.g., `:- table tree(first,_,_)`.

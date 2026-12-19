@@ -1,13 +1,7 @@
 
 ## A.61 library(tables): XSB interface to tables
 
-This module provides an XSB compatible library to access tables as created by tabling (see [table/1](tabling-preds.html#table/1)). The aim of this library is first of all compatibility with XSB. This library contains some old and internal XSB predicates that are marked deprecated.
-
-**tnot**(`:Goal`)  
-Tabled negation.
-
-deprecated  
-This is a synonym to [tnot/1](tabling-preds.html#tnot/1).
+This module provides an XSB compatible library to access tables as created by tabling (see [table/1](tabling-preds.html#table/1)). The aim of this library is first of all compatibility with XSB. This library contains some old and internal XSB predicates that are marked deprecated. The XSB tabled negation `'t not'/1` is provided as a deprecated synonym for [tnot/1](tabling-preds.html#tnot/1).
 
 **tfindall**(`+Template, :Goal, -Answers`)  
 This predicate emerged in XSB in an attempt to provide a safer alternative to [findall/3](allsolutions.html#findall/3). This doesn't really work in XSB and the SWI-Prolog emulation is a simple call to [findall/3](allsolutions.html#findall/3). Note that `Goal` may not be a variant of an *incomplete* table.
@@ -76,3 +70,11 @@ Behaves as [abolish_table_subgoals/1](tabling-preds.html#abolish_table_subgoals/
 
 Compatibility  
 `Options` is compatible with XSB, but does not follow the ISO option handling conventions.
+
+\[det\]**abolish_module_tables**(`+Module`)  
+Abolish all tables for predicates associated with the given module.
+
+**abolish_all_tables**  
+Remove all tables. This is normally used to free up the space or recompute the result after predicates on which the result for some tabled predicates depend.
+
+Abolishes both local and shared tables. Possibly incomplete tables are marked for destruction upon completion. The dependency graphs for incremental and monotonic tabling are reclaimed as well.

@@ -861,7 +861,8 @@ If caching is not disabled, it processes the request headers `If-modified-since`
 
 throws  
 \- `http_reply(not_modified)`\
-- `http_reply(file(MimeType, Path))`
+- `http_reply(file(MimeType, Path))`\
+- `existence_error(http_location, Location)` if the file does not exist. This is mapped to a 404 reply.
 
 \[det\]**http_safe_file**(`+FileSpec, +Options`)  
 True if `FileSpec` is considered *safe*. If it is an atom, it cannot be absolute and cannot have references to parent directories. If it is of the form `alias(Sub)`, than Sub cannot have references to parent directories.
@@ -1426,7 +1427,7 @@ Following the MDN documentation above, an SSE request can be served using the si
 events(_Request) :-
     sse_open,
     between(1, infinite, Min),
-        sse_send(_{event: minute, data: Min}),
+        sse_send(#{event: minute, data: Min}),
         sleep(60),
         fail.
 ```

@@ -96,8 +96,11 @@ If the terminal supports hyperlinks (see the Prolog flag `hyperlink_term`), the 
 \[nondet\]**help_apropos**(`+Query, -Obj, -Summary, -Score`)  
 Find matching documented objects in the help database. `Obj` is the formal object identifier, `Summary` its summary description and `Score` is a number indicating the quality of the match.
 
-\[semidet\]**help_text**(`+Predicate:term, -HelpText:string`)  
-When `Predicate` is a term of the form `Name/Arity` for which documentation exists, `HelpText` is the documentation in textual format (parsed from the HTML help).
+\[semidet\]**help_text**(`+Object, -HelpText:string`)\
+\[semidet\]**help_text**(`+Object, -HelpText:string, +Options`)  
+`HelpText` is the documentation for `Object` in textual format, rendered from the HTML help. `Object` is one of the notations of [help/1](online-help.html#help/1) that does not need fuzzy matching, e.g., `Name/Arity`, `Name//Arity` or a section name such as `tabling`. Fails if there is no documentation for `Object`.
+
+This text is intended for programs, e.g., tools that provide documentation to language models. `Options` are passed to html_text/2. Defaults are `width(80)` and `text_align(left)`, which avoids the extra spaces of justified text.
 
 \[semidet,multifile\]epilog:**tty_link_hook**(`+Terminal, +Link, -Label, -Goal, +Options`)  
 Handle a `man:` or `apropos:` link in an Epilog `Terminal`. On a click we quit the pager if it is still showing the page the link was clicked in and let the terminal run [help/1](online-help.html#help/1) on the linked object or continue the [apropos/2](online-help.html#apropos/2) search.

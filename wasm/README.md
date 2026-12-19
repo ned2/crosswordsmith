@@ -11,8 +11,8 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 > verbs run off the main thread and drive the **same engines** as the CLI,
 > including in-memory `fill` parity against the committed CLI golden. Gates
 > cleared: **#2**
-> inference parity (native↔wasm; exact at 10.1.10, within 0.3% at the 11.1.0
-> and 11.1.1 pins, see the Test section) and **#1** a real ~38M-inference search
+> inference parity (native↔wasm; exact at 10.1.10, within 0.3% at the 11.1.0,
+> 11.1.1 and 11.1.2 pins, see the Test section) and **#1** a real ~38M-inference search
 > completing in-browser with the UI responsive and a prompt `terminate()`
 > cancel. The spike's `Module:Pred` reaches are gone: the Prolog side is the
 > exported `browser_dispatch/3` spine (`prolog/crosswordsmith/browser.pl`).
@@ -114,22 +114,26 @@ NOT SWI's default full-library, 13-package image.
   prolog_stream) from the link — at the 10.1.10 pin, `swipl-web.wasm` dropped
   from ~2.2 MB to ~1.40 MB raw (~445 KB brotli). At the 11.1.0 pin the
   profile image grew to ~1.63 MB raw (~508 KB brotli), all upstream engine
-  code. At the current 11.1.1 pin it is ~1.39 MB raw (~476 KB brotli), because
+  code. At the 11.1.1 pin it was ~1.39 MB raw (~476 KB brotli), because
   upstream now compiles the WASM engine with `-Os` and without fused VM
-  instructions (`wasm/test/payload-baseline.json` has the exact sizes). The node-side `swipl.js` keeps every plugin
+  instructions; the current 11.1.2 pin is the same size (~477 KB brotli;
+  `wasm/test/payload-baseline.json` has the exact sizes). The node-side `swipl.js` keeps every plugin
   (library qlfmake + value goldens need them).
 - *Preload (Phase 2):* the same step assembles the tracked keep-list
-  `wasm/build/preload-profile.txt` (24 files, ~250 KB raw: boot + the exact
+  `wasm/build/preload-profile.txt` (26 files since the 11.1.2 pin, ~260 KB raw: boot + the exact
   library closure the browser qlf and `library(wasm)` reach) into a clean
   staging dir for the replayed link — `swipl-web.data` drops from ~1.8 MB to
-  ~207 KB raw at the 11.1.1 pin (~204 KB at 11.1.0, ~197 KB at 10.1.10).
+  ~216 KB raw at the 11.1.2 pin (~207 KB at 11.1.1, ~204 KB at 11.1.0, ~197 KB
+  at 10.1.10).
 
 The pinned SWI tree is never patched and its own `wasm-preload/` staging is
 never touched (its files are ninja outputs — in-place pruning would be
 silently reverted mid-graph); the link/compile commands are extracted from
 ninja per build, not hand-maintained. A profile entry missing from the
 staging tree fails the build; a library missing from the profile fails the
-battery (autoload `source_sink` errors in the page logs); a foreign extension
+battery (`headless.mjs` fails on any Prolog `ERROR:`/`Warning:` or `source_sink`
+line in the page logs; before 2026-12-19 it only printed them, which let 11.1.2's
+new `aggregate` → `apply_macros` dependency through); a foreign extension
 missing from the keep-list fails loudly at load (`use_foreign_library`
 existence error). `build-manifest.json` records `profile`
 {name, packageList, staticExtensions, preload{manifestSha256, files}};
@@ -282,11 +286,12 @@ node ~/src/swipl-devel/build.wasm/src/swipl.js -q wasm/test/inference_parity.pl 
 diff /tmp/nat.csv /tmp/wasm.csv && echo "parity OK"     # (drop --heavy for just the 7 core rungs)
 ```
 
-*Status at the 11.1.1 pin (`2ecdb58d4`, 2026-12-13; unchanged from the 11.1.0
-pin `6429d4aca`, 2026-11-28): near, not exact.* All 14 rungs place the same
+*Status at the 11.1.2 pin (`abff34da4`, 2026-12-19; unchanged from the 11.1.1
+pin `2ecdb58d4`, 2026-12-13, and the 11.1.0 pin `6429d4aca`, 2026-11-28): near,
+not exact.* All 14 rungs place the same
 layouts, but WASM counts run 58–566 inferences lower per rung (≤0.3% on the
 smallest rung, <0.03% on the heavy ones). The per-rung offsets are identical at
-both pins, so 11.1.1 shifted native and WASM counts equally. The cause is in
+all three pins, so each upgrade shifted native and WASM counts equally. The cause is in
 SWI's library precompilation, not in crosswordsmith: the WASM build's
 library `.qlf` files inline arithmetic (`lists:sum_list/3` compiles `is/2` to
 `a_*` VM instructions), while the native build's do not (`i_call((is)/2)`,

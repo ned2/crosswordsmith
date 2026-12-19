@@ -1,0 +1,7 @@
+base identity arrange rc=0
+base identity greedy rc=0
+jan identity arrange rc=0
+jan identity greedy rc=0
+counts base rc=0 rows=14
+counts jan rc=0 rows=14
+counts enum rc=0 rows=14

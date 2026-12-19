@@ -196,7 +196,7 @@ Represent a variable. If the key `v` is present this identifies the variable. Tw
 Represent a Prolog list. As a JavaScript `Array` we only need this typed object to create a *partial list*. The `v` key contains the “normal” elements and the key `tail` contains the tail of the list. May be created using `new Prolog.List(array, tail)`.
 
 **Object of class `Object`**  
-Plain JavaScript objects are translated into a Prolog `dict`. Note that JavaScript object keys are always strings and (thus) all dict keys are atoms. This, {1:"one"} is translated into `_{'1': one}`.
+Plain JavaScript objects are translated into a Prolog `dict` with the tag `#`. Note that JavaScript object keys are always strings and (thus) all dict keys are atoms. This, {1:"one"} is translated into `#{'1': one}`.
 
 **ArrayBuffer**  
 Instances of `ArrayBuffer` are translated into a Prolog string that consists of characters in the range `0 ... 255`.
@@ -233,4 +233,4 @@ When a *proper list* create a JavaScript `Array`, otherwise create a JavaScript 
 Create a JavaScript `Prolog.Compound` instance.
 
 **Dict**  
-Create a plain JavaScript `Object` with the same keys. If the dict has a non-var *tag*, add a `$tag` property.
+Create a plain JavaScript `Object` with the same keys. If the dict has a *tag* other than a variable or `#`, add a `$tag` property.

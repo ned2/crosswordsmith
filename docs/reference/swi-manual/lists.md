@@ -9,11 +9,12 @@ This library provides commonly accepted basic predicates for list manipulation i
 The implementation of this library is copied from many places. These include: "The Craft of Prolog", the DEC-10 Prolog library (LISTRO.PL) and the YAP lists library. Some predicates are reimplemented based on their specification by Quintus and SICStus.
 
 **member**(`?Elem, ?List`)  
-True if `Elem` is a member of `List`. The SWI-Prolog definition differs from the classical one. Elements that do not unify with `Elem` are skipped in C, without creating a choicepoint for them. The definition provides determinism on the last element. E.g. this is deterministic:
+True if `Elem` is a member of `List`. The SWI-Prolog definition differs from the classical one. Elements that do not unify with `Elem` are skipped by the virtual machine, without creating a choicepoint for them. The definition provides determinism on the last element. E.g. these are deterministic:
 
 ```
 
     member(X, [One]).
+    member(b, [a,b]).
 ```
 
 Errors  

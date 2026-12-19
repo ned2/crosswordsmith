@@ -62,7 +62,7 @@
               [group_pairs_by_key/2, map_list_to_pairs/3, pairs_keys_values/3,
                pairs_values/2]).
 % F-L2: dict-file SHA-256 (artifact integrity). NB library(sha)'s file defines
-% module `crypto_hash` (10.1.10, 11.1.0 and 11.1.1); both predicates are on its
+% module `crypto_hash` (10.1.10, 11.1.0, 11.1.1 and 11.1.2); both predicates are on its
 % export list.
 :- use_module(library(sha), [sha_hash/3, hash_atom/2]).
 % F-L2: fast_write/fast_read artifact I/O.

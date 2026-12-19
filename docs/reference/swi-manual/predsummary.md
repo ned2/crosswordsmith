@@ -1459,7 +1459,7 @@ Fetch clause or record from reference
 
 Type check for integer
 
-interactor/0
+[interactor/0](threadutil.html#interactor/0)
 
 Start new thread with console and top level
 

@@ -6,7 +6,7 @@
 # Bumping a pin re-runs its resolution procedure first (hardening plan §3.1/§4):
 # confirm the version/tag resolves, THEN record the hash/commit of what resolved.
 
-SWIPL_COMMIT="2ecdb58d4"                     # our pin (V11.1.1-133-g…, 2026-12-12)
+SWIPL_COMMIT="abff34da4"                     # our pin (V11.1.2 release tag, 2026-12-17)
 EMSDK_VERSION="6.0.1"                         # npm-swipl-wasm's pin; swipl-devel has no wasm CI
 ZLIB_VERSION="1.3.2"
 ZLIB_SHA256="bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16"

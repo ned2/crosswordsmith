@@ -141,7 +141,7 @@ This RDF store is one of the few stores that is primarily based on *backward rea
 
 **Prototyping reasoning systems**
 
-Reasoning systems, not necessarily limited to entailment reasoning, can be prototyped efficiently on the Prolog based store. This includes‘what-if’reasoning, which is supported by *snapshot* and *transaction* isolation. These features, together with the concurrent loading capabilities, make the platform well equipped to collect relevant data from large external stores for intensive reasoning. Finally, the [TIPC](http://www.swi-prolog.org/pldoc/package/tipc.html) package can be used to create networks of cooperating RDF based agents.
+Reasoning systems, not necessarily limited to entailment reasoning, can be prototyped efficiently on the Prolog based store. This includes ‘what-if’ reasoning, which is supported by *snapshot* and *transaction* isolation. These features, together with the concurrent loading capabilities, make the platform well equipped to collect relevant data from large external stores for intensive reasoning. Finally, the [TIPC](http://www.swi-prolog.org/pldoc/package/tipc.html) package can be used to create networks of cooperating RDF based agents.
 
 **Streaming RDF**
 
@@ -153,7 +153,7 @@ Depending on the OS and further application restrictions, the SWI-Prolog RDF sto
 
 ## 3 Two RDF APIs
 
-The current‘semweb’package provides two sets of interface predicates. The original set is described in [section 3.3](#sec:3.3). The new API is described in [section 3.1](#sec:3.1). The original API was designed when RDF was not yet standardised and did not yet support data types and language indicators. The new API is designed from the RDF 1.1 specification, introducing consistent naming and access to literals using the *value space*. The new API is currently defined on top of the old API, so both APIs can be mixed in a single application.
+The current ‘semweb’ package provides two sets of interface predicates. The original set is described in [section 3.3](#sec:3.3). The new API is described in [section 3.1](#sec:3.1). The original API was designed when RDF was not yet standardised and did not yet support data types and language indicators. The new API is designed from the RDF 1.1 specification, introducing consistent naming and access to literals using the *value space*. The new API is currently defined on top of the old API, so both APIs can be mixed in a single application.
 
 ### 3.1 library(semweb/rdf11): The RDF database
 
@@ -167,9 +167,9 @@ True if an RDF triple \<`S`,`P`,`O`\> exists, optionally in the graph `G`. The o
 
 Triples consist of the following three terms:
 
-- Blank nodes are encoded by atoms that start with‘\_:\`.
+- Blank nodes are encoded by atoms that start with ‘\_:\`.
 - IRIs appear in two notations:
-  - Full IRIs are encoded by atoms that do not start with‘\_:\`. Specifically, an IRI term is not required to follow the IRI standard grammar.
+  - Full IRIs are encoded by atoms that do not start with ‘\_:\`. Specifically, an IRI term is not required to follow the IRI standard grammar.
   - Abbreviated IRI notation that allows IRI prefix aliases that are registered by rdf_register_prefix/\[2,3\] to be used. Their notation is `Alias:Local`, where Alias and Local are atoms. Each abbreviated IRI is expanded by the system to a full IRI.
 - Literals appear in two notations:
   `String` **@** `Lang`  
@@ -243,7 +243,7 @@ Formulate constraints on RDF terms, notably literals. These are intended to be u
 
 The following constraints are currently defined:
 
-`>` **`,`** `>=``,``==``,``=<``,``<`  
+`>`**`,`** `>=``, ``==``, ``=<``, ``<`  
 The comparison operators are defined between numbers (of any recognised type), typed literals of the same type and langStrings of the same language.
 
 **prefix**(`String, Pattern`)\
@@ -345,7 +345,7 @@ Only blank nodes and IRIs can appear in the subject position.
 
 Success of this goal does not imply that the subject term is present in the database (see [rdf_subject/1](#rdf_subject/1) for that).
 
-Since blank nodes are represented by atoms that start with‘\_:\` and an IRIs are atoms as well, this is equivalent to `atom(Term)`.
+Since blank nodes are represented by atoms that start with ‘\_:\` and an IRIs are atoms as well, this is equivalent to `atom(Term)`.
 
 \[semidet\]**rdf_is_term**(`@Term`)  
 True if `Term` can be used as an RDF term, i.e., if `Term` is either an IRI, a blank node or an RDF literal.
@@ -452,7 +452,7 @@ True when `X` is the `Index`-th element (0-based or 1-based) of `RDFList`. This 
 Create an RDF list from the given Prolog List. `PrologList` must be a proper Prolog list and all members of the list must be acceptable as object for [rdf_assert/3](#rdf_assert/3). If `RDFList` is unbound and `PrologList` is not empty, [rdf_create_bnode/1](#rdf_create_bnode/1) is used to create `RDFList`.
 
 \[det\]**rdf_retract_list**(`+RDFList`)  
-Retract the rdf:first, rdf:rest and rdf:type=rdf:'List’triples from all nodes reachable through rdf:rest. Note that other triples that exist on the nodes are left untouched.
+Retract the rdf:first, rdf:rest and rdf:type=rdf:'List’ triples from all nodes reachable through rdf:rest. Note that other triples that exist on the nodes are left untouched.
 
 ### 3.2 library(semweb/rdf11_containers): RDF 1.1 Containers
 
@@ -584,7 +584,7 @@ Match any literal that is smaller than `Literal` in the ordered set of literals.
 Match any literal that is between `Literal1` and `Literal2` in the ordered set of literals. This may include both `Literal1` and `Literal2`.
 
 **like**(`+Pattern`)  
-Match any literal that matches `Pattern` case insensitively, where the‘\*’character in `Pattern` matches zero or more characters.
+Match any literal that matches `Pattern` case insensitively, where the ‘\*’ character in `Pattern` matches zero or more characters.
 
 Backtracking never returns duplicate triples. Duplicates can be retrieved using [rdf/4](#rdf/4). The predicate [rdf/3](#rdf/3) raises a type-error if called with improper arguments. If [rdf/3](#rdf/3) is called with a term `literal(_)` as `Subject` or `Predicate` object it fails silently. This allows for graph matching goals like `rdf(S,P,O)`,`rdf(O,P2,O2)` to proceed without errors.
 
@@ -618,8 +618,7 @@ X = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#Property' ;
 ```
 
 \[nondet\]**rdf_reachable**(`?Subject, +Predicate, ?Object, +MaxD, -D`)  
-Same as [rdf_reachable/3](#rdf_reachable/3), but in addition, `MaxD` limits the number of edges expanded and `D` is unified with the‘distance’between `Subject` and `Object`. Distance 0 means `Subject` and `Object` are the same resource. `MaxD` can be the constant `infinite` to impose no distance-limit.
-
+Same as [rdf_reachable/3](#rdf_reachable/3), but in addition, `MaxD` limits the number of edges expanded and `D` is unified with the ‘distance’ between `Subject` and `Object`. Distance 0 means `Subject` and `Object` are the same resource. `MaxD` can be the constant `infinite` to impose no distance-limit.
 #### 3.3.2 Enumerating objects
 
 The predicates below enumerate the basic objects of the RDF store. Most of these predicates also enumerate objects that are not associated to any currently visible triple. Objects are retained as long as they are visible in active queries or *snapshots*. After that, some are reclaimed by the RDF garbage collector, while others are never reclaimed.
@@ -658,7 +657,7 @@ Use [rdf_current_prefix/2](#rdf_current_prefix/2).
 The predicates below modify the RDF store directly. In addition, data may be loaded using [rdf_load/2](#rdf_load/2) or by restoring a persistent database using [rdf_attach_db/2](#rdf_attach_db/2). Modifications follow the Prolog *logical update view* semantics, which implies that modifications remain invisible to already running queries. Further isolation can be achieved using [rdf_transaction/3](#rdf_transaction/3).
 
 \[det\]**rdf_assert**(`+Subject, +Predicate, +Object`)  
-Assert a new triple into the database. This is equivalent to [rdf_assert/4](#rdf_assert/4) using Graph `user`. `Subject` and `Predicate` are resources. `Object` is either a resource or a term `literal(Value)`. See [rdf/3](#rdf/3) for an explanation of Value for typed and language qualified literals. All arguments are subject to name-space expansion. Complete duplicates (including the same graph and‘line’and with a compatible‘lifespan’) are not added to the database.
+Assert a new triple into the database. This is equivalent to [rdf_assert/4](#rdf_assert/4) using Graph `user`. `Subject` and `Predicate` are resources. `Object` is either a resource or a term `literal(Value)`. See [rdf/3](#rdf/3) for an explanation of Value for typed and language qualified literals. All arguments are subject to name-space expansion. Complete duplicates (including the same graph and ‘line’ and with a compatible ‘lifespan’) are not added to the database.
 
 \[det\]**rdf_assert**(`+Subject, +Predicate, +Object, +Graph`)  
 As [rdf_assert/3](#rdf_assert/3), adding the predicate to the indicated named graph.
@@ -951,13 +950,13 @@ Set the modified state of `Graph` to false.
 Literal values are ordered and indexed using a *skip list*. The aim of this index is threefold.
 
 - Unlike hash-tables, binary trees allow for efficient *prefix* and *range* matching. Prefix matching is useful in interactive applications to provide feedback while typing such as auto-completion.
-- Having a table of unique literals we generate creation and destruction events (see [rdf_monitor/2](#rdf_monitor/2)). These events can be used to maintain additional indexing on literals, such as‘by word’. See `library(semweb/litindex)`.
+- Having a table of unique literals we generate creation and destruction events (see [rdf_monitor/2](#rdf_monitor/2)). These events can be used to maintain additional indexing on literals, such as ‘by word’. See `library(semweb/litindex)`.
 
-As string literal matching is most frequently used for searching purposes, the match is executed case-insensitive and after removal of diacritics. Case matching and diacritics removal is based on Unicode character properties and independent from the current locale. Case conversion is based on the‘simple uppercase mapping’defined by Unicode and diacritic removal on the‘decomposition type’. The approach is lightweight, but somewhat simpleminded for some languages. The tables are generated for Unicode characters up to 0x7fff. For more information, please check the source-code of the mapping-table generator `unicode_map.pl` available in the sources of this package.
+As string literal matching is most frequently used for searching purposes, the match is executed case-insensitive and after removal of diacritics. Case matching and diacritics removal is based on Unicode character properties and independent from the current locale. Case conversion is based on the ‘simple uppercase mapping’ defined by Unicode and diacritic removal on the ‘decomposition type’. The approach is lightweight, but somewhat simpleminded for some languages. The tables are generated for Unicode characters up to 0x7fff. For more information, please check the source-code of the mapping-table generator `unicode_map.pl` available in the sources of this package.
 
 Currently the total order of literals is first based on the type of literal using the ordering *numeric \< string \< term* Numeric values (integer and float) are ordered by value, integers precede floats if they represent the same value. Strings are sorted alphabetically after case-mapping and diacritic removal as described above. If they match equal, uppercase precedes lowercase and diacritics are ordered on their unicode value. If they still compare equal literals without any qualifier precedes literals with a type qualifier which precedes literals with a language qualifier. Same qualifiers (both type or both language) are sorted alphabetically.
 
-The ordered tree is used for indexed execution of `literal(prefix(Prefix), Literal)` as well as `literal(like(Like), Literal)` if *Like* does not start with a‘\*’. Note that results of queries that use the tree index are returned in alphabetical order.
+The ordered tree is used for indexed execution of `literal(prefix(Prefix), Literal)` as well as `literal(like(Like), Literal)` if *Like* does not start with a ‘\*’. Note that results of queries that use the tree index are returned in alphabetical order.
 
 #### 3.3.9 Predicate properties
 
@@ -1002,10 +1001,10 @@ Unify `Float` with the average number of triples associated with each unique val
 Unify `Float` with the average number of triples associated with each unique value for the object-side of this relation. In addition to the comments with the `rdf_subject_branch_factor` property, uniqueness of the object value is computed from the hash key rather than the actual values.
 
 **rdfs_subject_branch_factor**(`-Float`)  
-Same as `rdf_subject_branch_factor`, but also considering triples of‘subPropertyOf’this relation. See also [rdf_has/3](#rdf_has/3).
+Same as `rdf_subject_branch_factor`, but also considering triples of ‘subPropertyOf’ this relation. See also [rdf_has/3](#rdf_has/3).
 
 **rdfs_object_branch_factor**(`-Float`)  
-Same as `rdf_object_branch_factor`, but also considering triples of‘subPropertyOf’this relation. See also [rdf_has/3](#rdf_has/3).
+Same as `rdf_object_branch_factor`, but also considering triples of ‘subPropertyOf’ this relation. See also [rdf_has/3](#rdf_has/3).
 
 See also  
 [rdf_set_predicate/2](#rdf_set_predicate/2).
@@ -1306,7 +1305,7 @@ The RDF store performs many operations lazily or in background threads. For maxi
 Predicates:
 
 \[det\]**rdf_gc**  
-Run the RDF-DB garbage collector until no garbage is left and all tables are fully optimized. Under normal operation a separate thread with identifier `__rdf_GC` performs garbage collection as long as it is considered‘useful’.
+Run the RDF-DB garbage collector until no garbage is left and all tables are fully optimized. Under normal operation a separate thread with identifier `__rdf_GC` performs garbage collection as long as it is considered ‘useful’.
 
 Using [rdf_gc/0](#rdf_gc/0) should only be needed to ensure a fully clean database for analysis purposes such as leak detection.
 
@@ -1338,7 +1337,7 @@ A new literal has been created. `Literal` is the argument of `literal(Arg)` of t
 The literal `Literal` is no longer used by any triple.
 
 **transaction**(`+BeginOrEnd, +Id`)  
-Mark begin or end of the *commit* of a transaction started by [rdf_transaction/2](#rdf_transaction/2). `BeginOrEnd` is `begin(Nesting)` or `end(Nesting)`. `Nesting` expresses the nesting level of transactions, starting at‘0’for a toplevel transaction. `Id` is the second argument of [rdf_transaction/2](#rdf_transaction/2). The following transaction Ids are pre-defined by the library:
+Mark begin or end of the *commit* of a transaction started by [rdf_transaction/2](#rdf_transaction/2). `BeginOrEnd` is `begin(Nesting)` or `end(Nesting)`. `Nesting` expresses the nesting level of transactions, starting at ‘0’ for a toplevel transaction. `Id` is the second argument of [rdf_transaction/2](#rdf_transaction/2). The following transaction Ids are pre-defined by the library:
 
 **parse**(`Id`)  
 A file is loaded using [rdf_load/2](#rdf_load/2). `Id` is one of `file(Path)` or `stream(Stream)`.
@@ -1408,10 +1407,10 @@ Open an input. `Input` is one of `file(+Name)`, `stream(+Stream)` or `url(Protoc
 Actually load the RDF from `Stream` into the RDF database. `Format` describes the format and is produced either by rdf_input_info/3 or rdf_file_type/2.
 
 **rdf_db:rdf_input_info**(`+Input, -Modified, -Format`)  
-Gather information on `Input`. `Modified` is the last modification time of the source as a POSIX time-stamp (see time_file/2). `Format` is the RDF format of the file. See rdf_file_type/2 for details. It is allowed to leave the output variables unbound. Ultimately the default modified time is‘0’and the format is assumed to be `xml`.
+Gather information on `Input`. `Modified` is the last modification time of the source as a POSIX time-stamp (see time_file/2). `Format` is the RDF format of the file. See rdf_file_type/2 for details. It is allowed to leave the output variables unbound. Ultimately the default modified time is ‘0’ and the format is assumed to be `xml`.
 
 **rdf_db:rdf_file_type**(`?Extension, ?Format`)  
-True if `Format` is the default RDF file format for files with the given extension. `Extension` is lowercase and without a’.’. E.g. `owl`. `Format` is either a built-in format (`xml` or `triples`) or a format understood by the rdf_load_stream/3 hook.
+True if `Format` is the default RDF file format for files with the given extension. `Extension` is lowercase and without a ’.’. E.g. `owl`. `Format` is either a built-in format (`xml` or `triples`) or a format understood by the rdf_load_stream/3 hook.
 
 **rdf_db:url_protocol**(`?Protocol`)  
 True if `Protocol` is a URL protocol recognised by [rdf_load/2](#rdf_load/2).
@@ -1448,7 +1447,7 @@ Change the cache policy. Provided options are:
 
 ### 4.5 library(semweb/rdf_litindex): Indexing words in literals
 
-The library `library(semweb/rdf_litindex.pl)` exploits the primitives of [section 4.5.1](#sec:4.5.1) and the NLP package to provide indexing on words inside literal constants. It also allows for fuzzy matching using stemming and‘sounds-like’based on the *double metaphone* algorithm of the NLP package.
+The library `library(semweb/rdf_litindex.pl)` exploits the primitives of [section 4.5.1](#sec:4.5.1) and the NLP package to provide indexing on words inside literal constants. It also allows for fuzzy matching using stemming and ‘sounds-like’ based on the *double metaphone* algorithm of the NLP package.
 
 **rdf_find_literals**(`+Spec, -ListOfLiterals`)  
 Find literals (without type or language specification) that satisfy `Spec`. The required indices are created as needed and kept up-to-date using hooks registered with [rdf_monitor/2](#rdf_monitor/2). Numerical indexing is currently limited to integers in the range `±2^30` (`±2^62 on 64-bit platforms`). `Spec` is defined as:
@@ -1469,7 +1468,7 @@ Matches all literals containing the word `Word`, doing the match case insensitiv
 Matches all literals containing at least one word that has the same stem as `Like` using the Porter stem algorithm. See NLP package for details.
 
 **sounds**(`Like`)  
-Matches all literals containing at least one word that‘sounds like’ `Like` using the double metaphone algorithm. See NLP package for details.
+Matches all literals containing at least one word that ‘sounds like’ `Like` using the double metaphone algorithm. See NLP package for details.
 
 **prefix**(`Prefix`)  
 Matches all literals containing at least one word that starts with Prefix, discarding diacritics and case.
@@ -1487,7 +1486,7 @@ Matches all literals containing an integer token with value `High` or lower.
 Matches all literals containing the given token. See tokenize_atom/2 of the NLP package for details.
 
 **rdf_token_expansions**(`+Spec, -Expansions`)  
-Uses the same database as [rdf_find_literals/2](#rdf_find_literals/2) to find possible expansions of `Spec`, i.e. which words‘sound like’,‘have prefix’, etc. `Spec` is a compound expression as in [rdf_find_literals/2](#rdf_find_literals/2). `Expansions` is unified to a list of terms `sounds(Like, Words)`, `stem(Like, Words)` or `prefix(Prefix, Words)`. On compound expressions, only combinations that provide literals are returned. Below is an example after loading the ULAN^(2Unified List of Artist Names from the Getty Foundation.) database and showing all words that sounds like‘rembrandt’and appear together in a literal with the word‘Rijn’. Finding this result from the 228,710 literals contained in ULAN requires 0.54 milliseconds (AMD 1600+).
+Uses the same database as [rdf_find_literals/2](#rdf_find_literals/2) to find possible expansions of `Spec`, i.e. which words ‘sound like’, ‘have prefix’, etc. `Spec` is a compound expression as in [rdf_find_literals/2](#rdf_find_literals/2). `Expansions` is unified to a list of terms `sounds(Like, Words)`, `stem(Like, Words)` or `prefix(Prefix, Words)`. On compound expressions, only combinations that provide literals are returned. Below is an example after loading the ULAN^(2Unified List of Artist Names from the Getty Foundation.) database and showing all words that sounds like ‘rembrandt’ and appear together in a literal with the word ‘Rijn’. Finding this result from the 228,710 literals contained in ULAN requires 0.54 milliseconds (AMD 1600+).
 
 ```
 
@@ -1520,7 +1519,7 @@ no_index_token(X) :-
 
 #### 4.5.1 Literal maps: Creating additional indices on literals
 
-‘Literal maps’provide a relation between literal values, intended to create additional indexes on literals. The current implementation can only deal with integers and atoms (string literals). A literal map maintains an ordered set of *keys*. The ordering uses the same rules as described in [section 4.5](#sec:4.5). Each key is associated with an ordered set of *values*. Literal map objects can be shared between threads, using a locking strategy that allows for multiple concurrent readers.
+‘Literal maps’ provide a relation between literal values, intended to create additional indexes on literals. The current implementation can only deal with integers and atoms (string literals). A literal map maintains an ordered set of *keys*. The ordering uses the same rules as described in [section 4.5](#sec:4.5). Each key is associated with an ordered set of *values*. Literal map objects can be shared between threads, using a locking strategy that allows for multiple concurrent readers.
 
 Typically, this module is used together with [rdf_monitor/2](#rdf_monitor/2) on the channels `new_literal` and `old_literal` to maintain an index of words that appear in a literal. Further abstraction using Porter stemming or Metaphone can be used to create additional search indices. These can map either directly to the literal values, or indirectly to the plain word-map. The SWI-Prolog NLP package provides complimentary building blocks, such as a tokenizer, Porter stem and Double Metaphone.
 
@@ -1658,7 +1657,7 @@ A triple {Subject, Predicate, Object} was added to the database.
 A triple {Subject, Predicate, Object} was added to the database with given `Line` context.
 
 **retract**(`Subject, Predicate, Object`)  
-A triple {Subject, Predicate, Object} was deleted from the database. Note that an [rdf_retractall/3](#rdf_retractall/3) call can retract multiple triples. Each of them have a record in the journal. This allows for‘undo’.
+A triple {Subject, Predicate, Object} was deleted from the database. Note that an [rdf_retractall/3](#rdf_retractall/3) call can retract multiple triples. Each of them have a record in the journal. This allows for ‘undo’.
 
 **retract**(`Subject, Predicate, Object, Line`)  
 Same as above, for a triple with associated line info.
@@ -1667,7 +1666,7 @@ Same as above, for a triple with associated line info.
 See [rdf_update/4](#rdf_update/4).
 
 **begin**(`Id, Nest, Time, Message`)  
-Added before the changes in each database affected by a transaction with transaction identifier `log(Message)`. `Id` is an integer counting the logged transactions to this database. Numbers are increasing and designed for binary search within the journal file. `Nest` is the nesting level, where‘0’is a toplevel transaction. `Time` is a time-stamp, currently using float notation with two fractional digits. `Message` is the term provided by the user as argument of the `log(Message)` transaction.
+Added before the changes in each database affected by a transaction with transaction identifier `log(Message)`. `Id` is an integer counting the logged transactions to this database. Numbers are increasing and designed for binary search within the journal file. `Nest` is the nesting level, where ‘0’ is a toplevel transaction. `Time` is a time-stamp, currently using float notation with two fractional digits. `Message` is the term provided by the user as argument of the `log(Message)` transaction.
 
 **end**(`Id, Nest, Others`)  
 Added after the changes in each database affected by a transaction with transaction identifier `log(Message)`. `Id` and `Nest` match the begin-term. `Others` gives a list of other databases affected by this transaction and the `Id` of these records. The terms in this list have the format `DB`:`Id`.
@@ -1812,7 +1811,7 @@ It `true` (default), write some informative comments between the output segments
 Query an alternative graph-representation. See below.
 
 **indent**(`+Column`)  
-Indentation for ; -lists.‘0’does not indent, but writes on the same line. Default is 8.
+Indentation for ; -lists. ‘0’ does not indent, but writes on the same line. Default is 8.
 
 **graph**(`+Graph`)  
 Save only the named graph
@@ -1842,7 +1841,7 @@ If `true` (default `false`), write \[...\] and (...) on a single line.
 Extra white lines to insert between statements about a different subject. Default is 1.
 
 **tab_distance**(`+Tab`)  
-Distance between tab-stops.‘0’forces the library to use only spaces for layout. Default is 8.
+Distance between tab-stops. ‘0’ forces the library to use only spaces for layout. Default is 8.
 
 **user_prefixes**(`+Boolean`)  
 If `true` (default), use prefixes from [rdf_current_prefix/2](#rdf_current_prefix/2).
@@ -1952,7 +1951,7 @@ True when `Triples` is a list of `rdf(S,P,O)` triples extracted from `Input`. `I
 True when `RDF` is a list of `rdf(S,P,O)` terms extracted from `DOM` according to the RDFa specification. `Options` processed:
 
 **base**(`+BaseURI`)  
-URI to use for” . Normally set to the document URI.
+URI to use for ” . Normally set to the document URI.
 
 **anon_prefix**(`+AnnonPrefix`)  
 Prefix for blank nodes.
@@ -2379,7 +2378,7 @@ Provide additional query parameters, such as the graph.
 **variable_names**(`-ListOfNames`)  
 Unifies `ListOfNames` with a list of atoms that describe the names of the variables in a `SELECT` query.
 
-Remaining options are passed to http_open/3. The defaults for Host, Port and Path can be set using [sparql_set_server/1](#sparql_set_server/1). The initial default for port is 80 and path is‘/sparql/\`.
+Remaining options are passed to http_open/3. The defaults for Host, Port and Path can be set using [sparql_set_server/1](#sparql_set_server/1). The initial default for port is 80 and path is ‘/sparql/\`.
 
 For example, the ClioPatria server understands the parameter `entailment`. The code below queries for all triples using \_rdfs_entailment.
 
@@ -2462,7 +2461,7 @@ The current implementation is rather naive. After dealing with the subgraphs tha
 To be done  
 \- Define alternate predicate to use for providing a comment\
 - Use rdf:type if there is no meaningful label?\
-- Smarter guess whether or not the local identifier might be meaningful to the user without a comment. I.e. does it look‘word-like’?
+- Smarter guess whether or not the local identifier might be meaningful to the user without a comment. I.e. does it look ‘word-like’?
 
 This module defines rules for user:portray/1 to help tracing and debugging RDF resources by printing them in a more concise representation and optionally adding comment from the label field to help the user interpreting the URL. The main predicates are:
 
