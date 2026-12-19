@@ -147,6 +147,18 @@ ninja swipl-web
 #      line) resolves those indices. It is emitted by EVERY link, never by a
 #      separate one, so the map always describes the exact wasm that ships;
 #      it is a sidecar for profiling and is never deployed.
+# and three size trims (wasm/README.md, "Link-time stubs"):
+#   f. web-stubs.c, compiled with pl-load.c's flags and listed BEFORE
+#      src/libswipl.a: stubs for zip writing (zlib deflate, minizip zip.c)
+#      and the bisim/tai foreign predicates, so those archive members are
+#      never pulled. The bisim/tai tables keep their exact name/arity/flags
+#      (they feed the ABI signature): checked below against the pinned
+#      PRED_DEFs, and the link fails on any wasm-ld signature mismatch.
+#   g. EXPORTED_FUNCTIONS: only SWI's exports that prolog.js, the worker or
+#      the SDK name, generated from those files at every build. Each export
+#      is a dead-code root, and most of the 231 are never called from JS.
+#   h. -Oz for the LINK only (wasm-opt + libc_optz); the objects stay -Os,
+#      so this is not the parked -Oz recompile (X11).
 # The full-registry node swipl.js is untouched: library qlfmake and the value
 # goldens still get every plugin there.
 log "2.6 profile image: crosswordsmith-web (preload keep-list + static extensions: $WASM_STATIC_EXTENSIONS)"
@@ -227,6 +239,52 @@ CC_CMD="${CC_CMD//src\/CMakeFiles\/swiplobjs.dir\/pl-load.c.o/$PROFILE_INC/pl-lo
 ( cd "$BUILD_DIR" && bash -c "$CC_CMD" )
 [ -f "$PROFILE_INC/pl-load.c.o" ] || { echo "profile image FAILED: no variant pl-load.c.o" >&2; exit 1; }
 
+# f1. web-stubs.c's bisim/tai tables must list exactly the pinned PRED_DEF
+# name/arity pairs, in order, each with flags 0 (the ABI signature hashes
+# them). A pin bump that changes them fails here, not at boot.
+for t in "bisim:$SWIPL_SRC/src/pl-bisim.c" "tai:$SWIPL_SRC/src/os/pl-tai.c"; do
+  id="${t%%:*}"; src="${t#*:}"
+  want="$(sed -n "/^BeginPredDefs($id)/,/^EndPredDefs/p" "$src" \
+          | sed -nE 's/^ *PRED_DEF\(("[^"]*"), *([0-9]+), *[A-Za-z_0-9]+, *0\).*/\1 \2/p')"
+  want_n="$(sed -n "/^BeginPredDefs($id)/,/^EndPredDefs/p" "$src" | grep -c 'PRED_DEF')"
+  have="$(sed -n "/PL_predicates_from_$id\[\]/,/^};/p" "$SCRIPT_DIR/web-stubs.c" \
+          | sed -nE 's/^ *STUB\(("[^"]*"), *([0-9]+)\).*/\1 \2/p')"
+  if [ -z "$want" ] || [ "$(echo "$want" | wc -l)" -ne "$want_n" ] || [ "$want" != "$have" ]; then
+    echo "profile image FAILED: web-stubs.c's $id table differs from $src's PRED_DEFs (or a flag is not 0)" >&2
+    diff <(echo "$want") <(echo "$have") >&2 || true
+    exit 1
+  fi
+done
+# f2. compile web-stubs.c with pl-load.c's exact flags (same include paths,
+# so SWI-Prolog.h and minizip/zip.h are the pinned ones)
+STUB_CMD="$(cd "$BUILD_DIR" && ninja -t commands src/CMakeFiles/swiplobjs.dir/pl-load.c.o | tail -n1)"
+case "$STUB_CMD" in
+  *" $SWIPL_SRC/src/pl-load.c"*) ;;
+  *) echo "profile image FAILED: the pl-load.c compile command does not name $SWIPL_SRC/src/pl-load.c" >&2; exit 1 ;;
+esac
+STUB_CMD="${STUB_CMD//src\/CMakeFiles\/swiplobjs.dir\/pl-load.c.o/$PROFILE_INC/web-stubs.c.o}"
+STUB_CMD="${STUB_CMD/ $SWIPL_SRC\/src\/pl-load.c/ $SCRIPT_DIR/web-stubs.c}"
+rm -f "$PROFILE_INC/web-stubs.c.o"
+( cd "$BUILD_DIR" && bash -c "$STUB_CMD" )
+[ -f "$PROFILE_INC/web-stubs.c.o" ] || { echo "profile image FAILED: no web-stubs.c.o" >&2; exit 1; }
+
+# g1. the trimmed export list: the exports.json entries named (as _X, 'X' or
+# X) by prolog.js, the worker or the SDK, plus PL_initialise
+python3 -I - "$SWIPL_SRC/src/wasm/exports.json" "$PROFILE_INC/exports-web.json" \
+  "$SWIPL_SRC/src/wasm/prolog.js" "$CLIENT_DIR/worker.src.js" "$REPO_ROOT/wasm/sdk/crosswordsmith.mjs" <<'PY'
+import json, re, sys
+full = json.load(open(sys.argv[1]))
+text = "\n".join(open(f).read() for f in sys.argv[3:])
+def named(e):
+    bare = e[1:]      # an export is "_" + its C name
+    return re.search(r"(?<![A-Za-z0-9_])_?" + re.escape(bare) + r"(?![A-Za-z0-9_])", text)
+keep = [e for e in full if e == "_PL_initialise" or named(e)]
+if len(keep) < 40 or len(keep) == len(full):
+    sys.exit(f"profile image FAILED: the export trim kept {len(keep)} of {len(full)} - prolog.js shape changed?")
+json.dump(keep, open(sys.argv[2], "w"), indent=1)
+print(f"  exports: {len(keep)} of {len(full)} (named by prolog.js / worker / SDK)")
+PY
+
 LINK_CMD="$(cd "$BUILD_DIR" && ninja -t commands swipl-web \
             | grep -F -- "--preload-file $PRELOAD_SRC@swipl" | tail -n1)"
 if [ -z "$LINK_CMD" ]; then
@@ -237,8 +295,14 @@ fi
 LINK_CMD="${LINK_CMD/--preload-file $PRELOAD_SRC@swipl/--preload-file $PRELOAD_CW@swipl}"
 # (c) + (d). The flag rides on the -o token: ninja's command ends in "&& :",
 # so anything appended to the whole string would go to ":", not to emcc.
-LINK_CMD="${LINK_CMD/-o src\/swipl-web.js/-o $PROFILE_OUT/swipl-web.js --emit-symbol-map}"
-LINK_CMD="${LINK_CMD/ src\/libswipl.a/ $PROFILE_INC/pl-load.c.o src/libswipl.a}"
+LINK_CMD="${LINK_CMD/-o src\/swipl-web.js/-o $PROFILE_OUT/swipl-web.js --emit-symbol-map -Oz}"
+LINK_CMD="${LINK_CMD/ src\/libswipl.a/ $PROFILE_INC/pl-load.c.o $PROFILE_INC/web-stubs.c.o src/libswipl.a}"
+# (g) the trimmed export list
+EXPORTS_TOKEN="EXPORTED_FUNCTIONS=@$SWIPL_SRC/src/wasm/exports.json"
+case " $LINK_CMD " in
+  *" $EXPORTS_TOKEN "*) LINK_CMD="${LINK_CMD/ $EXPORTS_TOKEN / EXPORTED_FUNCTIONS=@$PROFILE_INC/exports-web.json }" ;;
+  *) echo "profile image FAILED: '$EXPORTS_TOKEN' not in the link command - shape changed?" >&2; exit 1 ;;
+esac
 # (e) no LZ4 for the .data: Emscripten's LZ4 chunks compress badly under the
 # transfer compression (brotli-11 ~172 KB with LZ4 vs ~137 KB without plus
 # the stored boot.prc, at the 11.1.2 pin) and are decoded in JS on every
@@ -270,9 +334,20 @@ if [ "$dropped" -eq 0 ]; then
   echo "profile image FAILED: no plugin archive was dropped — link command shape changed?" >&2
   exit 1
 fi
-( cd "$BUILD_DIR" && bash -c "$LINK_CMD" )
+( cd "$BUILD_DIR" && bash -c "$LINK_CMD" ) 2>&1 | tee "$PROFILE_OUT/link.log"
+[ "${PIPESTATUS[0]}" -eq 0 ] || { echo "profile image FAILED: link" >&2; exit 1; }
 for a in swipl-web.js swipl-web.wasm swipl-web.data swipl-web.js.symbols; do
   [ -f "$PROFILE_OUT/$a" ] || { echo "profile image FAILED: link produced no $a" >&2; exit 1; }
+done
+# (f) guards: a mismatched stub prototype links as a TRAPPING stub, and a
+# member still linked means the stubs no longer shadow it
+if grep -q "signature mismatch" "$PROFILE_OUT/link.log"; then
+  echo "profile image FAILED: wasm-ld signature mismatch (web-stubs.c prototypes?)" >&2; exit 1
+fi
+for sym in deflate_slow _tr_flush_block zipOpen3 pl_term_minimal2_va pl_stamp_date_time3_va caltime_utc strftime; do
+  if grep -q ":$sym\$" "$PROFILE_OUT/swipl-web.js.symbols"; then
+    echo "profile image FAILED: $sym is still linked - web-stubs.c no longer shadows its archive member" >&2; exit 1
+  fi
 done
 echo "  profile image: $(wc -c < "$PROFILE_OUT/swipl-web.wasm" | tr -d ' ') bytes wasm, $(wc -c < "$PROFILE_OUT/swipl-web.data" | tr -d ' ') bytes data ($dropped plugin archives dropped)"
 
