@@ -82,6 +82,12 @@ const shipped = [
   ...Object.entries(manifest.artifacts).map(([name, a]) => ({
     name, file: a.hashed, sha256: a.sha256, bytes: a.bytes,
   })),
+  // The content-hashed, comment-stripped worker (manifest "worker" record): an
+  // ALTERNATIVE to worker.js for consumers passing the facade's workerUrl, so
+  // it is size-gated but left out of the shipped-set aggregate.
+  ...(manifest.worker ? [{ name: 'worker (hashed)', file: manifest.worker.hashed,
+                           sha256: manifest.worker.sha256, bytes: manifest.worker.bytes,
+                           alternative: true }] : []),
 ];
 
 for (const s of shipped) {
@@ -114,7 +120,7 @@ for (const s of shipped) {
 }
 const sum = (names, k) => names.reduce((t, n) => t + sizes[n][k], 0);
 const TRIO = ['swipl-web.js', 'swipl-web.wasm', 'swipl-web.data'];
-const ALL = shipped.map((s) => s.name);
+const ALL = shipped.filter((s) => !s.alternative).map((s) => s.name);
 const aggregates = {
   engineTrio: { raw: sum(TRIO, 'raw'), gzip: sum(TRIO, 'gzip'), brotli: sum(TRIO, 'brotli') },
   shippedSet: { raw: sum(ALL, 'raw'), gzip: sum(ALL, 'gzip'), brotli: sum(ALL, 'brotli') },

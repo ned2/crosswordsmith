@@ -10,3 +10,6 @@ THIRD_PARTY_NOTICES.md
 # the deployable worker, generated from the tracked worker.src.js by
 # stamp-manifest.sh (hashed asset names stamped in)
 worker.js
+# and its content-hashed, comment-stripped copy (worker.<sha256:12>.js); the
+# pattern cannot match the tracked worker.src.js (12 hex digits only)
+worker.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].js
