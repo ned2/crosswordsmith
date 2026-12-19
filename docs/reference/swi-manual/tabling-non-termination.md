@@ -31,3 +31,5 @@ X = 'Leiden'.
 ```
 
 Again, the fact that a simple [table/1](tabling-preds.html#table/1) directive turns the pure logical specification into a fairly efficient algorithm is a clear advantage. Without tabling the program needs to be *stratified*, introducing a base layer with the raw connections, a second layer that introduces the *commutative* property of a railway (if you can travel from `A` to `B` you can also travel from `B` to `A` and a final layer that realises *transitivity* (if you can travel from `A` to `B` and from `B` to `C` you can also travel from `A` to `C`). The third and final layer must keep track which cities you have already visited to avoid traveling in circles. The transformed program however uses little memory (the list of already visited cities and the still open choices) and does not need to deal with maintaining consistency between the tables and ground facts.
+
+For the closure from a given start, a left-recursive definition such as `path(X,Y) :- path(X,Z), edge(Z,Y)` creates a single table, while the right-recursive `path(X,Y) :- edge(X,Z), path(Z,Y)` creates a table for each reachable node.

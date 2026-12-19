@@ -13,6 +13,8 @@ The example below prepares the predicate edge/2 and the non-terminal statement//
 :- table edge/2, statement//1.
 ```
 
+The call variant of a tabled non-terminal includes the remaining input list and its answers include the list that remains after parsing. On long input this makes time and table space quadratic in the length of the input. Pass the input as a string or atom with integer positions instead, reading tokens using e.g., [sub_atom/5](manipatom.html#sub_atom/5). Strings are hashed on each table lookup, so for long texts atoms are cheaper.
+
 Below is an example declaring a predicate to use tabling with *answer subsumption*. Answer subsumption or *mode directed tabling* is discussed in [section 7.3](tabling-mode-directed.html#sec:7.3).
 
 ```
@@ -49,7 +51,7 @@ This syntax is closely related to the table declarations used in XSB Prolog. Whe
 ```
 
 **tnot**(`:Goal`)  
-The [tnot/1](tabling-preds.html#tnot/1) predicate implements *tabled negation*. This predicate realises *Well Founded Semantics*. See [section 7.6](WFS.html#sec:7.6) for details.
+The [tnot/1](tabling-preds.html#tnot/1) predicate implements *tabled negation*. This predicate realises *Well Founded Semantics*. See [section 7.6](WFS.html#sec:7.6) for details. `Goal` must be a call to a predicate that uses variant tabling. If `Goal` is not ground, its variables are existentially quantified: `tnot(p(X))` succeeds if the table for `p(X)` has no answers and leaves `X` unbound. See also [not_exists/1](tabling-preds.html#not_exists/1), which also accepts goals that are not tabled.
 
 **not_exists**(`:Goal`)  
 Handles tabled negation for non-ground (*floundering*) `Goal` as well as non tabled goals. If `Goal` is ground and tabled [not_exists/1](tabling-preds.html#not_exists/1) calls [tnot/1](tabling-preds.html#tnot/1). Otherwise it used `tabled_call(Goal)` to create a table and subsequently uses [tnot/1](tabling-preds.html#tnot/1) on the created table.
@@ -68,10 +70,10 @@ tabled_call(Goal) :- call(Goal).
 ```
 
 **current_table**(`:Variant, -Trie`)  
-True when `Trie` is the answer table for `Variant`.
+True when `Trie` is the answer table for `Variant`. If the goal or module of `Variant` is unbound, this enumerates all tables that unify with `Variant`. Otherwise `Variant` is looked up as a variant: `current_table(p(_), Trie)` finds only the table for `p(_)`, not the table for `p(1)`. To enumerate the tables of a predicate, use an unbound module, as in `current_table(_:p(_), Trie)`.
 
 **untable**(`:Specification`)  
-Remove the tables and tabling instrumentation for the specified predicates. `Specification` is compatible with [table/1](tabling-preds.html#table/1), although tabling with *answer subsumption* may be removed using a name/arity specification. The [untable/1](tabling-preds.html#untable/1) predicate is first of all intended for examining the effect of various tabling scenarios on a particular program interactively from the toplevel.
+Remove the tables and tabling instrumentation for the specified predicates. `Specification` is compatible with [table/1](tabling-preds.html#table/1), although tabling with *answer subsumption* may be removed using a name/arity specification. The [untable/1](tabling-preds.html#untable/1) predicate is first of all intended for examining the effect of various tabling scenarios on a particular program interactively from the toplevel. Predicates that are not tabled, including predicates that do not exist, are silently ignored.
 
 Note that although using [untable/1](tabling-preds.html#untable/1) followed by [table/1](tabling-preds.html#table/1) may be used to flush all tables associated with the given predicate(s), flushing tables should be done using one of the table abolish predicates both for better performance and compatibility with other Prolog implementations: [abolish_all_tables/0](tabling-preds.html#abolish_all_tables/0), [abolish_private_tables/0](tabling-preds.html#abolish_private_tables/0), [abolish_shared_tables/0](tabling-preds.html#abolish_shared_tables/0), [abolish_module_tables/1](tabling-preds.html#abolish_module_tables/1) or [abolish_table_subgoals/1](tabling-preds.html#abolish_table_subgoals/1). For example, to remove all tables for p/3 , run the goal below. The predicate [functor/3](manipterm.html#functor/3) may be used to create a *head term* from a given name and arity.
 
@@ -82,6 +84,8 @@ Note that although using [untable/1](tabling-preds.html#untable/1) followed by [
 
 **abolish_all_tables**  
 Remove all tables, both *private* and *shared* (see [section 7.9](tabling-shared.html#sec:7.9)). Since the introduction of *incremental tabling* (see [section 7.7](tabling-incremental.html#sec:7.7)) abolishing tables is rarely required to maintain consistency of the tables with a changed environment. Tables may be abolished regardless of the current state of the table. *Incomplete* tables are flagged for destruction when they are completed. See [section 7.9.1](tabling-shared.html#sec:7.9.1) for the semantics of destroying shared tables and the following predicates for destroying a subset of the tables: [abolish_private_tables/0](tabling-preds.html#abolish_private_tables/0), [abolish_shared_tables/0](tabling-preds.html#abolish_shared_tables/0), [abolish_table_subgoals/1](tabling-preds.html#abolish_table_subgoals/1) and [abolish_module_tables/1](tabling-preds.html#abolish_module_tables/1).
+
+Reloading a source file, e.g., using [make/0](consulting.html#make/0), abolishes the tables of tabled predicates that may call a predicate whose definition was changed by the reload, also if these predicates are defined in other files. This happens once, when the outermost load or [make/0](consulting.html#make/0) completes. Goals executed by directives during the load may still use the old tables. This uses a conservative analysis of the clauses of the predicates reachable from the tabled predicates: a predicate that may call an unknown goal is considered affected. Predicates of system and library modules are not tracked. Only the private tables of the thread that reloads the file and shared tables are abolished.
 
 **abolish_private_tables**  
 Abolish all tables that are private to this thread.

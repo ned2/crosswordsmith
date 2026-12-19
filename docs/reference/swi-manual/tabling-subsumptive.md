@@ -33,7 +33,7 @@ p(1).
 
 ?- time(p(_)).
 % 140,066 inferences, 0.015 CPU in 0.015 seconds
-?- time(t).
+?- time(forall(between(1, 10 000, X), p(X))).
 % 170,005 inferences, 0.016 CPU in 0.016 seconds
 ```
 

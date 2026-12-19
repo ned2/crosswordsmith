@@ -257,7 +257,7 @@ If the stream cannot be repositioned, a `permission_error` is raised. If applyin
 Modify an attribute of an existing stream. `Attribute` specifies the stream property to set. If stream is a *pair* (see [stream_pair/3](IO.html#stream_pair/3)) both streams are modified, unless the property is only meaningful on one of the streams or setting both is not meaningful. In particular, `eof_action` only applies to the *read* stream, `representation_errors` only applies to the *write* stream and trying to set `alias` or `line_position` on a pair results in a `permission_error` exception. See also [stream_property/2](IO.html#stream_property/2) and [open/4](IO.html#open/4).
 
 **alias**(`AliasName`)  
-Set the alias of an already created stream. If `AliasName` is the name of one of the standard streams, this stream is rebound. Thus, `set_stream(S, current_input)` is the same as [set_input/1](IO.html#set_input/1), and by setting the alias of a stream to `user_input`, etc., all user terminal input is read from this stream. See also interactor/0.
+Set the alias of an already created stream. If `AliasName` is the name of one of the standard streams, this stream is rebound. Thus, `set_stream(S, current_input)` is the same as [set_input/1](IO.html#set_input/1), and by setting the alias of a stream to `user_input`, etc., all user terminal input is read from this stream. See also [interactor/0](threadutil.html#interactor/0).
 
 **buffer**(`Buffering`)  
 Set the buffering mode of an already created stream. Buffering is one of `full`, `line` or `false`.

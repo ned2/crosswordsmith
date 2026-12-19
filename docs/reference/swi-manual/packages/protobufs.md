@@ -112,7 +112,7 @@ When serializing, the dict tag is treated as a comment and is ignored. So, you c
 
 ```
 
-protobuf_serialize_to_codes(_{people:[_{id:1234,name:"John Doe"}]}, 'tutorial.AddressBook', WireCodes).
+protobuf_serialize_to_codes(#{people:[#{id:1234,name:"John Doe"}]}, 'tutorial.AddressBook', WireCodes).
 protobuf_serialize_to_codes('tutorial.AddressBook'{people:['tutorial.Person'{name:"John Doe",id:1234}]}, 'tutorial.AddressBook', WireCodes).
 ```
 
@@ -161,7 +161,7 @@ and on output by
 ```
 
 protobuf_map_pairs(TermNnumberInts, _, Pairs),
-protobuf_serialize_to_codes(_{number_ints:TermNumberInts}, WireCodes).
+protobuf_serialize_to_codes(#{number_ints:TermNumberInts}, WireCodes).
 ```
 
 #### 1.3.3 addressbook example

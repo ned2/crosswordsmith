@@ -10,7 +10,7 @@ For all alternative bindings of `Cond`, `Action` can be proven. The example veri
                  Result =:= Formula).
 ```
 
-The predicate [forall/2](forall2.html#forall/2) is implemented as `\+ ( Cond, \+ Action)`, i.e., *There is no instantiation of `Cond` for which `Action` is false.*. The use of double negation implies that [forall/2](forall2.html#forall/2) *does not change any variable bindings*. It proves a relation. The [forall/2](forall2.html#forall/2) control structure can be used for its side-effects. E.g., the following asserts relations in a list into the dynamic database:
+The predicate [forall/2](forall2.html#forall/2) is implemented as `\+ ( Cond, \+ Action)`, i.e., *There is no instantiation of `Cond` for which `Action` is false.* The use of double negation implies that [forall/2](forall2.html#forall/2) *does not change any variable bindings*. It proves a relation. The [forall/2](forall2.html#forall/2) control structure can be used for its side-effects. E.g., the following asserts relations in a list into the dynamic database:
 
 ```
 

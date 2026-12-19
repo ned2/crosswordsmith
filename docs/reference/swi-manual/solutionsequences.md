@@ -51,10 +51,13 @@ distinct(Goal) :-
 
 **reduced**(`:Goal`)\
 **reduced**(`?Witness, :Goal, +Options`)  
-Similar to [distinct/1](solutionsequences.html#distinct/1), but does not guarantee unique results in return for using a limited amount of memory. Both [distinct/1](solutionsequences.html#distinct/1) and [reduced/1](solutionsequences.html#reduced/1) create a table that block duplicate results. For [distinct/1](solutionsequences.html#distinct/1), this table may get arbitrary large. In contrast, [reduced/1](solutionsequences.html#reduced/1) discards the table and starts a new one of the table size exceeds a specified limit. This filter is useful for reducing the number of answers when processing large or infinite long tail distributions. `Options`:
+Similar to [distinct/1](solutionsequences.html#distinct/1), but does not guarantee unique results in return for using a limited amount of memory. Both [distinct/1](solutionsequences.html#distinct/1) and [reduced/1](solutionsequences.html#reduced/1) create a table that block duplicate results. For [distinct/1](solutionsequences.html#distinct/1), this table may get arbitrary large. In contrast, [reduced/1](solutionsequences.html#reduced/1) discards the table if it exceeds a limit and starts a new table that holds only the last answer. This filter is useful for reducing the number of answers when processing large or infinite long tail distributions. `Options`:
 
-**size_limit**(`+Integer`)  
-Max number of elements kept in the table. Default is 10,000.
+**size_limit**(`+Count`)  
+Max number of answers kept in the table. Default is 10,000. Using `size_limit(1)`, [reduced/3](solutionsequences.html#reduced/3) only removes consecutive duplicates.
+
+**node_limit**(`+Count`)  
+Max number of nodes in the table. The table is a trie (see [trie_new/1](db.html#trie_new/1)). Each answer adds at least one node, plus a node for each part of its `Witness` that it does not share with an earlier answer. Use this to limit the memory used by large witnesses. There is no default.
 
 **limit**(`+Count, :Goal`)  
 Limit the number of solutions. True if `Goal` is true, returning at most `Count` solutions. Solutions are returned as soon as they become available.
@@ -78,7 +81,7 @@ Order solution according to ascending `Term`
 **desc**(`Term`)  
 Order solution according to descending `Term`
 
-This predicate is based on [findall/3](allsolutions.html#findall/3) and (thus) variables in answers are *copied*.
+This predicate is based on [findall/3](allsolutions.html#findall/3). It computes all solutions of `Goal` before returning the first and copies them. Each answer is unified with the variables of `Goal`, so these variables keep their identity and constraints.
 
 \[nondet\]**group_by**(`+By, +Template, :Goal, -Bag`)  
 Group bindings of `Template` that have the same value for `By`. This predicate is almost the same as [bagof/3](allsolutions.html#bagof/3), but instead of specifying the existential variables we specify the free variables. It is provided for consistency and complete coverage of the common database vocabulary.

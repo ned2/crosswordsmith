@@ -16,7 +16,7 @@ smallest_country(Name, Area) :-
     aggregate(min(A, N), country(N, A), min(Area, Name)).
 ```
 
-There are four aggregation predicates ([aggregate/3](aggregate.html#aggregate/3), [aggregate/4](aggregate.html#aggregate/4), [aggregate_all/3](aggregate.html#aggregate_all/3) and [aggregate/4](aggregate.html#aggregate/4)), distinguished on two properties.
+There are four aggregation predicates ([aggregate/3](aggregate.html#aggregate/3), [aggregate/4](aggregate.html#aggregate/4), [aggregate_all/3](aggregate.html#aggregate_all/3) and [aggregate_all/4](aggregate.html#aggregate_all/4)), distinguished on two properties.
 
 - aggregate vs. aggregate_all\
   The aggregate predicates use [setof/3](allsolutions.html#setof/3) ([aggregate/4](aggregate.html#aggregate/4)) or [bagof/3](allsolutions.html#bagof/3) ([aggregate/3](aggregate.html#aggregate/3)), dealing with existential qualified variables (`Var^Goal`) and providing multiple solutions for the remaining free variables in `Goal`. The [aggregate_all/3](aggregate.html#aggregate_all/3) predicate uses [findall/3](allsolutions.html#findall/3), implicitly qualifying all free variables and providing exactly one solution, while [aggregate_all/4](aggregate.html#aggregate_all/4) uses [sort/2](builtinlist.html#sort/2) over solutions that Discriminator (see below) generated using [findall/3](allsolutions.html#findall/3).
@@ -60,7 +60,14 @@ A list of all solutions for `X`.
 *The development of this library was sponsored by SecuritEase, [http://www.securitease.com](http://www.securitease.com)*
 
 \[nondet\]**aggregate**(`+Template, :Goal, -Result`)  
-Aggregate bindings in `Goal` according to `Template`. The [aggregate/3](aggregate.html#aggregate/3) version performs [bagof/3](allsolutions.html#bagof/3) on `Goal`.
+Aggregate bindings in `Goal` according to `Template`. The [aggregate/3](aggregate.html#aggregate/3) version performs [bagof/3](allsolutions.html#bagof/3) on `Goal`. As [bagof/3](allsolutions.html#bagof/3), it fails if `Goal` has no solutions and, on backtracking, produces a `Result` for each binding of the free variables of `Goal` that do not appear in `Template`. Use `Var^Goal` to avoid this grouping on `Var` or use [aggregate_all/3](aggregate.html#aggregate_all/3). For example, using `age(Person, Age)` facts:
+
+```
+
+?- aggregate(count, P^age(P, Age), Count).
+```
+
+counts the people for each Age.
 
 \[nondet\]**aggregate**(`+Template, +Discriminator, :Goal, -Result`)  
 Aggregate bindings in `Goal` according to `Template`. The [aggregate/4](aggregate.html#aggregate/4) version performs [setof/3](allsolutions.html#setof/3) on `Goal`.
@@ -82,7 +89,7 @@ Use `Folder` to fold `V0` to `V` using all answers of `Goal`. This predicate gen
 ```
 
 ?- foldall(plus(X), between(1,10,X), 0, Sum).
-Sum = 55
+Sum = 55.
 ```
 
 The implementation uses [nb_setarg/3](manipterm.html#nb_setarg/3) for non-backtrackable state updates.
@@ -100,7 +107,7 @@ foreach(Generator, Goal) :-
     maplist(call, Goals).
 ```
 
-The actual implementation uses [findall/3](allsolutions.html#findall/3) on a template created from the variables *shared* between `Generator` and `Goal`. Subsequently, it uses every instance of this template to instantiate `Goal`, call `Goal` and undo *only* the instantiation of the template and *not* other instantiations created by running `Goal`. Here is an example:
+The actual implementation does not copy `Goal`. It uses [findall/3](allsolutions.html#findall/3) to collect the values of the variables *shared* between `Generator` and `Goal`. For each solution it creates an instance of `Goal` that replaces the shared variables by their values. Only the subterms of `Goal` that contain a shared variable are rebuilt; all other parts of `Goal`, including its other variables, are the same in all instances. Here is an example:
 
 ```
 
@@ -110,7 +117,17 @@ Y = 5.
 false.
 ```
 
-The predicate [foreach/2](aggregate.html#foreach/2) is mostly used if `Goal` performs backtrackable destructive assignment on terms. Attributed variables (underlying constraints) are an example. Another example of a backtrackable data structure is in `library(hashtable)`. If we care only about the side effects (I/O, dynamic database, etc.) or the truth value of `Goal`, [forall/2](forall2.html#forall/2) is a faster and simpler alternative. If `Goal` instantiates its arguments it is will often fail as the argument cannot be instantiated to multiple values. It is possible to incrementally *grow* an argument:
+Variables of `Generator` that do not appear in `Goal` are not copied by [findall/3](allsolutions.html#findall/3) either. If a solution refers to such a variable, the instance of `Goal` refers to the original variable. This makes it possible to constrain the elements of a list:
+
+```
+
+?- length(L, 3), foreach(nth1(I, L, E), E #= I*I).
+L = [1, 4, 9].
+```
+
+The predicate [foreach/2](aggregate.html#foreach/2) is mostly used if `Goal` performs backtrackable destructive assignment on terms. Attributed variables (underlying constraints) are an example. Another example of a backtrackable data structure is in `library(hashtable)`. If we care only about the side effects (I/O, dynamic database, etc.) or the truth value of `Goal`, [forall/2](forall2.html#forall/2) is a faster and simpler alternative.
+
+Variables that appear only in `Goal` are shared by all instances. If `Goal` instantiates them it will often fail as a variable cannot be instantiated to multiple values. It is possible to incrementally *grow* an argument:
 
 ```
 
@@ -118,15 +135,7 @@ The predicate [foreach/2](aggregate.html#foreach/2) is mostly used if `Goal` per
 L = [1,2,3,4|_].
 ```
 
-Note that SWI-Prolog up to version 8.3.4 created copies of `Goal` using [copy_term/2](manipterm.html#copy_term/2) for each iteration, this makes the current implementation unable to properly handle compound terms (in `Goal`’s arguments) that share variables with the `Generator`. As a workaround you can define a goal that does not use compound terms, like in this example:
-
-```
-
-mem(E,L) :-  % mem/2 hides the compound argument from foreach/2
-   member(r(E),L).
-
-?- foreach(  between(1,5,N), mem(N,L)).
-```
+Note that SWI-Prolog up to version 8.3.4 created copies of `Goal` using [copy_term/2](manipterm.html#copy_term/2) for each iteration. Up to version 11.1.1 it did not copy `Goal`, but bound and unbound the shared variables, which gave wrong answers if `Goal` unified a variable with a term holding a shared variable, and the copies made by [findall/3](allsolutions.html#findall/3) disconnected the variables of `Generator`.
 
 \[det\]**free_variables**(`:Generator, +Template, +VarList0, -VarList`)  
 Find free variables in bagof/setof template. In order to handle variables properly, we have to find all the universally quantified variables in the `Generator`. All variables as yet unbound are universally quantified, unless

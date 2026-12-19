@@ -32,6 +32,10 @@ library/INDEX.pl
 # core library closure reached by the browser qlf + library(wasm)
 library/aggregate.qlf
 library/apply.qlf
+# apply_macros + yall: library(aggregate) loads apply_macros since SWI 11.1.2
+# (it pulls in yall); without them every worker logs a source_sink error at
+# startup and pays ~110 ms reporting it.
+library/apply_macros.qlf
 library/assoc.qlf
 library/debug.qlf
 library/error.qlf
@@ -46,6 +50,7 @@ library/readutil.qlf
 library/record.qlf
 library/ugraphs.qlf
 library/wasm.qlf
+library/yall.qlf
 
 # JSON both ways (the wire contract) + URI support library(wasm) requires
 library/ext/clib/INDEX.pl

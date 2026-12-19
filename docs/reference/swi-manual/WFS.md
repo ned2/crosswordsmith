@@ -27,7 +27,7 @@ Consider the following partial *body term*:
 The above process may complete without any remaining conditional answers, in which case we are back in the normal Prolog world. It is also possible that some answers remain conditional. The most obvious case is represented by [undefined/0](WFS.html#undefined/0). The toplevel responds with **undefined** instead of **true** if an answer is conditional.
 
 **undefined**  
-Unknown represents neither `true` nor `false` in the well formed model. It is implemented as
+Unknown represents neither `true` nor `false` in the well founded model. It is implemented as
 
 ```
 
@@ -36,7 +36,7 @@ Unknown represents neither `true` nor `false` in the well formed model. It is im
 undefined :- tnot(undefined).
 ```
 
-Solving a set of predicates under well formed semantics results in a *residual program*. This program contains clauses for all tabled predicates with condition answers where each clause head represents and answer and each clause body its condition. The condition is a disjunction of conjunctions where each literal is either a tabled goal or [tnot/1](tabling-preds.html#tnot/1) of a tabled goal. The remaining model has at least a cycle through a negative literal ([tnot/1](tabling-preds.html#tnot/1)) and has no single solution in the *stable model semantics*, i.e., it either expresses a contradiction (as [undefined/0](WFS.html#undefined/0), i.e., there is no stable model) or a multiple stable models as in the program below, where both {p} and {q} are stable models.
+Solving a set of predicates under well founded semantics results in a *residual program*. This program contains clauses for all tabled predicates with condition answers where each clause head represents and answer and each clause body its condition. The condition is a disjunction of conjunctions where each literal is either a tabled goal or [tnot/1](tabling-preds.html#tnot/1) of a tabled goal. The remaining model has at least a cycle through a negative literal ([tnot/1](tabling-preds.html#tnot/1)). Under the *stable model semantics* such a program may have no stable model (as [undefined/0](WFS.html#undefined/0)), multiple stable models as in the program below, where both {p} and {q} are stable models, or a single stable model, e.g., after adding `p :- tnot(p)` to the program below, {p} is the only stable model while both `p` and `q` remain undefined.
 
 ```
 
@@ -46,7 +46,9 @@ p :- tnot(q).
 q :- tnot(p).
 ```
 
-Note that it is possible that some literals have the same truth value in all stable models but are still *undefined* under the stable model semantics.
+Note that it is possible that some literals have the same truth value in all stable models but are still *undefined* under the well founded semantics.
+
+Only [tnot/1](tabling-preds.html#tnot/1) and [not_exists/1](tabling-preds.html#not_exists/1) respect the Well Founded Semantics. Other control constructs treat a conditional answer as true: `\+``p` fails if `p` is undefined, [forall/2](forall2.html#forall/2) succeeds unconditionally and [findall/3](allsolutions.html#findall/3) and friends collect the answer, dropping its condition.
 
 The residual program is an explanation of why an answer is undefined. SWI-Prolog offers the following predicates to access the residual program.
 
@@ -55,6 +57,9 @@ True when `Goal` is an answer according to the Well Founded Semantics. If `Progr
 
 **call_delays**(`:Goal, -Condition`)  
 True when `Goal` is an answer that is true when Condition can be satisfied. If `Condition` is `true`, `Answer` is unconditional. Otherwise it is a conjunction of goals, each of which is associated with a tabled predicate.
+
+**answer_residual**(`:Goal, :Condition`)  
+True when `Goal` is an answer in an existing table and `Condition` is its condition, `true` if the answer is unconditional. Unlike [call_delays/2](WFS.html#call_delays/2), this does not call `Goal`. If the predicate of `Goal` is unbound, this enumerates the answers of all tables. See also [get_residual/2](tables.html#get_residual/2) from library(tables).
 
 **delays_residual_program**(`:Condition, -Program`)  
 Program is a list of clauses that represents the connected program associated with `Condition`. Each clause head represents a conditional answer from a table and each corresponding clause body is the condition that must hold for this answer to be true. The body is a disjunction of conjunctions. Each leaf in this condition is either a term `tnot(Goal)` or a plain `Goal`. Each `Goal` is associated with a tabled predicate. The program always contains at least one cycle that involves [tnot/1](tabling-preds.html#tnot/1).

@@ -230,6 +230,8 @@ The SWI-Prolog Unicode character classification follows the Unicode release repo
 - *Quotes (paired literal-text delimiters)*\
   The initial / final quotation classes `Pi` and `Pf` form *quote pairs*: an opening character followed by literal text and the matching closing character reads as a unary compound whose functor is the two delimiter characters joined and whose argument is the contained text in the form selected by [double_quotes](flags.html#flag:double_quotes) (string by default; also atom, codes, or chars). The contained text is *not* parsed as a Prolog term; escape sequences (`\n`, `\uXXXX`, ...) are processed as in ASCII quoted strings. For example, with [double_quotes](flags.html#flag:double_quotes) set to `string`, the source text «hello, world» reads as a compound whose functor is the two-character atom «» and whose single argument is the string `"hello, world"`. The quote pairs come from `Pi`/`Pf` entries of `BidiMirroring.txt` (8 pairs) plus the standard left/right curly quote pairs U+2018/U+2019 and U+201C/U+201D, which are absent from `BidiMirroring.txt`. Mismatched closes and unmatched opens raise `syntax_error`.
 
+**Compatibility of bracket and quote pairs** Bracket pairs and quote pairs were introduced in version 10.1.7. Before then, the characters involved, such as `“`, `”`, `«`, `»`, `⟨` and `⟩`, were ordinary symbol characters. [write_term/2](termrw.html#write_term/2) using `quoted(true)` therefore wrote an atom such as `'“'` *without* quotes. When text that older versions wrote is read by a newer version, these characters now open a bracket or quote pair. An unquoted `“`, for example, starts a quoted text that runs to the next `”`, which may be many lines later. The result is a syntax error or, worse, a different term. The writer of the newer versions quotes atoms holding these characters, so re-creating the data with the new version resolves the issue. Data that must remain readable by both old and new versions can be written using the [write_term/2](termrw.html#write_term/2) option `quote_non_ascii(true)`, which quotes every atom containing non-ASCII characters.
+
 The features above let source text contain Unicode without escapes:
 
 ```
@@ -252,7 +254,7 @@ T = ⟨a, b⟩.
 ?- term_string(T, "⟨ ⟩").     % empty pair is the atom
 T = ⟨⟩.
 
-?- term_string(T, "«hello").  % quote pair (Pi/Pf)
+?- term_string(T, "«hello»").  % quote pair (Pi/Pf)
 T = '«»'("hello").
 ```
 

@@ -236,6 +236,14 @@ check(r.capabilities.hasArrange && r.capabilities.hasLint && r.capabilities.hasE
 console.log('\nseed hygiene:');
 check(r.seedHygiene, 'randomSeed() ∈ [0, 1e9] integers');
 
+// A Prolog load error or warning in the page logs (for example a library missing
+// from wasm/build/preload-profile.txt: source_sink ... does not exist) does not
+// break a solve on its own, so the checks above can pass. Fail on it explicitly.
+const prologNoise = logs.filter((l) => /\] (ERROR|Warning):|source_sink/.test(l));
+console.log('\npage logs:');
+check(prologNoise.length === 0, 'no Prolog ERROR/Warning in page logs',
+      prologNoise.length ? prologNoise[0] : '');
+
 if (logs.length) { console.log('\n===== PAGE LOGS ====='); console.log(logs.join('\n')); }
 await browser.close();
 
