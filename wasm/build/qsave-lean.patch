@@ -1,0 +1,105 @@
+--- a/qsave.pl
++++ b/qsave.pl
+@@ -664,12 +664,62 @@
+ save_modules(SaveClass) :-
+     forall(special_module(X),
+            save_module(X, SaveClass)),
+-    forall((current_module(X), \+ special_module(X)),
++    forall((current_module(X), \+ special_module(X), \+ lean_skip_module(X)),
+            save_module(X, SaveClass)).
+ 
+ special_module(system).
+ special_module(user).
+ 
++                 /*******************************
++                 *   CROSSWORDSMITH LEAN STATE  *
++                 *******************************/
++
++% crosswordsmith wasm/build/qsave-lean.patch: what this copy of qsave leaves
++% out of the browser's runtime state (wasm/build/make-state.sh). Each item is
++% either redundant for the loader or never used at run time.
++
++% The save-time modules (qsave keeps only the two restore hooks the state's
++% own directives call) and multifile stub modules nothing in the image uses.
++lean_skip_module(M) :-
++    memberchk(M, [ zip,
++                   sandbox, prolog_colour, prolog_clause,
++                   prolog_debug_tools, predicate_options ]).
++
++lean_skip_pred(qsave:H) :-
++    \+ memberchk(H, [ restore_import(_,_,_), restore_prolog_flag(_,_,_) ]).
++
++% Clauses defined in the save-time files for OTHER modules (for example
++% prolog:message//1 from qsave.pl, or the no-op obfuscation hook below).
++lean_skip_clause(Ref) :-
++    clause_property(Ref, file(File)),
++    file_base_name(File, Base),
++    memberchk(Base, ['qsave.pl', 'zip.pl']),
++    \+ clause_property(Ref, module(qsave)).
++
++% nodebug (hide_childs): carried by the qlf predicate header of every
++% predicate with clauses (unless dynamic), and set by C for C builtins.
++lean_skip_attr(P, nodebug) :-
++    (   \+ predicate_property(P, number_of_clauses(0)),
++        \+ predicate_property(P, foreign),
++        \+ predicate_property(P, dynamic)
++    ->  true
++    ;   P = system:_,
++        predicate_property(P, foreign)
++    ).
++
++lean_skip_import(M, I) :-
++    (   I == qsave
++    ;   lean_skip_module(I)
++    ;   lean_skip_module(M)
++    ),
++    !.
++
++% obfuscate(true) makes '$open_wic' write clauses without source positions;
++% this no-op hook keeps qsave from loading library(obfuscate) to rename
++% anything.
++:- multifile prolog:obfuscate_identifiers/1.
++prolog:obfuscate_identifiers(_).
++
+ 
+ %!  prepare_entry_points(+Options)
+ %
+@@ -780,6 +830,14 @@
+     ).
+ 
+ save_predicate(P, _SaveClass) :-
++    lean_skip_pred(P),
++    !.
++save_predicate(P, _SaveClass) :-          % C builtin: defined by the C core
++    P = system:_,                         % at boot, so no '$predefine_foreign'
++    predicate_property(P, foreign),
++    !,
++    save_attributes(P).
++save_predicate(P, _SaveClass) :-
+     predicate_property(P, foreign),
+     !,
+     P = (M:H),
+@@ -810,6 +868,7 @@
+     ;   save_attributes(P),
+         \+ predicate_property(P, (volatile)),
+         (   nth_clause(P, _, Ref),
++            \+ lean_skip_clause(Ref),
+             feedback('.', []),
+             '$qlf_assert_clause'(Ref, SaveClass),
+             fail
+@@ -848,6 +907,7 @@
+ 
+ 
+ save_attribute(P, Attribute) :-
++    \+ lean_skip_attr(P, Attribute),
+     pred_attrib(Attribute, P, D),
+     (   Attribute == built_in       % no need if there are clauses
+     ->  (   predicate_property(P, number_of_clauses(0))
+@@ -930,6 +990,7 @@
+     feedback('~nIMPORTS~n~n', []),
+     (   predicate_property(M:H, imported_from(I)),
+         \+ default_import(M, H, I),
++        \+ lean_skip_import(M, I),
+         functor(H, F, A),
+         feedback('~t~8|~w:~w/~d <-- ~w~n', [M, F, A, I]),
+         '$add_directive_wic'(qsave:restore_import(M, I, F/A)),

@@ -87,3 +87,11 @@ browser_selftest :-
                [GL, NW])
     ;   format("dispatch FAILED: ~w~n", [Json]), fail
     ).
+
+% The saved state's boot runs setup_theme (boot/toplevel.pl), which searches
+% the library for library(theme/<the theme flag>) unless prolog:theme/1
+% already holds for it. The image ships no theme files, so the search always
+% failed (~1 ms of file probing per boot); declaring the default theme known
+% skips it. Revisit if a theme file is ever added to the preload profile.
+:- multifile prolog:theme/1.
+prolog:theme(default).

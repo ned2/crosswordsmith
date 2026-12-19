@@ -104,13 +104,13 @@ const WASM_MODULE = fetchWasm().then(async (resp) => {
 WASM_MODULE.catch(() => {});
 
 // Start the download of the app's saved state now too, before importScripts,
-// so it overlaps the engine's start-up. The engine boots FROM this file (-x,
-// below): it holds SWI's boot code, library(wasm), the app and its libraries
-// as one runtime-class state (wasm/build/make-state.sh), so it replaces
-// boot.prc + use_module(library(wasm)) + consulting the app .qlf and its 21
-// library .qlf files one by one. The .data then carries only ABI and the
-// autoload INDEX.pl files. The bytes are written into the file system in
-// preRun (below), which holds Emscripten's run until they are there. The URL
+// so it overlaps the engine's start-up. The engine boots FROM these bytes: they
+// hold SWI's boot code, library(wasm), the app and its libraries as one
+// runtime-class state (wasm/build/make-state.sh), so they replace boot.prc +
+// use_module(library(wasm)) + consulting the app .qlf and its 21 library .qlf
+// files one by one. The .data then carries only ABI and the autoload INDEX.pl
+// files. preRun (below) holds Emscripten's run until the bytes are here, and
+// they are handed to the engine IN MEMORY just before PL_initialise. The URL
 // is resolved ABSOLUTE against this worker (no `window` here to derive a base
 // from), through the stamped hashed name (ASSET_NAMES). A failure (network
 // error, or a non-2xx status) rejects init() through wasmFailed, like a failed
@@ -141,10 +141,39 @@ function init() {
   // SWIPL() against wasmFailed, which the hook below calls on any failure.
   let wasmFailed;
   const wasmFailure = new Promise((_, reject) => { wasmFailed = reject; });
+  // The instance's linear memory (captured in instantiateWasm: HEAPU8 is not
+  // exported) and the state's bytes once downloaded (set in preRun).
+  let wasmMemory = null;
+  let stateBytes = null;
+  // Copy the state into the heap and preset it as the resource database. A
+  // failure throws, which stops PL_initialise from booting the image's
+  // default (absent) boot file: the throw propagates out of SWI's
+  // onRuntimeInitialized into Emscripten's async run(), which SWIPL()'s
+  // promise awaits, so it rejects init() (no unhandled rejection).
+  function presetState(M) {
+    let err = null;
+    if (!stateBytes || !wasmMemory)
+      err = new Error("crosswordsmith.prc: no state bytes or wasm memory at PL_initialise");
+    else {
+      const n = stateBytes.length;
+      const ptr = M._malloc(n);
+      if (!ptr) err = new Error("crosswordsmith.prc: out of memory copying the state");
+      else {
+        // view taken after malloc: a heap growth replaces memory.buffer
+        new Uint8Array(wasmMemory.buffer, ptr, n).set(stateBytes);
+        stateBytes = null;
+        if (!M._PL_set_resource_db_mem(ptr, n))
+          err = new Error("crosswordsmith.prc is not a valid saved state");
+      }
+    }
+    if (err) throw err;
+  }
   ready = Promise.race([SWIPL({
-    // Boot from the app's saved state (STATE_BYTES, written to this path in
-    // preRun) instead of the image's boot.prc.
-    arguments: ["-q", "-x", "/crosswordsmith.prc"],
+    // No -x: the state is preset as the resource database (see the
+    // _PL_initialise wrapper below). With a runtime-class state preset,
+    // PL_initialise does not parse the command line at all; the state's own
+    // options (saved with it) apply, so the engine is quiet without -q.
+    arguments: [],
     // Resolve swipl-web.data (and anything else Emscripten loads) relative to
     // this worker, through the stamped hashed names (ASSET_NAMES).
     locateFile: (file) => new URL("./" + assetName(file), self.location.href).href,
@@ -155,7 +184,12 @@ function init() {
     // wasmFailed. Returning {} tells Emscripten the result arrives async.
     instantiateWasm: (imports, receiveInstance) => {
       WASM_MODULE
-        .then(async (mod) => receiveInstance(await WebAssembly.instantiate(mod, imports), mod))
+        .then(async (mod) => {
+          const instance = await WebAssembly.instantiate(mod, imports);
+          wasmMemory = Object.values(instance.exports)
+            .find((x) => x instanceof WebAssembly.Memory) || null;
+          receiveInstance(instance, mod);
+        })
         .catch(wasmFailed);
       return {};
     },
@@ -168,13 +202,13 @@ function init() {
     // (runWithFS) onto Module.preRun, after ours.
     preRun: [(M) => {
       performance.mark("xws:wasm");
-      // The state must be in the file system before PL_initialise reads it:
-      // hold Emscripten's run with a run dependency until the bytes are
-      // written (state-fetched = that moment). A failed download rejects
-      // init() through wasmFailed instead of leaving the run held forever.
+      // PL_initialise needs the state: hold Emscripten's run with a run
+      // dependency until its bytes are here (state-fetched = that moment). A
+      // failed download rejects init() through wasmFailed instead of leaving
+      // the run held forever.
       M.addRunDependency("crosswordsmith.prc");
       STATE_BYTES.then((bytes) => {
-        M.FS.writeFile("/crosswordsmith.prc", bytes);
+        stateBytes = bytes;
         performance.mark("xws:state-fetched");
         M.removeRunDependency("crosswordsmith.prc");
       }, wasmFailed);
@@ -190,10 +224,19 @@ function init() {
       // app and its libraries) and THEN use_module(library(wasm)) (already in
       // the state, so close to a no-op): split the two. Its
       // cwrap looks up Module._PL_initialise when `new Prolog` runs, after
-      // preRun, so it calls this pass-through. Were that lookup ever earlier,
-      // the mark would just be absent (the headless start-up check fails).
+      // preRun, so it calls this wrapper. Were that lookup ever earlier,
+      // the mark would be absent and the state never preset (the headless
+      // start-up check and every request would fail).
+      //
+      // The wrapper first presets the state as SWI's resource database, from
+      // a copy in the wasm heap (PL_set_resource_db_mem). Booting it with -x
+      // from a MEMFS file instead reads every byte through SWI's stream layer
+      // (position-tracked, byte by byte); from memory, zip reads are memcpy.
+      // The runtime is initialised here (malloc is safe; in preRun it is
+      // not yet). The buffer is never freed: the archive stays open on it.
       const plInitialise = M._PL_initialise;
       M._PL_initialise = function (...args) {
+        presetState(M);
         const rc = plInitialise.apply(this, args);
         performance.mark("xws:pl-initialised");
         return rc;
@@ -201,8 +244,8 @@ function init() {
     }],
     // Two run dependencies: the .data package (added when SWIPL() starts,
     // removed once runWithFS has unpacked it into the FS) and the state (held
-    // in preRun until its bytes are written). 0 = both are in the file system
-    // (startupTiming keeps the first 0 if there were ever more).
+    // in preRun until its bytes are here). 0 = both are in (startupTiming
+    // keeps the first 0 if there were ever more).
     monitorRunDependencies: (n) => { if (n === 0) performance.mark("xws:data"); },
   }), wasmFailure]).then(async (module) => {
     performance.mark("xws:runtime");
