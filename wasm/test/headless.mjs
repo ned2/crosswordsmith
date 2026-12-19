@@ -250,8 +250,10 @@ check(r.seedHygiene, 'randomSeed() ∈ [0, 1e9] integers');
 // loads the hashed set and never fetches build-manifest.json, and the
 // unstamped source (worker.src.js, a hand-staged dev dir's worker) still
 // boots from the plain names.
-const STARTUP_MARKS = ['start', 'engine-js', 'boot', 'wasm', 'data',
-  'prolog-init', 'pl-initialised', 'runtime', 'qlf-request', 'qlf-fetched', 'qlf-loaded'];
+// qlf-request fires at worker start (the .qlf download is started before
+// importScripts); qlf-fetched is where init() has the bytes in hand.
+const STARTUP_MARKS = ['start', 'qlf-request', 'engine-js', 'boot', 'wasm', 'data',
+  'prolog-init', 'pl-initialised', 'runtime', 'qlf-fetched', 'qlf-loaded'];
 // Requests seen from here on (Chromium reports a dedicated worker's requests
 // to its page; the positive checks below keep that from passing vacuously).
 let seen = [];

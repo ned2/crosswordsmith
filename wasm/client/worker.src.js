@@ -64,6 +64,31 @@ function assetName(name) {
   return (ASSET_NAMES && ASSET_NAMES[name]) || name;
 }
 
+// Start the app .qlf download NOW, before importScripts, so it overlaps the
+// engine's start-up instead of following it (it used to start only once the
+// runtime was up, one serial request at the end of start-up). init() awaits
+// these bytes where it used to fetch them. The ONE explicit fetch is kept on
+// purpose (payload plan Phase 4): Prolog.consult(URL) issues a probe request
+// it then aborts before the real fetch, and neither hits the HTTP cache — the
+// known 2-requests-per-worker / 4-per-cold-load qlf pattern. An ordinary
+// fetch() is issued once and obeys normal HTTP caching, so under immutable
+// headers the second worker's copy is a cache hit, not a server round trip.
+// The URL is resolved ABSOLUTE against this worker (no `window` here to derive
+// a base from), through the stamped hashed name (ASSET_NAMES). A failure
+// (network error, or a non-2xx status) is NOT reported here: it surfaces at
+// init()'s await, exactly where and as it did when the fetch lived there. The
+// no-op catch below only marks the promise as handled, so an early failure
+// can never fire unhandledrejection before init() gets to it.
+performance.mark("xws:qlf-request");
+const QLF_BYTES = fetch(
+  new URL("./" + assetName("crosswordsmith.qlf"), self.location.href).href
+).then(async (resp) => {
+  if (!resp.ok)
+    throw new Error("crosswordsmith.qlf fetch failed: HTTP " + resp.status);
+  return new Uint8Array(await resp.arrayBuffer());
+});
+QLF_BYTES.catch(() => {});
+
 // Emscripten MODULARIZE output defines the global SWIPL after importScripts.
 importScripts("./" + assetName("swipl-web.js"));
 performance.mark("xws:engine-js");
@@ -124,21 +149,10 @@ function init() {
     // search. The cap is applied INSIDE the forEach goal instead (see onmessage).
     // Load the app. This .qlf MUST be produced by a same-pointer-size (wasm/node)
     // swipl, not native x86 — see solve_browser.pl / the deployment plan doc.
-    // ONE explicit fetch into MEMFS, then a local consult (payload plan Phase
-    // 4): Prolog.consult(URL) issues a probe request it then aborts before the
-    // real fetch, and neither hits the HTTP cache — the known 2-requests-per-
-    // worker / 4-per-cold-load qlf pattern. An ordinary fetch() is issued once
-    // and obeys normal HTTP caching, so under immutable headers the second
-    // worker's copy is a cache hit, not a server round trip. The URL is
-    // resolved ABSOLUTE against this worker (no `window` here to derive a base
-    // from), through the stamped hashed name (ASSET_NAMES).
-    const qlfUrl =
-      new URL("./" + assetName("crosswordsmith.qlf"), self.location.href).href;
-    performance.mark("xws:qlf-request");
-    const resp = await fetch(qlfUrl);
-    if (!resp.ok)
-      throw new Error("crosswordsmith.qlf fetch failed: HTTP " + resp.status);
-    const qlfBytes = new Uint8Array(await resp.arrayBuffer());
+    // Its bytes were requested at worker start (QLF_BYTES above); a failed
+    // download throws HERE, rejecting init() as it always has. qlf-fetched =
+    // the bytes are in hand (≈ runtime when the download finished first).
+    const qlfBytes = await QLF_BYTES;
     performance.mark("xws:qlf-fetched");
     module.FS.writeFile("/crosswordsmith.qlf", qlfBytes);
     await Prolog.consult("/crosswordsmith.qlf");
