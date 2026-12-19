@@ -267,6 +267,12 @@ export interface CreateOptions {
    *  relative to the chunk's URL and is almost certainly wrong: bundling
    *  consumers must pass assetBaseUrl explicitly. */
   assetBaseUrl?: string | URL;
+  /** The worker script, resolved against assetBaseUrl. Default "worker.js"
+   *  (served no-cache: the mutable entry point, revalidated at every engine
+   *  start). Pass the content-hashed worker named by build-manifest.json's
+   *  "worker" record (worker.<sha12>.js; comment-stripped, otherwise the same
+   *  code) and serve it immutable to skip that revalidation round trip. */
+  workerUrl?: string | URL;
   /** Per-request logical stack cap in bytes (positive integer; default
    *  256_000_000). Keep it under the platform memory ceiling so a runaway
    *  search yields a resource_exhausted envelope, not a tab abort. */

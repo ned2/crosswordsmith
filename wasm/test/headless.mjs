@@ -21,7 +21,8 @@
 //                in order, and the worker still serves a request
 //   asset names  the stamped worker.js loads the hashed set with no
 //                build-manifest.json fetch; unstamped worker.src.js falls
-//                back to the plain names
+//                back to the plain names; the manifest's hashed worker matches
+//                its file and boots through the facade's workerUrl option
 //
 // Prereq: a server for the wasm/ tree on $URL's origin (sdk/ and client/ are
 // siblings, so the web root must be wasm/):
@@ -315,6 +316,55 @@ const unstampedRequests = seen;
 check(unstamped.served && unstampedRequests.includes('/client/swipl-web.wasm')
       && !unstampedRequests.some((p) => HASHED_WASM.test(p)),
       'unstamped worker.src.js boots from the plain names', JSON.stringify(unstampedRequests));
+
+// The hashed worker (manifest "worker" record): a comment-stripped copy of
+// worker.js under a content-hashed name, for consumers that serve it immutable
+// and pass it as the facade's workerUrl. Statically: the record matches the
+// file, and its code is worker.js's minus whole-line comments and blank lines.
+// Through the facade: workerUrl boots that worker (and not worker.js) and the
+// instance serves requests.
+console.log('\nhashed worker (manifest "worker" record, facade workerUrl):');
+const hashedWorker = await page.evaluate(async () => {
+  const manifest = await fetch('./build-manifest.json', { cache: 'no-store' }).then((r) => r.json());
+  const rec = manifest.worker;
+  if (!rec) return { rec: null };
+  const [buf, plain] = await Promise.all([
+    fetch('./' + rec.hashed, { cache: 'no-store' }).then((r) => r.arrayBuffer()),
+    fetch('./worker.js', { cache: 'no-store' }).then((r) => r.text()),
+  ]);
+  const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))]
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+  const code = (t) => t.split('\n').filter((l) => l.trim() && !l.trim().startsWith('//'));
+  const text = new TextDecoder().decode(buf);
+  return { rec, sha, bytes: buf.byteLength,
+           sameCode: JSON.stringify(code(text)) === JSON.stringify(code(plain)),
+           smaller: buf.byteLength < new TextEncoder().encode(plain).length };
+});
+check(!!hashedWorker.rec && /^worker\.[0-9a-f]{12}\.js$/.test(hashedWorker.rec.hashed)
+      && hashedWorker.rec.hashed.slice(7, 19) === hashedWorker.sha.slice(0, 12),
+      'manifest names a content-hashed worker', JSON.stringify(hashedWorker.rec));
+check(hashedWorker.rec?.sha256 === hashedWorker.sha && hashedWorker.rec?.bytes === hashedWorker.bytes,
+      'its sha256 and bytes match the served file', JSON.stringify([hashedWorker.sha, hashedWorker.bytes]));
+check(hashedWorker.sameCode && hashedWorker.smaller,
+      'it is worker.js minus comments (same code lines, smaller)');
+seen = [];
+const viaWorkerUrl = await page.evaluate(async (workerUrl) => {
+  const cw = await window.harness.createCrosswordsmith({ workerUrl, sparePolicy: 'lazy' });
+  try {
+    const caps = await cw.capabilities();
+    const r = await cw.arrange({ clues: [{ answer: 'CAT' }, { answer: 'CAR' },
+      { answer: 'ARC' }, { answer: 'RAT' }, { answer: 'TAR' }] });
+    return { verbs: caps.verbs, status: r.status };
+  } finally { cw.dispose(); }
+}, hashedWorker.rec?.hashed);
+const workerUrlRequests = seen;
+check(workerUrlRequests.includes('/client/' + hashedWorker.rec?.hashed)
+      && !workerUrlRequests.includes('/client/worker.js'),
+      'facade workerUrl boots the hashed worker, not worker.js',
+      JSON.stringify(workerUrlRequests.filter((p) => /worker/.test(p))));
+check(Array.isArray(viaWorkerUrl.verbs) && viaWorkerUrl.verbs.includes('arrange')
+      && ['success', 'failure'].includes(viaWorkerUrl.status),
+      'the hashed worker serves capabilities and arrange', JSON.stringify(viaWorkerUrl));
 
 // A Prolog load error or warning in the page logs (for example a library missing
 // from wasm/build/preload-profile.txt: source_sink ... does not exist) does not

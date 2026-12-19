@@ -68,7 +68,10 @@ export async function createCrosswordsmith(options = {}) {
   const base = options.assetBaseUrl ?? new URL(DEFAULT_ASSET_DIR, import.meta.url);
   const assetBaseUrl = new URL(String(base).endsWith("/") ? base : base + "/",
                                import.meta.url);
-  const workerUrl = new URL("worker.js", assetBaseUrl);
+  // The worker script: worker.js by default (no-cache, revalidated at every
+  // engine start), or the content-hashed worker.<sha12>.js a consumer reads
+  // from build-manifest.json's "worker" record and serves immutable.
+  const workerUrl = new URL(options.workerUrl ?? "worker.js", assetBaseUrl);
   const defaults = {};
   if (Number.isInteger(options.stackLimit) && options.stackLimit > 0) {
     defaults.stackLimit = options.stackLimit;
