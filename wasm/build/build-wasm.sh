@@ -167,6 +167,13 @@ while IFS= read -r f; do
   mkdir -p "$PRELOAD_CW/$(dirname "$f")"
   cp "$PRELOAD_SRC/$f" "$PRELOAD_CW/$f"
 done < "$PROFILE_FILE"
+# a2. trim the autoload INDEX.pl files to the libraries the image ships. The
+# full index (983 entries, ~47 KB) is read as Prolog source at the first
+# autoload of every start-up (~17 ms instrumented); an entry whose target file
+# the image does not ship can never load anyway. Keeps every other entry, and
+# re-checks that (wasm/build/trim-autoload-index.py). The app side is proven
+# by wasm/test/autoload_closure.pl in make test-wasm.
+python3 "$REPO_ROOT/wasm/build/trim-autoload-index.py" "$PRELOAD_CW"
 
 # b1. the trimmed static-extension registry (same shape cmake's
 # write_static_extensions emits into src/static_packages.h)

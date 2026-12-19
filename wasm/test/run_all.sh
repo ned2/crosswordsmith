@@ -19,7 +19,9 @@
 #                  the deployable worker.js generated from worker.src.js
 #                  (wasm/build/stamp-manifest.sh), so the battery drives
 #                  the stamped hashed-name load path
-#   3. battery     value_golden.sh (21 checks), golden_type_check.mjs (4
+#   3. battery     autoload_closure.pl (the trimmed autoload index still
+#                  resolves every autoload the app can make),
+#                  value_golden.sh (21 checks), golden_type_check.mjs (4
 #                  goldens), then a self-managed static server on a free port
 #                  for headless.mjs (16 scenarios) + error_probe.mjs (4 cases).
 #                  yield_probe.mjs (gate #1, ~60s) is opt-in via --yield.
@@ -174,6 +176,9 @@ step() {
   fi
 }
 
+step "autoload closure (every app autoload resolves to a shipped library)" \
+  node "$WASM_SWIPL" wasm/test/autoload_closure.pl -- \
+  wasm/client/solve_browser.pl wasm/build/preload-profile.txt
 step "value golden (wasm deep-equals CLI)" wasm/test/value_golden.sh
 step "golden type lock (goldens satisfy the .d.ts)" node wasm/test/golden_type_check.mjs
 

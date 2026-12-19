@@ -102,7 +102,7 @@ ends a phase:
 | `data` | `monitorRunDependencies(0)` | `.data` in the FS |
 | `prolog-init` | start of SWI's `onRuntimeInitialized` (wrapped) | Emscripten runtime init |
 | `pl-initialised` | `PL_initialise` returns (wrapped `Module._PL_initialise`) | `PL_initialise`: `boot.prc` |
-| `runtime` | first line of `SWIPL().then` | `use_module(library(wasm))` + the autoload index |
+| `runtime` | first line of `SWIPL().then` | `use_module(library(wasm))` + the (trimmed) autoload index |
 | `qlf-fetched` | in `init()`, once the early `.qlf` download's bytes are in hand | waiting for the `.qlf` (≈ 0 when it finished during start-up) |
 | `qlf-loaded` | after `Prolog.consult` | app `.qlf` + its library closure |
 
@@ -177,8 +177,20 @@ NOT SWI's default full-library, 13-package image.
   `wasm/build/preload-profile.txt` (26 files since the 11.1.2 pin, ~260 KB raw: boot + the exact
   library closure the browser qlf and `library(wasm)` reach) into a clean
   staging dir for the replayed link — `swipl-web.data` drops from ~1.8 MB to
-  ~216 KB raw at the 11.1.2 pin (~207 KB at 11.1.1, ~204 KB at 11.1.0, ~197 KB
+  ~204 KB raw at the 11.1.2 pin with the trimmed autoload index below (~216 KB
+  before it; ~207 KB at 11.1.1, ~204 KB at 11.1.0, ~197 KB
   at 10.1.10).
+- *Autoload index:* the same step trims the image's autoload `INDEX.pl` files
+  (`library/`, `library/ext/clib/`, `library/ext/json/`) to the entries whose
+  target the image ships (`wasm/build/trim-autoload-index.py`): 264 of 1,065
+  entries, ~51 KB to ~11 KB at the 11.1.2 pin. SWI reads the index as Prolog
+  source at the first autoload of every start-up (the `runtime` mark; ~17 ms
+  of it instrumented). A dropped entry could never load in the image anyway;
+  every other entry is kept, so autoloading resolves exactly as before (the
+  script re-checks that, all-or-nothing per target). `autoload_closure.pl`
+  (first step of the battery) walks every call in the app's modules and the
+  shipped libraries under the wasm node swipl with the full index and fails if
+  an app autoload would resolve to a library the image does not ship.
 
 The pinned SWI tree is never patched and its own `wasm-preload/` staging is
 never touched (its files are ninja outputs — in-place pruning would be
@@ -289,6 +301,16 @@ is proven under wasm):
 
 ```bash
 wasm/test/value_golden.sh          # WASM_SWIPL=… to point at the build tree
+```
+
+**Autoload closure (node, no browser)** — every autoload the app's code can
+make (all call sites, not only the executed paths) resolves to a library the
+image ships, so it still resolves through the trimmed index; shipped-library
+autoloads are listed for the record:
+
+```bash
+node $WASM_SWIPL wasm/test/autoload_closure.pl -- \
+     wasm/client/solve_browser.pl wasm/build/preload-profile.txt
 ```
 
 Finding (2026-07-06): **the VM RNG is not portable — so the engine owns its
