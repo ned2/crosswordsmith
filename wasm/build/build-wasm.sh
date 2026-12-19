@@ -174,6 +174,36 @@ done < "$PROFILE_FILE"
 # re-checks that (wasm/build/trim-autoload-index.py). The app side is proven
 # by wasm/test/autoload_closure.pl in make test-wasm.
 python3 "$REPO_ROOT/wasm/build/trim-autoload-index.py" "$PRELOAD_CW"
+# a3. store boot.prc uncompressed, with fixed zip timestamps. The deflated
+# boot.prc defeats the transfer compression (brotli-11 of the deflated file
+# ~117 KB vs ~99 KB of the stored one) and costs a zlib inflate of ~251 KB at
+# every start-up; SWI's zip layer reads stored entries. The fixed timestamp
+# also removes the per-reconfigure boot.prc zip timestamp from the .data, a
+# known source of rebuild nondeterminism. Only this clean staging copy is
+# rewritten; the pinned tree's boot.prc is untouched.
+chmod u+w "$PRELOAD_CW/boot.prc"
+python3 -I - "$PRELOAD_CW/boot.prc" <<'PY'
+import io, sys, zipfile
+path = sys.argv[1]
+with zipfile.ZipFile(path) as zin:
+    infos = zin.infolist()
+    if not any(i.filename == "$prolog/state.qlf" for i in infos):
+        sys.exit(f"boot.prc repack FAILED: no $prolog/state.qlf in {path}")
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_STORED) as zout:
+        for i in infos:
+            zi = zipfile.ZipInfo(i.filename, date_time=(1980, 1, 1, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_STORED
+            zi.external_attr = i.external_attr
+            zi.create_system = i.create_system
+            zout.writestr(zi, zin.read(i.filename))
+    zout_bytes = out.getvalue()
+with zipfile.ZipFile(io.BytesIO(zout_bytes)) as check:
+    if check.testzip() is not None:
+        sys.exit("boot.prc repack FAILED: re-read check")
+open(path, "wb").write(zout_bytes)
+print(f"  boot.prc stored uncompressed: {len(zout_bytes)} bytes")
+PY
 
 # b1. the trimmed static-extension registry (same shape cmake's
 # write_static_extensions emits into src/static_packages.h)
@@ -209,6 +239,14 @@ LINK_CMD="${LINK_CMD/--preload-file $PRELOAD_SRC@swipl/--preload-file $PRELOAD_C
 # so anything appended to the whole string would go to ":", not to emcc.
 LINK_CMD="${LINK_CMD/-o src\/swipl-web.js/-o $PROFILE_OUT/swipl-web.js --emit-symbol-map}"
 LINK_CMD="${LINK_CMD/ src\/libswipl.a/ $PROFILE_INC/pl-load.c.o src/libswipl.a}"
+# (e) no LZ4 for the .data: Emscripten's LZ4 chunks compress badly under the
+# transfer compression (brotli-11 ~172 KB with LZ4 vs ~137 KB without plus
+# the stored boot.prc, at the 11.1.2 pin) and are decoded in JS on every
+# read. The HTTP layer compresses the .data instead.
+case " $LINK_CMD " in
+  *" -s LZ4=1 "*) LINK_CMD="${LINK_CMD/ -s LZ4=1 / }" ;;
+  *) echo "profile image FAILED: '-s LZ4=1' not in the link command - shape changed?" >&2; exit 1 ;;
+esac
 
 # b3. keep only the plugin archives in $WASM_STATIC_EXTENSIONS; a plugin whose
 # registry entry is gone has no referent and would only bloat the wasm. Token

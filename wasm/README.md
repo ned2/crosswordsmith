@@ -180,7 +180,7 @@ NOT SWI's default full-library, 13-package image.
   staging dir for the replayed link — `swipl-web.data` drops from ~1.8 MB to
   ~204 KB raw at the 11.1.2 pin with the trimmed autoload index below (~216 KB
   before it; ~207 KB at 11.1.1, ~204 KB at 11.1.0, ~197 KB
-  at 10.1.10).
+  at 10.1.10), LZ4-packed; see *`.data` packing* below for today's figures.
 - *Autoload index:* the same step trims the image's autoload `INDEX.pl` files
   (`library/`, `library/ext/clib/`, `library/ext/json/`) to the entries whose
   target the image ships (`wasm/build/trim-autoload-index.py`): 264 of 1,065
@@ -192,6 +192,15 @@ NOT SWI's default full-library, 13-package image.
   (first step of the battery) walks every call in the app's modules and the
   shipped libraries under the wasm node swipl with the full index and fails if
   an app autoload would resolve to a library the image does not ship.
+- *`.data` packing:* the same step stores the staged `boot.prc` uncompressed
+  with fixed zip timestamps, and the replayed link drops `-s LZ4=1`. Both
+  pre-compressions defeated the transfer compression: at the 11.1.2 pin
+  `swipl-web.data` is ~368 KB raw but ~137 KB brotli-11 (was ~204 KB raw /
+  ~172 KB brotli), and `swipl-web.js` loses the LZ4 decoder (~35 → ~32 KB
+  brotli). No JS LZ4 decode on reads and no zlib inflate of `boot.prc` at
+  start-up either. Serve the `.data` compressed (it is the HTTP layer's job
+  now); the fixed timestamp also removes `boot.prc`'s per-reconfigure zip
+  timestamp from the `.data` bytes.
 
 The pinned SWI tree is never patched and its own `wasm-preload/` staging is
 never touched (its files are ninja outputs — in-place pruning would be
