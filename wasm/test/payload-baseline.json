@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "recorded": "2026-12-19T11:27:51.847Z",
+  "recorded": "2026-12-19T14:51:53.229Z",
   "machine": {
     "platform": "linux 7.3.8-070308-generic",
     "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
@@ -8,7 +8,7 @@
     "chrome": "159.0.8154.112"
   },
   "build": {
-    "buildId": "57c1ca5d42558faea44e441b3e91ccad84da36b1a99828ccdec94c8ed69c0d7c",
+    "buildId": "7a39c26cb022b68fd41bd4f79f318506a61dd4c1b38f04e1b62b83bdf168fa4a",
     "swiplCommit": "abff34da40e95cd99d8d6fc71ee53bf4d1af62eb",
     "packages": [
       "packages/clib",
@@ -25,27 +25,27 @@
   "sizes": {
     "worker.js": {
       "file": "worker.js",
-      "raw": 9239,
-      "gzip": 4042,
-      "brotli": 3445
+      "raw": 12611,
+      "gzip": 5306,
+      "brotli": 4575
     },
     "build-manifest.json": {
       "file": "build-manifest.json",
       "raw": 1543,
-      "gzip": 835,
-      "brotli": 738
+      "gzip": 833,
+      "brotli": 735
     },
     "swipl-web.js": {
-      "file": "swipl-web.01e3bf0adbff.js",
+      "file": "swipl-web.a4c1b37cf90b.js",
       "raw": 152647,
       "gzip": 40674,
-      "brotli": 35263
+      "brotli": 35261
     },
     "swipl-web.wasm": {
-      "file": "swipl-web.84e5b98f0df1.wasm",
+      "file": "swipl-web.dbb287afea7a.wasm",
       "raw": 1394386,
-      "gzip": 584588,
-      "brotli": 477118
+      "gzip": 587989,
+      "brotli": 477332
     },
     "swipl-web.data": {
       "file": "swipl-web.86d0b448971d.data",
@@ -63,13 +63,13 @@
   "aggregates": {
     "engineTrio": {
       "raw": 1762944,
-      "gzip": 811760,
-      "brotli": 692691
+      "gzip": 815161,
+      "brotli": 692903
     },
     "shippedSet": {
-      "raw": 1865187,
-      "gzip": 858611,
-      "brotli": 731648
+      "raw": 1868559,
+      "gzip": 863274,
+      "brotli": 732987
     }
   },
   "scenarios": {
@@ -80,12 +80,12 @@
         "/favicon.ico": 1,
         "/client/worker.js": 2,
         "/client/build-manifest.json": 2,
-        "/client/swipl-web.01e3bf0adbff.js": 2,
+        "/client/swipl-web.a4c1b37cf90b.js": 2,
         "/client/swipl-web.86d0b448971d.data": 2,
-        "/client/swipl-web.84e5b98f0df1.wasm": 2,
+        "/client/swipl-web.dbb287afea7a.wasm": 2,
         "/client/crosswordsmith.c2a44509e610.qlf": 2
       },
-      "modeledColdBrotli": 1463296
+      "modeledColdBrotli": 1465974
     },
     "sdk-eager/immutable": {
       "requests": {
@@ -94,12 +94,12 @@
         "/favicon.ico": 1,
         "/client/worker.js": 2,
         "/client/build-manifest.json": 2,
-        "/client/swipl-web.01e3bf0adbff.js": 1,
+        "/client/swipl-web.a4c1b37cf90b.js": 1,
         "/client/swipl-web.86d0b448971d.data": 1,
-        "/client/swipl-web.84e5b98f0df1.wasm": 1,
+        "/client/swipl-web.dbb287afea7a.wasm": 1,
         "/client/crosswordsmith.c2a44509e610.qlf": 1
       },
-      "modeledColdBrotli": 735831
+      "modeledColdBrotli": 738297
     },
     "raw-single/no-cache-headers": {
       "requests": {
@@ -108,12 +108,12 @@
         "/favicon.ico": 1,
         "/client/worker.js": 1,
         "/client/build-manifest.json": 1,
-        "/client/swipl-web.01e3bf0adbff.js": 1,
+        "/client/swipl-web.a4c1b37cf90b.js": 1,
         "/client/swipl-web.86d0b448971d.data": 1,
-        "/client/swipl-web.84e5b98f0df1.wasm": 1,
+        "/client/swipl-web.dbb287afea7a.wasm": 1,
         "/client/crosswordsmith.c2a44509e610.qlf": 1
       },
-      "modeledColdBrotli": 731648
+      "modeledColdBrotli": 732987
     },
     "raw-single/immutable": {
       "requests": {
@@ -122,12 +122,12 @@
         "/favicon.ico": 1,
         "/client/worker.js": 1,
         "/client/build-manifest.json": 1,
-        "/client/swipl-web.01e3bf0adbff.js": 1,
+        "/client/swipl-web.a4c1b37cf90b.js": 1,
         "/client/swipl-web.86d0b448971d.data": 1,
-        "/client/swipl-web.84e5b98f0df1.wasm": 1,
+        "/client/swipl-web.dbb287afea7a.wasm": 1,
         "/client/crosswordsmith.c2a44509e610.qlf": 1
       },
-      "modeledColdBrotli": 731648
+      "modeledColdBrotli": 732987
     }
   },
   "timing": {
@@ -137,37 +137,37 @@
     "sdkEager": {
       "readinessMs": {
         "n": 10,
-        "median": 223,
-        "mean": 222.9,
-        "min": 216.3,
-        "max": 230.3,
-        "p95": 230.3
+        "median": 250.2,
+        "mean": 255.5,
+        "min": 242.1,
+        "max": 281,
+        "p95": 281
       },
       "firstArrangeMs": {
         "n": 10,
-        "median": 13,
-        "mean": 13.4,
-        "min": 12.5,
-        "max": 14.9,
-        "p95": 14.9
+        "median": 15.1,
+        "mean": 15.8,
+        "min": 14,
+        "max": 20.3,
+        "p95": 20.3
       }
     },
     "rawSingleWorker": {
       "readinessMs": {
         "n": 10,
-        "median": 187.5,
-        "mean": 189,
-        "min": 183.7,
-        "max": 196.7,
-        "p95": 196.7
+        "median": 221.8,
+        "mean": 222.7,
+        "min": 217.3,
+        "max": 236.3,
+        "p95": 236.3
       },
       "firstArrangeMs": {
         "n": 10,
-        "median": 13.2,
-        "mean": 13.2,
-        "min": 12.9,
-        "max": 13.8,
-        "p95": 13.8
+        "median": 15,
+        "mean": 15.2,
+        "min": 14,
+        "max": 16.8,
+        "p95": 16.8
       }
     }
   },
@@ -175,11 +175,11 @@
     "note": "page JS heap after first arrange (sdk mode); quantized, EXCLUDES worker wasm heaps - informational only",
     "usedJsHeapBytes": {
       "n": 10,
-      "median": 1241335,
-      "mean": 1241330.2,
-      "min": 1241323,
-      "max": 1241335,
-      "p95": 1241335
+      "median": 1245101,
+      "mean": 1245109,
+      "min": 1244715,
+      "max": 1245607,
+      "p95": 1245607
     }
   }
 }

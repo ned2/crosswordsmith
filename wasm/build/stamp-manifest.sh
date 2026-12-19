@@ -88,7 +88,8 @@ cp "$REPO_ROOT/wasm/THIRD_PARTY_NOTICES.md" "$CLIENT_DIR/THIRD_PARTY_NOTICES.md"
 # hash + content-named copies (clean stale hashed copies first — the glob
 # cannot match the unhashed originals: they have no infix between stem and ext)
 rm -f "$CLIENT_DIR"/swipl-web.*.js "$CLIENT_DIR"/swipl-web.*.wasm \
-      "$CLIENT_DIR"/swipl-web.*.data "$CLIENT_DIR"/crosswordsmith.*.qlf
+      "$CLIENT_DIR"/swipl-web.*.data "$CLIENT_DIR"/crosswordsmith.*.qlf \
+      "$CLIENT_DIR"/swipl-web.*.wasm.symbols
 entry_lines=()
 hashcat=""
 for a in $ARTIFACTS; do
@@ -101,6 +102,13 @@ for a in $ARTIFACTS; do
                    "$a" "$hashed" "$sha" "$bytes")")
   hashcat="$hashcat$sha"
 done
+# the wasm's symbol map (build-wasm.sh step 2.6d), when staged: named after
+# the wasm it describes so the pairing survives copying. A profiling sidecar,
+# not a deployable — it is deliberately NOT in the manifest or the buildId.
+if [ -f "$CLIENT_DIR/swipl-web.wasm.symbols" ]; then
+  wasm_sha="$(sha256sum "$CLIENT_DIR/swipl-web.wasm" | cut -d' ' -f1)"
+  cp "$CLIENT_DIR/swipl-web.wasm.symbols" "$CLIENT_DIR/swipl-web.${wasm_sha:0:12}.wasm.symbols"
+fi
 entries="$(printf '%s,\n' "${entry_lines[@]}")"
 entries="${entries%,}"          # drop the trailing comma (keep valid JSON)
 build_id="$(printf '%s' "$hashcat" | sha256sum | cut -d' ' -f1)"

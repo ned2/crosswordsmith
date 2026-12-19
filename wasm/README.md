@@ -36,11 +36,12 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 ### `client/`
 | File | Role |
 |---|---|
-| `worker.js` | the SWI-Prolog WASM instance, off the main thread. Speaks the v1 envelope RPC: `{type:"request", request:{v,id,verb,params}}` → `{type:"response", id, envelope}`; **JSON in, JSON out**, verb/payload as **bound** forEach variables. |
+| `worker.js` | the SWI-Prolog WASM instance, off the main thread. Speaks the v1 envelope RPC: `{type:"request", request:{v,id,verb,params}}` → `{type:"response", id, envelope}`; **JSON in, JSON out**, verb/payload as **bound** forEach variables. Start-up is instrumented with `performance.mark("xws:<phase>")` marks (see [Start-up timing](#start-up-timing)). |
 | `solve_browser.pl` | the qcompile load root — browser-specific and explicit: imports the shared core plus all four product engines (`arrange`/`lint`/`export`/`stockgrid`/`fill`) and `browser`, exporting `browser_dispatch/3` into `user`. `run_all.sh` gates that fill + stockgrid are actually folded into the qlf. |
 | `harness.html` | minimal SDK consumer + test host (`?noauto` for the raw-worker probes) |
 | `probe.html` | diagnostic page (library resolution / json autoload); use if the browser path breaks |
 | `swipl-web.{js,wasm,data}`, `crosswordsmith.qlf` | **build outputs — gitignored**, produced by `build/build-wasm.sh` |
+| `swipl-web.wasm.symbols` + `swipl-web.<wasm sha256:12>.wasm.symbols` | **build output — gitignored, never deployed**: the wasm's symbol map (`N:name` per line, resolving a profiler's `wasm-function[N]`), from the same link as the wasm (`build-wasm.sh` step 2.6d); the hashed copy names the exact wasm it describes |
 | `build-manifest.json` + content-hashed copies (`swipl-web.<sha256:12>.js` …) + `THIRD_PARTY_NOTICES.md` copy | **build outputs — gitignored**, stamped by `build/stamp-manifest.sh`: per-artifact sha256 + buildId + swipl commit/submodule SHAs + toolchain pins, plus the licence notice copied in so the bundle is self-contained (`licenses` in the manifest names the sibling file). `worker.js` prefers the hashed names when the manifest is present (unhashed fallback for a hand-staged dir) — a CDN deploy ships the hashed set + `worker.js` + the manifest + the notice, so a partial redeploy can't pair a new js with a stale cached wasm/qlf |
 
 ## Wire contract (v1)
@@ -82,6 +83,36 @@ Verbs on the spine: **arrange**, **lint**, **export**, **fill**,
 "Cancelled" is a JS-side `CancelledError` rejection, never an envelope — a
 terminated worker posts nothing.
 
+### Start-up timing
+
+`worker.js` marks each start-up phase boundary with
+`performance.mark("xws:<phase>")` (visible on the worker thread in a Chrome
+trace) and returns them in the warm reply, `{type:"warmed", timing:{timeOrigin,
+marks:{<phase>: startTime, …}}}`: worker-clock milliseconds, in firing order.
+The facade ignores `warmed`; this is profiling data, not contract. Each mark
+ends a phase:
+
+| Mark | Fires | Phase it ends |
+|---|---|---|
+| `start` | first statement of `worker.js` | worker creation → script fetched and parsed |
+| `manifest` | after the sync XHR | `build-manifest.json` request |
+| `engine-js` | after `importScripts` | `swipl-web.js` fetch + evaluate |
+| `boot` | `init()`, before `SWIPL({…})` | (gap until the first `warm`) |
+| `wasm` | first `preRun` entry | `.wasm` fetch + streaming compile + instantiate |
+| `data` | `monitorRunDependencies(0)` | `.data` in the FS |
+| `prolog-init` | start of SWI's `onRuntimeInitialized` (wrapped) | Emscripten runtime init |
+| `pl-initialised` | `PL_initialise` returns (wrapped `Module._PL_initialise`) | `PL_initialise`: `boot.prc` |
+| `runtime` | first line of `SWIPL().then` | `use_module(library(wasm))` + the autoload index |
+| `qlf-request` | before `fetch(qlfUrl)` | — |
+| `qlf-fetched` | after `arrayBuffer()` | `.qlf` fetch |
+| `qlf-loaded` | after `Prolog.consult` | app `.qlf` + its library closure |
+
+The hooks only observe. Never pass `onRuntimeInitialized` (SWI's pre-js
+overwrites it) or `instantiateWasm` (it replaces Emscripten's instantiation)
+for timing; `preRun` must be an array (the `.data` loader pushes onto it).
+`headless.mjs` checks the exact mark set and order, so an engine bump that
+moves a hook fails the battery instead of silently dropping a mark.
+
 ## Build
 
 One script does the whole thing (emsdk activate → stage zlib → build
@@ -119,6 +150,14 @@ NOT SWI's default full-library, 13-package image.
   instructions; the current 11.1.2 pin is the same size (~477 KB brotli;
   `wasm/test/payload-baseline.json` has the exact sizes). The node-side `swipl.js` keeps every plugin
   (library qlfmake + value goldens need them).
+- *Symbol map:* the replayed link always carries `--emit-symbol-map`
+  (step 2.6d), so `swipl-web.js.symbols` comes from the same link as the
+  shipped wasm and is staged next to it (`swipl-web.wasm.symbols`, plus a copy
+  named after the wasm's hash). The release wasm itself still has no name
+  section. The flag is not neutral for the wasm bytes: emcc keeps names
+  through its wasm-opt passes so it can write the map, and that changes
+  function order and minified import/export names (same section sizes and
+  function bodies; brotli +214 B at the 11.1.2 pin).
 - *Preload (Phase 2):* the same step assembles the tracked keep-list
   `wasm/build/preload-profile.txt` (26 files since the 11.1.2 pin, ~260 KB raw: boot + the exact
   library closure the browser qlf and `library(wasm)` reach) into a clean
