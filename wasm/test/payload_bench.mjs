@@ -172,7 +172,8 @@ function startServer(cacheMode /* 'none' | 'immutable' */) {
     const headers = { 'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream' };
     if (cacheMode === 'immutable') {
       // The plan's "correctly configured" model: hashed artifacts are immutable
-      // for a year; worker.js + the manifest revalidate every deploy. No
+      // for a year; worker.js + the manifest revalidate every deploy (the
+      // worker no longer fetches the manifest; it is still shipped). No
       // validators (ETag/Last-Modified) are sent, so a cold profile never
       // sees a 304 - every observed request is a full transfer.
       headers['Cache-Control'] = HASHED_RE.test(filePath)

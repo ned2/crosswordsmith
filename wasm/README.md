@@ -36,13 +36,13 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 ### `client/`
 | File | Role |
 |---|---|
-| `worker.js` | the SWI-Prolog WASM instance, off the main thread. Speaks the v1 envelope RPC: `{type:"request", request:{v,id,verb,params}}` → `{type:"response", id, envelope}`; **JSON in, JSON out**, verb/payload as **bound** forEach variables. Start-up is instrumented with `performance.mark("xws:<phase>")` marks (see [Start-up timing](#start-up-timing)). |
+| `worker.src.js` → `worker.js` | the SWI-Prolog WASM instance, off the main thread. **Edit `worker.src.js`**; the deployable `worker.js` is a gitignored build output that `build/stamp-manifest.sh` generates from it with the content-hashed asset names stamped into its `ASSET_NAMES` line, so the worker loads the hashed set without fetching `build-manifest.json`. An unstamped copy (`ASSET_NAMES = null`, e.g. `worker.src.js` copied as `worker.js` into a hand-staged dev dir) uses the plain names. Speaks the v1 envelope RPC: `{type:"request", request:{v,id,verb,params}}` → `{type:"response", id, envelope}`; **JSON in, JSON out**, verb/payload as **bound** forEach variables. Start-up is instrumented with `performance.mark("xws:<phase>")` marks (see [Start-up timing](#start-up-timing)). |
 | `solve_browser.pl` | the qcompile load root — browser-specific and explicit: imports the shared core plus all four product engines (`arrange`/`lint`/`export`/`stockgrid`/`fill`) and `browser`, exporting `browser_dispatch/3` into `user`. `run_all.sh` gates that fill + stockgrid are actually folded into the qlf. |
 | `harness.html` | minimal SDK consumer + test host (`?noauto` for the raw-worker probes) |
 | `probe.html` | diagnostic page (library resolution / json autoload); use if the browser path breaks |
 | `swipl-web.{js,wasm,data}`, `crosswordsmith.qlf` | **build outputs — gitignored**, produced by `build/build-wasm.sh` |
 | `swipl-web.wasm.symbols` + `swipl-web.<wasm sha256:12>.wasm.symbols` | **build output — gitignored, never deployed**: the wasm's symbol map (`N:name` per line, resolving a profiler's `wasm-function[N]`), from the same link as the wasm (`build-wasm.sh` step 2.6d); the hashed copy names the exact wasm it describes |
-| `build-manifest.json` + content-hashed copies (`swipl-web.<sha256:12>.js` …) + `THIRD_PARTY_NOTICES.md` copy | **build outputs — gitignored**, stamped by `build/stamp-manifest.sh`: per-artifact sha256 + buildId + swipl commit/submodule SHAs + toolchain pins, plus the licence notice copied in so the bundle is self-contained (`licenses` in the manifest names the sibling file). `worker.js` prefers the hashed names when the manifest is present (unhashed fallback for a hand-staged dir) — a CDN deploy ships the hashed set + `worker.js` + the manifest + the notice, so a partial redeploy can't pair a new js with a stale cached wasm/qlf |
+| `build-manifest.json` + content-hashed copies (`swipl-web.<sha256:12>.js` …) + `THIRD_PARTY_NOTICES.md` copy | **build outputs — gitignored**, stamped by `build/stamp-manifest.sh`: per-artifact sha256 + buildId + swipl commit/submodule SHAs + toolchain pins, plus the licence notice copied in so the bundle is self-contained (`licenses` in the manifest names the sibling file). The generated `worker.js` carries the hashed names itself (stamped in; the manifest is provenance only, never fetched) — a CDN deploy ships the hashed set + `worker.js` + the manifest + the notice, so a partial redeploy can't pair a new js with a stale cached wasm/qlf. Deploy the hashed files before `worker.js`: it is the one mutable entry point (serve it revalidated) |
 
 ## Wire contract (v1)
 
@@ -95,7 +95,6 @@ ends a phase:
 | Mark | Fires | Phase it ends |
 |---|---|---|
 | `start` | first statement of `worker.js` | worker creation → script fetched and parsed |
-| `manifest` | after the sync XHR | `build-manifest.json` request |
 | `engine-js` | after `importScripts` | `swipl-web.js` fetch + evaluate |
 | `boot` | `init()`, before `SWIPL({…})` | (gap until the first `warm`) |
 | `wasm` | first `preRun` entry | `.wasm` fetch + streaming compile + instantiate |
@@ -107,7 +106,11 @@ ends a phase:
 | `qlf-fetched` | after `arrayBuffer()` | `.qlf` fetch |
 | `qlf-loaded` | after `Prolog.consult` | app `.qlf` + its library closure |
 
-The hooks only observe. Never pass `onRuntimeInitialized` (SWI's pre-js
+There is no `manifest` mark any more: the worker used to fetch
+`build-manifest.json` with a synchronous XHR before `importScripts` (a
+`manifest` mark between `start` and `engine-js`); the hashed names are now
+stamped into `worker.js`, so `start → engine-js` is the `swipl-web.js` load
+alone. The hooks only observe. Never pass `onRuntimeInitialized` (SWI's pre-js
 overwrites it) or `instantiateWasm` (it replaces Emscripten's instantiation)
 for timing; `preRun` must be an array (the `.data` loader pushes onto it).
 `headless.mjs` checks the exact mark set and order, so an engine bump that
@@ -214,7 +217,9 @@ plan for the rationale).
 ## Run
 
 Serve the `wasm/` tree over HTTP (`sdk/` and `client/` are siblings, and the
-worker + `.wasm`/`.data` need real URLs):
+worker + `.wasm`/`.data` need real URLs). `client/worker.js` must exist: the
+build and `make test-wasm` generate it, and after editing `worker.src.js`
+`wasm/build/stamp-manifest.sh` (~1s) regenerates it:
 
 ```bash
 ( cd wasm && python3 -m http.server 8080 )

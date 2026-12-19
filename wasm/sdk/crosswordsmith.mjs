@@ -1,7 +1,7 @@
 // crosswordsmith.mjs - the client-side SDK facade (wasm-sdk-strategy §5).
 //
 // createCrosswordsmith() bakes the whole Worker story in: it spawns the engine
-// Worker (wasm/client/worker.js) plus — per the sparePolicy option: eager
+// Worker (wasm/client/worker.js, generated from worker.src.js) plus — per the sparePolicy option: eager
 // (default) | idle | lazy — a warmed spare, serializes requests through an
 // id-correlated single-flight FIFO queue, and dresses cancellation as an
 // AbortSignal over worker.terminate() with generation fencing. Consumers
