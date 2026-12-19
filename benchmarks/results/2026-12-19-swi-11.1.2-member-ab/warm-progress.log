@@ -1,0 +1,14 @@
+21:54:18 quiet, load 0.88
+21:54:26 r1 base rc=0
+21:54:33 r1 jan rc=0
+21:54:41 r1 enum rc=0
+21:54:49 r2 enum rc=0
+21:54:56 r2 jan rc=0
+21:55:04 r2 base rc=0
+21:55:11 r3 base rc=0
+21:55:19 r3 jan rc=0
+21:55:27 r3 enum rc=0
+21:55:35 r4 enum rc=0
+21:55:42 r4 jan rc=0
+21:55:50 r4 base rc=0
+21:55:50 WARM DONE

@@ -2,8 +2,8 @@
 
 This record runs from 2026-12-13 to 2026-12-19. It covers how crosswordsmith found a
 member/2 slowdown in SWI-Prolog 11.1.1, what was reported upstream, the fixes that were
-considered, the local workaround, the maintainer's fix, and the decision that remains
-open. Measurements live in three results records:
+considered, the local workaround, the maintainer's fix, and how the workaround was
+retired on V11.1.2. Measurements live in four results records:
 
 - [`2026-12-13-swi-version-ab.md`](../../benchmarks/results/2026-12-13-swi-version-ab.md):
   10.1.10 / 11.1.0 / 11.1.1 on the same machine.
@@ -11,6 +11,9 @@ open. Measurements live in three results records:
   local workaround, native and WASM.
 - [`2026-12-19-swi-member-upstream-fix.md`](../../benchmarks/results/2026-12-19-swi-member-upstream-fix.md):
   upstream's fix, with the issue reproduction and the direct-call test-suite run.
+- [`2026-12-19-swi-11.1.2-member-ab.md`](../../benchmarks/results/2026-12-19-swi-11.1.2-member-ab.md):
+  library member/2, the `member(X, L)` idiom and `enum_member/2` on V11.1.2, native and
+  WASM.
 
 ## 1. Discovery
 
@@ -152,7 +155,8 @@ detail is in the 2026-12-19 results record.
 
 ## 7. Decision and reassessment
 
-**Keep `enum_member/2` for now.** The deployed engine (`2ecdb58d4`) lacks the fix, and
+**Keep `enum_member/2` for now** (decided 2026-12-19 before the pin moved; superseded by
+the outcome below). The deployed engine (`2ecdb58d4`) lacks the fix, and
 on the fixed `member/2` it is still a small, risk-free win: same solutions, order and
 determinism over proper lists.
 
@@ -166,3 +170,32 @@ determinism over proper lists.
    at the totals), keep it and reword the `core.pl` comment from "works around a
    regression" to a measured micro-optimisation. If it is within noise, remove
    `enum_member/2`, return to library member/2 and re-record the baselines.
+
+### Outcome on V11.1.2 (2026-12-19): `enum_member/2` replaced by the `member(X, L)` idiom
+
+The pin moved to V11.1.2 (`abff34da4`). The A/B was re-run with the maintainer's
+suggestion as a third arm: library member/2 at all eight sites, but the two crossing
+sites written `member(Crossing, Crossings), Crossing = x(PPos, Pos)`. All three
+variants produce byte-identical output.
+
+- **Library member/2 alone recovers the regression natively.** Ladder search −0.4% vs
+  11.1.0; real-word fixtures −4.5%.
+- **The idiom and `enum_member/2` gain the same ~2–3% on top natively** (ladder −2.3%
+  each vs library member/2; real-word −2.6% and −3.4%). The per-rung noise is ±3%, so
+  the gain is real but small.
+- **WASM cannot separate them** below ~2.5%: small-rung timings follow V8's tiering
+  history in the process, not the code (see the results record). On the two stable
+  heavy rungs all three are within ±2.6% and the idiom is never slower than library
+  member/2.
+- **Inferences.** The idiom counts exactly as library member/2 (+3–5% vs 11.1.0),
+  because `B_MEMBER` and the inline unification are uncounted. `enum_member/2` stays
+  within ±1% of 11.1.0. Counts are a cost proxy, not the cost, so this does not
+  change the verdict.
+
+**Decision:** keep the idiom, drop `enum_member/2`, and use library member/2 at the
+other six sites. It matches the workaround's measured gain without a local copy of a
+library predicate, and it is the form upstream recommends, so later library changes
+are less likely to undo it. A `core.pl` comment at `find_intersecting_word/6` explains
+why the crossing template is unified separately. Baselines were re-recorded with it.
+The two C-level ideas (§3, `docs/experiments/member-certain-shortcut.patch`) stay
+parked: upstream's `member_unifies()` covers the same ground.
