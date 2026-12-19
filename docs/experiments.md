@@ -2211,3 +2211,24 @@ p1-backtrack-instrumentation.patch).
 - Exact disposable-worktree patch recipes are maintained in
   `docs/research/benchmark-probe-historical-reconstruction.md`. The retired
   source need not remain live beside the current MAC/dom-wdeg engine.
+
+### SWI 11.1.1 member/2 regression — `enum_member/2` workaround — KEPT (pending pin upgrade)
+
+- **Trigger:** 11.1.1 raised arrange search inferences 8–11% and wall 5–18% vs
+  11.1.0. The cause was upstream `815d55342` (member/2 on a foreign trial
+  unification, ~3x per solution when most elements unify). Reported as
+  SWI-Prolog/swipl-devel#1660.
+- **Change:** `c73a757` enumerates the eight arrange hot-path lists in `core.pl`
+  with `enum_member/2`, the pre-11.1.1 definition. Output byte-identical;
+  baselines re-recorded in `ef2f6dc`.
+- **Result:** on 11.1.1, arrange inferences −5–10%; native ladder search +9.3% →
+  −1.9% vs 11.1.0; WASM search −6.2%. Upstream's fix `8f44045e0` (V11.1.2)
+  recovers most of it alone (+1.3%), and `enum_member/2` still adds ~3.5–4% on
+  top.
+- **Rejected or parked alongside:** shape dispatch (rejected), a nondeterministic
+  foreign seek (not pursued), and a C shortcut proving matches on redo (parked:
+  `docs/experiments/member-certain-shortcut.patch`).
+- **Verdict:** **KEEP until the V11.1.2+ pin upgrade re-measures it**, then keep or
+  remove per `docs/research/swi-member-1660.md` §7. Evidence:
+  `benchmarks/results/2026-12-13-enum-member.md` and
+  `benchmarks/results/2026-12-19-swi-member-upstream-fix.md`.

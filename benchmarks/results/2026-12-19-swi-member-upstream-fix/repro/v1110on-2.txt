@@ -1,0 +1,13 @@
+loop overhead                     57 ns/iter  2.0 inferences/iter
+8:    old_member(p(_,_), L)       398 ns/iter  10.0 inferences/iter
+8:    member(p(_,_), L)           427 ns/iter  10.0 inferences/iter
+1000: old_member(p(_,_), L)       46269 ns/iter  1002.0 inferences/iter
+1000: member(p(_,_), L)           45283 ns/iter  1002.0 inferences/iter
+1000: old_member(p(_,k), L)       44410 ns/iter  1002.0 inferences/iter
+1000: member(p(_,k), L)           44076 ns/iter  1002.0 inferences/iter
+1000: old_member(p(_,q(_)), L)    51082 ns/iter  1002.0 inferences/iter
+1000: member(p(_,q(_)), L)        50984 ns/iter  1002.0 inferences/iter
+8:    old_member(p(3,_), L)       356 ns/iter  10.0 inferences/iter
+8:    member(p(3,_), L)           359 ns/iter  10.0 inferences/iter
+8:    old_member(X, L)            330 ns/iter  10.0 inferences/iter
+8:    member(X, L)                331 ns/iter  10.0 inferences/iter

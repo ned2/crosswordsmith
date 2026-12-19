@@ -1,0 +1,12 @@
+identity-artifact (sq04_full): OK
+identity-artifact (g11_full): OK
+identity-artifact (g11_full_seed): OK
+identity-artifact (sq05_full): OK
+identity-artifact (g17_full): OK
+identity-artifact (g21_full): OK
+identity-artifact (g13_full): OK
+identity-artifact (sq04_50k): OK
+identity-artifact (g15_full): OK
+identity-artifact (g17_50k): OK
+identity-artifact (g09_full): OK
+IDENTITY (artifact mode): all rung digests match benchmarks/fill_identity.sha256

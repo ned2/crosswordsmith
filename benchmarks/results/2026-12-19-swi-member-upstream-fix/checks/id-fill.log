@@ -1,0 +1,12 @@
+identity (sq04_full): OK
+identity (g11_full): OK
+identity (g11_full_seed): OK
+identity (sq05_full): OK
+identity (g17_full): OK
+identity (g21_full): OK
+identity (g13_full): OK
+identity (sq04_50k): OK
+identity (g15_full): OK
+identity (g17_50k): OK
+identity (g09_full): OK
+IDENTITY: all rung digests match benchmarks/fill_identity.sha256

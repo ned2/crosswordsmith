@@ -1,0 +1,15 @@
+identity (ladder_09x09_08w.pl): START (core)
+identity (ladder_09x09_08w.pl): OK a5a6a03997794053ecbad4ea994f6132e3f84e754f9f456e1a5e5299663343d1
+identity (ladder_15x15_12w.pl): START (core)
+identity (ladder_15x15_12w.pl): OK b6e8d412a6016c5f384aaf31fc066fc2c3e2a38db20e8ea5bcdc38986c2ecdd4
+identity (ladder_21x21_25w.pl): START (core)
+identity (ladder_21x21_25w.pl): OK 5c56768a610b7df00e5f436a0cf2feb205c19382032723476697af88097e6193
+identity (ladder_15x15_28w.pl): START (core)
+identity (ladder_15x15_28w.pl): OK 437410f510fdca91ee4a13c3574ba2cc0ddeb536a7509044e913c0a4b08726ae
+identity (ladder_15x15_32w.pl): START (core)
+identity (ladder_15x15_32w.pl): OK 005590d960ed304e14c3855344a51d8af4be0189e90bcf52c64ae26e79f23b60
+identity (real_13x13_12w.pl): START (core)
+identity (real_13x13_12w.pl): OK 37e1f175e06750a80da67308d602d27f644096c4c819ff1a04c671c2957528a4
+identity (real_15x15_18w.pl): START (core)
+identity (real_15x15_18w.pl): OK 1b4129aae1d4885f1ee391796777130645624cb63ae9c4c211921accbe267174
+IDENTITY: all selected rung digests match benchmarks/arrange_identity.sha256
