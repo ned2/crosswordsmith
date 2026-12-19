@@ -411,7 +411,13 @@ on the reference desktop (probe `info` lines): abort→next-result recovery
 first request cold-boots in ~116ms); the abort itself rejects in <1ms under
 every policy. `eager` stays the default — `idle` matches it after the first
 response (the spare just warms off the critical path); pick `lazy` only where
-an idle second worker costs more than ~100ms of post-cancel latency.
+an idle second worker costs more than ~100ms of post-cancel latency. `eager`
+spawns its spare when the active worker reports `warmed` (still inside
+`create()`, which resolves after the capabilities round trip), not alongside
+it: two engines booting at once contend for CPU and delayed the active one's
+readiness (~18 ms on the reference desktop, more on low-core devices). A cancel
+in the first ~100 ms after `create()` can therefore find the spare still
+warming.
 
 **Large-search responsiveness + cancel (gate #1)** — a real ~38.3M-inference
 search in headless Chrome: completes, page stays responsive, `terminate()`
