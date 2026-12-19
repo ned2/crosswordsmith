@@ -282,8 +282,9 @@ export interface CreateOptions {
   /** Spare-worker policy (payload plan Phase 5). The spare exists so that
    *  cancellation (worker.terminate()) recovers by promoting a WARMED
    *  standby instead of cold-booting one:
-   *  - "eager" (default): warm the spare at create() and re-warm on use —
-   *    prompt recovery, two live workers.
+   *  - "eager" (default): warm the spare during create(), once the active
+   *    engine is up (not alongside it, so the two do not compete for CPU),
+   *    and re-warm on use — prompt recovery, two live workers.
    *  - "idle": warm the spare after the engine's first response, off the
    *    critical path (requestIdleCallback, bounded-timer fallback).
    *  - "lazy": never pre-warm; after a cancel with nothing queued there are

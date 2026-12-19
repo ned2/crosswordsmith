@@ -84,8 +84,11 @@ export async function createCrosswordsmith(options = {}) {
   // reason: cancellation is worker.terminate(), so recovery latency after a
   // cancel is "promote a warmed standby" (fast) or "cold-boot a worker"
   // (slow). Policies trade that recovery latency against idle workers:
-  //   eager (default) - spawn the spare at create() and re-warm one whenever
-  //          it is consumed. Current behaviour; prompt recovery, 2 workers.
+  //   eager (default) - spawn the spare as soon as the active engine is warm
+  //          (still within create(), but after the active worker's start-up
+  //          rather than alongside it, so the two do not compete for CPU),
+  //          and re-warm one whenever it is consumed (again once the new
+  //          active is warm). Prompt recovery, 2 workers.
   //   idle  - create the spare after the first successful response, via
   //          requestIdleCallback (bounded-timeout fallback where the API is
   //          missing). One worker until the instance proves it's in use.
@@ -137,10 +140,11 @@ export async function createCrosswordsmith(options = {}) {
   }
 
   // Policy hook: a spare was consumed (or found absent) — arrange for the
-  // next one. eager re-warms now, idle re-warms when the thread is idle,
-  // lazy never pre-warms.
+  // next one. eager re-warms as soon as the active engine is warm (now, if it
+  // already is; otherwise its `warmed` message does it — see onWorkerMessage),
+  // idle re-warms when the thread is idle, lazy never pre-warms.
   function replenishSpare() {
-    if (sparePolicy === "eager") ensureSpare();
+    if (sparePolicy === "eager") { if (active && active.warmed) ensureSpare(); }
     else if (sparePolicy === "idle") scheduleIdleWarm();
   }
 
@@ -172,7 +176,16 @@ export async function createCrosswordsmith(options = {}) {
 
   function onWorkerMessage(record, msg) {
     if (record.dead) return;                       // fenced: terminated instance
-    if (msg.type !== "response") return;           // warmed/pong: nothing to do
+    if (msg.type === "warmed") {
+      // eager policy's trigger: start the spare only once the active engine
+      // is up. Spawning both at create() made two engines boot at once, and
+      // the contention (two wasm compiles, two PL_initialise runs) delayed
+      // the active one's readiness (~18 ms locally, more on low-core devices).
+      record.warmed = true;
+      if (record === active && sparePolicy === "eager") ensureSpare();
+      return;
+    }
+    if (msg.type !== "response") return;           // pong: nothing to do
     if (record !== active) return;                 // stale instance
     if (!inflight || msg.id !== inflight.id) return; // stray/duplicate reply
     const job = inflight;
@@ -280,9 +293,10 @@ export async function createCrosswordsmith(options = {}) {
   // --- boot: active (+ spare per policy), then one engine round-trip ---------
 
   active = spawnWarm();
-  if (sparePolicy === "eager") ensureSpare();
-  // idle warms its spare after the first response (see onWorkerMessage) —
-  // which the capabilities round-trip below is; lazy never pre-warms.
+  // eager warms its spare once the active engine reports `warmed`, which is
+  // before the capabilities round-trip below completes (so create() still
+  // resolves with two workers); idle warms its spare after the first
+  // response — which that round-trip is; lazy never pre-warms.
   const initCaps = await requireSuccess("capabilities", {});
 
   return {
