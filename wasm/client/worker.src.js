@@ -1,5 +1,6 @@
-// worker.js - the crosswordsmith engine Worker: one SWI-Prolog WASM instance,
-// off the main thread, speaking the v1 envelope RPC (wasm-sdk-strategy §3-§5).
+// worker.js (source: worker.src.js) - the crosswordsmith engine Worker: one
+// SWI-Prolog WASM instance, off the main thread, speaking the v1 envelope RPC
+// (wasm-sdk-strategy §3-§5).
 // The SDK facade (wasm/sdk/crosswordsmith.mjs) is its only intended client.
 //
 // Message protocol:
@@ -9,7 +10,7 @@
 //   { type:"warm" }      -> { type:"warmed", timing }   pre-load SWIPL + the
 //        qlf now (the ~2MB wasm fetch + instantiate + qlf load) so a later
 //        request on this worker skips that cost; init() is memoized. timing =
-//        { timeOrigin, marks: { start: ms, manifest: ms, … } } — profiling
+//        { timeOrigin, marks: { start: ms, "engine-js": ms, … } } — profiling
 //        data only (see startupTiming); the facade ignores it
 //   { type:"request", request:{v,id,verb,params,meta?}, stackLimit?, heartbeat? }
 //       -> { type:"response", id, envelope }
@@ -26,9 +27,12 @@
 //
 // Requires, sitting next to this file: swipl-web.js / swipl-web.wasm /
 // swipl-web.data (built with `ninja swipl-web`) and crosswordsmith.qlf (the
-// qcompiled app - see wasm/README.md) — resolved through the content-hashed
-// names in build-manifest.json when that is present (see loadBuildManifest
-// below).
+// qcompiled app - see wasm/README.md) — under the content-hashed names
+// stamped into ASSET_NAMES below, or the plain names when unstamped.
+//
+// This is worker.src.js, the SOURCE. The deployable worker.js next to it is
+// generated from it by wasm/build/stamp-manifest.sh (build-wasm.sh step 5,
+// run_all.sh step 2.5); edit this file, not worker.js.
 
 // Start-up phase marks ("xws:<phase>", each the END of its phase), returned
 // in the warmed reply (startupTiming below) and visible on this worker's
@@ -44,29 +48,20 @@ performance.mark("xws:start");
 // resolves to this worker's URL. Must run BEFORE importScripts.
 self.window = self;
 
-// Artifact provenance (supply-chain Batch 2): build-manifest.json, stamped by
-// wasm/build/stamp-manifest.sh, maps each artifact to its content-hashed name
-// (swipl-web.<sha256:12>.js …). Prefer those when the manifest is present so a
-// CDN redeploy can never pair a new js with a long-cached stale wasm/data/qlf;
-// fall back to the unhashed names when it is absent (hand-staged dev dir).
-// Fetched with SYNCHRONOUS XHR on purpose: importScripts below is synchronous,
-// so an async fetch cannot precede it at top level — and sync XHR is legal and
-// jank-free off the main thread.
-function loadBuildManifest() {
-  try {
-    const xhr = new XMLHttpRequest();
-    xhr.open("GET", new URL("./build-manifest.json", self.location.href).href,
-             false /* synchronous */);
-    xhr.send();
-    if (xhr.status >= 200 && xhr.status < 300) return JSON.parse(xhr.responseText);
-  } catch (_) { /* no manifest — unhashed fallback below */ }
-  return null;
-}
-const MANIFEST = loadBuildManifest();
-performance.mark("xws:manifest");
+// Content-hashed asset names (swipl-web.<sha256:12>.js …), filled in when
+// wasm/build/stamp-manifest.sh writes the deployable worker.js from this
+// source (worker.src.js): the hashed names mean a CDN redeploy can never pair
+// a new js with a long-cached stale wasm/data/qlf. They are stamped in rather
+// than fetched: reading them from build-manifest.json cost a synchronous XHR,
+// one serial request before importScripts on every worker start. (A dedicated
+// worker MAY call importScripts later, e.g. after an async fetch, but stamping
+// needs no request at all.) build-manifest.json is still written and shipped,
+// as provenance only; nothing fetches it. null = an unstamped copy (a
+// hand-staged dev dir): use the unhashed names. stamp-manifest.sh replaces
+// this exact line, so keep it on one line and keep its spelling.
+const ASSET_NAMES = null;
 function assetName(name) {
-  const entry = MANIFEST && MANIFEST.artifacts && MANIFEST.artifacts[name];
-  return (entry && entry.hashed) || name;
+  return (ASSET_NAMES && ASSET_NAMES[name]) || name;
 }
 
 // Emscripten MODULARIZE output defines the global SWIPL after importScripts.
@@ -82,7 +77,7 @@ function init() {
   ready = SWIPL({
     arguments: ["-q"],
     // Resolve swipl-web.wasm / swipl-web.data relative to this worker,
-    // through the manifest's hashed names when stamped.
+    // through the stamped hashed names (ASSET_NAMES).
     locateFile: (file) => new URL("./" + assetName(file), self.location.href).href,
     // Start-up phase marks (passive: they observe, never replace, Emscripten's
     // own steps). Never pass onRuntimeInitialized (SWI's pre-js overwrites
@@ -136,7 +131,7 @@ function init() {
     // and obeys normal HTTP caching, so under immutable headers the second
     // worker's copy is a cache hit, not a server round trip. The URL is
     // resolved ABSOLUTE against this worker (no `window` here to derive a base
-    // from), through the manifest's hashed name when stamped.
+    // from), through the stamped hashed name (ASSET_NAMES).
     const qlfUrl =
       new URL("./" + assetName("crosswordsmith.qlf"), self.location.href).href;
     performance.mark("xws:qlf-request");

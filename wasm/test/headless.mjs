@@ -19,6 +19,9 @@
 //   capabilities engine-sourced verb list
 //   start-up timing  a raw worker's warmed reply carries every phase mark,
 //                in order, and the worker still serves a request
+//   asset names  the stamped worker.js loads the hashed set with no
+//                build-manifest.json fetch; unstamped worker.src.js falls
+//                back to the plain names
 //
 // Prereq: a server for the wasm/ tree on $URL's origin (sdk/ and client/ are
 // siblings, so the web root must be wasm/):
@@ -243,10 +246,18 @@ check(r.seedHygiene, 'randomSeed() ∈ [0, 1e9] integers');
 // onRuntimeInitialized, monitorRunDependencies). An engine bump that changes
 // when those run would silently drop or reorder marks, so check the exact set
 // and order on a raw worker, then that the same worker still serves a request.
-const STARTUP_MARKS = ['start', 'manifest', 'engine-js', 'boot', 'wasm', 'data',
+// The same runs pin the asset-name path: the deployable (stamped) worker.js
+// loads the hashed set and never fetches build-manifest.json, and the
+// unstamped source (worker.src.js, a hand-staged dev dir's worker) still
+// boots from the plain names.
+const STARTUP_MARKS = ['start', 'engine-js', 'boot', 'wasm', 'data',
   'prolog-init', 'pl-initialised', 'runtime', 'qlf-request', 'qlf-fetched', 'qlf-loaded'];
-const timing = await page.evaluate(async () => {
-  const w = new Worker('./worker.js');
+// Requests seen from here on (Chromium reports a dedicated worker's requests
+// to its page; the positive checks below keep that from passing vacuously).
+let seen = [];
+page.on('request', (req) => seen.push(new URL(req.url()).pathname));
+const bootRawWorker = (script) => page.evaluate(async (script) => {
+  const w = new Worker(script);
   const next = (type) => new Promise((resolve) => {
     w.onmessage = (ev) => { if (ev.data.type === type) resolve(ev.data); };
   });
@@ -258,7 +269,11 @@ const timing = await page.evaluate(async () => {
   const { envelope } = await resp;
   w.terminate();
   return { timing, served: envelope.status === 'success' };
-});
+}, script);
+
+seen = [];
+const timing = await bootRawWorker('./worker.js');
+const stampedRequests = seen;
 const markNames = Object.keys(timing.timing?.marks || {});
 const markTimes = Object.values(timing.timing?.marks || {});
 console.log('\nstart-up timing (warmed reply):');
@@ -269,6 +284,35 @@ check(JSON.stringify(markNames) === JSON.stringify(STARTUP_MARKS),
 check(markTimes.every((t, i) => typeof t === 'number' && (i === 0 || t >= markTimes[i - 1])),
       'mark times non-decreasing', JSON.stringify(timing.timing?.marks));
 check(timing.served, 'the marked worker still serves a request');
+
+console.log('\nasset names (stamped worker.js vs unstamped worker.src.js):');
+const HASHED_WASM = /\/client\/swipl-web\.[0-9a-f]{12}\.wasm$/;
+// The facade's spare may be (re)warming in this window too, so this only
+// proves worker requests are observed here (the negative check below is then
+// meaningful); the names this worker uses are checked statically next.
+check(stampedRequests.some((p) => HASHED_WASM.test(p)),
+      'worker requests are observed (hashed wasm seen)', JSON.stringify(stampedRequests));
+check(!stampedRequests.some((p) => p.endsWith('/build-manifest.json')),
+      'no worker fetches build-manifest.json');
+const stamp = await page.evaluate(async () => {
+  const [src, manifest] = await Promise.all([
+    fetch('./worker.js', { cache: 'no-store' }).then((r) => r.text()),
+    fetch('./build-manifest.json', { cache: 'no-store' }).then((r) => r.json()),
+  ]);
+  const line = src.split('\n').find((l) => l.startsWith('const ASSET_NAMES = '));
+  const want = Object.fromEntries(
+    Object.entries(manifest.artifacts).map(([name, a]) => [name, a.hashed]));
+  const got = line && JSON.parse(line.slice('const ASSET_NAMES = '.length, -1));
+  return { ok: !!got && JSON.stringify(Object.entries(got).sort())
+                       === JSON.stringify(Object.entries(want).sort()), line };
+});
+check(stamp.ok, 'worker.js is stamped with exactly the manifest\'s hashed names', stamp.line || '(no ASSET_NAMES line)');
+seen = [];
+const unstamped = await bootRawWorker('./worker.src.js');
+const unstampedRequests = seen;
+check(unstamped.served && unstampedRequests.includes('/client/swipl-web.wasm')
+      && !unstampedRequests.some((p) => HASHED_WASM.test(p)),
+      'unstamped worker.src.js boots from the plain names', JSON.stringify(unstampedRequests));
 
 // A Prolog load error or warning in the page logs (for example a library missing
 // from wasm/build/preload-profile.txt: source_sink ... does not exist) does not

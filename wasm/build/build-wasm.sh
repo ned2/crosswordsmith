@@ -259,9 +259,10 @@ mv "$CLIENT_DIR/solve_browser.qlf" "$CLIENT_DIR/crosswordsmith.qlf"
 
 # --- 5. provenance: build-manifest.json + content-hashed names ---------------
 # Ties the four outputs together (buildId, per-artifact sha256, swipl commit +
-# submodule SHAs, toolchain pins) and emits <stem>.<sha256:12><ext> copies the
-# worker prefers when the manifest is present — a CDN redeploy can no longer
-# pair a new js with a long-cached stale wasm/qlf.
+# submodule SHAs, toolchain pins), emits <stem>.<sha256:12><ext> copies, and
+# writes the deployable worker.js from worker.src.js with those hashed names
+# stamped in — a CDN redeploy can no longer pair a new js with a long-cached
+# stale wasm/qlf, and the worker needs no manifest request to find them.
 log "5. provenance -> $CLIENT_DIR/build-manifest.json"
 CLIENT_DIR="$CLIENT_DIR" SWIPL_SRC="$SWIPL_SRC" PRELOAD_PROFILE=crosswordsmith-web \
   "$SCRIPT_DIR/stamp-manifest.sh"
