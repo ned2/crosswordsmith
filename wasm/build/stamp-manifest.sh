@@ -3,8 +3,9 @@
 # Batch 2, docs/plans/wasm-supply-chain-batch2.md §1).
 #
 # For each of the four build outputs in $CLIENT_DIR (swipl-web.{js,wasm,data} +
-# crosswordsmith.qlf) this records a sha256, copies it to a content-hashed
-# sibling <stem>.<sha256:12><ext>, and writes build-manifest.json tying the set
+# crosswordsmith.prc, the app's saved state the worker boots from) this records
+# a sha256, copies it to a content-hashed sibling <stem>.<sha256:12><ext>, and
+# writes build-manifest.json tying the set
 # together with the swipl-devel commit, the compiled submodule SHAs
 # (pins.sh $WASM_SUBMODULES), and the toolchain pins. It then writes the
 # deployable worker.js from the tracked source worker.src.js with the hashed
@@ -38,7 +39,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # shellcheck disable=SC1091
 source "$SCRIPT_DIR/pins.sh"
 
-ARTIFACTS="swipl-web.js swipl-web.wasm swipl-web.data crosswordsmith.qlf"
+ARTIFACTS="swipl-web.js swipl-web.wasm swipl-web.data crosswordsmith.prc"
 
 for a in $ARTIFACTS; do
   if [ ! -f "$CLIENT_DIR/$a" ]; then
@@ -94,7 +95,7 @@ cp "$REPO_ROOT/wasm/THIRD_PARTY_NOTICES.md" "$CLIENT_DIR/THIRD_PARTY_NOTICES.md"
 # hash + content-named copies (clean stale hashed copies first — the glob
 # cannot match the unhashed originals: they have no infix between stem and ext)
 rm -f "$CLIENT_DIR"/swipl-web.*.js "$CLIENT_DIR"/swipl-web.*.wasm \
-      "$CLIENT_DIR"/swipl-web.*.data "$CLIENT_DIR"/crosswordsmith.*.qlf \
+      "$CLIENT_DIR"/swipl-web.*.data "$CLIENT_DIR"/crosswordsmith.*.qlf "$CLIENT_DIR"/crosswordsmith.*.prc \
       "$CLIENT_DIR"/swipl-web.*.wasm.symbols
 entry_lines=()
 hashcat=""

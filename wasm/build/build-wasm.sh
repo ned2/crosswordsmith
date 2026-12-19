@@ -193,29 +193,26 @@ python3 "$REPO_ROOT/wasm/build/trim-autoload-index.py" "$PRELOAD_CW"
 # also removes the per-reconfigure boot.prc zip timestamp from the .data, a
 # known source of rebuild nondeterminism. Only this clean staging copy is
 # rewritten; the pinned tree's boot.prc is untouched.
-chmod u+w "$PRELOAD_CW/boot.prc"
-python3 -I - "$PRELOAD_CW/boot.prc" <<'PY'
-import io, sys, zipfile
-path = sys.argv[1]
-with zipfile.ZipFile(path) as zin:
-    infos = zin.infolist()
-    if not any(i.filename == "$prolog/state.qlf" for i in infos):
-        sys.exit(f"boot.prc repack FAILED: no $prolog/state.qlf in {path}")
-    out = io.BytesIO()
-    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_STORED) as zout:
-        for i in infos:
-            zi = zipfile.ZipInfo(i.filename, date_time=(1980, 1, 1, 0, 0, 0))
-            zi.compress_type = zipfile.ZIP_STORED
-            zi.external_attr = i.external_attr
-            zi.create_system = i.create_system
-            zout.writestr(zi, zin.read(i.filename))
-    zout_bytes = out.getvalue()
-with zipfile.ZipFile(io.BytesIO(zout_bytes)) as check:
-    if check.testzip() is not None:
-        sys.exit("boot.prc repack FAILED: re-read check")
-open(path, "wb").write(zout_bytes)
-print(f"  boot.prc stored uncompressed: {len(zout_bytes)} bytes")
-PY
+python3 -I "$REPO_ROOT/wasm/build/zip-store.py" "$PRELOAD_CW/boot.prc" '$prolog/state.qlf'
+# a4. the .data tree. The browser boots from the app's saved state (step 4b,
+# make-state.sh: SWI's boot code + library(wasm) + the app + its libraries, in
+# one file the worker passes as -x), so the .data keeps only what that state
+# still reads from the file system: ABI and the trimmed autoload INDEX.pl files
+# (lazy autoloads resolve through them, to modules already in the state).
+# $PRELOAD_CW stays complete: it is the home the state is saved from.
+PRELOAD_DATA="$BUILD_DIR/src/wasm-preload-crosswordsmith-web-data"
+rm -rf "$PRELOAD_DATA"
+mkdir -p "$PRELOAD_DATA"
+data_files=0
+while IFS= read -r f; do
+  mkdir -p "$PRELOAD_DATA/$(dirname "$f")"
+  cp "$PRELOAD_CW/$f" "$PRELOAD_DATA/$f"
+  data_files=$((data_files + 1))
+done < <(cd "$PRELOAD_CW" && find . -type f \( -name ABI -o -name INDEX.pl \) | sed 's#^\./##' | sort)
+if [ "$data_files" -ne 4 ]; then
+  echo "profile image FAILED: expected ABI + 3 INDEX.pl for the .data, found $data_files" >&2
+  exit 1
+fi
 
 # b1. the trimmed static-extension registry (same shape cmake's
 # write_static_extensions emits into src/static_packages.h)
@@ -292,7 +289,7 @@ if [ -z "$LINK_CMD" ]; then
   echo "  (expected a ninja command containing '--preload-file $PRELOAD_SRC@swipl')" >&2
   exit 1
 fi
-LINK_CMD="${LINK_CMD/--preload-file $PRELOAD_SRC@swipl/--preload-file $PRELOAD_CW@swipl}"
+LINK_CMD="${LINK_CMD/--preload-file $PRELOAD_SRC@swipl/--preload-file $PRELOAD_DATA@swipl}"
 # (c) + (d). The flag rides on the -o token: ninja's command ends in "&& :",
 # so anything appended to the whole string would go to ":", not to emcc.
 LINK_CMD="${LINK_CMD/-o src\/swipl-web.js/-o $PROFILE_OUT/swipl-web.js --emit-symbol-map -Oz}"
@@ -376,6 +373,15 @@ node "$BUILD_DIR/src/swipl.js" \
   -g "qcompile('$CLIENT_DIR/solve_browser.pl', [include(user)]), halt" \
   -t 'halt(1)'
 mv "$CLIENT_DIR/solve_browser.qlf" "$CLIENT_DIR/crosswordsmith.qlf"
+
+# --- 4b. the saved state the worker boots from (crosswordsmith.prc) ---------
+# boot.prc + library(wasm) + the app .qlf and its libraries, saved as one
+# runtime-class state by the wasm swipl under node, from the image's preload
+# tree, then smoke-tested against the .data tree (make-state.sh). The .qlf
+# stays a build product (the state is made from it) but is no longer shipped.
+log "4b. saved state -> $CLIENT_DIR/crosswordsmith.prc"
+"$SCRIPT_DIR/make-state.sh" "$BUILD_DIR/src/swipl.js" "$PRELOAD_CW" \
+  "$CLIENT_DIR/crosswordsmith.qlf" "$CLIENT_DIR/crosswordsmith.prc" "$PRELOAD_DATA"
 
 # --- 5. provenance: build-manifest.json + content-hashed names ---------------
 # Ties the four outputs together (buildId, per-artifact sha256, swipl commit +

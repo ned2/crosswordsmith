@@ -56,7 +56,7 @@ const check = (cond, name, detail = '') => {
 console.log(`navigating to ${url} …`);
 await page.goto(url, { waitUntil: 'load' });
 
-// --- smoke: the page's own auto-solve (first load pays wasm + qlf) -----------
+// --- smoke: the page's own auto-solve (first load pays wasm + state) ---------
 await page.waitForFunction(() => {
   const s = document.getElementById('status')?.textContent || '';
   return /placed|error|failure/.test(s);
@@ -251,10 +251,13 @@ check(r.seedHygiene, 'randomSeed() ∈ [0, 1e9] integers');
 // loads the hashed set and never fetches build-manifest.json, and the
 // unstamped source (worker.src.js, a hand-staged dev dir's worker) still
 // boots from the plain names.
-// qlf-request fires at worker start (the .qlf download is started before
-// importScripts); qlf-fetched is where init() has the bytes in hand.
-const STARTUP_MARKS = ['start', 'qlf-request', 'engine-js', 'boot', 'wasm', 'data',
-  'prolog-init', 'pl-initialised', 'runtime', 'qlf-fetched', 'qlf-loaded'];
+// state-request fires at worker start (the saved state's download is started
+// before importScripts); state-fetched is where preRun has written its bytes
+// into the file system, which always precedes `data` (the last run
+// dependency released). The app is part of the state PL_initialise boots
+// from, so there is no consult phase after `runtime`.
+const STARTUP_MARKS = ['start', 'state-request', 'engine-js', 'boot', 'wasm',
+  'state-fetched', 'data', 'prolog-init', 'pl-initialised', 'runtime'];
 // Requests seen from here on (Chromium reports a dedicated worker's requests
 // to its page; the positive checks below keep that from passing vacuously).
 let seen = [];

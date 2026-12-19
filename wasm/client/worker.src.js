@@ -8,7 +8,7 @@
 //        running solve does NOT service messages — gate #1 — so a mid-search
 //        ping queues until the solve finishes)
 //   { type:"warm" }      -> { type:"warmed", timing }   pre-load SWIPL + the
-//        qlf now (the ~2MB wasm fetch + instantiate + qlf load) so a later
+//        app now (the ~2MB wasm fetch + instantiate + state load) so a later
 //        request on this worker skips that cost; init() is memoized. timing =
 //        { timeOrigin, marks: { start: ms, "engine-js": ms, … } } — profiling
 //        data only (see startupTiming); the facade ignores it
@@ -26,8 +26,9 @@
 // facade-side rejection type, never a wire envelope (strategy §4.2/§5.2).
 //
 // Requires, sitting next to this file: swipl-web.js / swipl-web.wasm /
-// swipl-web.data (built with `ninja swipl-web`) and crosswordsmith.qlf (the
-// qcompiled app - see wasm/README.md) — under the content-hashed names
+// swipl-web.data (built with `ninja swipl-web`) and crosswordsmith.prc (the
+// app's saved state: SWI's boot code + library(wasm) + the app and its
+// libraries, made by wasm/build/make-state.sh) — under the content-hashed names
 // stamped into ASSET_NAMES below, or the plain names when unstamped.
 //
 // This is worker.src.js, the SOURCE. The deployable worker.js next to it is
@@ -51,7 +52,7 @@ self.window = self;
 // Content-hashed asset names (swipl-web.<sha256:12>.js …), filled in when
 // wasm/build/stamp-manifest.sh writes the deployable worker.js from this
 // source (worker.src.js): the hashed names mean a CDN redeploy can never pair
-// a new js with a long-cached stale wasm/data/qlf. They are stamped in rather
+// a new js with a long-cached stale wasm/data/state. They are stamped in rather
 // than fetched: reading them from build-manifest.json cost a synchronous XHR,
 // one serial request before importScripts on every worker start. (A dedicated
 // worker MAY call importScripts later, e.g. after an async fetch, but stamping
@@ -77,10 +78,11 @@ function assetName(name) {
 //    console warning so the misconfiguration stays visible;
 //  - a network or compile error -> that error.
 // Every failure rejects init() (see wasmFailed there), never hangs it; the
-// no-op catch only marks the early promise as handled (as for the .qlf below).
+// no-op catch only marks the early promise as handled (as for the state below).
 // Issued FIRST and at high priority: on a bandwidth-bound link the .wasm and
-// swipl-web.js are the critical path, the .qlf (below, low priority) is only
-// needed once the engine is up. Priority hints are ignored where unsupported.
+// swipl-web.js are the critical path. The state (below) is needed a little
+// later, once the .wasm is instantiated (PL_initialise boots from it), so it
+// keeps the default priority. Priority hints are ignored where unsupported.
 const WASM_URL = new URL("./" + assetName("swipl-web.wasm"), self.location.href).href;
 async function fetchWasm() {
   const resp = await fetch(WASM_URL, { credentials: "same-origin", priority: "high" });
@@ -101,33 +103,28 @@ const WASM_MODULE = fetchWasm().then(async (resp) => {
 });
 WASM_MODULE.catch(() => {});
 
-// Start the app .qlf download now too, before importScripts, so it overlaps the
-// engine's start-up instead of following it (it used to start only once the
-// runtime was up, one serial request at the end of start-up). init() awaits
-// these bytes where it used to fetch them. The ONE explicit fetch is kept on
-// purpose (payload plan Phase 4): Prolog.consult(URL) issues a probe request
-// it then aborts before the real fetch, and neither hits the HTTP cache — the
-// known 2-requests-per-worker / 4-per-cold-load qlf pattern. An ordinary
-// fetch() is issued once and obeys normal HTTP caching, so under immutable
-// headers the second worker's copy is a cache hit, not a server round trip.
-// The URL is resolved ABSOLUTE against this worker (no `window` here to derive
-// a base from), through the stamped hashed name (ASSET_NAMES). A failure
-// (network error, or a non-2xx status) is NOT reported here: it surfaces at
-// init()'s await, exactly where and as it did when the fetch lived there. The
-// no-op catch below only marks the promise as handled, so an early failure
-// can never fire unhandledrejection before init() gets to it. Low priority:
-// it is not needed until the engine is up, so on a bandwidth-bound link it
-// should not slow the .wasm and swipl-web.js downloads it overlaps.
-performance.mark("xws:qlf-request");
-const QLF_BYTES = fetch(
-  new URL("./" + assetName("crosswordsmith.qlf"), self.location.href).href,
-  { priority: "low" }
+// Start the download of the app's saved state now too, before importScripts,
+// so it overlaps the engine's start-up. The engine boots FROM this file (-x,
+// below): it holds SWI's boot code, library(wasm), the app and its libraries
+// as one runtime-class state (wasm/build/make-state.sh), so it replaces
+// boot.prc + use_module(library(wasm)) + consulting the app .qlf and its 21
+// library .qlf files one by one. The .data then carries only ABI and the
+// autoload INDEX.pl files. The bytes are written into the file system in
+// preRun (below), which holds Emscripten's run until they are there. The URL
+// is resolved ABSOLUTE against this worker (no `window` here to derive a base
+// from), through the stamped hashed name (ASSET_NAMES). A failure (network
+// error, or a non-2xx status) rejects init() through wasmFailed, like a failed
+// .wasm; the no-op catch below only marks the promise as handled, so an early
+// failure can never fire unhandledrejection before init() gets to it.
+performance.mark("xws:state-request");
+const STATE_BYTES = fetch(
+  new URL("./" + assetName("crosswordsmith.prc"), self.location.href).href
 ).then(async (resp) => {
   if (!resp.ok)
-    throw new Error("crosswordsmith.qlf fetch failed: HTTP " + resp.status);
+    throw new Error("crosswordsmith.prc fetch failed: HTTP " + resp.status);
   return new Uint8Array(await resp.arrayBuffer());
 });
-QLF_BYTES.catch(() => {});
+STATE_BYTES.catch(() => {});
 
 // Emscripten MODULARIZE output defines the global SWIPL after importScripts.
 importScripts("./" + assetName("swipl-web.js"));
@@ -145,7 +142,9 @@ function init() {
   let wasmFailed;
   const wasmFailure = new Promise((_, reject) => { wasmFailed = reject; });
   ready = Promise.race([SWIPL({
-    arguments: ["-q"],
+    // Boot from the app's saved state (STATE_BYTES, written to this path in
+    // preRun) instead of the image's boot.prc.
+    arguments: ["-q", "-x", "/crosswordsmith.prc"],
     // Resolve swipl-web.data (and anything else Emscripten loads) relative to
     // this worker, through the stamped hashed names (ASSET_NAMES).
     locateFile: (file) => new URL("./" + assetName(file), self.location.href).href,
@@ -169,6 +168,16 @@ function init() {
     // (runWithFS) onto Module.preRun, after ours.
     preRun: [(M) => {
       performance.mark("xws:wasm");
+      // The state must be in the file system before PL_initialise reads it:
+      // hold Emscripten's run with a run dependency until the bytes are
+      // written (state-fetched = that moment). A failed download rejects
+      // init() through wasmFailed instead of leaving the run held forever.
+      M.addRunDependency("crosswordsmith.prc");
+      STATE_BYTES.then((bytes) => {
+        M.FS.writeFile("/crosswordsmith.prc", bytes);
+        performance.mark("xws:state-fetched");
+        M.removeRunDependency("crosswordsmith.prc");
+      }, wasmFailed);
       // SWI's pre-js sets onRuntimeInitialized (it creates the Prolog
       // instance: PL_initialise); a caller-supplied one would be overwritten,
       // so wrap it here, after it is set and before run() calls it.
@@ -177,8 +186,9 @@ function init() {
         performance.mark("xws:prolog-init");
         return prologInit.apply(this, args);
       };
-      // That constructor runs PL_initialise (loads boot.prc) and THEN
-      // use_module(library(wasm)) (+ the autoload index): split the two. Its
+      // That constructor runs PL_initialise (loads the state: boot code, the
+      // app and its libraries) and THEN use_module(library(wasm)) (already in
+      // the state, so close to a no-op): split the two. Its
       // cwrap looks up Module._PL_initialise when `new Prolog` runs, after
       // preRun, so it calls this pass-through. Were that lookup ever earlier,
       // the mark would just be absent (the headless start-up check fails).
@@ -189,9 +199,10 @@ function init() {
         return rc;
       };
     }],
-    // The .data package is the only run dependency: added when SWIPL() starts,
-    // removed once runWithFS has unpacked it into the FS, so 0 means its files
-    // are in place (startupTiming keeps the first 0 if there were ever more).
+    // Two run dependencies: the .data package (added when SWIPL() starts,
+    // removed once runWithFS has unpacked it into the FS) and the state (held
+    // in preRun until its bytes are written). 0 = both are in the file system
+    // (startupTiming keeps the first 0 if there were ever more).
     monitorRunDependencies: (n) => { if (n === 0) performance.mark("xws:data"); },
   }), wasmFailure]).then(async (module) => {
     performance.mark("xws:runtime");
@@ -203,16 +214,9 @@ function init() {
     // {engine:true} engine that does NOT inherit this parent engine's stack_limit
     // (it defaults to 1GB - measured), so capping it here would be a no-op for the
     // search. The cap is applied INSIDE the forEach goal instead (see onmessage).
-    // Load the app. This .qlf MUST be produced by a same-pointer-size (wasm/node)
-    // swipl, not native x86 — see solve_browser.pl / the deployment plan doc.
-    // Its bytes were requested at worker start (QLF_BYTES above); a failed
-    // download throws HERE, rejecting init() as it always has. qlf-fetched =
-    // the bytes are in hand (≈ runtime when the download finished first).
-    const qlfBytes = await QLF_BYTES;
-    performance.mark("xws:qlf-fetched");
-    module.FS.writeFile("/crosswordsmith.qlf", qlfBytes);
-    await Prolog.consult("/crosswordsmith.qlf");
-    performance.mark("xws:qlf-loaded");
+    // The app is already loaded: it is part of the state PL_initialise booted
+    // from (made by the wasm swipl under node - word-size specific, like any
+    // qlf; see wasm/build/make-state.sh).
     return Prolog;
   });
   return ready;

@@ -12,7 +12,8 @@
 %       reference and the browser path) with the EXTRA params JSON (e.g.
 %       '{"size":17,"seed":42}') merged in, and write it to OUT.
 %
-%   dispatch REQFILE...            (node build.wasm/src/swipl.js — the wasm VM)
+%   dispatch REQFILE...            (node build.wasm/src/swipl.js — the wasm VM;
+%                                   also run inside the saved state)
 %       Run each request file through browser_dispatch/3 on THIS ONE Prolog
 %       instance, printing one envelope JSON per line. Running several
 %       requests through one instance is the point: repeated/interleaved
@@ -21,10 +22,16 @@
 
 :- set_prolog_flag(verbose, silent).
 
-:- prolog_load_context(directory, Dir),
-   absolute_file_name('../..', Root, [relative_to(Dir), file_type(directory)]),
-   directory_file_path(Root, 'load.pl', Load),
-   ensure_loaded(Load).
+% Under the browser's saved state (value_golden.sh's state run: node swipl.js
+% -x crosswordsmith.prc), the app is already loaded - dispatch runs on what the
+% browser runs. Otherwise load it from source.
+:- (   current_module(crosswordsmith_browser)
+   ->  true
+   ;   prolog_load_context(directory, Dir),
+       absolute_file_name('../..', Root, [relative_to(Dir), file_type(directory)]),
+       directory_file_path(Root, 'load.pl', Load),
+       ensure_loaded(Load)
+   ).
 
 :- initialization(main, main).
 

@@ -40,7 +40,7 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 | `solve_browser.pl` | the qcompile load root — browser-specific and explicit: imports the shared core plus all four product engines (`arrange`/`lint`/`export`/`stockgrid`/`fill`) and `browser`, exporting `browser_dispatch/3` into `user`. `run_all.sh` gates that fill + stockgrid are actually folded into the qlf. |
 | `harness.html` | minimal SDK consumer + test host (`?noauto` for the raw-worker probes) |
 | `probe.html` | diagnostic page (library resolution / json autoload); use if the browser path breaks |
-| `swipl-web.{js,wasm,data}`, `crosswordsmith.qlf` | **build outputs — gitignored**, produced by `build/build-wasm.sh` |
+| `swipl-web.{js,wasm,data}`, `crosswordsmith.qlf`, `crosswordsmith.prc` | **build outputs — gitignored**, produced by `build/build-wasm.sh`. `crosswordsmith.prc` is the **saved state the worker boots from** (`-x`): SWI's boot code + `library(wasm)` + the app + its libraries as one runtime-class state (`build/make-state.sh`, saved by the wasm swipl under node from the image's preload tree, stored uncompressed). The `.qlf` is the input it is made from and is no longer shipped |
 | `swipl-web.wasm.symbols` + `swipl-web.<wasm sha256:12>.wasm.symbols` | **build output — gitignored, never deployed**: the wasm's symbol map (`N:name` per line, resolving a profiler's `wasm-function[N]`), from the same link as the wasm (`build-wasm.sh` step 2.6d); the hashed copy names the exact wasm it describes |
 | `build-manifest.json` + content-hashed copies (`swipl-web.<sha256:12>.js` …) + `THIRD_PARTY_NOTICES.md` copy | **build outputs — gitignored**, stamped by `build/stamp-manifest.sh`: per-artifact sha256 + buildId + swipl commit/submodule SHAs + toolchain pins, plus the licence notice copied in so the bundle is self-contained (`licenses` in the manifest names the sibling file). The generated `worker.js` carries the hashed names itself (stamped in; the manifest is provenance only, never fetched) — a CDN deploy ships the hashed set + `worker.js` + the manifest + the notice, so a partial redeploy can't pair a new js with a stale cached wasm/qlf. Deploy the hashed files before `worker.js`: it is the one mutable entry point (serve it revalidated) |
 | `worker.<sha256:12>.js` | **build output — gitignored**, stamped by `build/stamp-manifest.sh` next to `worker.js`: the same code with whole-line comments and blank lines stripped (~4.9 KB raw / ~1.7 KB br vs ~16.8 / ~5.9 KB), under a content-hashed name recorded in the manifest's `"worker"` record (outside `artifacts` and the `buildId`: it is derived from the engine set). A consumer that reads that name (e.g. at its own build time) passes it as the facade's `workerUrl` option and serves it **immutable**, saving the `worker.js` revalidation round trip at every engine start. `worker.js` is unchanged and remains the default. The stamp fails if a code line of the worker has a template literal or block comment (the line strip would not be safe) |
@@ -96,16 +96,21 @@ ends a phase:
 | Mark | Fires | Phase it ends |
 |---|---|---|
 | `start` | first statement of `worker.js` | worker creation → script fetched and parsed |
-| `qlf-request` | at worker start, before `importScripts`: the `.qlf` download starts here, overlapping the engine's start-up | (≈ 0: the download is now off the critical path) |
+| `state-request` | at worker start, before `importScripts`: the saved state's (`crosswordsmith.prc`) download starts here, overlapping the engine's start-up | (≈ 0) |
 | `engine-js` | after `importScripts` | `swipl-web.js` fetch + evaluate |
 | `boot` | `init()`, before `SWIPL({…})` | (gap until the first `warm`) |
 | `wasm` | first `preRun` entry | the remaining wait for the `.wasm` (downloaded and stream-compiled from worker start, overlapping `importScripts`) + instantiate |
-| `data` | `monitorRunDependencies(0)` | `.data` in the FS |
+| `state-fetched` | first `preRun` entry's handler, once the state's bytes are written to `/crosswordsmith.prc` | the remaining wait for the state download (≈ 0 when it finished first) |
+| `data` | `monitorRunDependencies(0)`: both run dependencies released | the `.data` (ABI + the autoload `INDEX.pl` files) and the state in the FS |
 | `prolog-init` | start of SWI's `onRuntimeInitialized` (wrapped) | Emscripten runtime init |
-| `pl-initialised` | `PL_initialise` returns (wrapped `Module._PL_initialise`) | `PL_initialise`: `boot.prc` |
-| `runtime` | first line of `SWIPL().then` | `use_module(library(wasm))` + the (trimmed) autoload index |
-| `qlf-fetched` | in `init()`, once the early `.qlf` download's bytes are in hand | waiting for the `.qlf` (≈ 0 when it finished during start-up) |
-| `qlf-loaded` | after `Prolog.consult` | app `.qlf` + its library closure |
+| `pl-initialised` | `PL_initialise` returns (wrapped `Module._PL_initialise`) | `PL_initialise`: loading the saved state, i.e. SWI's boot code + `library(wasm)` + the app + its libraries |
+| `runtime` | first line of `SWIPL().then` | prolog.js's `use_module(library(wasm))` (already in the state: near zero) and its flag goals |
+
+The app is part of the state, so there is no consult phase after `runtime`:
+before the saved state (commit history: `qlf-request` / `qlf-fetched` /
+`qlf-loaded`) `pl-initialised` loaded only `boot.prc`, `runtime` covered
+`library(wasm)` + the autoload index, and `qlf-loaded` the app `.qlf` and its
+21 library `.qlf` files.
 
 There is no `manifest` mark any more: the worker used to fetch
 `build-manifest.json` with a synchronous XHR before `importScripts` (a
@@ -115,13 +120,13 @@ alone. The timing hooks only observe. Never pass `onRuntimeInitialized` (SWI's
 pre-js overwrites it); `preRun` must be an array (the `.data` loader pushes onto
 it).
 
-**Early downloads.** The worker starts the `.qlf` download and the `.wasm`
+**Early downloads.** The worker starts the saved state's download and the `.wasm`
 download + streaming compile (`WebAssembly.compileStreaming`) at worker start,
 before `importScripts(swipl-web.js)`, so neither waits for the engine js. The
 `.wasm` reaches Emscripten through `instantiateWasm`, which only instantiates
 the already-compiled module and hands it to Emscripten's `receiveInstance`.
 That hook cannot report failure, so `init()` races `SWIPL()` against the
-early compile's failure: a missing or non-2xx `.wasm` (or `.qlf`) rejects
+early compile's failure: a missing or non-2xx `.wasm` (or state) rejects
 `init()` with `"<asset> fetch failed: HTTP <status>"` instead of hanging, and
 a `.wasm` not served as `application/wasm` falls back to an ArrayBuffer
 compile with a console warning. `error_probe.mjs` covers all three
@@ -192,6 +197,14 @@ NOT SWI's default full-library, 13-package image.
   (first step of the battery) walks every call in the app's modules and the
   shipped libraries under the wasm node swipl with the full index and fails if
   an app autoload would resolve to a library the image does not ship.
+- *Saved state:* the browser boots from `crosswordsmith.prc` (step 4b,
+  `build/make-state.sh`), which carries boot, `library(wasm)` and every
+  library the app loads, so the `.data` is linked from a pruned tree,
+  `wasm-preload-crosswordsmith-web-data`: only `ABI` and the three trimmed
+  `INDEX.pl` files (lazy autoloads resolve through them to modules already in
+  the state; without them they fail). The full preload tree stays the home the
+  state is saved from. `make-state.sh` smoke-tests the state against the
+  pruned tree, and `value_golden.sh` replays every request through it.
 - *`.data` packing:* the same step stores the staged `boot.prc` uncompressed
   with fixed zip timestamps, and the replayed link drops `-s LZ4=1`. Both
   pre-compressions defeated the transfer compression: at the 11.1.2 pin
@@ -301,9 +314,10 @@ make test-wasm                            # stage artifacts + run the full wasm 
 make test-wasm WASM_TEST_ARGS=--yield     # + the ~60s gate #1 responsiveness/cancel probe
 ```
 
-`wasm/test/run_all.sh` copies `swipl-web.{js,wasm,data}` into `client/` and
+`wasm/test/run_all.sh` copies `swipl-web.{js,wasm,data}` into `client/`,
 re-qcompiles `crosswordsmith.qlf` **with the WASM node swipl** (see "Why the
-app `.qlf` must be wasm-produced" above) — both skipped when nothing changed —
+app `.qlf` must be wasm-produced" above) and re-saves the state
+`crosswordsmith.prc` from it (`build/make-state.sh`) — each skipped when nothing changed —
 then runs the value golden, the type lock, and the headless-Chrome probes
 behind a self-managed static server on a free port, aggregating exit codes
 (any failing step ⇒ non-zero). One-time prereq — install the pinned test

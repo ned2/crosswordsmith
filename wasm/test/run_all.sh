@@ -152,6 +152,28 @@ for module in fill stockgrid; do
 done
 echo "  qlf inventory OK (fill + stockgrid folded into the browser surface)"
 
+# --- 2.2 the saved state the worker boots from (skip when fresh) --------------
+# crosswordsmith.prc = boot + library(wasm) + the app qlf + its libraries, saved
+# from the staged image's preload tree and smoke-tested against the tree its
+# .data ships (wasm/build/make-state.sh; build-wasm.sh step 4b does the same).
+# The profile image's .data carries only ABI + the INDEX.pl files; the full
+# image's carries everything, so there both trees are SWI's wasm-preload.
+STATE="$CLIENT/crosswordsmith.prc"
+if [ -n "$PRELOAD_PROFILE" ]; then
+  STATE_HOME="$WASM_BUILD/src/wasm-preload-crosswordsmith-web"
+  STATE_DATA="$WASM_BUILD/src/wasm-preload-crosswordsmith-web-data"
+else
+  STATE_HOME="$WASM_BUILD/src/wasm-preload"
+  STATE_DATA="$WASM_BUILD/src/wasm-preload"
+fi
+if [ ! -f "$STATE" ] || [ "$QLF" -nt "$STATE" ] || [ "$CLIENT/swipl-web.data" -nt "$STATE" ] \
+   || [ "$CLIENT/swipl-web.js" -nt "$STATE" ]; then
+  echo "  saved state -> crosswordsmith.prc"
+  "$ROOT/wasm/build/make-state.sh" "$WASM_SWIPL" "$STATE_HOME" "$QLF" "$STATE" "$STATE_DATA"
+else
+  echo "  fresh  crosswordsmith.prc - skip"
+fi
+
 # --- 2.5 stamp provenance (build-manifest.json + content-hashed names) ---------
 # Steps 1-2 may have replaced artifacts (and worker.src.js may have been
 # edited), so re-stamp: this regenerates worker.js with the hashed names, so
@@ -179,7 +201,8 @@ step() {
 step "autoload closure (every app autoload resolves to a shipped library)" \
   node "$WASM_SWIPL" wasm/test/autoload_closure.pl -- \
   wasm/client/solve_browser.pl wasm/build/preload-profile.txt
-step "value golden (wasm deep-equals CLI)" wasm/test/value_golden.sh
+step "value golden (wasm deep-equals CLI; saved state == source)" \
+  env VALUE_GOLDEN_STATE="$STATE" VALUE_GOLDEN_STATE_HOME="$STATE_DATA" wasm/test/value_golden.sh
 step "golden type lock (goldens satisfy the .d.ts)" node wasm/test/golden_type_check.mjs
 
 # Static server for the browser probes, on an OS-assigned free port. -u: python
