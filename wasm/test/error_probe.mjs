@@ -20,6 +20,9 @@
 //                          growth tab abort. Only holds because the cap is
 //                          applied INSIDE the forEach engine; a parent-set
 //                          limit is ignored by the {engine:true} search.
+//   missing-asset:*        a worker whose stamped asset name points at a
+//                          missing file -> a prompt internal-error envelope
+//                          naming the asset, and no unhandled rejection
 //
 // Prereq: server for the wasm/ tree on $URL's origin + Playwright in
 // wasm/test. Run: node wasm/test/error_probe.mjs (exit 0 = all pass).
@@ -119,6 +122,49 @@ for (const c of cases) {
   console.log(`  ${pass ? 'PASS' : 'FAIL'}  ${c.name}`);
   console.log(`         reply=${replyStr}  after=${aliveStr}`);
 }
+// --- missing assets: a deploy that lost a hashed file -------------------------
+// Each case serves a copy of the real worker.js (routed at its own URL, so its
+// relative asset URLs still resolve under /client/) with ONE stamped asset name
+// pointed at a file that does not exist, then sends a request. The worker must
+// answer with an internal-error envelope naming the asset, promptly (a hang is
+// a failure), and must raise NO unhandled rejection: the copy reports any from
+// inside the worker. Only a request is sent, never `warm` (the warm handler's
+// own await is outside this contract).
+const workerSrc = await page.evaluate(() => fetch('./worker.js', { cache: 'no-store' }).then((r) => r.text()));
+const missingAssetCases = [
+  { name: 'missing-asset:qlf', asset: 'crosswordsmith.qlf',
+    want: /crosswordsmith\.qlf fetch failed: HTTP 404/ },
+];
+for (const c of missingAssetCases) {
+  const hashed = JSON.parse(workerSrc.match(/^const ASSET_NAMES = (.*);$/m)[1])[c.asset];
+  const broken = 'self.addEventListener("unhandledrejection", (e) => postMessage({ type: "unhandled", reason: String(e.reason) }));\n'
+    + workerSrc.replace(`"${hashed}"`, `"missing.${hashed}"`);
+  const route = `**/client/worker-missing-${c.asset}.js`;
+  await page.route(route, (r) => r.fulfill({ contentType: 'text/javascript', body: broken }));
+  const r = await page.evaluate(async (url) => {
+    const w = new Worker(url);
+    const unhandled = [];
+    const reply = await new Promise((resolve) => {
+      w.onmessage = (ev) => {
+        if (ev.data.type === 'unhandled') unhandled.push(ev.data.reason);
+        if (ev.data.type === 'response') resolve(ev.data.envelope);
+      };
+      setTimeout(() => resolve({ status: 'timeout' }), 30000);
+      w.postMessage({ type: 'request', request: { v: 1, id: 'm', verb: 'capabilities', params: {} } });
+    });
+    await new Promise((res) => setTimeout(res, 200));   // let any late rejection report
+    w.terminate();
+    return { reply, unhandled };
+  }, `./worker-missing-${c.asset}.js`);
+  await page.unroute(route);
+  const pass = r.reply.status === 'error' && r.reply.error?.type === 'internal'
+    && c.want.test(r.reply.error.message) && r.unhandled.length === 0;
+  if (!pass) fail++;
+  console.log(`  ${pass ? 'PASS' : 'FAIL'}  ${c.name}`);
+  console.log(`         reply=${r.reply.status === 'error' ? `error(${r.reply.error.type}: "${String(r.reply.error.message).slice(0, 100)}")` : r.reply.status}`
+    + `  unhandled=${JSON.stringify(r.unhandled)}`);
+}
+
 console.log(`\n${fail === 0 ? 'error-paths OK' : `error-paths FAILED (${fail})`}`);
 await browser.close();
 process.exit(fail === 0 ? 0 : 1);

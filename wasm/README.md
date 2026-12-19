@@ -95,6 +95,7 @@ ends a phase:
 | Mark | Fires | Phase it ends |
 |---|---|---|
 | `start` | first statement of `worker.js` | worker creation → script fetched and parsed |
+| `qlf-request` | at worker start, before `importScripts`: the `.qlf` download starts here, overlapping the engine's start-up | (≈ 0: the download is now off the critical path) |
 | `engine-js` | after `importScripts` | `swipl-web.js` fetch + evaluate |
 | `boot` | `init()`, before `SWIPL({…})` | (gap until the first `warm`) |
 | `wasm` | first `preRun` entry | `.wasm` fetch + streaming compile + instantiate |
@@ -102,8 +103,7 @@ ends a phase:
 | `prolog-init` | start of SWI's `onRuntimeInitialized` (wrapped) | Emscripten runtime init |
 | `pl-initialised` | `PL_initialise` returns (wrapped `Module._PL_initialise`) | `PL_initialise`: `boot.prc` |
 | `runtime` | first line of `SWIPL().then` | `use_module(library(wasm))` + the autoload index |
-| `qlf-request` | before `fetch(qlfUrl)` | — |
-| `qlf-fetched` | after `arrayBuffer()` | `.qlf` fetch |
+| `qlf-fetched` | in `init()`, once the early `.qlf` download's bytes are in hand | waiting for the `.qlf` (≈ 0 when it finished during start-up) |
 | `qlf-loaded` | after `Prolog.consult` | app `.qlf` + its library closure |
 
 There is no `manifest` mark any more: the worker used to fetch
