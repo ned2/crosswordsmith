@@ -99,6 +99,26 @@ node "$WASM_SWIPL" -q wasm/test/value_golden.pl -- dispatch \
     exit 1
   }
 
+# The browser boots from a saved state (crosswordsmith.prc), not from source:
+# when run_all.sh hands one over, replay the SAME requests through ONE instance
+# booted from it, against the tree its .data ships, and require envelopes
+# identical to the source run's (same requests, same instance order).
+if [ -n "${VALUE_GOLDEN_STATE:-}" ]; then
+  echo "== dispatching through ONE wasm instance booted from the saved state =="
+  node "$WASM_SWIPL" --home="$VALUE_GOLDEN_STATE_HOME" -q -x "$VALUE_GOLDEN_STATE" \
+    -g "load_files('wasm/test/value_golden.pl', [silent(true)])" -t 'halt(1)' -- dispatch \
+    "$TMP/req_b17.json" "$TMP/req_b17_seed.json" \
+    "$TMP/req_b17.json" "$TMP/req_b17_seed.json" \
+    "$TMP/req_toy_strict.json" "$TMP/req_toy_be.json" "$TMP/req_toc_max.json" \
+    "$TMP/req_lint_toc.json" "$TMP/req_exp_ipuz.json" "$TMP/req_exp_exolve.json" \
+    "$TMP/req_fill_3.json" \
+    > "$TMP/envelopes_state.jsonl" 2>"$TMP/wasm_state.err" || {
+      echo "value-golden FAILED: dispatch under the saved state errored" >&2
+      cat "$TMP/wasm_state.err" >&2
+      exit 1
+    }
+fi
+
 echo "== comparing (deep value-equality after parse) =="
 if python3 - "$TMP" <<'PY'
 import json, sys
@@ -156,6 +176,12 @@ check(exp_exolve["result"]["format"] == "text"
       "wasm export body == committed exolve golden (byte-equal text)")
 check(fill_3["result"] == json.load(open("tests/golden/fill_3.json")),
       "wasm fill result == committed CLI golden (in-memory 3x3)")
+
+import os
+if os.path.exists(f"{tmp}/envelopes_state.jsonl"):
+    envs_state = [json.loads(l) for l in open(f"{tmp}/envelopes_state.jsonl") if l.strip()]
+    check(len(envs_state) == len(envs) and envs_state == envs,
+          f"saved state: all {len(envs)} envelopes identical to the source run")
 
 sys.exit(1 if fails else 0)
 PY

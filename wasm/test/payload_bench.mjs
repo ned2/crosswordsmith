@@ -4,7 +4,7 @@
 // Measures, against the CURRENTLY STAGED wasm/client/ artifact set:
 //
 //   sizes      raw / gzip-9 / brotli-11 bytes of every shipped artifact
-//              (worker.js, build-manifest.json, hashed js/wasm/data/qlf),
+//              (worker.js, build-manifest.json, hashed js/wasm/data/prc),
 //              plus the engine-trio and shipped-set aggregates
 //   requests   actual per-URL request counts observed through a local
 //              cache-aware counting server, for the scenario matrix
@@ -161,9 +161,10 @@ const MIME = {
   '.wasm': 'application/wasm',
   '.data': 'application/octet-stream',
   '.qlf': 'application/octet-stream',
+  '.prc': 'application/octet-stream',
   '.pl': 'text/plain; charset=utf-8',
 };
-const HASHED_RE = /\.[0-9a-f]{12}\.(js|wasm|data|qlf)$/;
+const HASHED_RE = /\.[0-9a-f]{12}\.(js|wasm|data|qlf|prc)$/;
 
 function startServer(cacheMode /* 'none' | 'immutable' */) {
   const requests = [];   // { path, status } in arrival order

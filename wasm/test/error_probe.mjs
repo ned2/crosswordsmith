@@ -20,10 +20,14 @@
 //                          growth tab abort. Only holds because the cap is
 //                          applied INSIDE the forEach engine; a parent-set
 //                          limit is ignored by the {engine:true} search.
-//   missing-asset:*        a worker whose stamped asset name (.qlf, .wasm)
+//   missing-asset:*        a worker whose stamped asset name (.prc, .wasm)
 //                          points at a missing file -> a prompt internal-
 //                          error envelope naming the asset (never a hang),
 //                          and no unhandled rejection
+//   corrupt-asset:state    the state served 200 but not a zip -> a prompt
+//                          internal-error envelope (the in-memory preset
+//                          rejects it before PL_initialise), no hang and no
+//                          unhandled rejection
 //   wrong-mime:wasm-*      the wasm served without application/wasm -> the
 //                          worker warns, falls back to ArrayBuffer
 //                          compilation, and still serves
@@ -138,10 +142,16 @@ const workerSrc = await page.evaluate(() => fetch('./worker.js', { cache: 'no-st
 const internalError = (re) => ({ reply, unhandled }) => reply.status === 'error'
   && reply.error?.type === 'internal' && re.test(reply.error.message) && unhandled.length === 0;
 const missingAssetCases = [
-  { name: 'missing-asset:qlf', asset: 'crosswordsmith.qlf',
-    ok: internalError(/crosswordsmith\.qlf fetch failed: HTTP 404/) },
+  { name: 'missing-asset:state', asset: 'crosswordsmith.prc',
+    ok: internalError(/crosswordsmith\.prc fetch failed: HTTP 404/) },
   { name: 'missing-asset:wasm', asset: 'swipl-web.wasm',   // the early compile: must reject, not hang
     ok: internalError(/swipl-web\.wasm fetch failed: HTTP 404/) },
+  // The state downloads fine but is not a saved state (a truncated or
+  // mis-served file): presetting it must fail init() with a clear message,
+  // as a prompt internal error with no unhandled rejection.
+  { name: 'corrupt-asset:state', asset: null,
+    serve: { asset: 'crosswordsmith.prc', body: 'this is not a zip archive\n' },
+    ok: internalError(/crosswordsmith\.prc is not a valid saved state/) },
   // The real wasm served as application/octet-stream: streaming compile must
   // refuse it and the worker must fall back (fetch again + ArrayBuffer
   // compile), warn, and still serve. Needs the page route to reach the
@@ -161,6 +171,10 @@ for (const c of missingAssetCases) {
     : workerSrc);
   const tag = c.name.replace(/[^a-z0-9]+/gi, '-');
   const routes = [[`**/client/worker-${tag}.js`, (r) => r.fulfill({ contentType: 'text/javascript', body })]];
+  if (c.serve) {
+    routes.push([`**/client/${assetNames[c.serve.asset]}`, (r) =>
+      r.fulfill({ status: 200, contentType: 'application/octet-stream', body: c.serve.body })]);
+  }
   if (c.wasmContentType) {
     routes.push([`**/client/${assetNames['swipl-web.wasm']}`, async (r) => {
       const real = await r.fetch();
