@@ -201,6 +201,32 @@ NOT SWI's default full-library, 13-package image.
   start-up either. Serve the `.data` compressed (it is the HTTP layer's job
   now); the fixed timestamp also removes `boot.prc`'s per-reconfigure zip
   timestamp from the `.data` bytes.
+- *Link-time stubs:* the replayed link also lists `build/web-stubs.c`
+  (compiled with `pl-load.c`'s exact flags) ahead of `libswipl.a`. Its
+  definitions shadow archive members the browser never reaches, so the linker
+  never pulls them:
+  - zip *writing*: zlib `deflate`/`trees` and minizip `zip.c`. The browser
+    only reads zips (`boot.prc`); qsave and `zip_open(write)` never run there.
+  - the `bisim` (term_factorized/3, term_minimal/2, …) and `tai`
+    (format_time/3,4, stamp_date_time/3, date_time_stamp/2) foreign
+    predicates, plus the libc time code only they used. Their tables stay
+    **identical** in name, arity and flags, because the ABI string checked
+    at boot hashes them; every entry points at one stub that raises
+    `resource_error(predicate_not_in_web_build)`. `variant_sha1/2` of a
+    *cyclic* term raises the same error (its canonical-form helper lives in
+    bisim). No app code or shipped library calls any of them.
+
+  The stubs include the pinned headers, so a prototype drift is a compile
+  error. Step 2.6 also fails if a table no longer matches the pinned
+  `PRED_DEF`s, on any wasm-ld "signature mismatch" (which would link a
+  trapping stub), or if a shadowed member's code is still in the symbol map.
+  The same link trims `EXPORTED_FUNCTIONS` to the exports `prolog.js`, the
+  worker and the SDK name (generated from those files at every build, about
+  72 of SWI's 231: each export is a dead-code root), and adds `-Oz` to the
+  link only: wasm-opt and libc's size-optimised variant, with the objects
+  still compiled at `-Os`. Together, at the 11.1.2 pin: `swipl-web.wasm`
+  about −29 KB brotli-11 (−36 KB at brotli q4), and `swipl-web.js` about
+  −2 KB.
 
 The pinned SWI tree is never patched and its own `wasm-preload/` staging is
 never touched (its files are ninja outputs — in-place pruning would be
