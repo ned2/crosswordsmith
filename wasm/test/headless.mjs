@@ -17,6 +17,8 @@
 //   fill         in-memory grid + dictionary text -> canonical layout, then
 //                lint/export composition
 //   capabilities engine-sourced verb list
+//   start-up timing  a raw worker's warmed reply carries every phase mark,
+//                in order, and the worker still serves a request
 //
 // Prereq: a server for the wasm/ tree on $URL's origin (sdk/ and client/ are
 // siblings, so the web root must be wasm/):
@@ -235,6 +237,38 @@ check(r.capabilities.hasArrange && r.capabilities.hasLint && r.capabilities.hasE
 
 console.log('\nseed hygiene:');
 check(r.seedHygiene, 'randomSeed() ∈ [0, 1e9] integers');
+
+// --- start-up timing: the warmed reply carries every phase mark --------------
+// worker.js's marks hang off Emscripten/SWI hooks (preRun, the wrapped
+// onRuntimeInitialized, monitorRunDependencies). An engine bump that changes
+// when those run would silently drop or reorder marks, so check the exact set
+// and order on a raw worker, then that the same worker still serves a request.
+const STARTUP_MARKS = ['start', 'manifest', 'engine-js', 'boot', 'wasm', 'data',
+  'prolog-init', 'pl-initialised', 'runtime', 'qlf-request', 'qlf-fetched', 'qlf-loaded'];
+const timing = await page.evaluate(async () => {
+  const w = new Worker('./worker.js');
+  const next = (type) => new Promise((resolve) => {
+    w.onmessage = (ev) => { if (ev.data.type === type) resolve(ev.data); };
+  });
+  const warmed = next('warmed');
+  w.postMessage({ type: 'warm' });
+  const { timing } = await warmed;
+  const resp = next('response');
+  w.postMessage({ type: 'request', request: { v: 1, id: 't', verb: 'capabilities', params: {} } });
+  const { envelope } = await resp;
+  w.terminate();
+  return { timing, served: envelope.status === 'success' };
+});
+const markNames = Object.keys(timing.timing?.marks || {});
+const markTimes = Object.values(timing.timing?.marks || {});
+console.log('\nstart-up timing (warmed reply):');
+check(typeof timing.timing?.timeOrigin === 'number' && timing.timing.timeOrigin > 0,
+      'timing.timeOrigin is the worker clock origin');
+check(JSON.stringify(markNames) === JSON.stringify(STARTUP_MARKS),
+      'all phase marks, in phase order', JSON.stringify(markNames));
+check(markTimes.every((t, i) => typeof t === 'number' && (i === 0 || t >= markTimes[i - 1])),
+      'mark times non-decreasing', JSON.stringify(timing.timing?.marks));
+check(timing.served, 'the marked worker still serves a request');
 
 // A Prolog load error or warning in the page logs (for example a library missing
 // from wasm/build/preload-profile.txt: source_sink ... does not exist) does not

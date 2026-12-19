@@ -96,6 +96,15 @@ for a in swipl-web.js swipl-web.wasm swipl-web.data; do
     echo "  fresh  $a - skip"
   fi
 done
+# The wasm's symbol map (build-wasm.sh step 2.6d) travels with it: every
+# profile link writes a fresh one into the profile dir, so the map there
+# always pairs with the wasm there. Without one (full image, or a tree linked
+# before the map existed), drop any staged map rather than keep a stale one.
+if [ -f "$ENGINE_SRC/swipl-web.js.symbols" ]; then
+  cp "$ENGINE_SRC/swipl-web.js.symbols" "$CLIENT/swipl-web.wasm.symbols"
+else
+  rm -f "$CLIENT/swipl-web.wasm.symbols"
+fi
 
 # --- 2. qcompile the app qlf with the WASM swipl (skip when fresh) -------------
 # Inputs: the load root + every project module include(user) folds in + the

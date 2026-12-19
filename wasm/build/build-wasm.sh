@@ -141,6 +141,12 @@ ninja swipl-web
 #   c. output: -o into the profile dir (fixed name: the only path-sensitive
 #      bytes are the PACKAGE_NAME literal, so a constant dir keeps replays
 #      byte-identical — verified by double-link)
+# plus one addition:
+#   d. --emit-symbol-map: the release wasm has no name section, so a profile
+#      shows only wasm-function[N]. The map (swipl-web.js.symbols: N:name per
+#      line) resolves those indices. It is emitted by EVERY link, never by a
+#      separate one, so the map always describes the exact wasm that ships;
+#      it is a sidecar for profiling and is never deployed.
 # The full-registry node swipl.js is untouched: library qlfmake and the value
 # goldens still get every plugin there.
 log "2.6 profile image: crosswordsmith-web (preload keep-list + static extensions: $WASM_STATIC_EXTENSIONS)"
@@ -192,7 +198,9 @@ if [ -z "$LINK_CMD" ]; then
   exit 1
 fi
 LINK_CMD="${LINK_CMD/--preload-file $PRELOAD_SRC@swipl/--preload-file $PRELOAD_CW@swipl}"
-LINK_CMD="${LINK_CMD/-o src\/swipl-web.js/-o $PROFILE_OUT/swipl-web.js}"
+# (c) + (d). The flag rides on the -o token: ninja's command ends in "&& :",
+# so anything appended to the whole string would go to ":", not to emcc.
+LINK_CMD="${LINK_CMD/-o src\/swipl-web.js/-o $PROFILE_OUT/swipl-web.js --emit-symbol-map}"
 LINK_CMD="${LINK_CMD/ src\/libswipl.a/ $PROFILE_INC/pl-load.c.o src/libswipl.a}"
 
 # b3. keep only the plugin archives in $WASM_STATIC_EXTENSIONS; a plugin whose
@@ -218,7 +226,7 @@ if [ "$dropped" -eq 0 ]; then
   exit 1
 fi
 ( cd "$BUILD_DIR" && bash -c "$LINK_CMD" )
-for a in swipl-web.js swipl-web.wasm swipl-web.data; do
+for a in swipl-web.js swipl-web.wasm swipl-web.data swipl-web.js.symbols; do
   [ -f "$PROFILE_OUT/$a" ] || { echo "profile image FAILED: link produced no $a" >&2; exit 1; }
 done
 echo "  profile image: $(wc -c < "$PROFILE_OUT/swipl-web.wasm" | tr -d ' ') bytes wasm, $(wc -c < "$PROFILE_OUT/swipl-web.data" | tr -d ' ') bytes data ($dropped plugin archives dropped)"
@@ -230,6 +238,9 @@ log "3. artifacts (crosswordsmith-web profile) -> $CLIENT_DIR"
 cp "$PROFILE_OUT/swipl-web.js"   "$CLIENT_DIR/"
 cp "$PROFILE_OUT/swipl-web.wasm" "$CLIENT_DIR/"
 cp "$PROFILE_OUT/swipl-web.data" "$CLIENT_DIR/"
+# the symbol map from the same link (2.6d), named for the wasm it describes;
+# stamp-manifest.sh adds a copy named after the wasm's hash
+cp "$PROFILE_OUT/swipl-web.js.symbols" "$CLIENT_DIR/swipl-web.wasm.symbols"
 
 # --- 4. qcompile the app to crosswordsmith.qlf (WASM word size) -------------
 # CRITICAL: produce the qlf with the wasm build's own swipl (run under node), not

@@ -6,9 +6,11 @@
 //   { type:"ping", id }  -> { type:"pong", id }     idle liveness probe (a
 //        running solve does NOT service messages — gate #1 — so a mid-search
 //        ping queues until the solve finishes)
-//   { type:"warm" }      -> { type:"warmed" }       pre-load SWIPL + the qlf
-//        now (the ~2MB wasm fetch + instantiate + qlf load) so a later
-//        request on this worker skips that cost; init() is memoized
+//   { type:"warm" }      -> { type:"warmed", timing }   pre-load SWIPL + the
+//        qlf now (the ~2MB wasm fetch + instantiate + qlf load) so a later
+//        request on this worker skips that cost; init() is memoized. timing =
+//        { timeOrigin, marks: { start: ms, manifest: ms, … } } — profiling
+//        data only (see startupTiming); the facade ignores it
 //   { type:"request", request:{v,id,verb,params,meta?}, stackLimit?, heartbeat? }
 //       -> { type:"response", id, envelope }
 //
@@ -27,6 +29,13 @@
 // qcompiled app - see wasm/README.md) — resolved through the content-hashed
 // names in build-manifest.json when that is present (see loadBuildManifest
 // below).
+
+// Start-up phase marks ("xws:<phase>", each the END of its phase), returned
+// in the warmed reply (startupTiming below) and visible on this worker's
+// thread in a Chrome trace. Profiling-only: every hook just observes. This
+// first one is the script's first statement, so the gap from the worker's
+// timeOrigin (its creation) is the worker.js fetch + parse.
+performance.mark("xws:start");
 
 // SWI's WASM URL helpers (e.g. prolog.url_properties, used by consult(URL))
 // reach for a browser `window`, which does not exist inside a Worker — without
@@ -54,6 +63,7 @@ function loadBuildManifest() {
   return null;
 }
 const MANIFEST = loadBuildManifest();
+performance.mark("xws:manifest");
 function assetName(name) {
   const entry = MANIFEST && MANIFEST.artifacts && MANIFEST.artifacts[name];
   return (entry && entry.hashed) || name;
@@ -61,18 +71,54 @@ function assetName(name) {
 
 // Emscripten MODULARIZE output defines the global SWIPL after importScripts.
 importScripts("./" + assetName("swipl-web.js"));
+performance.mark("xws:engine-js");
 
 let Prolog = null;
 let ready = null;
 
 function init() {
   if (ready) return ready;
+  performance.mark("xws:boot");
   ready = SWIPL({
     arguments: ["-q"],
     // Resolve swipl-web.wasm / swipl-web.data relative to this worker,
     // through the manifest's hashed names when stamped.
     locateFile: (file) => new URL("./" + assetName(file), self.location.href).href,
+    // Start-up phase marks (passive: they observe, never replace, Emscripten's
+    // own steps). Never pass onRuntimeInitialized (SWI's pre-js overwrites
+    // it) or instantiateWasm (it replaces Emscripten's instantiation and its
+    // ArrayBuffer fallback) for this. preRun runs once the wasm is
+    // instantiated (`await createWasm(); await run()`, and run() starts with
+    // preRun). It MUST be an array: the .data loader pushes its own entry
+    // (runWithFS) onto Module.preRun, after ours.
+    preRun: [(M) => {
+      performance.mark("xws:wasm");
+      // SWI's pre-js sets onRuntimeInitialized (it creates the Prolog
+      // instance: PL_initialise); a caller-supplied one would be overwritten,
+      // so wrap it here, after it is set and before run() calls it.
+      const prologInit = M.onRuntimeInitialized;
+      M.onRuntimeInitialized = function (...args) {
+        performance.mark("xws:prolog-init");
+        return prologInit.apply(this, args);
+      };
+      // That constructor runs PL_initialise (loads boot.prc) and THEN
+      // use_module(library(wasm)) (+ the autoload index): split the two. Its
+      // cwrap looks up Module._PL_initialise when `new Prolog` runs, after
+      // preRun, so it calls this pass-through. Were that lookup ever earlier,
+      // the mark would just be absent (the headless start-up check fails).
+      const plInitialise = M._PL_initialise;
+      M._PL_initialise = function (...args) {
+        const rc = plInitialise.apply(this, args);
+        performance.mark("xws:pl-initialised");
+        return rc;
+      };
+    }],
+    // The .data package is the only run dependency: added when SWIPL() starts,
+    // removed once runWithFS has unpacked it into the FS, so 0 means its files
+    // are in place (startupTiming keeps the first 0 if there were ever more).
+    monitorRunDependencies: (n) => { if (n === 0) performance.mark("xws:data"); },
   }).then(async (module) => {
+    performance.mark("xws:runtime");
     Prolog = module.prolog;
     // NB: the search's stack cap is NOT set here. Prolog stacks are heap-backed and
     // grow with the wasm heap (ALLOW_MEMORY_GROWTH), so an over-large limit lets a
@@ -93,21 +139,41 @@ function init() {
     // from), through the manifest's hashed name when stamped.
     const qlfUrl =
       new URL("./" + assetName("crosswordsmith.qlf"), self.location.href).href;
+    performance.mark("xws:qlf-request");
     const resp = await fetch(qlfUrl);
     if (!resp.ok)
       throw new Error("crosswordsmith.qlf fetch failed: HTTP " + resp.status);
-    module.FS.writeFile("/crosswordsmith.qlf",
-                        new Uint8Array(await resp.arrayBuffer()));
+    const qlfBytes = new Uint8Array(await resp.arrayBuffer());
+    performance.mark("xws:qlf-fetched");
+    module.FS.writeFile("/crosswordsmith.qlf", qlfBytes);
     await Prolog.consult("/crosswordsmith.qlf");
+    performance.mark("xws:qlf-loaded");
     return Prolog;
   });
   return ready;
 }
 
+// The start-up marks for profilers: mark name (minus "xws:") -> startTime on
+// this worker's clock (ms since timeOrigin, the worker's creation), in the
+// order they fired; the first of a repeated name wins. A consumer maps a
+// mark onto the page clock as timeOrigin + mark - page timeOrigin.
+function startupTiming() {
+  const marks = {};
+  for (const m of performance.getEntriesByType("mark")) {
+    const name = m.name.startsWith("xws:") ? m.name.slice(4) : null;
+    if (name !== null && !(name in marks)) marks[name] = m.startTime;
+  }
+  return { timeOrigin: performance.timeOrigin, marks };
+}
+
 self.onmessage = async (ev) => {
   const msg = ev.data || {};
   if (msg.type === "ping") { self.postMessage({ type: "pong", id: msg.id }); return; }
-  if (msg.type === "warm") { await init(); self.postMessage({ type: "warmed" }); return; }
+  if (msg.type === "warm") {
+    await init();
+    self.postMessage({ type: "warmed", timing: startupTiming() });
+    return;
+  }
   if (msg.type !== "request") return;
 
   const req = msg.request || {};
