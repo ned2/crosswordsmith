@@ -55,7 +55,15 @@ done
 
 TMP_STATE="$OUT.tmp"
 rm -f "$TMP_STATE"
-QSAVE_DIR="$(mktemp -d)"
+# The patched qsave.pl lives at a FIXED path next to the output, not a mktemp
+# directory: the state records the path of every loaded source file, qsave's
+# included, so a random directory name gave every rebuild different bytes and
+# a new content-hashed .prc name (a needless cache miss on every redeploy).
+# It records each file's modification time too, so the patched copy takes the
+# pinned original's (touch -r below).
+QSAVE_DIR="$OUT.qsave-lean"
+rm -rf "$QSAVE_DIR"
+mkdir "$QSAVE_DIR"
 trap 'rm -rf "$QSAVE_DIR"' EXIT
 cp "$FULL_LIB/qsave.pl" "$QSAVE_DIR/qsave.pl"
 chmod u+w "$QSAVE_DIR/qsave.pl"
@@ -64,6 +72,7 @@ patch --fuzz=0 --no-backup-if-mismatch -s -d "$QSAVE_DIR" -p1 \
   echo "make-state FAILED: qsave-lean.patch does not apply to $FULL_LIB/qsave.pl (pin bump?)" >&2
   exit 1
 }
+touch -r "$FULL_LIB/qsave.pl" "$QSAVE_DIR/qsave.pl"
 # qsave's own imports (zip, ...) resolve from the full library only AFTER the
 # app is loaded (assertz: appended, so nothing the app loads comes from there).
 node "$SWIPL_JS" --home="$PRELOAD_HOME" -q -f none -F none --no-packs \
