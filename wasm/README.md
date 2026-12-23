@@ -522,8 +522,8 @@ make bench-wasm-payload-check          # deterministic size gate vs the baseline
 ```
 
 **Workload benchmark** — solving speed across different kinds of use, rather
-than first load: a 5-word and a 36-word arrange, a 13x13 and a 21x21 dictionary
-fill (50k and full word lists), a lint, and ten different seeded arranges on one
+than first load: a 5-word and a 36-word arrange, a 13x13 and a 17x17 dictionary
+fill (50k words), a lint, and ten different seeded arranges on one
 engine. Every sample is a fresh Chrome and worker. Given two or more client
 directories it interleaves them, compares each with the first, and fails if
 their results differ. Reporting-only; it refuses to run on battery:
