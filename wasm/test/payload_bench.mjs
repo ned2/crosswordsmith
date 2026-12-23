@@ -44,12 +44,13 @@
 // numbers would not compare); the report records machine.power either way.
 
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import { powerState } from './power_state.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WASM_ROOT = path.resolve(HERE, '..');            // web root: sdk/ + client/
@@ -71,23 +72,7 @@ const ALLOW_BATTERY = has('--allow-battery');
 
 const fail = (msg) => { console.error(`payload_bench FAILED: ${msg}`); process.exit(1); };
 
-// --- power state ------------------------------------------------------------------
-// On battery the CPU-bound phases (engine boot, arrange) run roughly twice as
-// slowly on a laptop, so a timing run taken unplugged is not comparable with
-// one taken on mains. Linux only: a supply of type "Mains" (not "Battery" -
-// wireless peripherals list their own batteries, online=1) reports online.
-// mains is null where this cannot be read (other OSes, desktops without a
-// Mains entry): recorded, not refused.
-function powerState() {
-  const dir = '/sys/class/power_supply';
-  try {
-    for (const name of readdirSync(dir)) {
-      const read = (f) => { try { return readFileSync(path.join(dir, name, f), 'utf8').trim(); } catch { return null; } };
-      if (read('type') === 'Mains') return { mains: read('online') === '1', source: name };
-    }
-  } catch { /* no sysfs */ }
-  return { mains: null, source: null };
-}
+// On battery, timing runs are refused (see power_state.mjs).
 const POWER = powerState();
 
 // --- the shipped set (manifest-driven) ------------------------------------------
