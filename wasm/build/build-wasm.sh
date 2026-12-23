@@ -7,9 +7,10 @@
 # a cold runner) with the crosswordsmith-web package profile (pins.sh
 # $WASM_PACKAGE_LIST, payload plan Phase 3), (2.6) relinks the browser image
 # against the minimal preload keep-list + static-extension list (Phases 2+3),
-# (3) copies the three web artifacts into wasm/client/, (4) qcompiles the app
+# (3) copies the .js and .data into wasm/client/, (4) qcompiles the app
 # into wasm/client/crosswordsmith.qlf using the *wasm* swipl (correct pointer
-# size), and (5) stamps build-manifest.json + content-hashed artifact names
+# size), saves the state the worker boots from (4b), splits the .wasm into an
+# up-front and a deferred file (4c), and (5) stamps build-manifest.json + content-hashed artifact names
 # (provenance — see wasm/build/stamp-manifest.sh).
 #
 # Everything it produces under wasm/client/ is gitignored (see .gitignore) — the
@@ -348,16 +349,13 @@ for sym in deflate_slow _tr_flush_block zipOpen3 pl_term_minimal2_va pl_stamp_da
 done
 echo "  profile image: $(wc -c < "$PROFILE_OUT/swipl-web.wasm" | tr -d ' ') bytes wasm, $(wc -c < "$PROFILE_OUT/swipl-web.data" | tr -d ' ') bytes data ($dropped plugin archives dropped)"
 
-# --- 3. copy the three web artifacts into wasm/client -----------------------
+# --- 3. copy the web artifacts into wasm/client -----------------------------
 # The PROFILE image is what ships; the full-image swipl-web.{js,wasm,data}
 # stay in $BUILD_DIR/src/ as the SWI-default build (diagnostics, comparison).
+# The .wasm and its symbol map are not copied: step 4c writes them, split.
 log "3. artifacts (crosswordsmith-web profile) -> $CLIENT_DIR"
 cp "$PROFILE_OUT/swipl-web.js"   "$CLIENT_DIR/"
-cp "$PROFILE_OUT/swipl-web.wasm" "$CLIENT_DIR/"
 cp "$PROFILE_OUT/swipl-web.data" "$CLIENT_DIR/"
-# the symbol map from the same link (2.6d), named for the wasm it describes;
-# stamp-manifest.sh adds a copy named after the wasm's hash
-cp "$PROFILE_OUT/swipl-web.js.symbols" "$CLIENT_DIR/swipl-web.wasm.symbols"
 
 # --- 4. qcompile the app to crosswordsmith.qlf (WASM word size) -------------
 # CRITICAL: produce the qlf with the wasm build's own swipl (run under node), not
@@ -381,10 +379,17 @@ mv "$CLIENT_DIR/solve_browser.qlf" "$CLIENT_DIR/crosswordsmith.qlf"
 # stays a build product (the state is made from it) but is no longer shipped.
 log "4b. saved state -> $CLIENT_DIR/crosswordsmith.prc"
 "$SCRIPT_DIR/make-state.sh" "$BUILD_DIR/src/swipl.js" "$PRELOAD_CW" \
-  "$CLIENT_DIR/crosswordsmith.qlf" "$CLIENT_DIR/crosswordsmith.prc" "$PRELOAD_DATA"
+  "$CLIENT_DIR/crosswordsmith.qlf" "$CLIENT_DIR/crosswordsmith.prc" "$PRELOAD_DATA" "$PROFILE_OUT"
+
+# --- 4c. split the .wasm ------------------------------------------------------
+# swipl-web.wasm keeps the C functions that start-up and ordinary requests run
+# (split-upfront.txt); swipl-web.deferred.wasm gets the rest, which the worker
+# loads later. After the state: the split is checked against it.
+log "4c. split wasm -> $CLIENT_DIR/swipl-web{,.deferred}.wasm"
+WASM_HOME="$WASM_HOME" python3 -I "$SCRIPT_DIR/split-wasm.py" "$PROFILE_OUT" "$CLIENT_DIR"
 
 # --- 5. provenance: build-manifest.json + content-hashed names ---------------
-# Ties the four outputs together (buildId, per-artifact sha256, swipl commit +
+# Ties the outputs together (buildId, per-artifact sha256, swipl commit +
 # submodule SHAs, toolchain pins), emits <stem>.<sha256:12><ext> copies, and
 # writes the deployable worker.js from worker.src.js with those hashed names
 # stamped in — a CDN redeploy can no longer pair a new js with a long-cached

@@ -261,7 +261,7 @@ export interface Capabilities {
 
 export interface CreateOptions {
   /** Directory holding worker.js + swipl-web.{js,wasm,data} +
-   *  crosswordsmith.qlf. Default: ../client/ relative to this module (the
+   *  swipl-web.deferred.wasm + crosswordsmith.prc. Default: ../client/ relative to this module (the
    *  in-repo layout), resolved at RUNTIME via import.meta.url — so if a
    *  bundler processes crosswordsmith.mjs into a chunk, the default resolves
    *  relative to the chunk's URL and is almost certainly wrong: bundling

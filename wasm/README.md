@@ -41,9 +41,10 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 | `harness.html` | minimal SDK consumer + test host (`?noauto` for the raw-worker probes) |
 | `probe.html` | diagnostic page (library resolution / json autoload); use if the browser path breaks |
 | `swipl-web.{js,wasm,data}`, `crosswordsmith.qlf`, `crosswordsmith.prc` | **build outputs — gitignored**, produced by `build/build-wasm.sh`. `crosswordsmith.prc` is the **saved state the worker boots from**, handed to the engine in memory (`PL_set_resource_db_mem`, no `-x` file): SWI's boot code + `library(wasm)` + the app + its libraries as one lean runtime-class state (`build/make-state.sh`, saved by the wasm swipl under node from the image's preload tree with a patched qsave, stored uncompressed). The `.qlf` is the input it is made from and is no longer shipped |
-| `swipl-web.wasm.symbols` + `swipl-web.<wasm sha256:12>.wasm.symbols` | **build output — gitignored, never deployed**: the wasm's symbol map (`N:name` per line, resolving a profiler's `wasm-function[N]`), from the same link as the wasm (`build-wasm.sh` step 2.6d); the hashed copy names the exact wasm it describes |
+| `swipl-web.deferred.wasm` | **build output — gitignored**: the C functions that start-up and ordinary requests do not run, split out of `swipl-web.wasm` by `build/split-wasm.py`. The worker loads it by itself (see [The deferred file](#the-deferred-file)). Its hashed copy is a `swipl-web.<sha256:12>.wasm` like the main one; `"deferred": true` in the manifest tells them apart |
+| `swipl-web.wasm.symbols`, `swipl-web.deferred.wasm.symbols` + `swipl-web.<wasm sha256:12>.wasm.symbols` | **build outputs — gitignored, never deployed**: each wasm's symbol map (`N:name` per line, resolving a profiler's `wasm-function[N]`), written with the split; the hashed copies name the exact wasm they describe |
 | `build-manifest.json` + content-hashed copies (`swipl-web.<sha256:12>.js` …) + `THIRD_PARTY_NOTICES.md` copy | **build outputs — gitignored**, stamped by `build/stamp-manifest.sh`: per-artifact sha256 + buildId + swipl commit/submodule SHAs + toolchain pins, plus the licence notice copied in so the bundle is self-contained (`licenses` in the manifest names the sibling file). The generated `worker.js` carries the hashed names itself (stamped in; the manifest is provenance only, never fetched) — a CDN deploy ships the hashed set + `worker.js` + the manifest + the notice, so a partial redeploy can't pair a new js with a stale cached wasm/qlf. Deploy the hashed files before `worker.js`: it is the one mutable entry point (serve it revalidated) |
-| `worker.<sha256:12>.js` | **build output — gitignored**, stamped by `build/stamp-manifest.sh` next to `worker.js`: the same code with whole-line comments and blank lines stripped (~4.9 KB raw / ~1.7 KB br vs ~16.8 / ~5.9 KB), under a content-hashed name recorded in the manifest's `"worker"` record (outside `artifacts` and the `buildId`: it is derived from the engine set). A consumer that reads that name (e.g. at its own build time) passes it as the facade's `workerUrl` option and serves it **immutable**, saving the `worker.js` revalidation round trip at every engine start. `worker.js` is unchanged and remains the default. The stamp fails if a code line of the worker has a template literal or block comment (the line strip would not be safe) |
+| `worker.<sha256:12>.js` | **build output — gitignored**, stamped by `build/stamp-manifest.sh` next to `worker.js`: the same code with whole-line comments and blank lines stripped (~10 KB raw / ~3.0 KB br vs ~25.6 / ~8.2 KB), under a content-hashed name recorded in the manifest's `"worker"` record (outside `artifacts` and the `buildId`: it is derived from the engine set). A consumer that reads that name (e.g. at its own build time) passes it as the facade's `workerUrl` option and serves it **immutable**, saving the `worker.js` revalidation round trip at every engine start. `worker.js` is unchanged and remains the default. The stamp fails if a code line of the worker has a template literal or block comment (the line strip would not be safe) |
 
 ## Design rule: no single consumer
 
@@ -153,12 +154,40 @@ compile with a console warning. `error_probe.mjs` covers all three
 `headless.mjs` checks the exact mark set and order, so an engine bump that
 moves a hook fails the battery instead of silently dropping a mark.
 
+### The deferred file
+
+`swipl-web.wasm` holds only the C functions that start-up and ordinary requests
+run. The rest, about a third of the download, is in `swipl-web.deferred.wasm`.
+Consumers need no code for it: the worker loads it
+
+- in the background, once the engine has been idle for 3 s after a reply. Any
+  request restarts the wait, so the load never competes with a burst of work. A
+  spare engine gets no requests, so it never loads the file; once promoted it
+  does, normally from the HTTP cache;
+- or at the first call into it, if that comes earlier. C code is waiting for the
+  result, so the worker then loads it synchronously. Inputs that do this are
+  rare: a verb with non-ASCII characters, a number with thousands of digits. If
+  the background download is already under way, Chrome lets the two share it.
+
+A background download is given up after 10 s without a byte, however long it
+takes in all. A synchronous one blocks the worker, which therefore cannot see
+progress: it gets 60 s in all, and can be cancelled from the page as usual.
+
+| When the file is missing, corrupt or stalled | |
+|---|---|
+| background load | a console warning; the engine goes on working, and tries again after a later reply (three times at most) and whenever a request needs the file |
+| a request needs it | that request's promise **rejects** with `engine worker error: … swipl-web.deferred.wasm could not be loaded: …`. It is not an error envelope: C code was stopped halfway, so the worker posts nothing more, and the SDK replaces it. Queued and later requests are served, and one that needs the file tries again |
+
+A raw-worker client sees `worker.onerror` and must start a new worker. Two marks
+record the loads: `xws:deferred-loaded` (background) and
+`xws:deferred-on-demand`.
+
 ## Build
 
 One script does the whole thing (emsdk activate → stage zlib → build
 `swipl-web` from our pinned commit with the crosswordsmith-web package
 profile → relink the profile image → copy artifacts → qcompile the app
-`.qlf`):
+`.qlf` → save the state → split the `.wasm`):
 
 ```bash
 wasm/build/build-wasm.sh          # verifies the swipl-devel pin; won't move a shared HEAD
@@ -191,9 +220,9 @@ NOT SWI's default full-library, 13-package image.
   `wasm/test/payload-baseline.json` has the exact sizes). The node-side `swipl.js` keeps every plugin
   (library qlfmake + value goldens need them).
 - *Symbol map:* the replayed link always carries `--emit-symbol-map`
-  (step 2.6d), so `swipl-web.js.symbols` comes from the same link as the
-  shipped wasm and is staged next to it (`swipl-web.wasm.symbols`, plus a copy
-  named after the wasm's hash). The release wasm itself still has no name
+  (step 2.6d). `swipl-web.js.symbols` gives the split its function names, and
+  each half gets its own map (`<file>.symbols`, plus a copy named after the
+  wasm's hash). The release wasm itself still has no name
   section. The flag is not neutral for the wasm bytes: emcc keeps names
   through its wasm-opt passes so it can write the map, and that changes
   function order and minified import/export names (same section sizes and
@@ -266,6 +295,28 @@ NOT SWI's default full-library, 13-package image.
     `catch(G, _, fail)`, would hide it. The replay therefore also compares
     every undefined call, seen by SWI's `user:exception/3` hook before any
     `catch/3`.
+- *Split wasm:* step 4c (`build/split-wasm.py`, Binaryen's `wasm-split`) keeps
+  the functions listed in `build/split-upfront.txt` in `swipl-web.wasm` and
+  moves the rest to `swipl-web.deferred.wasm`. At the
+  11.1.2 pin that turns a 448,750 B download (brotli-11) into 314,163 B up
+  front and 164,893 B later. The list is
+  what the requests in `build/engine-requests.mjs` ran (every verb, lint
+  profile, export form and error kind, stack exhaustion, many scripts, sizes and
+  dictionaries), each on a fresh engine and in shuffled runs, under a clock and
+  garbage-collection settings that also bring out the rarely needed paths. Add
+  requests there when ordinary use turns out to need the deferred file; never
+  tune it to one consumer. The build fails if
+  - the engine's functions are not the ones the list was made for (pin bump,
+    toolchain or link change): run
+    `python3 -I wasm/build/split-wasm.py --update-upfront ENGINE_DIR wasm/client`
+    (ENGINE_DIR: `$SWIPL_SRC/build.wasm/src/profile-crosswordsmith-web`; about
+    four minutes) and review the diff of the list;
+  - the two files do not share one function table;
+  - the interpreter loop has more locals than in the linked wasm. Binaryen's
+    reading and writing adds over 100, which slows its compilation at every
+    start; a cleanup pass folds them again;
+  - the split engine answers any of those requests (less a few slow ones)
+    differently from the linked one, or needs the deferred file for it.
 - *In-memory boot:* the worker does not write the state to MEMFS and boot
   it with `-x`: just before `PL_initialise` it copies the bytes into the
   wasm heap and presets them with `PL_set_resource_db_mem` (never freed: the
@@ -381,7 +432,7 @@ that sets it (e.g. `npx serve`).
 The defaults work without any of this. In rough order of value:
 
 1. **Set content types.** Serve `.wasm` as `application/wasm`; anything else
-   disables streaming compilation. Serve `.data` and `.prc` as
+   disables streaming compilation. That includes the deferred one. Serve `.data` and `.prc` as
    `application/octet-stream`.
 2. **Cache by name.** Serve the content-hashed files as
    `Cache-Control: public, max-age=31536000, immutable`, and `worker.js` and
@@ -399,7 +450,9 @@ The defaults work without any of this. In rough order of value:
    `artifacts` record before the page's own scripts load, with
    `priority: "high"` for the `.wasm` and `swipl-web.js`. Read each body to the
    end. The worker's own requests then join those downloads or hit the cache,
-   which relies on step 2. Skip it on repeat visits, where it competes with the
+   which relies on step 2. Leave out artifacts marked `"deferred": true`: the
+   worker loads those later, and an early download of them delays the start.
+   Skip it on repeat visits, where it competes with the
    worker's cache reads. Don't do it if most visitors never use the engine.
 5. **Pick a spare policy.** `eager` (the default) and `idle` keep a second
    engine ready, so work resumes quickly after a cancel. `lazy` avoids that
@@ -422,10 +475,12 @@ make test-wasm                            # stage artifacts + run the full wasm 
 make test-wasm WASM_TEST_ARGS=--yield     # + the ~60s gate #1 responsiveness/cancel probe
 ```
 
-`wasm/test/run_all.sh` copies `swipl-web.{js,wasm,data}` into `client/`,
+`wasm/test/run_all.sh` copies `swipl-web.{js,data}` into `client/`,
 re-qcompiles `crosswordsmith.qlf` **with the WASM node swipl** (see "Why the
 app `.qlf` must be wasm-produced" above) and re-saves the state
-`crosswordsmith.prc` from it (`build/make-state.sh`) — each skipped when nothing changed —
+`crosswordsmith.prc` from it (`build/make-state.sh`), and splits the `.wasm`
+(`build/split-wasm.py`, which needs emsdk's Binaryen: `WASM_HOME` or
+`BINARYEN_BIN`) — each skipped when nothing changed —
 then runs the value golden, the type lock, and the headless-Chrome probes
 behind a self-managed static server on a free port, aggregating exit codes
 (any failing step ⇒ non-zero). One-time prereq — install the pinned test
@@ -511,6 +566,20 @@ node wasm/test/error_probe.mjs
 #       HEAVY_STACK_CAP comment in error_probe.mjs)
 ```
 
+**Split wasm** — `split_guards.py` checks the staged pair and proves that the
+build's guards fail on what they are for (no locals cleanup, two function
+tables, a list made for another engine). `split_probe.mjs` compares inputs the
+profile does not have with the whole engine, then drives the deferred file in
+Chrome: an early request that needs it, the idle wait, a slow download, one
+that is missing, dropped, truncated, stalled or the wrong file (raw worker and SDK), cancelling,
+the spare engine, and a strict CSP under a sub-path:
+
+```bash
+E=~/src/swipl-devel/build.wasm/src/profile-crosswordsmith-web
+python3 -I wasm/test/split_guards.py $E wasm/client
+ENGINE_SRC=$E node wasm/test/split_probe.mjs
+```
+
 **Inference-count parity (gate #2)** — tests whether the current pinned native
 and WASM runtimes give the ratchet the same inference counts. Run the ladder
 under both VMs and diff. This is an empirical gate to rerun after runtime
@@ -554,7 +623,8 @@ than first load: a 5-word and a 36-word arrange, a 13x13 and a 17x17 dictionary
 fill (50k words), a lint, and ten different seeded arranges on one
 engine. Every sample is a fresh Chrome and worker. Given two or more client
 directories it interleaves them, compares each with the first, and fails if
-their results differ. Reporting-only; it refuses to run on battery:
+their results differ. Reporting-only; it refuses to run on battery, and (like
+the payload benchmark) waits before each sample until the load average is 2 or less:
 
 ```bash
 make bench-wasm-workloads                                  # the staged client/

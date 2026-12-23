@@ -45,25 +45,25 @@
 #
 # Then it smoke-tests the state the way the browser runs it: --home pointed at
 # DATA_HOME, a tree holding only what the .data ships, and browser_selftest;
-# and state-replay.mjs boots it through the swipl-web.js next to OUT and
-# compares its answers with an untrimmed state's.
+# and state-replay.mjs boots it through ENGINE_DIR's swipl-web.{js,wasm} (the
+# linked browser engine, not yet split) and compares its answers with an
+# untrimmed state's.
 #
-# Usage: make-state.sh [--update-drop] SWIPL_JS PRELOAD_HOME APP_QLF OUT DATA_HOME
+# Usage: make-state.sh [--update-drop] SWIPL_JS PRELOAD_HOME APP_QLF OUT DATA_HOME ENGINE_DIR
 set -euo pipefail
 TRIM_MODE=check
 if [ "${1:-}" = --update-drop ]; then TRIM_MODE=update; shift; fi
-if [ $# -ne 5 ]; then
-  echo "usage: make-state.sh [--update-drop] SWIPL_JS PRELOAD_HOME APP_QLF OUT DATA_HOME" >&2
+if [ $# -ne 6 ]; then
+  echo "usage: make-state.sh [--update-drop] SWIPL_JS PRELOAD_HOME APP_QLF OUT DATA_HOME ENGINE_DIR" >&2
   exit 2
 fi
-SWIPL_JS="$1" PRELOAD_HOME="$2" APP_QLF="$3" OUT="$4" DATA_HOME="$5"
+SWIPL_JS="$1" PRELOAD_HOME="$2" APP_QLF="$3" OUT="$4" DATA_HOME="$5" ENGINE_DIR="$6"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SWIPL_SRC="$(cd "$(dirname "$SWIPL_JS")/../.." && pwd)"
-WEB_DIR="$(cd "$(dirname "$OUT")" && pwd)"
 FULL_LIB="$(cd "$(dirname "$SWIPL_JS")/.." && pwd)/home/library"
 for f in "$SWIPL_JS" "$PRELOAD_HOME/boot.prc" "$APP_QLF" "$FULL_LIB/qsave.pl" \
-         "$WEB_DIR/swipl-web.js" "$WEB_DIR/swipl-web.wasm"; do
+         "$ENGINE_DIR/swipl-web.js" "$ENGINE_DIR/swipl-web.wasm"; do
   [ -e "$f" ] || { echo "make-state FAILED: missing $f" >&2; exit 1; }
 done
 [ -d "$DATA_HOME" ] || { echo "make-state FAILED: no data home $DATA_HOME" >&2; exit 1; }
@@ -89,7 +89,7 @@ patch --fuzz=0 --no-backup-if-mismatch -s -d "$QSAVE_DIR" -p1 \
 }
 cat "$SCRIPT_DIR/state-trim.pl" >> "$QSAVE_DIR/qsave.pl"
 touch -r "$FULL_LIB/qsave.pl" "$QSAVE_DIR/qsave.pl"
-python3 -I "$SCRIPT_DIR/state-names.py" "$SWIPL_SRC" "$SWIPL_SRC/src/wasm/prolog.js" "$WEB_DIR/swipl-web.js" \
+python3 -I "$SCRIPT_DIR/state-names.py" "$SWIPL_SRC" "$SWIPL_SRC/src/wasm/prolog.js" "$ENGINE_DIR/swipl-web.js" \
   "$REPO_ROOT/wasm/client/worker.src.js" "$REPO_ROOT/wasm/sdk/crosswordsmith.mjs" \
   > "$QSAVE_DIR/names.pl"
 # save_state STATE TRIM_GOAL
@@ -142,7 +142,7 @@ if [ "$(wc -l <<<"$out")" -ne 2 ]; then      # e.g. an error printed while halti
   echo "make-state FAILED: the self-test printed more than its two lines: $out" >&2
   exit 1
 fi
-node "$SCRIPT_DIR/state-replay.mjs" "$WEB_DIR" "$FULL_STATE" "$TMP_STATE" "$SCRIPT_DIR/state-drop.txt" || {
+node "$SCRIPT_DIR/state-replay.mjs" "$ENGINE_DIR" "$FULL_STATE" "$TMP_STATE" "$SCRIPT_DIR/state-drop.txt" || {
   echo "make-state FAILED: the trimmed state does not answer like the untrimmed one" >&2
   exit 1
 }

@@ -26,7 +26,9 @@
 // facade-side rejection type, never a wire envelope (strategy §4.2/§5.2).
 //
 // Requires, sitting next to this file: swipl-web.js / swipl-web.wasm /
-// swipl-web.data (built with `ninja swipl-web`) and crosswordsmith.prc (the
+// swipl-web.data (built with `ninja swipl-web`), swipl-web.deferred.wasm (the
+// part of the engine start-up does not need: "The deferred file" below; a
+// build whose .wasm is not split has none) and crosswordsmith.prc (the
 // app's saved state: SWI's boot code + library(wasm) + the app and its
 // libraries, made by wasm/build/make-state.sh) — under the content-hashed names
 // stamped into ASSET_NAMES below, or the plain names when unstamped.
@@ -130,6 +132,145 @@ STATE_BYTES.catch(() => {});
 importScripts("./" + assetName("swipl-web.js"));
 performance.mark("xws:engine-js");
 
+// --- The deferred file -------------------------------------------------------
+// wasm/build/split-wasm.py moved the C functions that start-up and ordinary
+// requests do not run into swipl-web.deferred.wasm. In swipl-web.wasm each of
+// them is a placeholder import, named by its slot in the shared function table;
+// instantiating the deferred file writes the real functions into those slots.
+// It is loaded
+//  - in the background, once the engine has been idle for DEFERRED_IDLE_MS
+//    after a reply. Any request resets the wait: the download and compilation
+//    would compete with it. A spare engine is only warmed, gets no request and
+//    so never loads the file.
+//  - or by the first placeholder called before that (callDeferred). C code is
+//    waiting for that call's result, so this load is synchronous.
+// Same directory, credentials and CSP needs as swipl-web.wasm.
+const DEFERRED_URL = new URL("./" + assetName("swipl-web.deferred.wasm"), self.location.href).href;
+const DEFERRED_IDLE_MS = 3000;
+// The background download is given up after this long without a byte.
+const DEFERRED_STALL_MS = 10000;
+// A synchronous request blocks this thread, so nothing can watch its progress:
+// this limits the WHOLE download. A minute lets about 50 kbit/s through (with
+// the file compressed), and the request can still be cancelled meanwhile.
+const DEFERRED_SYNC_MS = 60000;
+// Background attempts per engine; a needed file is still loaded on demand.
+const DEFERRED_TRIES = 3;
+const deferred = {
+  exports: null,     // swipl-web.wasm's exports, which the deferred file imports
+  table: null,       // the shared function table
+  needed: false,     // swipl-web.wasm has placeholders (it is a split build)
+  loaded: false,
+  loading: null,     // the background load's AbortController
+  tries: 0,
+  idleTimer: null,
+  requests: 0,       // requests not yet answered
+  fatal: null,       // the error that ended this engine (see deferredFatal)
+};
+
+function linkDeferred(mod) {
+  if (deferred.loaded) return;
+  new WebAssembly.Instance(mod, { primary: deferred.exports });
+  deferred.loaded = true;
+}
+
+function loadDeferredNow() {
+  const xhr = new XMLHttpRequest();
+  xhr.open("GET", DEFERRED_URL, false);
+  xhr.responseType = "arraybuffer";
+  xhr.timeout = DEFERRED_SYNC_MS;
+  xhr.send();
+  if (xhr.status !== 200) throw new Error("HTTP " + xhr.status);
+  linkDeferred(new WebAssembly.Module(xhr.response));
+  if (deferred.loading) deferred.loading.abort();
+}
+
+// A placeholder that cannot be served leaves C code abandoned mid-call, so this
+// engine must not answer anything again: a wrong answer could follow. No reply
+// is posted (see onmessage). The uncaught error reaches worker.onerror instead,
+// on which the SDK rejects the request ("engine worker error: ...") and
+// replaces the worker, so a later request tries the file again. During start-up
+// it fails init() like any other missing file.
+function deferredFatal(err) {
+  if (!deferred.fatal) {
+    const fatal = new Error("swipl-web.deferred.wasm could not be loaded: " + ((err && err.message) || err));
+    deferred.fatal = fatal;
+    if (Prolog) setTimeout(() => { throw fatal; });
+  }
+  return deferred.fatal;
+}
+
+function callDeferred(slot, args) {
+  if (deferred.fatal) throw deferred.fatal;
+  const placeholder = deferred.table.get(slot);
+  if (!deferred.loaded) {
+    performance.mark("xws:deferred-on-demand", { detail: slot });
+    try { loadDeferredNow(); } catch (err) { throw deferredFatal(err); }
+  }
+  const real = deferred.table.get(slot);
+  if (real === placeholder) throw deferredFatal(new Error("it does not match swipl-web.wasm (table slot " + slot + ")"));
+  return real(...args);
+}
+
+// Emscripten's imports plus the placeholders, whose module wasm-split names
+// "placeholder.deferred".
+function withPlaceholders(imports) {
+  const placeholders = new Proxy({}, {
+    get: (_, slot) => (...args) => callDeferred(Number(slot), args),
+  });
+  return new Proxy(imports, {
+    get: (target, name) => {
+      if (name !== "placeholder.deferred") return target[name];
+      deferred.needed = true;
+      return placeholders;
+    },
+  });
+}
+
+// A failure here breaks nothing: the engine runs without the file. Warn, and
+// try again after a later reply.
+async function loadDeferredInBackground() {
+  const controller = new AbortController();
+  deferred.loading = controller;
+  deferred.tries++;
+  let timer = null;
+  const progress = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(new Error("no data for " + DEFERRED_STALL_MS / 1000 + " s")), DEFERRED_STALL_MS);
+  };
+  try {
+    progress();
+    const resp = await fetch(DEFERRED_URL, { credentials: "same-origin", priority: "low", signal: controller.signal });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const reader = resp.body.getReader();
+    const chunks = [];
+    for (;;) {
+      progress();
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+    }
+    clearTimeout(timer);
+    const mod = await WebAssembly.compile(await new Blob(chunks).arrayBuffer());
+    linkDeferred(mod);
+    performance.mark("xws:deferred-loaded");
+  } catch (err) {
+    if (!deferred.loaded)
+      console.warn("swipl-web.deferred.wasm: background load failed (" + ((err && err.message) || err) + ")");
+  }
+  clearTimeout(timer);
+  deferred.loading = null;
+}
+
+function requestStarted() {
+  deferred.requests++;
+  clearTimeout(deferred.idleTimer);
+}
+function requestAnswered() {
+  if (--deferred.requests || !Prolog || !deferred.needed || deferred.loaded ||
+      deferred.loading || deferred.fatal || deferred.tries >= DEFERRED_TRIES) return;
+  deferred.idleTimer = setTimeout(loadDeferredInBackground, DEFERRED_IDLE_MS);
+}
+
 let Prolog = null;
 let ready = null;
 
@@ -185,9 +326,11 @@ function init() {
     instantiateWasm: (imports, receiveInstance) => {
       WASM_MODULE
         .then(async (mod) => {
-          const instance = await WebAssembly.instantiate(mod, imports);
-          wasmMemory = Object.values(instance.exports)
-            .find((x) => x instanceof WebAssembly.Memory) || null;
+          const instance = await WebAssembly.instantiate(mod, withPlaceholders(imports));
+          const all = Object.values(instance.exports);
+          wasmMemory = all.find((x) => x instanceof WebAssembly.Memory) || null;
+          deferred.table = all.find((x) => x instanceof WebAssembly.Table) || null;
+          deferred.exports = instance.exports;
           receiveInstance(instance, mod);
         })
         .catch(wasmFailed);
@@ -249,6 +392,7 @@ function init() {
     monitorRunDependencies: (n) => { if (n === 0) performance.mark("xws:data"); },
   }), wasmFailure]).then(async (module) => {
     performance.mark("xws:runtime");
+    if (deferred.fatal) throw deferred.fatal;
     Prolog = module.prolog;
     // NB: the search's stack cap is NOT set here. Prolog stacks are heap-backed and
     // grow with the wasm heap (ALLOW_MEMORY_GROWTH), so an over-large limit lets a
@@ -293,12 +437,14 @@ self.onmessage = async (ev) => {
   const verb = typeof req.verb === "string" ? req.verb : "";
   // One reply path for the facade: anything that prevented the engine from
   // producing an envelope becomes an internal-error envelope.
+  // (Not after deferredFatal: that ends the engine, and worker.onerror reports it.)
   const fail = (message) => self.postMessage({
     type: "response", id,
     envelope: { v: 1, id, verb, status: "error",
                 error: { type: "internal", message } },
   });
 
+  requestStarted();
   try {
     await init();
 
@@ -338,6 +484,9 @@ self.onmessage = async (ev) => {
       (bindings) => { if (json === null) json = bindings.Json; },
       { engine: true, heartbeat }
     );
+    // SWI's JS bridge may have caught the error and carried on: never trust a
+    // result computed after a placeholder failed.
+    if (deferred.fatal) return;
     if (json === null) {
       // browser_dispatch/3 is total (it backstops even a failing dispatch with
       // an internal-error envelope), so reaching this is an engine bug.
@@ -346,6 +495,9 @@ self.onmessage = async (ev) => {
     }
     self.postMessage({ type: "response", id, envelope: JSON.parse(json) });
   } catch (err) {
+    if (deferred.fatal && Prolog) return;
     fail(String((err && err.message) || err));
+  } finally {
+    requestAnswered();
   }
 };
