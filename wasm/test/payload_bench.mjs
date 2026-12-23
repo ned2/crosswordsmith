@@ -38,9 +38,13 @@
 //   node wasm/test/payload_bench.mjs --sizes-only    # no browser (sizes table only)
 //   node wasm/test/payload_bench.mjs --check         # gate sizes vs the baseline
 //                                                    # (deterministic, no browser)
+//   node wasm/test/payload_bench.mjs --allow-battery # time even when unplugged
+//
+// Timing runs refuse to start on battery (CPU phases roughly double, so the
+// numbers would not compare); the report records machine.power either way.
 
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -63,8 +67,28 @@ const MODE_CHECK = has('--check');
 const MODE_RECORD = has('--record');
 const MODE_JSON = has('--json');
 const SIZES_ONLY = has('--sizes-only') || MODE_CHECK;
+const ALLOW_BATTERY = has('--allow-battery');
 
 const fail = (msg) => { console.error(`payload_bench FAILED: ${msg}`); process.exit(1); };
+
+// --- power state ------------------------------------------------------------------
+// On battery the CPU-bound phases (engine boot, arrange) run roughly twice as
+// slowly on a laptop, so a timing run taken unplugged is not comparable with
+// one taken on mains. Linux only: a supply of type "Mains" (not "Battery" -
+// wireless peripherals list their own batteries, online=1) reports online.
+// mains is null where this cannot be read (other OSes, desktops without a
+// Mains entry): recorded, not refused.
+function powerState() {
+  const dir = '/sys/class/power_supply';
+  try {
+    for (const name of readdirSync(dir)) {
+      const read = (f) => { try { return readFileSync(path.join(dir, name, f), 'utf8').trim(); } catch { return null; } };
+      if (read('type') === 'Mains') return { mains: read('online') === '1', source: name };
+    }
+  } catch { /* no sysfs */ }
+  return { mains: null, source: null };
+}
+const POWER = powerState();
 
 // --- the shipped set (manifest-driven) ------------------------------------------
 // Everything a cold browser deploy serves for the engine, in the plan's table
@@ -299,6 +323,10 @@ let memory = null;
 let chromeVersion = null;
 
 if (!SIZES_ONLY) {
+  if (POWER.mains === false && !ALLOW_BATTERY) {
+    fail(`on battery (${POWER.source} offline): timings would not compare with mains runs - plug in, or pass --allow-battery to record anyway`);
+  }
+  if (POWER.mains !== true) console.error(`warning: power state ${POWER.mains === false ? 'battery' : 'unknown'} - timings recorded with machine.power.mains=${POWER.mains}`);
   ({ chromium } = await import('playwright'));
 
   // request-count matrix (one cold run per cell)
@@ -368,6 +396,7 @@ const report = {
     cpu: os.cpus()[0]?.model || 'unknown',
     node: process.version,
     chrome: chromeVersion,
+    power: POWER,
   },
   build: {
     buildId: manifest.buildId,
@@ -412,7 +441,7 @@ if (MODE_JSON) {
     }
   }
   if (timing) {
-    console.log(`\ntiming (fresh Chrome process per sample, n=${SAMPLES} per mode, immutable headers):`);
+    console.log(`\ntiming (fresh Chrome process per sample, n=${SAMPLES} per mode, immutable headers, power: ${POWER.mains === true ? 'mains' : POWER.mains === false ? 'BATTERY' : 'unknown'}):`);
     for (const [label, t] of [['sdk-eager', timing.sdkEager], ['raw-single', timing.rawSingleWorker]]) {
       console.log(`  ${label}: readiness median ${t.readinessMs.median}ms (min ${t.readinessMs.min}, max ${t.readinessMs.max}); first arrange median ${t.firstArrangeMs.median}ms`);
     }
