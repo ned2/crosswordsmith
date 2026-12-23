@@ -158,6 +158,9 @@ echo "  qlf inventory OK (fill + stockgrid folded into the browser surface)"
 # .data ships (wasm/build/make-state.sh; build-wasm.sh step 4b does the same).
 # The profile image's .data carries only ABI + the INDEX.pl files; the full
 # image's carries everything, so there both trees are SWI's wasm-preload.
+# The state is also stale when what decides its contents is newer: the qsave
+# patch, the drop list and its proof, and the worker and SDK (the predicate
+# names in them are kept).
 STATE="$CLIENT/crosswordsmith.prc"
 if [ -n "$PRELOAD_PROFILE" ]; then
   STATE_HOME="$WASM_BUILD/src/wasm-preload-crosswordsmith-web"
@@ -167,7 +170,10 @@ else
   STATE_DATA="$WASM_BUILD/src/wasm-preload"
 fi
 if [ ! -f "$STATE" ] || [ "$QLF" -nt "$STATE" ] || [ "$CLIENT/swipl-web.data" -nt "$STATE" ] \
-   || [ "$CLIENT/swipl-web.js" -nt "$STATE" ]; then
+   || [ "$CLIENT/swipl-web.js" -nt "$STATE" ] \
+   || [ -n "$(find "$ROOT"/wasm/build/make-state.sh "$ROOT"/wasm/build/qsave-lean.patch \
+                   "$ROOT"/wasm/build/state-* "$CLIENT/worker.src.js" \
+                   "$ROOT/wasm/sdk/crosswordsmith.mjs" -newer "$STATE" -print -quit)" ]; then
   echo "  saved state -> crosswordsmith.prc"
   "$ROOT/wasm/build/make-state.sh" "$WASM_SWIPL" "$STATE_HOME" "$QLF" "$STATE" "$STATE_DATA"
 else

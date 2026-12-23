@@ -238,6 +238,34 @@ NOT SWI's default full-library, 13-package image.
   modules are gone, the restore hooks present, and app clauses carry no
   source position, so an unpatched qsave fails the build instead of
   silently shipping a full-size state.
+- *Trimmed state:* the same save leaves out predicates nothing in the
+  browser build can call: SWI library ones listed in `build/state-drop.txt`,
+  and the app's own CLI-only code (file loading, reports), found by the same
+  proof but not listed, so refactoring the app never touches the list. At the
+  11.1.2 pin that is 294 + 123 predicates, −48 KB raw / −15 KB brotli-11,
+  and about −15 ms of readiness on a cold, emulated 4G load.
+  `build/state-trim.pl` proves it at every save, from the clauses being
+  saved: any predicate named anywhere in reachable code, SWI's C sources,
+  `swipl-web.js`, `prolog.js`, the worker or the SDK is kept, as is every
+  hook and `:- public` predicate and all of `library(wasm)`. The rule is what
+  no verb can reach, never what one consumer skips. The build fails, and
+  the previous `crosswordsmith.prc` stays, if a listed predicate is reachable
+  or not in the pinned SWI, if the self-test prints anything extra or does not
+  halt, or if `build/state-replay.mjs` (every verb, lint profile, export form,
+  error kind and stack exhaustion, through the shipped `swipl-web.js`) finds
+  any difference from an untrimmed state of the same save.
+  - *When it fails on the list* (an SWI pin bump, or app code that starts
+    using a listed predicate): run `make-state.sh --update-drop` with the
+    usual arguments and review the diff of `state-drop.txt`. Removed lines are
+    always safe; for an added line, check that no code builds that name at
+    run time (the one thing the scan cannot see).
+  - *A call to a left-out predicate* throws an existence error: of the
+    procedure, or, when the autoload index names it, of the library file
+    (`source_sink ... library/lists`). Dispatch turns that into an `internal`
+    error envelope, but a caller that catches everything, such as
+    `catch(G, _, fail)`, would hide it. The replay therefore also compares
+    every undefined call, seen by SWI's `user:exception/3` hook before any
+    `catch/3`.
 - *In-memory boot:* the worker does not write the state to MEMFS and boot
   it with `-x`: just before `PL_initialise` it copies the bytes into the
   wasm heap and presets them with `PL_set_resource_db_mem` (never freed: the

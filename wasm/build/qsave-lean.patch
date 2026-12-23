@@ -1,6 +1,6 @@
 --- a/qsave.pl
 +++ b/qsave.pl
-@@ -664,12 +664,62 @@
+@@ -664,12 +664,65 @@
  save_modules(SaveClass) :-
      forall(special_module(X),
             save_module(X, SaveClass)),
@@ -28,6 +28,9 @@
 +
 +lean_skip_pred(qsave:H) :-
 +    \+ memberchk(H, [ restore_import(_,_,_), restore_prolog_flag(_,_,_) ]).
++lean_skip_pred(M:H) :-                    % unreachable: state-trim.pl
++    functor(H, N, A),
++    lean_drop(M, N, A).
 +
 +% Clauses defined in the save-time files for OTHER modules (for example
 +% prolog:message//1 from qsave.pl, or the no-op obfuscation hook below).
@@ -64,7 +67,7 @@
  
  %!  prepare_entry_points(+Options)
  %
-@@ -780,6 +830,14 @@
+@@ -780,6 +833,14 @@
      ).
  
  save_predicate(P, _SaveClass) :-
@@ -79,7 +82,7 @@
      predicate_property(P, foreign),
      !,
      P = (M:H),
-@@ -810,6 +868,7 @@
+@@ -810,6 +871,7 @@
      ;   save_attributes(P),
          \+ predicate_property(P, (volatile)),
          (   nth_clause(P, _, Ref),
@@ -87,7 +90,7 @@
              feedback('.', []),
              '$qlf_assert_clause'(Ref, SaveClass),
              fail
-@@ -848,6 +907,7 @@
+@@ -848,6 +910,7 @@
  
  
  save_attribute(P, Attribute) :-
@@ -95,11 +98,12 @@
      pred_attrib(Attribute, P, D),
      (   Attribute == built_in       % no need if there are clauses
      ->  (   predicate_property(P, number_of_clauses(0))
-@@ -930,6 +990,7 @@
+@@ -930,6 +993,8 @@
      feedback('~nIMPORTS~n~n', []),
      (   predicate_property(M:H, imported_from(I)),
          \+ default_import(M, H, I),
 +        \+ lean_skip_import(M, I),
++        \+ lean_skip_pred(I:H),
          functor(H, F, A),
          feedback('~t~8|~w:~w/~d <-- ~w~n', [M, F, A, I]),
          '$add_directive_wic'(qsave:restore_import(M, I, F/A)),

@@ -36,25 +36,40 @@
 # Checked after saving: those modules are absent, the restore hooks present,
 # and app clauses carry no source position.
 #
-# Then it smoke-tests the state the way the browser runs it: --home pointed at
-# DATA_HOME, a tree holding only what the .data ships, and browser_selftest.
+# A TRIMMED state: the SWI library predicates in state-drop.txt, which nothing
+# can call, are left out too. state-trim.pl proves every entry again at each
+# save and fails the build on one that is reachable or that the pinned
+# SWI-Prolog does not have. After an intended change (pin bump, or app code
+# that starts using such a predicate) rerun with --update-drop, which rewrites
+# the list, and review its diff.
 #
-# Usage: make-state.sh SWIPL_JS PRELOAD_HOME APP_QLF OUT DATA_HOME
+# Then it smoke-tests the state the way the browser runs it: --home pointed at
+# DATA_HOME, a tree holding only what the .data ships, and browser_selftest;
+# and state-replay.mjs boots it through the swipl-web.js next to OUT and
+# compares its answers with an untrimmed state's.
+#
+# Usage: make-state.sh [--update-drop] SWIPL_JS PRELOAD_HOME APP_QLF OUT DATA_HOME
 set -euo pipefail
+TRIM_MODE=check
+if [ "${1:-}" = --update-drop ]; then TRIM_MODE=update; shift; fi
 if [ $# -ne 5 ]; then
-  echo "usage: make-state.sh SWIPL_JS PRELOAD_HOME APP_QLF OUT DATA_HOME" >&2
+  echo "usage: make-state.sh [--update-drop] SWIPL_JS PRELOAD_HOME APP_QLF OUT DATA_HOME" >&2
   exit 2
 fi
 SWIPL_JS="$1" PRELOAD_HOME="$2" APP_QLF="$3" OUT="$4" DATA_HOME="$5"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+SWIPL_SRC="$(cd "$(dirname "$SWIPL_JS")/../.." && pwd)"
+WEB_DIR="$(cd "$(dirname "$OUT")" && pwd)"
 FULL_LIB="$(cd "$(dirname "$SWIPL_JS")/.." && pwd)/home/library"
-for f in "$SWIPL_JS" "$PRELOAD_HOME/boot.prc" "$APP_QLF" "$FULL_LIB/qsave.pl"; do
+for f in "$SWIPL_JS" "$PRELOAD_HOME/boot.prc" "$APP_QLF" "$FULL_LIB/qsave.pl" \
+         "$WEB_DIR/swipl-web.js" "$WEB_DIR/swipl-web.wasm"; do
   [ -e "$f" ] || { echo "make-state FAILED: missing $f" >&2; exit 1; }
 done
 [ -d "$DATA_HOME" ] || { echo "make-state FAILED: no data home $DATA_HOME" >&2; exit 1; }
 
-TMP_STATE="$OUT.tmp"
-rm -f "$TMP_STATE"
+TMP_STATE="$OUT.tmp" FULL_STATE="$OUT.untrimmed"
+rm -f "$TMP_STATE" "$FULL_STATE"
 # The patched qsave.pl lives at a FIXED path next to the output, not a mktemp
 # directory: the state records the path of every loaded source file, qsave's
 # included, so a random directory name gave every rebuild different bytes and
@@ -64,7 +79,7 @@ rm -f "$TMP_STATE"
 QSAVE_DIR="$OUT.qsave-lean"
 rm -rf "$QSAVE_DIR"
 mkdir "$QSAVE_DIR"
-trap 'rm -rf "$QSAVE_DIR"' EXIT
+trap 'rm -rf "$QSAVE_DIR" "$TMP_STATE" "$FULL_STATE"' EXIT
 cp "$FULL_LIB/qsave.pl" "$QSAVE_DIR/qsave.pl"
 chmod u+w "$QSAVE_DIR/qsave.pl"
 patch --fuzz=0 --no-backup-if-mismatch -s -d "$QSAVE_DIR" -p1 \
@@ -72,27 +87,37 @@ patch --fuzz=0 --no-backup-if-mismatch -s -d "$QSAVE_DIR" -p1 \
   echo "make-state FAILED: qsave-lean.patch does not apply to $FULL_LIB/qsave.pl (pin bump?)" >&2
   exit 1
 }
+cat "$SCRIPT_DIR/state-trim.pl" >> "$QSAVE_DIR/qsave.pl"
 touch -r "$FULL_LIB/qsave.pl" "$QSAVE_DIR/qsave.pl"
+python3 -I "$SCRIPT_DIR/state-names.py" "$SWIPL_SRC" "$SWIPL_SRC/src/wasm/prolog.js" "$WEB_DIR/swipl-web.js" \
+  "$REPO_ROOT/wasm/client/worker.src.js" "$REPO_ROOT/wasm/sdk/crosswordsmith.mjs" \
+  > "$QSAVE_DIR/names.pl"
+# save_state STATE TRIM_GOAL
 # qsave's own imports (zip, ...) resolve from the full library only AFTER the
 # app is loaded (assertz: appended, so nothing the app loads comes from there).
-node "$SWIPL_JS" --home="$PRELOAD_HOME" -q -f none -F none --no-packs \
-  -g "use_module(library(wasm)),
-      load_files('$APP_QLF', [silent(true)]),
-      assertz(user:file_search_path(library, '$FULL_LIB')),
-      load_files('$QSAVE_DIR/qsave.pl', [silent(true)]),
-      qsave_program('$TMP_STATE',
-                    [ class(runtime), autoload(false), stand_alone(false),
-                      foreign(no_save), init_file(none), obfuscate(true),
-                      goal(true), toplevel(halt) ]),
-      halt" \
-  -t 'halt(1)' 2> >(grep -v 'library(shlib)\|qsave.pl:47' >&2)
-[ -f "$TMP_STATE" ] || { echo "make-state FAILED: qsave produced no state" >&2; exit 1; }
-python3 -I "$SCRIPT_DIR/zip-store.py" "$TMP_STATE" '$prolog/state.qlf' '$prolog/options.txt' >/dev/null
-mv "$TMP_STATE" "$OUT"
+save_state() {
+  node "$SWIPL_JS" --home="$PRELOAD_HOME" -q -f none -F none --no-packs \
+    -g "use_module(library(wasm)),
+        load_files('$APP_QLF', [silent(true)]),
+        assertz(user:file_search_path(library, '$FULL_LIB')),
+        load_files('$QSAVE_DIR/qsave.pl', [silent(true)]),
+        $2,
+        qsave_program('$1',
+                      [ class(runtime), autoload(false), stand_alone(false),
+                        foreign(no_save), init_file(none), obfuscate(true),
+                        goal(true), toplevel(halt) ]),
+        halt" \
+    -t 'halt(1)' 2> >(grep -v 'library(shlib)\|qsave.pl:47' >&2)
+  [ -f "$1" ] || { echo "make-state FAILED: qsave produced no state" >&2; exit 1; }
+  python3 -I "$SCRIPT_DIR/zip-store.py" "$1" '$prolog/state.qlf' '$prolog/options.txt' >/dev/null
+}
+save_state "$FULL_STATE" true
+save_state "$TMP_STATE" "qsave:trim_load('$QSAVE_DIR/names.pl', '$SCRIPT_DIR/state-drop.txt', $TRIM_MODE)"
 
 # smoke test against the .data's own tree, plus the lean checks (the patch
 # took effect: a silently unpatched qsave would still produce a working state)
-out="$(node "$SWIPL_JS" --home="$DATA_HOME" -q -x "$OUT" \
+# (timeout: a state missing something halt/0 needs can loop instead of exiting)
+out="$(timeout 60 node "$SWIPL_JS" --home="$DATA_HOME" -q -x "$TMP_STATE" \
         -g "use_module(library(wasm)),
             ( \\+ current_module(zip),
               \\+ current_module(sandbox),
@@ -110,7 +135,16 @@ out="$(node "$SWIPL_JS" --home="$DATA_HOME" -q -x "$OUT" \
 }
 case "$out" in
   *"lean FAILED"*) echo "make-state FAILED: the state is not lean (qsave-lean.patch not in effect?): $out" >&2; exit 1 ;;
-  *"lean OK"*"dispatch OK"*) ;;
+  "lean OK"$'\n'"dispatch OK: status success"*) ;;
   *) echo "make-state FAILED: unexpected self-test output: $out" >&2; exit 1 ;;
 esac
-echo "  state $(basename "$OUT"): $(wc -c < "$OUT" | tr -d ' ') bytes (stored, lean); self-test against the .data tree: OK"
+if [ "$(wc -l <<<"$out")" -ne 2 ]; then      # e.g. an error printed while halting
+  echo "make-state FAILED: the self-test printed more than its two lines: $out" >&2
+  exit 1
+fi
+node "$SCRIPT_DIR/state-replay.mjs" "$WEB_DIR" "$FULL_STATE" "$TMP_STATE" "$SCRIPT_DIR/state-drop.txt" || {
+  echo "make-state FAILED: the trimmed state does not answer like the untrimmed one" >&2
+  exit 1
+}
+mv "$TMP_STATE" "$OUT"
+echo "  state $(basename "$OUT"): $(wc -c < "$OUT" | tr -d ' ') bytes (stored, lean, trimmed); self-test against the .data tree: OK"
