@@ -45,6 +45,25 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 | `build-manifest.json` + content-hashed copies (`swipl-web.<sha256:12>.js` …) + `THIRD_PARTY_NOTICES.md` copy | **build outputs — gitignored**, stamped by `build/stamp-manifest.sh`: per-artifact sha256 + buildId + swipl commit/submodule SHAs + toolchain pins, plus the licence notice copied in so the bundle is self-contained (`licenses` in the manifest names the sibling file). The generated `worker.js` carries the hashed names itself (stamped in; the manifest is provenance only, never fetched) — a CDN deploy ships the hashed set + `worker.js` + the manifest + the notice, so a partial redeploy can't pair a new js with a stale cached wasm/qlf. Deploy the hashed files before `worker.js`: it is the one mutable entry point (serve it revalidated) |
 | `worker.<sha256:12>.js` | **build output — gitignored**, stamped by `build/stamp-manifest.sh` next to `worker.js`: the same code with whole-line comments and blank lines stripped (~4.9 KB raw / ~1.7 KB br vs ~16.8 / ~5.9 KB), under a content-hashed name recorded in the manifest's `"worker"` record (outside `artifacts` and the `buildId`: it is derived from the engine set). A consumer that reads that name (e.g. at its own build time) passes it as the facade's `workerUrl` option and serves it **immutable**, saving the `worker.js` revalidation round trip at every engine start. `worker.js` is unchanged and remains the default. The stamp fails if a code line of the worker has a template literal or block comment (the line strip would not be safe) |
 
+## Design rule: no single consumer
+
+The bundle serves any page that wants a crossword engine. A particular site can
+prompt an optimisation and supply evidence for it, but must not define it:
+
+- **No build choice depends on one consumer's inputs.** What to trim, defer or
+  profile is decided by what no verb can reach, or by a profile covering every
+  verb, varied inputs and the error paths. Never by what one site happens to
+  call.
+- **Every verb works by default**, with only the shipped files and
+  `createCrosswordsmith()`. A page may add a head start or better caching, but
+  the engine must load everything it needs itself.
+- **Trade-offs between consumers are options** (as `sparePolicy` is), with a
+  general default. Anything that stores data in a visitor's browser is opt-in.
+- **Measure more than first load.** A change that trades engine speed for size,
+  or alters start-up, also needs a before/after run of
+  `make bench-wasm-workloads`: a small and a large arrange, a dictionary fill,
+  and repeated solves on one engine.
+
 ## Wire contract (v1)
 
 One generic Prolog entry (`browser_dispatch/3`) dispatches every verb; replies
@@ -329,6 +348,42 @@ Single-threaded build ⇒ **no COOP/COEP headers required.** Caveat: some stdlib
 uses streaming instantiate, so if the browser complains, serve with something
 that sets it (e.g. `npx serve`).
 
+## Loading it fast (for consumers)
+
+The defaults work without any of this. In rough order of value:
+
+1. **Set content types.** Serve `.wasm` as `application/wasm`; anything else
+   disables streaming compilation. Serve `.data` and `.prc` as
+   `application/octet-stream`.
+2. **Cache by name.** Serve the content-hashed files as
+   `Cache-Control: public, max-age=31536000, immutable`, and `worker.js` and
+   `build-manifest.json` as `no-cache`. Better still, read the hashed worker's
+   name from the manifest's `worker` record at build time, pass it as
+   `workerUrl`, and serve it immutable too: that saves a revalidation request
+   at every engine start.
+3. **Compress the `.wasm` and `.prc`.** Together they are most of the download.
+   Check that they arrive compressed: hosts often skip
+   `application/octet-stream`, and compress on the fly at a low level.
+   Pre-built brotli 11 files, sent with `Content-Encoding: br` and
+   `Vary: Accept-Encoding`, are noticeably smaller.
+4. **Start the downloads early**, if the engine is needed as soon as the page
+   opens. An inline script in `<head>` can `fetch()` the files in the manifest's
+   `artifacts` record before the page's own scripts load, with
+   `priority: "high"` for the `.wasm` and `swipl-web.js`. Read each body to the
+   end. The worker's own requests then join those downloads or hit the cache,
+   which relies on step 2. Skip it on repeat visits, where it competes with the
+   worker's cache reads. Don't do it if most visitors never use the engine.
+5. **Pick a spare policy.** `eager` (the default) and `idle` keep a second
+   engine ready, so work resumes quickly after a cancel. `lazy` avoids that
+   engine's CPU and memory on pages that rarely cancel.
+
+One consumer, ned.sh, measured these on its own page (one small arrange at page
+load, emulated 4G, cold cache): step 4 saved about 150 ms and pre-built brotli
+about 115 ms; an immutable worker saved about 64 ms on warm loads. With no
+throttling, steps 3 and 4 made no measurable difference. Treat these as
+examples: the gains depend on the host, the network and when the page needs the
+engine.
+
 ## Test
 
 **One command** — from a checkout with the swipl-devel wasm build tree present
@@ -464,6 +519,18 @@ yet characterised — plan §4), only deterministic artifact sizes gate:
 make bench-wasm-payload                 # full report (needs staged+stamped client/)
 make bench-wasm-payload-record         # rewrite the committed baseline (review the diff)
 make bench-wasm-payload-check          # deterministic size gate vs the baseline (no browser)
+```
+
+**Workload benchmark** — solving speed across different kinds of use, rather
+than first load: a 5-word and a 36-word arrange, a 13x13 and a 17x17 dictionary
+fill (50k words), a lint, and ten different seeded arranges on one
+engine. Every sample is a fresh Chrome and worker. Given two or more client
+directories it interleaves them, compares each with the first, and fails if
+their results differ. Reporting-only; it refuses to run on battery:
+
+```bash
+make bench-wasm-workloads                                  # the staged client/
+make bench-wasm-workloads BENCH_ARGS="--samples 10 OLD_CLIENT_DIR wasm/client"
 ```
 
 **Spare-worker policies (payload plan Phase 5)** — for each `sparePolicy`

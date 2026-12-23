@@ -264,6 +264,16 @@ bench-wasm-payload-record:
 bench-wasm-payload-check:
 	node wasm/test/payload_bench.mjs --check
 
+# --- browser workload bench ----------------------------------------------------
+# Solving speed in headless Chrome across varied use (small/large arrange,
+# dictionary fill, lint, repeated solves), for one or more client directories.
+# Reporting-only. Same prereqs as bench-wasm-payload.
+#   make bench-wasm-workloads
+#   make bench-wasm-workloads BENCH_ARGS="--samples 10 OLD_CLIENT_DIR wasm/client"
+.PHONY: bench-wasm-workloads
+bench-wasm-workloads:
+	node wasm/test/workload_bench.mjs $(BENCH_ARGS)
+
 # --- fill product bench + ratchet ---------------------------------------------
 # Product benchmark for `fill`: four attribution buckets per ladder rung -
 # command (end-to-end CLI), dict_load (load_dict/3), grid (fill_grid/4), and

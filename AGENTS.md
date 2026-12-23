@@ -69,6 +69,9 @@ the README.
   so `set_random(seed(N))` diverges CLI-vs-browser. The seeded arrange path
   therefore owns an engine-internal splitmix64 PRNG — read the PRNG section of
   [wasm/README.md](wasm/README.md) before touching seeding.
+- The browser bundle is for any consumer, not for one site. Before trimming,
+  splitting, profiling or tuning it, read "Design rule: no single consumer" in
+  [wasm/README.md](wasm/README.md).
 - Build/bench logs can exceed the 256KB Read cap — tail or grep them, never
   read them whole. To wait on a long-running step, use a background task or a
   Monitor-style until-loop, not `sleep N; tail`.
