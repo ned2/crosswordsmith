@@ -2,7 +2,7 @@
 # the requests in engine-requests.mjs run. split-wasm.py keeps them in
 # swipl-web.wasm and moves the rest to swipl-web.deferred.wasm. Written by
 # split-wasm.py --update-upfront: do not edit by hand.
-# functions: 3302, sha256 163b3a3b0905f2fb2683844f6c5fb21743cfcb5e91c3d03c9809a3b2b3b008db
+# functions: 3295, sha256 f3089aa912e5c308c512792ce9cc9274fdb46e438d5dc675e3881432756787df
 AbsoluteFile
 AccessFile
 Balloc
@@ -269,9 +269,7 @@ __get_locale
 __loc_is_allocated
 __memcpy
 __memset
-__mmap
 __multi3
-__munmap
 __qsort_r
 __strchrnul
 __syscall_ret
@@ -432,10 +430,10 @@ block_append
 block_copy
 buffer_string
 build_op_term___LD
-build_term___LD_1122
+build_term___LD_1170
 bump_local_references___LD
 callCleanupHandler___LD
-callEventHook_506
+callEventHook_554
 callPortray
 callProlog
 call_complete_table___LD
@@ -591,7 +589,6 @@ empty_trie
 emscripten_builtin_calloc
 emscripten_builtin_free
 emscripten_builtin_malloc
-emscripten_builtin_memalign
 emscripten_builtin_realloc
 emscripten_stack_get_current
 emscripten_stack_get_end
@@ -600,7 +597,7 @@ enableSpareStacks
 endCritical___LD
 end_sub_format
 ensureStackSpace_ex___LD
-ensureStackSpace_ex___LD_1295
+ensureStackSpace_ex___LD_1343
 equalSupervisors
 errorWarningA1
 evalExpression___LD
@@ -1138,7 +1135,7 @@ pool_add_reclaimable
 pool_sub_reclaimable
 popArgvArithStack___LD
 popForMark
-popForMark_1964
+popForMark_2012
 popOutputContext___LD
 popPathTranslation
 popPredicateAccess___LD
@@ -1169,7 +1166,7 @@ prune_node
 ptr_to_location
 ptr_to_pos
 pushForMark
-pushForMark_1963
+pushForMark_2011
 pushOutputContext___LD
 pushPathTranslation
 pushPredicateAccessObj___LD
@@ -1184,7 +1181,7 @@ push_stack___LD
 putQuoted
 putSourceFileArray
 put_byte
-put_byte_3895
+put_byte_3893
 put_code
 put_code___LD
 put_dict___LD
@@ -1359,7 +1356,6 @@ sweep_environments
 sweep_global_mark___LD
 sweep_new_arguments___LD
 symbol_thread_handle
-sysconf
 table_complete_all___LD
 table_discard_all___LD
 takeWord
@@ -1381,8 +1377,6 @@ thread_tid_property___LD
 ths_to_utf8
 tmp_free
 tmp_malloc
-tmp_nalloc
-tmp_nrealloc
 tmp_realloc
 toIntegerNumber
 tolower
@@ -1437,7 +1431,7 @@ unlinkAtom
 unregisterDirtyDefinition
 unregister_atom_clause
 unshareDefinition
-unvisit___LD_1188
+unvisit___LD_1236
 unz64local_GetCurrentFileInfoInternal
 unz64local_getShort
 unzCloseCurrentFile
@@ -1494,6 +1488,7 @@ writeText
 writeTopTerm
 write_chars
 write_stream_ref
+write_trie_ref
 x_chars___LD
 zacquire
 zopen64_mem

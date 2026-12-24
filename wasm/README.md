@@ -103,13 +103,15 @@ Verbs on the spine: **arrange**, **lint**, **export**, **fill**,
   - **Large word lists.** The worker's 256 MB stack limit bounds the list, and
     how much of it counts depends on the grid: only words matching a slot length
     are indexed. The 172,823-word `enable1` list fills 13x13 to 21x21 fixture
-    grids in 3-7 s on a desktop; the 252,200-word `cwl50` on `amer11` does not
-    fit (`resource_exhausted`). Raising `stackLimit` helps on desktop only.
+    grids in 2-3 s on a desktop; the 252,200-word `cwl50` on `amer11` does not
+    fit (`resource_exhausted`). Near the limit the outcome can vary from one
+    request to the next, because it depends on when garbage is collected: a grid
+    with slots of 12 different lengths and `enable1` fits only sometimes.
+    Raising `stackLimit` helps on desktop only.
   - **Memory.** The limit covers the Prolog stacks, not the whole worker: these
-    fills take about 720 MB of WASM memory, which is untested on phones. That
-    memory is never returned, and it grows with each large fill, so later ones
-    can fail with `resource_exhausted` (13a: the eighth; a 12-length grid: the
-    second). Use a new engine when that happens.
+    fills take about 500 MB of WASM memory, which is untested on phones. Later
+    requests reuse that memory, so it does not grow with each fill, but a
+    browser only gets it back when the worker ends (`dispose()`).
   - **Time.** A hard grid can search for minutes before the default budget ends.
     Set `budget`, or let the user cancel.
 
@@ -376,6 +378,19 @@ NOT SWI's default full-library, 13-package image.
   about −29 KB brotli-11 (−36 KB at brotli q4), and `swipl-web.js` about
   −2 KB.
 
+- *Stack memory:* the same link lists `build/web-alloc.c`, which compiles the
+  pinned `pl-alloc.c` with its stacks in `malloc()` memory instead of `mmap()`
+  regions. SWI shrinks a mapped stack by unmapping its tail, which Emscripten
+  does not support, and the stack was then never freed: each large fill lost
+  256 MB, and the eighth in one worker failed. The file also replaces SWI's
+  `tmp_free()`, which passes `free()` the wrong address on 32-bit targets
+  without `mmap()`. Step 2.6 fails if either SWI version is still linked, and
+  `test/stack_free.mjs` checks that memory stays flat. The cost is about 55 ms
+  (6%) and 66 MB on a 50,000-word 13x13 fill, whose stacks now really shrink
+  and have to grow again; other workloads are within 1-4% either way, and the
+  peak of a 173,000-word fill falls from about 720 to 500 MB. When bumping the
+  SWI pin, check whether both problems are fixed upstream.
+
 The pinned SWI tree is never patched and its own `wasm-preload/` staging is
 never touched (its files are ninja outputs — in-place pruning would be
 silently reverted mid-graph); the link/compile commands are extracted from
@@ -552,6 +567,13 @@ hand-written `Layout` type (DEC-5):
 
 ```bash
 node wasm/test/golden_type_check.mjs
+```
+
+**Stack memory** — eight large requests on one engine under node; WASM memory
+must stop growing (it guards `build/web-alloc.c`):
+
+```bash
+node wasm/test/stack_free.mjs
 ```
 
 **Headless browser (SDK end-to-end)** — drives `client/harness.html` through
