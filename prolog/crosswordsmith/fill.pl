@@ -1980,6 +1980,8 @@ fill_quality_report(report_ctx(Scores, ReportFile), Numbered, DictByLen) :-
 % seed pin) scores 0. Answers are normalized through the same
 % word_letters/3 footprint the seed path uses, so multi-word/punctuated seeds
 % score by their placed letters, exactly as the benchmark scores them.
+% A grid with no slots places nothing: every figure is 0, as in score_fill.py.
+fill_quality_stats([], _, _, stats(0, 0.0, 0, 0)) :- !.
 fill_quality_stats(Numbered, Scores, DictByLen, stats(N, Mean, Min, Below)) :-
     maplist(placed_word_score(Scores, DictByLen), Numbered, Vals),
     length(Vals, N),

@@ -845,6 +845,20 @@ test(quality_stats_uniform_dict) :-
     crosswordsmith_fill:fill_quality_stats(Numbered, Scores, DBL, St),
     St == stats(6, 1.0, 1, 6).
 
+% A grid with no slots (all blocks) fills with nothing placed: the report is
+% all zeros, not a division by zero after the layout has been printed.
+test(quality_stats_no_slots) :-
+    crosswordsmith_fill:fill_quality_stats([], uniform, t, St),
+    St == stats(0, 0.0, 0, 0).
+test(quality_report_no_slots_end_to_end,
+     [setup(( tmp_dict("{\"name\":\"b\",\"size\":3,\"mask\":[\"###\",\"###\",\"###\"]}", GF),
+              tmp_file(report, RF) )),
+      cleanup(( delete_file(GF), delete_file(RF) ))]) :-
+    with_output_to(string(_),
+        crosswordsmith_fill:fill_solve(GF, none, 'fixtures/wordlist_sample.txt',
+                                       fixed, [report_json(RF)])),
+    read_file_to_string(RF, "{\"belowThreshold\":0,\"mean\":0.0,\"min\":0,\"n\":0,\"threshold\":50}\n", []).
+
 % An answer absent from the dictionary (a non-dict seed pin) scores 0 -
 % score_fill.py's junk convention - on both the uniform and the scored path.
 test(quality_absent_word_scores_zero) :-
