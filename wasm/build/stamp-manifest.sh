@@ -2,9 +2,9 @@
 # stamp-manifest.sh — artifact provenance for the wasm bundle (hardening plan
 # Batch 2, docs/plans/wasm-supply-chain-batch2.md §1).
 #
-# For each of the four build outputs in $CLIENT_DIR (swipl-web.{js,wasm,data} +
-# crosswordsmith.prc, the app's saved state the worker boots from) this records
-# a sha256, copies it to a content-hashed sibling <stem>.<sha256:12><ext>, and
+# For each build output in $CLIENT_DIR (swipl-web.{js,wasm,data},
+# swipl-web.deferred.wasm, and crosswordsmith.prc, the app's saved state the
+# worker boots from) this records a sha256, copies it to a content-hashed sibling <stem>.<sha256:12><ext>, and
 # writes build-manifest.json tying the set
 # together with the swipl-devel commit, the compiled submodule SHAs
 # (pins.sh $WASM_SUBMODULES), and the toolchain pins. It then writes the
@@ -17,7 +17,12 @@
 # content-hashed name (manifest "worker" record), which a consumer can serve
 # immutable and pass as the facade's workerUrl option.
 #
-# Deterministic on purpose: NO timestamps; buildId is derived from the four
+# swipl-web.deferred.wasm is what split-wasm.py moved out of swipl-web.wasm. Its
+# hashed copy is named swipl-web.<sha256:12>.wasm too, so host rules for the
+# engine files cover it; the manifest tells them apart ("deferred": true, which
+# a prefetch should skip).
+#
+# Deterministic on purpose: NO timestamps; buildId is derived from the
 # artifact hashes, so identical inputs stamp a byte-identical manifest.
 # Provenance degrades explicitly: without a git tree at $SWIPL_SRC the swipl
 # fields are null — visible, never fabricated.
@@ -40,6 +45,14 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$SCRIPT_DIR/pins.sh"
 
 ARTIFACTS="swipl-web.js swipl-web.wasm swipl-web.data crosswordsmith.prc"
+# A split .wasm imports its placeholders from the module "placeholder.deferred";
+# only SWI's full image (run_all.sh without a profile build) is not split.
+if grep -aq 'placeholder\.deferred' "$CLIENT_DIR/swipl-web.wasm" 2>/dev/null; then
+  ARTIFACTS="$ARTIFACTS swipl-web.deferred.wasm"
+elif [ -f "$CLIENT_DIR/swipl-web.deferred.wasm" ]; then
+  echo "stamp-manifest: $CLIENT_DIR/swipl-web.deferred.wasm does not belong to the unsplit swipl-web.wasm next to it" >&2
+  exit 1
+fi
 
 for a in $ARTIFACTS; do
   if [ ! -f "$CLIENT_DIR/$a" ]; then
@@ -93,29 +106,35 @@ fi
 cp "$REPO_ROOT/wasm/THIRD_PARTY_NOTICES.md" "$CLIENT_DIR/THIRD_PARTY_NOTICES.md"
 
 # hash + content-named copies (clean stale hashed copies first — the glob
-# cannot match the unhashed originals: they have no infix between stem and ext)
-rm -f "$CLIENT_DIR"/swipl-web.*.js "$CLIENT_DIR"/swipl-web.*.wasm \
-      "$CLIENT_DIR"/swipl-web.*.data "$CLIENT_DIR"/crosswordsmith.*.qlf "$CLIENT_DIR"/crosswordsmith.*.prc \
-      "$CLIENT_DIR"/swipl-web.*.wasm.symbols
+# matches 12 hex digits only, so never swipl-web.deferred.wasm)
+H='[0-9a-f]'; H="$H$H$H$H$H$H$H$H$H$H$H$H"
+# shellcheck disable=SC2086
+rm -f "$CLIENT_DIR"/swipl-web.$H.js "$CLIENT_DIR"/swipl-web.$H.wasm \
+      "$CLIENT_DIR"/swipl-web.$H.data "$CLIENT_DIR"/crosswordsmith.$H.qlf "$CLIENT_DIR"/crosswordsmith.$H.prc \
+      "$CLIENT_DIR"/swipl-web.$H.wasm.symbols
 entry_lines=()
 hashcat=""
 for a in $ARTIFACTS; do
   sha="$(sha256sum "$CLIENT_DIR/$a" | cut -d' ' -f1)"
   bytes="$(wc -c < "$CLIENT_DIR/$a" | tr -d ' ')"
   stem="${a%.*}"; ext="${a##*.}"
+  mark=""
+  if [ "$a" = swipl-web.deferred.wasm ]; then stem=swipl-web; mark=', "deferred": true'; fi
   hashed="$stem.${sha:0:12}.$ext"
   cp "$CLIENT_DIR/$a" "$CLIENT_DIR/$hashed"
-  entry_lines+=("$(printf '    "%s": { "hashed": "%s", "sha256": "%s", "bytes": %s }' \
-                   "$a" "$hashed" "$sha" "$bytes")")
+  entry_lines+=("$(printf '    "%s": { "hashed": "%s", "sha256": "%s", "bytes": %s%s }' \
+                   "$a" "$hashed" "$sha" "$bytes" "$mark")")
   hashcat="$hashcat$sha"
 done
-# the wasm's symbol map (build-wasm.sh step 2.6d), when staged: named after
-# the wasm it describes so the pairing survives copying. A profiling sidecar,
-# not a deployable — it is deliberately NOT in the manifest or the buildId.
-if [ -f "$CLIENT_DIR/swipl-web.wasm.symbols" ]; then
-  wasm_sha="$(sha256sum "$CLIENT_DIR/swipl-web.wasm" | cut -d' ' -f1)"
-  cp "$CLIENT_DIR/swipl-web.wasm.symbols" "$CLIENT_DIR/swipl-web.${wasm_sha:0:12}.wasm.symbols"
-fi
+# each wasm's symbol map (split-wasm.py), when staged: named after the wasm it
+# describes so the pairing survives copying. A profiling sidecar, not a
+# deployable — it is deliberately NOT in the manifest or the buildId.
+for a in swipl-web.wasm swipl-web.deferred.wasm; do
+  if [ -f "$CLIENT_DIR/$a.symbols" ]; then
+    wasm_sha="$(sha256sum "$CLIENT_DIR/$a" | cut -d' ' -f1)"
+    cp "$CLIENT_DIR/$a.symbols" "$CLIENT_DIR/swipl-web.${wasm_sha:0:12}.wasm.symbols"
+  fi
+done
 entries="$(printf '%s,\n' "${entry_lines[@]}")"
 entries="${entries%,}"          # drop the trailing comma (keep valid JSON)
 build_id="$(printf '%s' "$hashcat" | sha256sum | cut -d' ' -f1)"

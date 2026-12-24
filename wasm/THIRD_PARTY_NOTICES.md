@@ -1,7 +1,7 @@
 # Third-party notices — crosswordsmith browser bundle
 
 This file is the redistribution notice for the built browser bundle in
-`wasm/client/` — `swipl-web.js`, `swipl-web.wasm`, `swipl-web.data`,
+`wasm/client/` — `swipl-web.js`, `swipl-web.wasm`, `swipl-web.deferred.wasm`, `swipl-web.data`,
 `crosswordsmith.qlf`, `worker.js`, and their content-hashed copies. Ship this
 file alongside those artifacts (the build stamps it into `wasm/client/`, and
 `build-manifest.json`'s `licenses` field names it); make it reachable from any

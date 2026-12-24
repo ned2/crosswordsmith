@@ -21,7 +21,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HEAVY } from './heavy_words.mjs';
-import { powerState } from './power_state.mjs';
+import { powerState, waitForQuiet } from './power_state.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIXTURES = path.resolve(HERE, '../../fixtures');
@@ -143,6 +143,7 @@ try {
       const order = dirs.map((_, k) => k);
       if (i % 2) order.reverse();
       for (const k of order) {
+        await waitForQuiet();
         refuseBattery();
         const s = await sample(servers[k].port, WORKLOADS[n]);
         const bad = s.envelopes.find((e) => e.status !== 'success');

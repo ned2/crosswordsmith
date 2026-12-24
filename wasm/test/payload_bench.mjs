@@ -50,7 +50,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
-import { powerState } from './power_state.mjs';
+import { powerState, waitForQuiet } from './power_state.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WASM_ROOT = path.resolve(HERE, '..');            // web root: sdk/ + client/
@@ -89,7 +89,7 @@ const shipped = [
   { name: 'worker.js', file: 'worker.js' },
   { name: 'build-manifest.json', file: 'build-manifest.json' },
   ...Object.entries(manifest.artifacts).map(([name, a]) => ({
-    name, file: a.hashed, sha256: a.sha256, bytes: a.bytes,
+    name, file: a.hashed, sha256: a.sha256, bytes: a.bytes, deferred: a.deferred,
   })),
   // The content-hashed, comment-stripped worker (manifest "worker" record): an
   // ALTERNATIVE to worker.js for consumers passing the facade's workerUrl, so
@@ -131,6 +131,9 @@ const sum = (names, k) => names.reduce((t, n) => t + sizes[n][k], 0);
 const TRIO = ['swipl-web.js', 'swipl-web.wasm', 'swipl-web.data'];
 const ALL = shipped.filter((s) => !s.alternative).map((s) => s.name);
 const aggregates = {
+  // what an engine downloads to start: not the manifest, not the deferred .wasm
+  startUp: Object.fromEntries(['raw', 'gzip', 'brotli'].map((k) =>
+    [k, sum(shipped.filter((s) => !s.alternative && !s.deferred && s.name !== 'build-manifest.json').map((s) => s.name), k)])),
   engineTrio: { raw: sum(TRIO, 'raw'), gzip: sum(TRIO, 'gzip'), brotli: sum(TRIO, 'brotli') },
   shippedSet: { raw: sum(ALL, 'raw'), gzip: sum(ALL, 'gzip'), brotli: sum(ALL, 'brotli') },
 };
@@ -335,6 +338,8 @@ if (!SIZES_ONLY) {
   try {
     for (let i = 0; i < SAMPLES; i++) {
       for (const mode of ['sdk', 'raw']) {
+        await waitForQuiet();
+        if (powerState().mains === false && !ALLOW_BATTERY) fail('mains power went during the run');
         const browser = await launchBrowser();
         if (!chromeVersion) chromeVersion = browser.version();
         try {

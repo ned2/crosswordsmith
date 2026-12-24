@@ -1,6 +1,6 @@
 # Built WASM artifacts + qlf — reproducible from the build (see README), not source.
 # swipl-web.* also covers the content-hashed copies (swipl-web.<sha256:12>.js …)
-# stamped by wasm/build/stamp-manifest.sh, as *.qlf does for the hashed qlf.
+# stamped by wasm/build/stamp-manifest.sh and swipl-web.deferred.wasm, as *.qlf does for the hashed qlf.
 swipl-web.*
 *.qlf
 # the app's saved state (wasm/build/make-state.sh) and its hashed copy

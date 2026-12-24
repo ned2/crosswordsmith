@@ -8,13 +8,15 @@
 #   0. preflight   the build tree (node swipl.js + swipl-web.{js,wasm,data})
 #                  and wasm/test/node_modules must exist - fail loudly with
 #                  the fix, never skip silently
-#   1. stage       copy swipl-web.{js,wasm,data} into wasm/client/ (skipped
+#   1. stage       copy swipl-web.{js,data} into wasm/client/ (skipped
 #                  when already fresh)
 #   2. qcompile    wasm/client/solve_browser.pl -> crosswordsmith.qlf with the
 #                  WASM node swipl - NEVER native swipl: qlf is word-size-
 #                  specific, a native x86-64 qlf would load-and-misbehave
 #                  under wasm32 (wasm/README.md "Why the app .qlf must be
 #                  wasm-produced"). Skipped when no input is newer.
+#   2.2 state      crosswordsmith.prc (make-state.sh), 2.3 the split .wasm
+#                  (split-wasm.py; needs emsdk's Binaryen), when stale
 #   2.5 stamp      build-manifest.json + content-hashed artifact names +
 #                  the deployable worker.js generated from worker.src.js
 #                  (wasm/build/stamp-manifest.sh), so the battery drives
@@ -91,7 +93,7 @@ if [ -f "$WASM_BUILD/src/profile-crosswordsmith-web/swipl-web.js" ]; then
   PRELOAD_PROFILE="crosswordsmith-web"
 fi
 echo "== staging (build tree: $WASM_BUILD; engine: ${PRELOAD_PROFILE:-full image}) =="
-for a in swipl-web.js swipl-web.wasm swipl-web.data; do
+for a in swipl-web.js swipl-web.data; do
   if [ ! -f "$CLIENT/$a" ] || [ "$ENGINE_SRC/$a" -nt "$CLIENT/$a" ]; then
     cp "$ENGINE_SRC/$a" "$CLIENT/$a"
     echo "  staged $a"
@@ -99,15 +101,7 @@ for a in swipl-web.js swipl-web.wasm swipl-web.data; do
     echo "  fresh  $a - skip"
   fi
 done
-# The wasm's symbol map (build-wasm.sh step 2.6d) travels with it: every
-# profile link writes a fresh one into the profile dir, so the map there
-# always pairs with the wasm there. Without one (full image, or a tree linked
-# before the map existed), drop any staged map rather than keep a stale one.
-if [ -f "$ENGINE_SRC/swipl-web.js.symbols" ]; then
-  cp "$ENGINE_SRC/swipl-web.js.symbols" "$CLIENT/swipl-web.wasm.symbols"
-else
-  rm -f "$CLIENT/swipl-web.wasm.symbols"
-fi
+# The .wasm is staged in step 2.3, which splits it.
 
 # --- 2. qcompile the app qlf with the WASM swipl (skip when fresh) -------------
 # Inputs: the load root + every project module include(user) folds in + the
@@ -158,6 +152,9 @@ echo "  qlf inventory OK (fill + stockgrid folded into the browser surface)"
 # .data ships (wasm/build/make-state.sh; build-wasm.sh step 4b does the same).
 # The profile image's .data carries only ABI + the INDEX.pl files; the full
 # image's carries everything, so there both trees are SWI's wasm-preload.
+# The state is also stale when what decides its contents is newer: the qsave
+# patch, the drop list and its proof, and the worker and SDK (the predicate
+# names in them are kept).
 STATE="$CLIENT/crosswordsmith.prc"
 if [ -n "$PRELOAD_PROFILE" ]; then
   STATE_HOME="$WASM_BUILD/src/wasm-preload-crosswordsmith-web"
@@ -167,11 +164,32 @@ else
   STATE_DATA="$WASM_BUILD/src/wasm-preload"
 fi
 if [ ! -f "$STATE" ] || [ "$QLF" -nt "$STATE" ] || [ "$CLIENT/swipl-web.data" -nt "$STATE" ] \
-   || [ "$CLIENT/swipl-web.js" -nt "$STATE" ]; then
+   || [ "$CLIENT/swipl-web.js" -nt "$STATE" ] || [ "$ENGINE_SRC/swipl-web.wasm" -nt "$STATE" ] \
+   || [ -n "$(find "$ROOT"/wasm/build/make-state.sh "$ROOT"/wasm/build/qsave-lean.patch \
+                   "$ROOT"/wasm/build/state-* "$ROOT"/wasm/build/node-engine.mjs \
+                   "$ROOT"/wasm/build/engine-requests.mjs "$CLIENT/worker.src.js" \
+                   "$ROOT/wasm/sdk/crosswordsmith.mjs" -newer "$STATE" -print -quit)" ]; then
   echo "  saved state -> crosswordsmith.prc"
-  "$ROOT/wasm/build/make-state.sh" "$WASM_SWIPL" "$STATE_HOME" "$QLF" "$STATE" "$STATE_DATA"
+  "$ROOT/wasm/build/make-state.sh" "$WASM_SWIPL" "$STATE_HOME" "$QLF" "$STATE" "$STATE_DATA" "$ENGINE_SRC"
 else
   echo "  fresh  crosswordsmith.prc - skip"
+fi
+
+# --- 2.3 the .wasm, split in two (skip when fresh) -----------------------------
+# As build-wasm.sh step 4c; stale when the linked wasm, the saved state (the
+# split is checked against it) or the splitter and its list are newer. SWI's
+# full image is staged whole: split-upfront.txt is not for it.
+if [ -z "$PRELOAD_PROFILE" ]; then
+  cp "$ENGINE_SRC/swipl-web.wasm" "$CLIENT/swipl-web.wasm"
+  rm -f "$CLIENT/swipl-web.wasm.symbols" "$CLIENT/swipl-web.deferred.wasm" "$CLIENT/swipl-web.deferred.wasm.symbols"
+elif [ ! -f "$CLIENT/swipl-web.deferred.wasm.symbols" ] \
+     || [ -n "$(find "$ENGINE_SRC" "$STATE" "$ROOT"/wasm/build/split-* "$ROOT"/wasm/build/node-engine.mjs \
+                     "$ROOT"/wasm/build/engine-requests.mjs -type f \
+                     -newer "$CLIENT/swipl-web.deferred.wasm.symbols" -print -quit)" ]; then
+  echo "  split wasm -> swipl-web.wasm + swipl-web.deferred.wasm"
+  python3 -I "$ROOT/wasm/build/split-wasm.py" "$ENGINE_SRC" "$CLIENT"
+else
+  echo "  fresh  swipl-web.wasm + swipl-web.deferred.wasm - skip"
 fi
 
 # --- 2.5 stamp provenance (build-manifest.json + content-hashed names) ---------
@@ -239,6 +257,10 @@ echo "== serving wasm/ at http://127.0.0.1:$PORT (pid $SERVER_PID) =="
 
 step "headless SDK end-to-end" env URL="$HARNESS" node wasm/test/headless.mjs
 step "worker error paths" env URL="$HARNESS?noauto=1" node wasm/test/error_probe.mjs
+if [ -n "$PRELOAD_PROFILE" ]; then
+  step "split wasm: guards" python3 -I wasm/test/split_guards.py "$ENGINE_SRC" "$CLIENT"
+  step "split wasm: deferred file" env ENGINE_SRC="$ENGINE_SRC" node wasm/test/split_probe.mjs
+fi
 step "spare-worker policies" env URL="$HARNESS?noauto=1" node wasm/test/spare_policy_probe.mjs
 if [ "$RUN_YIELD" = 1 ]; then
   step "gate #1 responsiveness + cancel (~60s)" env URL="$HARNESS?noauto=1" node wasm/test/yield_probe.mjs
