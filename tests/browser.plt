@@ -241,6 +241,16 @@ test(fuzz_answer_not_string) :-
 test(fuzz_duplicate_answers) :-
     bt_arrange(_{clues: [_{answer: "CAT"}, _{answer: "CAT"}], size: 5}, Env),
     bt_error(Env, "validation").
+% Issue #5: neither word can start in a corner of the grid.
+test(arrange_layout_with_empty_corners) :-
+    Clues = [_{answer: "CAT"}, _{answer: "DAD"}],
+    forall(member(Extra, [_{}, _{bestEffort: true}]),
+           ( put_dict(Extra, _{clues: Clues, size: 3}, Params),
+             bt_arrange(Params, Env),
+             bt_success_result(Env, R),
+             get_dict(words, R, Words),
+             length(Words, 2) )).
+
 test(fuzz_same_letter_answers) :-
     bt_arrange(_{clues: [_{answer: "RE-COVER"}, _{answer: "RECOVER"}], size: 9}, Env),
     bt_error(Env, "validation").

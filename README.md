@@ -141,10 +141,10 @@ layout (exit 0); a non-zero exit naming a genuinely unplaceable word; or a
 non-zero *"not proven within budget"*. On any failure with `--out`, no partial
 file is written.
 
-> **Note on `--enumerate`:** it counts *every* solution by backtracking, and
-> many are the same physical layout reached by placing words in a different
-> order, so the count is large and the search can be slow. Use it on small
-> grids / small clue sets.
+> **Note on `--enumerate`:** it counts every different full placement on the
+> grid, each once. The same arrangement in another position on the grid, or
+> transposed, counts separately. The search is exhaustive, so use it on small
+> clue sets.
 
 ### `lint` — validate a layout against a profile
 
@@ -382,18 +382,17 @@ The substrate uses two structures (see the comments at the top of
 
 ### The algorithm
 
-The driver is `assign_words/8`. It is a greedy, backtracking placement:
+`arrange --strict` looks for a layout that places every word
+(`prolog/crosswordsmith/layout_search.pl`):
 
-1. Pick a not-yet-placed word (via `member/2`, so the choice is a
-   backtrack point).
-2. `find_intersecting_word/6` chooses where to put it. For the very
-   first word there is nothing to cross, so the grounded `start_loc` is
-   used. For every word after that, it finds an already-placed word that
-   shares a letter, computes the crossing cell, flips the direction
-   (`swap_dir/2`), derives the candidate start cell, and checks the word
-   fits on the grid (`fits_on_grid/4`).
-3. `assign_word/9` lays the letters down with `assign_letters/7`,
-   enforcing the two layout rules:
+1. The first word goes across in the middle of an oversized canvas. Only the
+   words' *relative* positions matter, so the search never chooses a start
+   cell. It only keeps the layout's bounding box within N×N, and moves the
+   finished layout to the top-left of the grid.
+2. For each unplaced word, count the legal positions it still has (up to two).
+   The word with the fewest goes next. A word with none ends the branch.
+3. Each candidate position crosses a word already placed and must pass the
+   layout rules, checked by `assign_word/9`:
    - each cell must either already hold the *same* letter (a legal
      crossing) or be empty; and
    - an empty cell's perpendicular neighbours must be free
@@ -401,21 +400,23 @@ The driver is `assign_words/8`. It is a greedy, backtracking placement:
      after the end must be empty (`check_prev_cell/4`,
      `check_next_cell/4`). Together these stop words being laid flush
      alongside one another — only genuine crossings are allowed.
-4. Recurse with the word removed from the pool and added to the placed
-   list. When the pool is empty, every word has been placed and the
-   layout succeeds.
+4. Once a position has been fully explored it is banned for the rest of that
+   branch, so no layout is visited twice.
 
-This describes the shared **legality core** (`prolog/crosswordsmith/core.pl`),
-which `arrange`
-reuses. `arrange` drives it with a deterministic most-constrained-first
-(MRV) ordering, constructs over two non-transpose start-corner
-representatives (`topleft_across`, `topright`) under one shared operation-wide
-inference budget, and emits the best — so by default the
-output is stable and shuffle-free.
+A search that finishes without a layout proves there isn't one. Because an
+unlucky first word can make the search very slow, `arrange` runs short searches
+from several first words (longest first) before a full one. It scores up to
+four of the layouts it finds and emits the best. All of this shares one
+inference budget, and by default the output is stable and shuffle-free.
+
+The layout rules live in the shared **legality core**
+(`prolog/crosswordsmith/core.pl`). The older `assign_words/8` driver there,
+which starts from a named grid corner, remains only for the strategy research
+matrix.
 
 For variety, two opt-in flags perturb only the branch **ordering** of the same
-MRV search (shuffling the seed word and shuffling within equal-constraint
-buckets, so completeness and solution quality are unchanged):
+search (the order of first words, and the order of equally constrained words, so
+it stays complete):
 
 - **`arrange --seed N`** (N ≥ 0) — a *reproducible* pseudo-random layout: a
   given `N` always reproduces the same grid.
@@ -497,9 +498,8 @@ The full schema and design rationale live in
   layout and rescores it; it does not exhaustively prove the optimum (the
   search superstructure was descoped after measurement — see
   [`docs/arrange-implementation-plan.md`](docs/arrange-implementation-plan.md)).
-- **`--enumerate` is expensive.** Many enumerated solutions are the same
-  physical layout reached by placing words in a different order; the count is
-  large and the search slow on big inputs.
+- **`--enumerate` is expensive.** It visits every layout, and their number grows
+  very quickly with the number of words.
 - **`fill`'s default dictionary is a tiny sample** (enough for the demo
   grids — the default deliberately never changed, design-spec §10 DP-9);
   production fills pass a lexicon explicitly. A **scored list is bundled**:
@@ -653,19 +653,16 @@ two-representative strict search alone), and `rest` (the CLI-wrapper overhead
 between them, `cmd_wall - search`). Core workloads run by default; the heavy
 tail — the hard ladder rungs (subsecond to a few seconds each) plus one
 budget-saturating **latency probe**
-(`benchmark_16_dense`, ~30–40 s per layer; its inference count pins to the
+(`toc_demo` at 15×15, ~30–45 s per layer; its inference count pins to the
 budget constant, so it is reported latency-only and never gates) — is opt-in:
 
     $ make bench BENCH_ARGS=--heavy
     $ make bench BENCH_FORMAT=csv BENCH_ARGS="--fixture real"
 
 `rss` is the whole-process peak footprint, not a search-memory metric. Note that
-`arrange` latency is bimodal: strict mode tries two non-transpose start-corner
-representatives under a shared inference budget, so an input whose non-placing
-corners fail fast is ~0.1-1 s,
-while one whose corner triggers deep search burns the whole budget (~26-40 s)
-even after a valid layout was already found — the latency probe exists to keep
-that cliff visible.
+`arrange` latency is bimodal: most inputs take ~0.1-1 s, but a word list that is
+very tight for its grid can use the whole inference budget (~30-45 s) and end as
+"not proven" — the latency probe exists to keep that cliff visible.
 
 The tracked metric is **search inferences**. `benchmarks/baseline.json` records
 the SWI-Prolog version and each rung as a **ratchet**: on the same SWI version,
@@ -720,7 +717,7 @@ each on its manifest grid:
     $ make bench-matrix BENCH_STRATEGIES="baseline mrv_capped"
 
 The matrix measures the single-corner search directly, so its per-fixture numbers
-are lighter than the product command (which runs both strict representatives).
+are not comparable with the product command, which uses `layout_search.pl`.
 The companion start-position sweep runs every named start for its retained
 strategy subset:
 

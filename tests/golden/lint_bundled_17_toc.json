@@ -3,28 +3,28 @@
   "grid": [
     {"rule":"connectivity","severity":"PASS"},
     {
-      "detail":"180-rotational asymmetry at 22 cell(s)",
+      "detail":"180-rotational asymmetry at 51 cell(s)",
       "rule":"symmetry",
       "severity":"WARN"
     }
   ],
   "profile":"toc",
-  "summary": {"fail":0,"pass":15,"warn":17},
+  "summary": {"fail":0,"pass":13,"warn":19},
   "verdict":"WARN",
   "words": [
     {
       "answer":"OMEGA POINT",
-      "direction":"across",
+      "direction":"down",
       "number":1,
       "results": [
 	{"rule":"min_length","severity":"PASS"},
 	{
-	  "detail":"checked 1 of 10, need 5",
+	  "detail":"checked 3 of 10, need 5",
 	  "rule":"checked_half",
 	  "severity":"WARN"
 	},
 	{
-	  "detail":"unchecked run of 6 (max 2)",
+	  "detail":"unchecked run of 3 (max 2)",
 	  "rule":"max_unch_run",
 	  "severity":"WARN"
 	},
@@ -33,26 +33,6 @@
 	  "rule":"double_unch_ends",
 	  "severity":"WARN"
 	},
-	{"rule":"odd_even","severity":"PASS"}
-      ]
-    },
-    {
-      "answer":"GNOSTIC GOSPELS",
-      "direction":"down",
-      "number":2,
-      "results": [
-	{"rule":"min_length","severity":"PASS"},
-	{
-	  "detail":"checked 3 of 14, need 7",
-	  "rule":"checked_half",
-	  "severity":"WARN"
-	},
-	{
-	  "detail":"unchecked run of 7 (max 2)",
-	  "rule":"max_unch_run",
-	  "severity":"WARN"
-	},
-	{"rule":"double_unch_ends","severity":"PASS"},
 	{
 	  "detail":"checked cells all share one parity (odd/even imbalance)",
 	  "rule":"odd_even",
@@ -63,7 +43,7 @@
     {
       "answer":"NARRATIVE FALLACY",
       "direction":"down",
-      "number":3,
+      "number":2,
       "results": [
 	{"rule":"min_length","severity":"PASS"},
 	{
@@ -81,26 +61,6 @@
 	  "rule":"double_unch_ends",
 	  "severity":"WARN"
 	},
-	{"rule":"odd_even","severity":"PASS"}
-      ]
-    },
-    {
-      "answer":"ETERNAL RETURN",
-      "direction":"across",
-      "number":4,
-      "results": [
-	{"rule":"min_length","severity":"PASS"},
-	{
-	  "detail":"checked 2 of 13, need 7",
-	  "rule":"checked_half",
-	  "severity":"WARN"
-	},
-	{
-	  "detail":"unchecked run of 9 (max 2)",
-	  "rule":"max_unch_run",
-	  "severity":"WARN"
-	},
-	{"rule":"double_unch_ends","severity":"PASS"},
 	{
 	  "detail":"checked cells all share one parity (odd/even imbalance)",
 	  "rule":"odd_even",
@@ -109,9 +69,9 @@
       ]
     },
     {
-      "answer":"BIAS",
-      "direction":"across",
-      "number":5,
+      "answer":"FLOW",
+      "direction":"down",
+      "number":3,
       "results": [
 	{"rule":"min_length","severity":"PASS"},
 	{
@@ -129,9 +89,33 @@
       ]
     },
     {
-      "answer":"FLOW",
+      "answer":"ETERNAL RETURN",
       "direction":"across",
-      "number":6,
+      "number":4,
+      "results": [
+	{"rule":"min_length","severity":"PASS"},
+	{
+	  "detail":"checked 3 of 13, need 7",
+	  "rule":"checked_half",
+	  "severity":"WARN"
+	},
+	{
+	  "detail":"unchecked run of 6 (max 2)",
+	  "rule":"max_unch_run",
+	  "severity":"WARN"
+	},
+	{
+	  "detail":"double-unchecked at the end",
+	  "rule":"double_unch_ends",
+	  "severity":"WARN"
+	},
+	{"rule":"odd_even","severity":"PASS"}
+      ]
+    },
+    {
+      "answer":"BIAS",
+      "direction":"across",
+      "number":5,
       "results": [
 	{"rule":"min_length","severity":"PASS"},
 	{
@@ -141,7 +125,31 @@
 	},
 	{"rule":"max_unch_run","severity":"PASS"},
 	{
-	  "detail":"double-unchecked at the end",
+	  "detail":"double-unchecked at the start",
+	  "rule":"double_unch_ends",
+	  "severity":"WARN"
+	},
+	{"rule":"odd_even","severity":"PASS"}
+      ]
+    },
+    {
+      "answer":"GNOSTIC GOSPELS",
+      "direction":"across",
+      "number":6,
+      "results": [
+	{"rule":"min_length","severity":"PASS"},
+	{
+	  "detail":"checked 2 of 14, need 7",
+	  "rule":"checked_half",
+	  "severity":"WARN"
+	},
+	{
+	  "detail":"unchecked run of 8 (max 2)",
+	  "rule":"max_unch_run",
+	  "severity":"WARN"
+	},
+	{
+	  "detail":"double-unchecked at the start",
 	  "rule":"double_unch_ends",
 	  "severity":"WARN"
 	},

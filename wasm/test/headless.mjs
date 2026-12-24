@@ -32,9 +32,9 @@
 // Run:  node wasm/test/headless.mjs
 
 import { chromium } from 'playwright';
-// fixtures/ladder_15x15_36w.pl's word set: ~38.3M inferences, several seconds
+// HEAVY (36 words) completes; ENDLESS is still running whenever it is aborted
 // under wasm — long enough to cancel mid-flight.
-import { HEAVY } from './heavy_words.mjs';
+import { HEAVY, ENDLESS } from './heavy_words.mjs';
 
 const url = process.env.URL || 'http://127.0.0.1:8080/client/harness.html';
 
@@ -68,13 +68,14 @@ check(/placed 5 words on 5×5/.test(status), 'smoke solve', JSON.stringify(statu
 check(grid.trim().length > 0, 'grid rendered');
 
 // --- facade scenarios through window.harness.cw ------------------------------
-const r = await page.evaluate(async ({ HEAVY }) => {
+const r = await page.evaluate(async ({ HEAVY, ENDLESS }) => {
   const toy = (extra = {}) => ({
     clues: [{ answer: 'CAT' }, { answer: 'CAR' }, { answer: 'ARC' },
             { answer: 'RAT' }, { answer: 'TAR' }],
     size: 5, ...extra,
   });
   const heavy = { clues: HEAVY.map(a => ({ answer: a })), size: 15 };
+  const endless = { clues: ENDLESS.map(a => ({ answer: a })), size: 15 };
   const fillInput = {
     grid: { name: 'fill-3', size: 3, mask: ['...', '...', '...'] },
     dictionary: 'CAT\nCOW\nORE\nARE\nWED\nTED\nDOG\nEAR\nEAT\nTEA\nATE\nTOE\nOWE\nOWL\nROW\nRAW\nWAR\nART\nRAT\nTAR\nERA\nORB\nSUN\nRUN\nICE\nACE\nAGE\nEGG\nELF\nEVE\nEYE\n',
@@ -149,7 +150,7 @@ const r = await page.evaluate(async ({ HEAVY }) => {
   // the promoted spare serves the follow-up
   {
     const ctrl = new AbortController();
-    const heavyP = cw.arrange(heavy, { signal: ctrl.signal });
+    const heavyP = cw.arrange(endless, { signal: ctrl.signal });
     await new Promise(res => setTimeout(res, 300));   // let it get going
     const t0 = performance.now();
     ctrl.abort();
@@ -198,7 +199,7 @@ const r = await page.evaluate(async ({ HEAVY }) => {
     .every(n => Number.isInteger(n) && n >= 0 && n <= 1_000_000_000);
 
   return out;
-}, { HEAVY });
+}, { HEAVY, ENDLESS });
 
 console.log('\nenvelope:');
 check(r.echo.status === 'success' && r.echo.verb === 'arrange' && r.echo.v === 1 && r.echo.idIsString,

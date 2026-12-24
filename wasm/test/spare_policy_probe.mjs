@@ -27,7 +27,7 @@
 // wasm/test. Run: node wasm/test/spare_policy_probe.mjs (exit 0 = all pass).
 
 import { chromium } from 'playwright';
-import { HEAVY } from './heavy_words.mjs';
+import { ENDLESS } from './heavy_words.mjs';
 
 const URL = process.env.URL || 'http://127.0.0.1:8080/client/harness.html?noauto=1';
 
@@ -68,13 +68,13 @@ for (const policy of ['eager', 'idle', 'lazy']) {
   check(boot === bootWant, `${policy}: boot census`, `${boot} worker(s), want ${bootWant}`);
 
   // --- prompt cancel + queued work proceeds + recovery latency ----------------
-  const r = await page.evaluate(async ({ HEAVY }) => {
+  const r = await page.evaluate(async ({ ENDLESS }) => {
     const toy = {
       clues: [{ answer: 'CAT' }, { answer: 'CAR' }, { answer: 'ARC' },
               { answer: 'RAT' }, { answer: 'TAR' }],
       size: 5, bestEffort: true,
     };
-    const heavy = { clues: HEAVY.map(a => ({ answer: a })), size: 15 };
+    const heavy = { clues: ENDLESS.map(a => ({ answer: a })), size: 15 };
     const cw = window.cw;
     const out = {};
 
@@ -92,7 +92,7 @@ for (const policy of ['eager', 'idle', 'lazy']) {
     out.queued = { status: queued.status };
     out.recoveryMs = performance.now() - t0;         // abort → queued result
     return out;
-  }, { HEAVY });
+  }, { ENDLESS });
   check(r.cancel.how === 'rejected' && r.cancel.name === 'CancelledError',
         `${policy}: prompt CancelledError`, `${r.cancel.ms?.toFixed(1)}ms`);
   check(r.cancel.ms < 1000, `${policy}: cancel latency < 1s`, `${r.cancel.ms?.toFixed(1)}ms`);
@@ -102,14 +102,14 @@ for (const policy of ['eager', 'idle', 'lazy']) {
 
   // --- lazy drain: cancel with an empty queue leaves zero workers -------------
   if (policy === 'lazy') {
-    const drained = await page.evaluate(async ({ HEAVY }) => {
-      const heavy = { clues: HEAVY.map(a => ({ answer: a })), size: 15 };
+    const drained = await page.evaluate(async ({ ENDLESS }) => {
+      const heavy = { clues: ENDLESS.map(a => ({ answer: a })), size: 15 };
       const ac = new AbortController();
       const p = window.cw.arrange(heavy, { signal: ac.signal });
       await new Promise(r => setTimeout(r, 300));
       ac.abort();
       return await p.then(() => 'resolved', (e) => e.name);
-    }, { HEAVY });
+    }, { ENDLESS });
     check(drained === 'CancelledError', 'lazy: drain cancel rejected');
     const zero = await workersSettle(page, 0);
     check(zero === 0, 'lazy: no respawn after cancel with empty queue',

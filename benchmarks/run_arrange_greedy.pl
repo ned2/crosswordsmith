@@ -63,13 +63,13 @@ usage :-
     format("Usage: swipl -q benchmarks/run_arrange_greedy.pl -- [options]~n~n~w", [Help]).
 
 selected_specs(Filter, Heavy, Specs) :-
-    findall(spec(Id,F,S,Fr,M,Seed,C,E,I,W,T),
-            ( greedy_workload(Id,F,S,Fr,M,Seed,C,E,I,W,T),
+    findall(spec(Id,F,S,Fr,M,Seed,E,I,W,T),
+            ( greedy_workload(Id,F,S,Fr,M,Seed,E,I,W,T),
               workload_selected(Filter, Heavy, Id, T) ),
             Specs).
 
 run_spec(ItOverride, WOverride,
-         spec(Id,Fixture,Size,Framing,Command,Seed,Corner,Expected,I0,W0,Tier), Row) :-
+         spec(Id,Fixture,Size,Framing,Command,Seed,Expected,I0,W0,Tier), Row) :-
     apply_override(ItOverride, I0, Iterations),
     apply_override(WOverride, W0, Warmup),
     repo_path(Fixture, File),
@@ -78,7 +78,7 @@ run_spec(ItOverride, WOverride,
     Opts = _{iterations:Iterations,warmup:Warmup},
     layer_measure(Id, construction,
                   greedy_subjects:construction_sampler(
-                      Words,Size,Seed,Corner,Expected), Opts, Construction),
+                      Words,Size,Seed,Expected), Opts, Construction),
     layer_measure(Id, sweep,
                   greedy_subjects:sweep_sampler(Words,Size,Command), Opts, Sweep),
     format(user_error, "heartbeat: ~w postprocess setup (outside timing)~n", [Id]),
@@ -98,7 +98,7 @@ run_spec(ItOverride, WOverride,
     put_dict(CF, _{}, D1), put_dict(SF, D1, D2), put_dict(PF, D2, D3),
     put_dict(CmdF, D3, Metrics),
     Row = _{rung:Id,fixture:Fixture,size:Size,framing:Framing,mode:CommandJson,
-            construction:_{seed_answer:Seed,corner:Corner,expected:ExpectedJson},
+            construction:_{seed_answer:Seed,expected:ExpectedJson},
             words:Total,iterations:Iterations,warmup:Warmup,tier:Tier,
             metrics:Metrics}.
 
@@ -159,9 +159,9 @@ identity_document(Specs, _{tool:'crosswordsmith-arrange-greedy-identity',schema:
     repo_path(crosswordsmith, Exe),
     maplist(identity_spec(Exe), Specs, Rows).
 
-identity_spec(Exe, spec(Id,F0,S,Fr,M,Seed,C,E,_I,_W,_T), Row) :-
+identity_spec(Exe, spec(Id,F0,S,Fr,M,Seed,E,_I,_W,_T), Row) :-
     repo_path(F0, F),
-    greedy_subjects:identity_row(Id,F0,F,S,Fr,M,Seed,C,E,Exe,Row).
+    greedy_subjects:identity_row(Id,F0,F,S,Fr,M,Seed,E,Exe,Row).
 
 emit(json, Rows) :- !,
     benchmark_report('crosswordsmith-arrange-greedy-bench', Rows, Doc0),

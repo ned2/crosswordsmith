@@ -60,6 +60,14 @@ solves it in ~14 ms while the MRV strategies pay their per-node tax (so baseline
 `docs/experiments.md`, ideas I4 and I5). `benchmark_16_dense_words.pl` remains
 the suite's genuine baseline-hard fixture.
 
+`spread_09x09_10w.pl` and `spread_11x11_16w.pl` are meshes whose planted layout
+starts mid-grid, with 26 letters so that words cross in few ways:
+`gen_mesh_fixture.py 9 10 26 3 5 2 <out> any` and `... 11 16 26 3 5 1 <out> any`.
+Every other mesh starts in a corner, which hid a search that could only start
+there (issue #5). Several of those also have a planted layout that breaks a
+solver rule (a word inside a longer one); they are known to be solvable because
+`arrange` solves them.
+
 ## Quality Fixtures
 
 For *layout-quality* work (`docs/cryptic-layout-spec.md`) rather than

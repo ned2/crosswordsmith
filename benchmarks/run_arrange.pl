@@ -5,8 +5,8 @@
 % SAME word set and reports both plus their difference:
 %
 %   command  - end-to-end `crosswordsmith arrange ...` process latency (the number
-%              a user feels): SWI startup + load + parse + strict two-corner
-%              representative search + emit.
+%              a user feels): SWI startup + load + parse + strict search
+%              + emit.
 %   search   - the in-process budget-explicit arrange_best_layout/6 search alone.
 %   rest     - command - search: the fixed CLI-wrapper overhead, clamped at 0.
 %

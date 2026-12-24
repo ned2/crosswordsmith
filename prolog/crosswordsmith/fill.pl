@@ -1732,7 +1732,7 @@ fill_attempt(SearchSlots, AllSlots, DictByLen, Index, Outcome, Numbered, InputWo
 %   (search_inf, the metric of record) times exactly this goal with a
 %   pre-loaded dict and fresh slots rebuilt outside the timed window.
 fill_attempt(SearchSlots, AllSlots, DictByLen, Index, Budget, Outcome, Numbered, InputWords) :-
-    % No catch/3: see construct_one/7 in arrange.pl - call_with_inference_limit/3
+    % No catch/3: see arrange_best_layout/6 in arrange.pl - call_with_inference_limit/3
     % binds Limit = inference_limit_exceeded on the budget path and only re-throws
     % genuine errors. Infeasibility is a search FAILURE (R == exhausted), so a
     % thrown error is a real bug and must surface, not be masked as infeasible.

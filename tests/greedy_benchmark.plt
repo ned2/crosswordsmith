@@ -16,7 +16,7 @@ test(exported_samplers_are_deterministic) :-
     load_clues('fixtures/benchmark_08_words.pl', Words),
     Command = candidates(strict, 5),
     greedy_subjects:construction_sampler(
-        Words, 13, 'AOBSCFDMJJJJV', topleft_across, completed(8, 0),
+        Words, 13, 'AOBSCFDMJJJJV', completed(8, 0),
         _Construction),
     deterministic(ConstructionDet),
     assertion(ConstructionDet == true),
@@ -44,7 +44,7 @@ test(identity_row_is_deterministic_without_selected_layouts) :-
     greedy_subjects:identity_row(
         no_layout, 'fixtures/bundled_17_clues.pl',
         'fixtures/bundled_17_clues.pl', 11, size, candidates(strict, 3),
-        'OMEGA POINT', topleft_across, completed(1, 5), './crosswordsmith', Row),
+        'OMEGA POINT', completed(1, 5), './crosswordsmith', Row),
     deterministic(Det),
     assertion(Det == true),
     assertion(Row.selected == []),
@@ -77,7 +77,7 @@ test(best_effort_phases_match_product) :-
                      maplist(atom, Dropped))),
     once(greedy_subjects:identity_raw_pool(
         Words, 11, best_effort, IdentityRaw)),
-    assertion(length(IdentityRaw, 8)),
+    assertion(length(IdentityRaw, 6)),
     assertion(forall(member(Row, IdentityRaw),
                      get_dict(dropped_answers, Row, _))),
     length(Words, Total),
@@ -94,19 +94,16 @@ test(best_effort_phases_match_product) :-
 test(direct_attempt_slots_and_strict_omission) :-
     load_clues('fixtures/bundled_17_clues.pl', Words),
     crosswordsmith_arrange:seed_candidates(Words, Seeds),
-    start_locs(Corners),
-    findall(Corner-Answer,
-            ( member(Corner, Corners), member([Answer|_], Seeds) ),
-            ExpectedSlots),
+    findall(Answer, member([Answer|_], Seeds), ExpectedSlots),
     greedy_subjects:direct_attempts(Words, 11, candidates(strict, 3), Attempts),
     maplist(attempt_slot, Attempts, ActualSlots),
     assertion(ActualSlots == ExpectedSlots),
     findall(A, (member(A, Attempts), get_dict(outcome, A, setup_failed)), Failed),
     findall(A, (member(A, Attempts), get_dict(outcome, A, completed),
                 get_dict(eligibility, A, false)), Ineligible),
-    assertion(length(Attempts, 20)),
-    assertion(length(Failed, 12)),
-    assertion(length(Ineligible, 8)),
+    assertion(length(Attempts, 6)),
+    assertion(length(Failed, 3)),
+    assertion(length(Ineligible, 3)),
     assertion(forall(member(A, Failed),
                      ( get_dict(score, A, null),
                        get_dict(placed_signature, A, null),
@@ -115,8 +112,7 @@ test(direct_attempt_slots_and_strict_omission) :-
         Words, 11, candidates(strict, 3), RawPool),
     assertion(RawPool == []).
 
-attempt_slot(Attempt, Corner-SeedAnswer) :-
-    get_dict(corner, Attempt, Corner),
+attempt_slot(Attempt, SeedAnswer) :-
     get_dict(seed_answer, Attempt, SeedAnswer).
 
 greedy_invalid_sampler(Goal, ExpectedError) :-
@@ -126,7 +122,7 @@ greedy_invalid_sampler(Goal, ExpectedError) :-
 greedy_invalid_sampler_case(
     Words,
     greedy_subjects:construction_sampler(
-        Words, 13, 'MISSING', topleft_across, completed(8, 0), _),
+        Words, 13, 'MISSING', completed(8, 0), _),
     error(greedy_seed_answer_missing('MISSING'), _)).
 greedy_invalid_sampler_case(
     Words,
@@ -148,7 +144,7 @@ greedy_invalid_sampler_case(
 greedy_invalid_sampler_case(
     _Words,
     greedy_subjects:identity_row(
-        id, fixture, ignored, 13, size, unsupported, seed, corner,
+        id, fixture, ignored, 13, size, unsupported, seed,
         setup_failed, '/bin/true', _),
     error(greedy_benchmark_command(unsupported), _)).
 

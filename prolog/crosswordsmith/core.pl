@@ -41,10 +41,10 @@
             assign_word/9,
             check_word_fits/5,
             find_intersecting_word/6,
+            pair_crossings/3,
+            entry_letters/2,
             assign_words_inc/9,
-            assign_words_direct/8,
             find_crossword/6,
-            all_crossword/5,
             % the memo-hygiene seam every top-level search entry runs
             % (arrange.pl's entries are the out-of-module consumers)
             reset_search_memos/0,
@@ -64,6 +64,7 @@
             % utilities
             remove_x/3,
             shares_letter/2,
+            count_upto2/2,
             check_unique_answers/1,
             same_letters_pair/3,
             % search perturbation (the arrange AND fill --seed / --shuffle
@@ -147,20 +148,19 @@
 %   fail-first variants (see select_word/9 and assign_words_inc/9). Adding a
 %   strategy is a one-line entry here plus a select_word/9 clause.
 %
-%   PRODUCTION resolves through default_strategy/1 (mrv_inc) only; the others
-%   are the research surface - the recorded evidence base for choosing
-%   mrv_inc. Live consumers of the non-default strategies: `make bench-matrix`
-%   (benchmarks/run_matrix.pl - this registry's only out-of-module caller),
-%   benchmarks/start_sensitivity.pl (baseline-vs-mrv_inc sweep), and
-%   tests/core.plt's enumeration-count oracle (baseline as the independent
-%   check on all_crossword/5 - which is itself PRODUCTION, the arrange
-%   --enumerate seam).
+%   All of them are the RESEARCH surface: they solve from one named start
+%   corner (start_locs/1), so they miss layouts with no word there, and no CLI
+%   verb runs them. `arrange` searches with layout_search.pl. Of the pieces
+%   here, only the mrv_inc branch step is used in production, by the fragment
+%   path (assign_words_inc/9). Live consumers: `make bench-matrix`
+%   (benchmarks/run_matrix.pl), benchmarks/start_sensitivity.pl, and
+%   tests/core.plt.
 strategies([baseline, mrv, mrv_capped, mrv_inc]).
 
 %!  default_strategy(-Strategy:atom) is det.
 %
-%   The production default when no --strategy is given. mrv_inc (incremental
-%   capped MRV) is the best general strategy: it tames the pathological dense
+%   The strategy used when none is named. mrv_inc (incremental capped MRV) is
+%   the best general one: it tames the pathological dense
 %   search (~1300x fewer inferences than baseline) while keeping the large-grid
 %   per-node cost low. See docs/experiments.md (entry E5) for the evidence.
 default_strategy(mrv_inc).
@@ -351,15 +351,14 @@ prolog:error_message(prolog_no_clues_term(File)) -->
 % --- LEGACY TOP-LEVEL: RESEARCH/BENCHMARK-ONLY SURFACE -----------------------
 % crossword/3,4 - the pre-arrange top level: solve for one start position and
 % emit the solution as a single JSON object. crossword/3 resolves the
-% production default strategy (default_strategy/1); crossword/4 takes an
+% default strategy (default_strategy/1); crossword/4 takes an
 % explicit strategy. INTERNAL by design (not exported; never add an export for
 % a test) and NOT a production path - the CLI verbs route through
 % arrange.pl/fill.pl. Kept per the de-accretion roadmap's recorded decision
 % (docs/STATUS.md) as the top level over the research strategies (see
 % strategies/1); sanctioned consumers: this repo's tests only (tests/core.plt,
-% research-surface section). It ROUTES THROUGH the production driver
-% find_crossword/6 and its C1/C48 reset seam (THE SEAM INVARIANT below) - a
-% thin research veneer over production machinery, not an isolated copy. The
+% research-surface section). It routes through find_crossword/6 and its C1/C48
+% reset seam (THE SEAM INVARIANT below). The
 % search is nondet (find_crossword/6 backtracks over solutions); callers take
 % the first. docs/plans/legacy-surface-dissolution.md.
 crossword(GridLen, Words, StartLoc) :-
@@ -400,6 +399,7 @@ all_crossword(Strategy, GridLen, Words, StartLoc, Num) :-
 % below (which crossword/3,4 and all_crossword/5 route through; the benchmark
 % samplers and tests call it directly) and arrange.pl's entry predicates
 % (arrange_best_layout/6, arrange_best_effort/6, arrange_candidates/6,
+% arrange_enumerate/3,
 % arrange_fragment_strict/6, arrange_fragment_best_effort/7). That restores
 % two properties at once: (a) in-process inference counts are
 % HISTORY-INDEPENDENT - a search's count never depends on which searches ran
@@ -409,8 +409,8 @@ all_crossword(Strategy, GridLen, Words, StartLoc, Num) :-
 % (WASM worker, native SDK embedding, this test suite) is BOUNDED to one
 % request's residue, flushed by the next entry's reset, instead of one memo
 % variant per (Letters, PLetters) pair ever seen. WITHIN one entry the memos
-% are deliberately shared (corner sweeps, candidate pools, greedy per-move
-% scoring): never call this from a per-corner/per-candidate loop.
+% are deliberately shared (search restarts, candidate pools, greedy per-move
+% scoring): never call this from a per-restart/per-candidate loop.
 %
 % abolish_module_tables/1 "removes all tables that belong to predicates in
 % Module" (tabling-preds.md); this module's tabled predicates are exactly the
@@ -452,7 +452,7 @@ reset_search_memos :-
     abolish_module_tables(crosswordsmith_core).
 
 % The driver predicate used to solve the crossword. find_crossword/5 uses the
-% production default strategy (default_strategy/1); find_crossword/6 takes an
+% default strategy (default_strategy/1); find_crossword/6 takes an
 % explicit strategy. The benchmark harness calls /6 directly per strategy.
 find_crossword(GridLen, Words, Loc, Grid, PlacedWords) :-
     default_strategy(Strategy),
@@ -462,7 +462,7 @@ find_crossword(GridLen, Words, Loc, Grid, PlacedWords) :-
 %!                 ?StartLoc:atom, -Grid, -PlacedWords:list) is nondet.
 %
 %   Construct a full interlocking placement of Words on a GridLen x GridLen
-%   grid under Strategy (strategies/1), starting at StartLoc (one of
+%   grid under Strategy (strategies/1), with a word starting at StartLoc (one of
 %   start_locs/1; leave unbound to sweep all four). Grid is the solved
 %   gs(LetterGrid, BoundaryGrid) bundle; PlacedWords the pw/8 records, clue
 %   numbers unbound (assign_clue_numbers/2 is the numbering step). Backtracks
@@ -470,10 +470,7 @@ find_crossword(GridLen, Words, Loc, Grid, PlacedWords) :-
 
 % find_crossword/6 is a TOP-LEVEL search entry, so it owns a
 % reset_search_memos/0 seam: exactly one memo reset per external call, ALL
-% strategies alike (see reset_search_memos/0 above). arrange.pl's strict
-% corner sweep deliberately does NOT come through here - it calls the mrv_inc
-% driver (init_gs/start_loc/assign_words_inc) directly under its own
-% entry-level reset, so one arrange request's corners share the memos.
+% strategies alike (see reset_search_memos/0 above).
 find_crossword(Strategy, GridLen, Words, Loc, Grid, PlacedWords) :-
     reset_search_memos,
     find_crossword_strategy(Strategy, GridLen, Words, Loc, Grid, PlacedWords).
@@ -701,243 +698,6 @@ assign_words_inc([W|Ws], PlacedWords, StateIn, GridLen, Start, Dir, GIn, GOut, O
     assign_word(Answer, Letters, WLen, Start, Dir, GridLen, GIn, Placed, G1),
     assign_words_inc(RemWords, [Placed|PlacedWords], StateOut, GridLen,
                      _Start, _Dir, G1, GOut, Out).
-
-%!  assign_words_direct(+Words:list, +Placed0:list, +GridLen:integer,
-%!                      ?Start:integer, ?Dir:atom, +GSIn, -GSOut,
-%!                      -PlacedWords:list) is nondet.
-%
-%   Strict-search-only twin of assign_words_inc/9 using stable input-order
-%   integer IDs and fixed-arity, backtrackable count/residue terms. The visible
-%   bucket for remaining ID I is argument I of the count term; a bucket-1 ID's
-%   sole source proof is argument I of the residue term. Letter-sharing words
-%   are refreshed after a placement; non-sharing words retain their previous
-%   (possibly stale) bucket and residue exactly as in the assoc implementation.
-%   Ordinary setarg/3 updates are restored by the trail on backtracking.
-%
-%   The tagged entries retain the original, possibly non-ground input terms;
-%   selection and removal use the integer ID rather than term identity. The
-%   final unused argument of each mutable term is an unshared variable,
-%   following the SWI setarg/3 guidance against accidental sharing on copies.
-assign_words_direct(Words, Placed0, GridLen, Start, Dir, GIn, GOut, Out) :-
-    tag_words(Words, Tagged),
-    length(Words, Count),
-    Arity is Count + 1,
-    functor(Buckets, buckets, Arity),
-    functor(Residues, residues, Arity),
-    state_perturb(none, Perturb),
-    assign_words_direct_(Tagged, Placed0,
-                         direct(Buckets, Residues, none, Perturb),
-                         GridLen, Start, Dir, GIn, GOut, Out).
-
-assign_words_direct_([], P, _State, _, _, _, G, G, P).
-assign_words_direct_([W|Ws], PlacedWords, StateIn, GridLen, Start, Dir,
-                     GIn, GOut, Out) :-
-    Words = [W|Ws],
-    select_direct(Words, PlacedWords, StateIn, GridLen, Start, Dir, GIn,
-                  Tagged, RemWords, StateOut),
-    Tagged = wid(_ID, Entry),
-    Entry = [Answer|_],
-    entry_letters(Entry, Letters),
-    length(Letters, WLen),
-    find_intersecting_word(Letters, WLen, PlacedWords, GridLen, Start, Dir),
-    assign_word(Answer, Letters, WLen, Start, Dir, GridLen, GIn, Placed, G1),
-    assign_words_direct_(RemWords, [Placed|PlacedWords], StateOut, GridLen,
-                         _Start, _Dir, G1, GOut, Out).
-
-% Stable IDs are positional and therefore independent of entry identity or
-% metadata variables. Wrapping retains each original entry without copying it.
-tag_words(Words, Tagged) :-
-    tag_words_(Words, 1, Tagged).
-
-tag_words_([], _, []).
-tag_words_([Entry|Entries], ID, [wid(ID, Entry)|Tagged]) :-
-    ID1 is ID + 1,
-    tag_words_(Entries, ID1, Tagged).
-
-% The seed branch preserves the existing seeded permutation and input-order
-% behavior. Counts are first populated at the following interior node.
-select_direct(Words, [], direct(Buckets, Residues, _LastLetters, Perturb),
-               _GridLen, _Start, _Dir, _GIn,
-               Tagged, RemWords,
-               direct(Buckets, Residues, EntryLetters, Perturb)) :-
-    seed_word_order(Words, SeedOrder),
-    member(Tagged, SeedOrder),
-    Tagged = wid(ID, Entry),
-    remove_word_id(ID, Words, RemWords),
-    entry_letters(Entry, EntryLetters).
-select_direct(Words, [P|Ps],
-               direct(Buckets, Residues, LastLetters, Perturb),
-               GridLen, Start, Dir, GIn,
-               Tagged, RemWords,
-               direct(Buckets, Residues, EntryLetters, Perturb)) :-
-    PlacedWords = [P|Ps],
-    refresh_delta_counts(Words, Buckets, Residues, LastLetters, PlacedWords,
-                         GridLen, Start, Dir, GIn),
-    direct_partitions(Words, Buckets, Ones, Twos),
-    direct_order(Perturb, Ones, Twos, Ordered),
-    member(Tagged, Ordered),
-    Tagged = wid(ID, Entry),
-    remove_word_id(ID, Words, RemWords),
-    entry_letters(Entry, EntryLetters).
-
-% At the first interior node every remaining argument is fresh and receives a
-% full count. Thereafter only letter-sharing IDs are overwritten; all other
-% arguments retain the old assoc path's visible stale overestimate. Counts and
-% sole-proof residues are parallel ID-indexed trailed terms.
-refresh_delta_counts([], _, _, _, _, _, _, _, _).
-refresh_delta_counts([wid(ID, Entry)|Words], Buckets, Residues, LastLetters,
-                     PlacedWords, GridLen, Start, Dir, GIn) :-
-    arg(ID, Buckets, Previous),
-    (   var(Previous)
-    ->  direct_full_recount(ID, Entry, Buckets, Residues, PlacedWords,
-                            GridLen, Start, Dir, GIn)
-    ;   entry_letters(Entry, ELetters),
-        (   shares_letter(ELetters, LastLetters)
-        ->  direct_delta_recount(ID, Entry, Previous, Buckets, Residues,
-                                 PlacedWords, GridLen, Start, Dir, GIn)
-        ;   true
-        )
-    ),
-    refresh_delta_counts(Words, Buckets, Residues, LastLetters, PlacedWords,
-                         GridLen, Start, Dir, GIn).
-
-direct_full_recount(ID, Entry, Buckets, Residues, PlacedWords,
-                    GridLen, Start, Dir, GIn) :-
-    direct_count_proofs(Entry, PlacedWords, GridLen, Start, Dir, GIn,
-                        Count, Residue),
-    direct_store_count(ID, Buckets, Residues, Count, Residue).
-
-% Previous bucket 2 has unobserved proofs beyond the cap and is always fully
-% recounted. Buckets 0/1 scan only the newest source. A bucket-1 old proof is
-% checked only when the newest source did not itself saturate the cap.
-direct_delta_recount(ID, Entry, 2, Buckets, Residues, PlacedWords,
-                     GridLen, Start, Dir, GIn) :-
-    direct_full_recount(ID, Entry, Buckets, Residues, PlacedWords,
-                        GridLen, Start, Dir, GIn).
-direct_delta_recount(ID, Entry, Previous, Buckets, Residues,
-                     [Newest|Older], GridLen, Start, Dir, GIn) :-
-    Previous < 2,
-    direct_count_proofs(Entry, [Newest], GridLen, Start, Dir, GIn,
-                        NewestCount, NewestResidue),
-    direct_delta_result(Previous, ID, Entry, Residues, Older,
-                        GridLen, GIn, NewestCount, NewestResidue,
-                        Count, Residue),
-    direct_store_count(ID, Buckets, Residues, Count, Residue).
-
-direct_delta_result(0, _ID, _Entry, _Residues, _Older, _GridLen, _GIn,
-                    Count, Residue, Count, Residue).
-direct_delta_result(1, _ID, _Entry, _Residues, _Older, _GridLen, _GIn,
-                    2, _NewestResidue, 2, none).
-direct_delta_result(1, ID, Entry, Residues, Older, GridLen, GIn,
-                    NewestCount, NewestResidue, Count, Residue) :-
-    NewestCount < 2,
-    arg(ID, Residues, OldResidue),
-    OldResidue = proof(_, _, _, _, _),
-    (   direct_residue_valid(Entry, Older, GridLen, GIn, OldResidue)
-    ->  direct_add_old_proof(NewestCount, NewestResidue, OldResidue,
-                             Count, Residue)
-    ;   Count = NewestCount,
-        Residue = NewestResidue
-    ).
-
-direct_add_old_proof(0, _NewestResidue, OldResidue, 1, OldResidue).
-direct_add_old_proof(1, _NewestResidue, _OldResidue, 2, none).
-
-direct_store_count(ID, Buckets, Residues, Count, Residue) :-
-    setarg(ID, Buckets, Count),
-    setarg(ID, Residues, Residue).
-
-% Count legal support proofs in original placed-source/crossing order and stop
-% at Cap=2. The retained descriptor is ground and names both the exact old
-% source and candidate geometry; equal geometries from distinct proofs remain
-% distinct solutions of the generator.
-direct_count_proofs(Entry, PlacedWords, GridLen, Start, Dir, GIn,
-                    Count, Residue) :-
-    entry_letters(Entry, Letters),
-    length(Letters, WLen),
-    count_upto2_proof(
-        viable_placement_proof(Letters, WLen, PlacedWords, GridLen,
-                               Start, Dir, GIn),
-        _Proof, Count, Residue0),
-    ( Count =:= 1 -> Residue = Residue0 ; Residue = none ).
-
-:- meta_predicate count_upto2_proof(1, -, -, -).
-count_upto2_proof(Goal, Proof, Count, Residue) :-
-    Counter = counter(0, none),
-    (   \+ ( call(Goal, Proof),
-             arg(1, Counter, N0),
-             N is N0 + 1,
-             nb_setarg(1, Counter, N),
-             ( N =:= 1 -> nb_setarg(2, Counter, Proof) ; true ),
-             N >= 2 )
-    ->  true
-    ;   true
-    ),
-    arg(1, Counter, Count),
-    arg(2, Counter, Residue).
-
-viable_placement_proof(Letters, WLen, PlacedWords, GridLen, Start, Dir,
-                       GIn, Proof) :-
-    intersecting_source(Letters, WLen, PlacedWords, GridLen,
-                        Start, Dir, Source),
-    source_proof(Source, Start, Dir, Proof),
-    check_word_fits(Letters, Start, Dir, GridLen, GIn).
-
-source_proof(PW, Start, Dir,
-             proof(SourceAnswer, SourceStart, SourceDir, Start, Dir)) :-
-    pw_answer(PW, SourceAnswer),
-    pw_start(PW, SourceStart),
-    pw_dir(PW, SourceDir).
-
-% Re-run the full proof, not merely its geometry: source identity/orientation,
-% matching crossing positions, finite-canvas fit, boundaries, letters, and
-% adjacency must all still hold. Older sources remain in their original order.
-direct_residue_valid(Entry, Older, GridLen, GIn, Residue) :-
-    entry_letters(Entry, Letters),
-    length(Letters, WLen),
-    once(viable_placement_proof(Letters, WLen, Older, GridLen,
-                                _Start, _Dir, GIn, Residue)).
-
-% A stable one-pass partition is equivalent to stable keysort/2 over the only
-% positive capped keys, 1 and 2. Bucket 0 remains visible in Buckets but is not
-% offered as a candidate, matching positive_key/1 on the assoc path.
-direct_partitions(Words, Buckets, Ones, Twos) :-
-    direct_partitions_(Words, Buckets, Ones, [], Twos, []).
-
-direct_partitions_([], _, Ones, Ones, Twos, Twos).
-direct_partitions_([Tagged|Words], Buckets, Ones0, Ones, Twos0, Twos) :-
-    Tagged = wid(ID, _),
-    arg(ID, Buckets, Count),
-    direct_bucket(Count, Tagged, Ones0, Ones1, Twos0, Twos1),
-    direct_partitions_(Words, Buckets, Ones1, Ones, Twos1, Twos).
-
-direct_bucket(0, _, Ones, Ones, Twos, Twos).
-direct_bucket(1, Tagged, [Tagged|Ones], Ones, Twos, Twos).
-direct_bucket(2, Tagged, Ones, Ones, [Tagged|Twos], Twos).
-
-direct_order(false, Ones, Twos, Ordered) :-
-    append(Ones, Twos, Ordered).
-direct_order(true, [], Twos, Ordered) :-
-    direct_shuffle_nonempty(Twos, Ordered).
-direct_order(true, [One|Ones], [], Ordered) :-
-    seeded_permutation([One|Ones], Ordered).
-direct_order(true, [One|Ones], [Two|Twos], Ordered) :-
-    seeded_permutation([One|Ones], ShuffledOnes),
-    seeded_permutation([Two|Twos], ShuffledTwos),
-    append(ShuffledOnes, ShuffledTwos, Ordered).
-
-direct_shuffle_nonempty([], []).
-direct_shuffle_nonempty([X|Xs], Ordered) :-
-    seeded_permutation([X|Xs], Ordered).
-
-remove_word_id(_, [], []).
-remove_word_id(ID, [Tagged|Words], Rest) :-
-    Tagged = wid(Here, _),
-    (   ID == Here
-    ->  Rest = Words
-    ;   Rest = [Tagged|Tail],
-        remove_word_id(ID, Words, Tail)
-    ).
 
 % --- search perturbation (the arrange --seed knob) --------------------------
 % The mrv_inc search is DETERMINISTIC by default. With no seed installed,
@@ -1307,23 +1067,7 @@ find_intersecting_word(Letters, WLen, PlacedWords, GridLen, Start, Dir) :-
     % separate unification is compiled inline. Measured 2026-12-19 on 11.1.2: arrange search
     % wall -2.3% (ladder) and -2.6% (real fixtures) vs the compound form, same
     % inference counts, byte-identical layouts. The same applies in
-    % intersecting_source/7 below.
-    pair_crossings(Letters, PLetters, Crossings),
-    member(Crossing, Crossings),
-    Crossing = x(PPos, Pos),
-    calc_num(PDir, GridLen, PPos, PStart, PNum),
-    swap_dir(PDir, Dir),
-    calc_start(Dir, GridLen, Pos, PNum, Start),
-    fits_on_grid(Dir, Start, WLen, GridLen).
-
-% Source-retaining twin used only by A-D2 proof counts. Its conjunction is kept
-% verbatim with find_intersecting_word/6 so source/crossing order and proof
-% multiplicity match while existing greedy/assoc callers pay no wrapper call.
-intersecting_source(Letters, WLen, PlacedWords, GridLen, Start, Dir, PW) :-
-    member(PW, PlacedWords),
-    pw_letters(PW, PLetters),
-    pw_dir(PW, PDir),
-    pw_start(PW, PStart),
+    % layout_search.pl's crossing_placement/7.
     pair_crossings(Letters, PLetters, Crossings),
     member(Crossing, Crossings),
     Crossing = x(PPos, Pos),

@@ -991,7 +991,7 @@ greedy_migration_fixture(Completeness, Baseline, Doc) :-
 greedy_result_row(Rung, Tier,
                   _{rung:Rung, fixture:"fixtures/test.pl", size:15,
                     framing:"size", mode:_{kind:"best_effort"},
-                    construction:_{seed_answer:"SEED", corner:"topleft_across",
+                    construction:_{seed_answer:"SEED",
                                    expected:_{outcome:"completed", placed:1,
                                               dropped:0}},
                     words:1, iterations:1, warmup:0, tier:Tier,

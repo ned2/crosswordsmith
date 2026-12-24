@@ -87,10 +87,10 @@ test(layout_reward_matches_after_numbering) :-
     crosswordsmith_arrange:layout_reward(5, 1, Numbered, R2),
     R =:= R2.
 
-% Regression pin: bundled_17 on grid 17 places all 6, reward 60 (cap inert
+% Regression pin: bundled_17 on grid 17 places all 6, reward 72 (cap inert
 % here, so reward == 6*Sum-checked). Update deliberately if construction
 % changes (mirror the golden update).
-test(bundled_strict_reward, [true(R =:= 60)]) :-
+test(bundled_strict_reward, [true(R =:= 72)]) :-
     arrange_bundled(Words),
     crosswordsmith_arrange:arrange_best_layout(Words, 17, _Numbered, R, placed).
 
@@ -108,11 +108,13 @@ test(strict_places_all_words) :-
     Outcome == placed,
     length(Numbered, 6).
 
-% AC-ARR-4: best-of-corners reward is never below a single first-solution.
-test(reward_ge_single_corner) :-
+% AC-ARR-4: the emitted layout is never below one found from a single first
+% word.
+test(reward_ge_single_search) :-
     arrange_bundled(Words),
     crosswordsmith_arrange:arrange_best_layout(Words, 17, _N, RBest, placed),
-    once(find_crossword(mrv_inc, 17, Words, topleft_across, _G, P0)),
+    Words = [First|_],
+    search_layout(Words, First, 17, inf, false, placed(P0), _Nodes),
     crosswordsmith_arrange:layout_reward(5, 1, P0, R0),
     RBest >= R0.
 
@@ -124,9 +126,9 @@ test(strict_grid_too_small_infeasible) :-
     Numbered == [].
 
 % AC-ARR-1 outcome (c) + AC-ARR-10 (R4, revamp audit): when the operation-wide
-% inference budget is exhausted before any corner completes, the outcome is
+% inference budget is exhausted before any search completes, the outcome is
 % `not_proven` - DISTINCT from `infeasible`. A budget too small to finish even
-% one corner (1000 inferences << a 6-word grid-17 construction) forces it.
+% one search (1000 inferences << a 6-word grid-17 construction) forces it.
 test(strict_budget_exhausted_not_proven) :-
     arrange_bundled(Words),
     crosswordsmith_arrange:arrange_best_layout(Words, 17, 1000, Numbered, Reward, Outcome),
@@ -141,12 +143,10 @@ test(strict_budget_not_proven_is_not_infeasible) :-
     crosswordsmith_arrange:arrange_best_layout(Words, 17, _N, _R, Outcome),
     Outcome == placed.
 
-% R7 (revamp audit): the two strict representatives share ONE inference budget, so a HARD
-% input (toc_demo at size 15 - the finding's repro, which the full budget cannot
-% finish) costs ~Budget total, not Budget x 2. With a 5M budget too small for
-% any corner to complete, the total inferences consumed stay near one budget,
-% well under the 2x a per-corner version would burn.
-test(arrange_budget_shared_across_corners) :-
+% R7 (revamp audit): every restart shares ONE inference budget, so a HARD input
+% (toc_demo at size 15 - the finding's repro, which the full budget cannot
+% finish) costs ~Budget in total, not Budget per restart.
+test(arrange_budget_shared_across_restarts) :-
     arrange_toc(Words),
     B = 5_000_000,
     statistics(inferences, I0),
@@ -154,23 +154,21 @@ test(arrange_budget_shared_across_corners) :-
     statistics(inferences, I1),
     Used is I1 - I0,
     Outcome == not_proven,
-    Used < 2 * B.
+    Used < 1.1 * B.
 
 % AC-ARR-1 outcome (b): words sharing no letters -> infeasible, named.
 test(strict_isolated_words_infeasible) :-
     crosswordsmith_arrange:arrange_best_layout([['ABC'], ['DEF']], 9, _N, _R, Outcome),
     Outcome == infeasible.
 
-% Regression for P2: construct_one/7 must NOT swallow a genuine error from the
-% search and report it as a normal outcome. call_with_inference_limit/3 handles
-% the budget itself (binds inference_limit_exceeded and succeeds) and re-throws
-% real exceptions; infeasibility is a search FAILURE, never a throw. So a real
-% error (here a non-integer GridLen forcing is/2 to raise) must propagate, not
-% be reclassified as `exhausted`. The old broad catch/3 returned `exhausted`.
-% (construct_fragment_one/6 shares the identical no-catch pattern.)
-test(construct_one_propagates_genuine_error,
+% Regression for P2: arrange_best_layout/6 must NOT swallow a genuine error
+% from the search and report it as a normal outcome. Running out of budget is
+% reported by call_with_inference_limit/3 and infeasibility is a completed
+% search, never a throw. So a real error (here a non-integer GridLen forcing
+% is/2 to raise) must propagate. (construct_fragment_one/6 shares the pattern.)
+test(best_layout_propagates_genuine_error,
      [throws(error(type_error(evaluable, not_an_int/0), _))]) :-
-    crosswordsmith_arrange:construct_one(topleft_across, [['CAT', _{}]], not_an_int, 5, 3, 1_000_000, _Res).
+    crosswordsmith_arrange:arrange_best_layout([['CAT', _{}]], not_an_int, 1_000_000, _, _, _).
 
 test(unplaceable_names_isolated, [true(Bad == ['ABC', 'DEF'])]) :-
     crosswordsmith_arrange:unplaceable_words([['ABC'], ['DEF']], Bad).
@@ -219,14 +217,15 @@ test(emit_fixed_is_n_by_n) :-
     get_dict(grid, Dict, Rows), length(Rows, 17),
     get_dict(words, Dict, Ws), length(Ws, 6).
 
-% max: cropped square (<= N), content anchored at (0,0).
+% max: cropped square (<= N), content anchored at (0,0). (On a grid too big for
+% these words to span: strict search uses whatever room it is given.)
 test(emit_max_shrinks_and_anchors) :-
-    arrange_toc(Words),
-    crosswordsmith_arrange:arrange_best_layout(Words, 25, Numbered, _R, placed),
-    with_output_to(string(S), crosswordsmith_arrange:emit_arrange(Numbered, Words, 25, max)),
+    arrange_bundled(Words),
+    crosswordsmith_arrange:arrange_best_layout(Words, 60, Numbered, _R, placed),
+    with_output_to(string(S), crosswordsmith_arrange:emit_arrange(Numbered, Words, 60, max)),
     atom_json_dict(S, Dict, []),
     get_dict(gridLength, Dict, GL),
-    GL < 25,                                   % shrunk from the N=25 ceiling
+    GL < 60,                                   % shrunk from the N=60 ceiling
     get_dict(words, Dict, Ws),
     once(( member(W,  Ws), get_dict(cells, W,  Cs),  member([0, _], Cs) )),  % touches row 0
     once(( member(W2, Ws), get_dict(cells, W2, Cs2), member([_, 0], Cs2) )). % touches col 0
@@ -258,6 +257,16 @@ test(best_effort_places_all_when_fits) :-
 test(best_effort_succeeds_on_isolated) :-
     crosswordsmith_arrange:arrange_best_effort([['ABC'], ['DEF']], 9, Numbered, _R, NP, Dropped),
     NP =:= 1, length(Dropped, 1), length(Numbered, 1).
+
+% The greedy constructor drops a word here although all five fit, so a drop must
+% be followed by a strict search.
+test(best_effort_drops_nothing_that_strict_places) :-
+    Words = [['CAT'], ['CAR'], ['ARC'], ['RAT'], ['TAR']],
+    crosswordsmith_arrange:arrange_greedy(Words, 5, _, _, _, [_|_]),
+    crosswordsmith_arrange:arrange_best_effort(Words, 5, Numbered, _R, NP, Dropped),
+    assertion(NP == 5),
+    assertion(Dropped == []),
+    assertion(length(Numbered, 5)).
 
 % On a too-tight grid best-effort drops, and every word is placed XOR dropped.
 test(best_effort_drops_and_partitions) :-
@@ -529,16 +538,16 @@ test(candidates_distance_translation_invariant) :-
 
 % --- Phase 7: enumerate seam -------------------------------------------------
 
-% AC-ARR-8: --enumerate counts every feasible full placement, matching the old
-% --all count (it is all_crossword/5 under the production default strategy, over
-% all start corners).
-test(enumerate_matches_all_crossword) :-
-    Words = [['OMEGA POINT', _{}], ['GNOSTIC GOSPELS', _{}]],
-    crosswordsmith_arrange:arrange_enumerate(Words, 17, N1),
-    default_strategy(Strat),
-    all_crossword(Strat, 17, Words, _StartLoc, N2),
-    N1 =:= N2,
-    N1 > 0.
+% AC-ARR-8: --enumerate counts the different full placements. CAT and DAD can
+% only cross at the A, giving a 3x3 layout and its transpose; on N x N each has
+% (N-2)^2 positions.
+test(enumerate_counts_every_position, [forall(member(N-Expected, [2-0, 3-2, 5-18]))]) :-
+    crosswordsmith_arrange:arrange_enumerate([['CAT', _{}], ['DAD', _{}]], N, Num),
+    Num =:= Expected.
+
+test(enumerate_empty_list_is_one_empty_layout) :-
+    crosswordsmith_arrange:arrange_enumerate([], 5, Num),
+    Num =:= 1.
 
 % --- greedy constructor (moved here from metrics.pl in Phase 3) ---------------
 
@@ -549,8 +558,8 @@ test(seed_candidates_longest_first) :-
     Seeds = [[S1|_], [S2|_], [S3|_]],
     S1 == 'AAAA', S2 == 'CCC', S3 == 'BB'.
 
-% A-G2 product invariants. The constructor searches one representative per
-% transpose pair but preserves the historical four visible corner blocks.
+% A-G2 product invariants: one directly built layout per seed word, then their
+% transposes in the same order.
 test(g2_product_transpose_geometry_and_fresh_clue_vars) :-
     Placed = [pw('CAT',[c,a,t],[1,2,3],across,3,1,3,SourceNum1),
               pw('CAR',[c,a,r],[1,8,15],down,3,1,15,SourceNum2)],
@@ -564,26 +573,26 @@ test(g2_product_transpose_geometry_and_fresh_clue_vars) :-
                     TwiceNum1,TwiceNum2], ClueVars),
     assertion(length(ClueVars, 6)).
 
-test(g2_product_preserves_four_corner_block_order) :-
+test(g2_product_direct_then_transposed) :-
     Words = [['CAT', _{sample:only}]],
     crosswordsmith_arrange:greedy_constructions(Words, 7, Constructions),
     maplist(construction_seed_start_dir, Constructions, StartsDirs),
-    assertion(StartsDirs == [1-across,1-down,7-down,43-across]).
+    assertion(StartsDirs == [1-across,1-down]).
 
-test(g2_product_omits_symmetric_setup_failures) :-
+test(g2_product_omits_seeds_longer_than_the_grid) :-
     Words = [['ABCDE', _{sample:long}],
              ['AXE', _{sample:short_a}],
              ['BEE', _{sample:short_b}]],
     crosswordsmith_arrange:greedy_constructions(Words, 3, Constructions),
-    assertion(length(Constructions, 8)),
-    maplist(construction_seed_start_dir, Constructions, StartsDirs),
-    assertion(StartsDirs == [1-across,1-across,1-down,1-down,
-                             3-down,3-down,7-across,7-across]).
+    assertion(length(Constructions, 4)),
+    maplist(construction_seed_dir, Constructions, Dirs),
+    assertion(Dirs == [across,across,down,down]).
 
 test(g2_product_preserves_dropped_terms_order_and_fresh_copies) :-
     Words = [['CAT',meta(CatTag)],['CAR',meta(CarTag)],['DOG',meta(DogTag)]],
     crosswordsmith_arrange:greedy_constructions(Words, 7, Constructions),
     Constructions = [gc(_,DroppedSource),gc(_,_)|_],
+    length(Constructions, 6),
     nth0(3, Constructions, gc(_,DroppedPartner)),
     assertion(DroppedSource =@= [['DOG',meta(_)] ]),
     assertion(DroppedPartner =@= [['DOG',meta(_)] ]),
@@ -598,6 +607,9 @@ construction_seed_start_dir(gc(Placed, _Dropped), Start-Dir) :-
     last(Placed, PW),
     pw_start(PW, Start),
     pw_dir(PW, Dir).
+
+construction_seed_dir(Construction, Dir) :-
+    construction_seed_start_dir(Construction, _-Dir).
 
 % --- --seed: opt-in pseudo-random search perturbation -----------------------
 % Design contract: a fully deterministic default path alongside a reproducible
@@ -764,10 +776,10 @@ test(seed_cleared_restores_deterministic) :-
 % Locked here with statistics(inferences) deltas. Two irrelevant residuals are
 % probe-documented (see reset_search_memos/0): first calls carry one-time
 % JIT/autoload cost (absorbed by the warmup pair), and the reset's flush of
-% the PREVIOUS entry's residue costs +-2 inferences depending on that
-% residue's shape - so identical (entry, predecessor-type) pairs must agree
-% EXACTLY, and cross-history comparisons must agree within 4 inferences
-% (~0.002%; the pre-fix defect was ~3 orders of magnitude larger).
+% the PREVIOUS entry's residue costs a few inferences more or less depending on
+% how many tables it holds - so identical (entry, predecessor-type) pairs must agree
+% EXACTLY, and cross-history comparisons must agree within 10 inferences
+% (~0.02%; the pre-fix defect was ~3 orders of magnitude larger).
 test(inference_counts_history_independent) :-
     arrange_bundled(Words),
     % warmup: one-time JIT/autoload, discarded (fresh output vars per call -
@@ -791,9 +803,9 @@ test(inference_counts_history_independent) :-
     assertion(S3 =:= S4),
     assertion(G4 =:= G5),
     % cross-history: strict-after-greedy == strict-cold, greedy-after-greedy ==
-    % greedy-after-strict, up to the +-2 residue-flush walk
-    assertion(abs(S1 - S3) =< 4),
-    assertion(abs(G4 - G1) =< 4).
+    % greedy-after-strict, up to the residue-flush walk
+    assertion(abs(S1 - S3) =< 10),
+    assertion(abs(G4 - G1) =< 10).
 
 % --shuffle draws a fresh seed from OS entropy but stays RECOVERABLE: it picks a
 % concrete integer N, and re-running with --seed N reproduces the same layout.
