@@ -515,8 +515,12 @@ The full schema and design rationale live in
   (design-spec §8.4 AC-FILL-15) both report as an ordinary one-line
   failure naming the limit and the remedies — shrink/`--min-score`, or
   relaunch as `swipl --stack-limit=4g ./crosswordsmith …` — instead of a
-  raw stack dump; the capacity envelope itself is unchanged (measured
-  bounds in [`benchmarks/fill_quality/`](benchmarks/fill_quality/README.md)).
+  raw stack dump. Those two bounds were measured before DP-11, which made
+  loading need far less memory, and have not been re-measured
+  ([`benchmarks/fill_quality/`](benchmarks/fill_quality/README.md)). A fill
+  loads only the words that match its grid's slot lengths, so a grid with
+  few distinct lengths can take a longer list. In the browser the limit is
+  256 MB; see [wasm/README.md](wasm/README.md).
 - **`fill` quality needs a scored dictionary.** With a plain (unscored)
   list the search places any *legal* word — it can pick obscure/junk
   entries a scored filler would reject (measured: it fills a small open

@@ -100,6 +100,18 @@ Verbs on the spine: **arrange**, **lint**, **export**, **fill**,
   `seed`. Success is the canonical fill layout, infeasibility is
   `failure/detail.reason:"no_fill"`, and an exhausted budget is the existing
   `budget_exceeded` error.
+  - **Large word lists.** The worker's 256 MB stack limit bounds the list, and
+    how much of it counts depends on the grid: only words matching a slot length
+    are indexed. The 172,823-word `enable1` list fills 13x13 to 21x21 fixture
+    grids in 3-7 s on a desktop; the 252,200-word `cwl50` on `amer11` does not
+    fit (`resource_exhausted`). Raising `stackLimit` helps on desktop only.
+  - **Memory.** The limit covers the Prolog stacks, not the whole worker: these
+    fills take about 720 MB of WASM memory, which is untested on phones. That
+    memory is never returned, and it grows with each large fill, so later ones
+    can fail with `resource_exhausted` (13a: the eighth; a 12-length grid: the
+    second). Use a new engine when that happens.
+  - **Time.** A hard grid can search for minutes before the default budget ends.
+    Set `budget`, or let the user cancel.
 
 "Cancelled" is a JS-side `CancelledError` rejection, never an envelope — a
 terminated worker posts nothing.
@@ -620,7 +632,7 @@ make bench-wasm-payload-check          # deterministic size gate vs the baseline
 
 **Workload benchmark** — solving speed across different kinds of use, rather
 than first load: a 5-word and a 36-word arrange, a 13x13 and a 17x17 dictionary
-fill (50k words), a lint, and ten different seeded arranges on one
+fill (50k words), a 13x13 fill from a 173k-word list, a lint, and ten different seeded arranges on one
 engine. Every sample is a fresh Chrome and worker. Given two or more client
 directories it interleaves them, compares each with the first, and fails if
 their results differ. Reporting-only; it refuses to run on battery, and (like

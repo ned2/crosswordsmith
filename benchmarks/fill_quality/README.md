@@ -85,7 +85,8 @@ kept in the linked evidence rather than in this operating guide:
 - The digit-cleaned full CWL (566,665 words) exceeds SWI's default 1 GB stack
   while building the index. Its 437,400-word score-30 band loads but can exceed
   the stack during MAC propagation on full-length slots. The bundled 252,200-word
-  score-50 derivative is inside both measured envelopes.
+  score-50 derivative is inside both measured envelopes. (Measured before DP-11
+  cut the load peak; not re-measured since.)
 - On the five comparison masks, CWL score-50 fills recorded means 78.1-83.1
   versus ingrid_core's 77.0-78.8; the STW clean-floor paths produce mean/min 50
   with no below-clean entries. The original scoreless probe demonstrated the
