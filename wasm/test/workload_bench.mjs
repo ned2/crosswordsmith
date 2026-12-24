@@ -62,9 +62,10 @@ const WORKLOADS = {
   'arrange-small': [{ verb: 'arrange', params: { clues: TOY, size: 5 } }],
   'arrange-large': [{ verb: 'arrange', params: { clues: clues(HEAVY), size: 15 } }],
   'fill-13-50k': [fill('fill_grid_13a.json', 'dict/enable_50k.txt')],
-  // Not the full word list (enable1.txt, 173k words): it exceeds the worker's
-  // default 256 MB stack limit.
   'fill-17-50k': [fill('fill_grid_17a.json', 'dict/enable_50k.txt')],
+  // Engines older than DP-11 answer resource_exhausted: the list outgrows their
+  // 256 MB stack limit.
+  'fill-13-173k': [fill('fill_grid_13a.json', 'dict/enable1.txt')],
   'lint': [{ verb: 'lint', params: { layout: JSON.parse(text('styled_layout.json')), profile: 'toc' } }],
   'arrange-repeat-10': Array.from({ length: 10 }, (_, seed) =>
     ({ verb: 'arrange', params: { clues: TOY, size: 9, seed } })),

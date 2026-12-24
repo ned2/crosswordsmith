@@ -690,6 +690,87 @@ test(scored_duplicate_word_keeps_max,
     assoc_to_list(DBL1, [3-[['F','O','O']]]),
     DBL1 == DBL2.
 
+% --- DP-11: a fill loads only its grid's slot lengths (AC-FILL-17) ------------
+% The kept buckets, index entries and scores are exactly the full load's, for
+% every subset of lengths, plain and scored, with and without a user seed (the
+% shuffles draw once per word of the WHOLE list, so filtering must come after).
+% The scored list has two bands overall but only one among the 3-letter words:
+% banding must be judged on the whole list too.
+lengths_dict(plain, "AT\nON\nIT\nCAT\nCOW\nARE\nTED\nORE\nBIRD\nCAKE\nLEMON\nCAT\n").
+lengths_dict(scored, "AT;9\nON;9\nIT;2\nCAT;7\nCOW;7\nARE;7\nTED;7\nORE;7\nBIRD;9\nCAKE;0\nLEMON\nCAT;3\n").
+
+test(lengths_keep_matches_full_load,
+     [forall(( lengths_dict(_, Text), member(Seed, [-1, 7]) )),
+      cleanup(crosswordsmith_core:set_search_seed(-1))]) :-
+    forall(member(Ls, [[], [3], [2,4], [4,5,9], [2,3,4,5]]),
+           ( load_lengths(Seed, Text, all, DBL0, Idx0, Sc0),
+             load_lengths(Seed, Text, Ls, DBL, Idx, Sc),
+             assoc_to_list(DBL0, B0), assoc_to_list(DBL, B),
+             findall(L-Ws, ( member(L-Ws, B0), memberchk(L, Ls) ), B),
+             assoc_to_list(Idx0, I0), assoc_to_list(Idx, I),
+             findall(k(L,P,C)-Set,
+                     ( member(k(L,P,C)-Set, I0), memberchk(L, Ls) ), I),
+             (   Sc0 = scores(SA0)
+             ->  Sc = scores(SA),
+                 assoc_to_list(SA0, S0), assoc_to_list(SA, S),
+                 findall(W-V, ( member(W-V, S0), length(W, L),
+                                memberchk(L, Ls) ), S)
+             ;   Sc == uniform
+             ) )).
+
+load_lengths(Seed, Text, Lengths, DBL, Idx, Scores) :-
+    crosswordsmith_core:set_search_seed(Seed),
+    crosswordsmith_fill:load_dict_text(Text, [lengths(Lengths)],
+                                       DBL, Idx, Scores).
+
+% Reports count the whole file, not just the kept lengths.
+test(lengths_reports_count_whole_file) :-
+    with_stderr_string(
+        crosswordsmith_fill:load_dict_text(
+            "CAT;60\nBIRD;5\nLEMON;5\nCAKE;x\nДОМ;9\n",
+            [min_score(50), lengths([3])], DBL, _, _),
+        Err),
+    assoc_to_list(DBL, [3-[['C','A','T']]]),
+    once(sub_string(Err, _, _, _, "pruned 2 of 3")),
+    once(sub_string(Err, _, _, _, "dropped 1 dictionary word")),
+    once(sub_string(Err, _, _, _, "dropped 1 malformed scored line")).
+
+% One fill must not narrow a later load in the same engine.
+test(fill_leaves_later_loads_whole) :-
+    atom_json_dict('{"name":"t","size":3,"mask":["...",".#.","..."]}', Grid, []),
+    crosswordsmith_fill:fill_outcome(Grid, none, "CAT\nCOW\nTAR\nWAR\nBIRD\n",
+                                     [], _),
+    crosswordsmith_fill:load_dict_text("CAT\nBIRD\n", [], DBL, _, _),
+    assoc_to_keys(DBL, [3,4]).
+
+% The quality report scores seed pins, so the loader needs their slots' lengths
+% too: here the only 3-letter words are pinned and no 3-letter slot is searched.
+test(lengths_cover_pinned_slots,
+     [setup(( tmp_dict("{\"name\":\"t\",\"size\":4,\"mask\":[\"...#\",\"####\",\"....\",\"####\"]}", GF),
+              tmp_dict("[{\"answer\":\"CAT\",\"row\":0,\"col\":0,\"dir\":\"across\"}]", SF),
+              tmp_dict("CAT;80\nBIRD;60\nLEMON;90\n", DF),
+              tmp_file(report, RF) )),
+      cleanup(maplist(delete_file, [GF, SF, DF, RF]))]) :-
+    with_output_to(string(_),
+        crosswordsmith_fill:fill_solve(GF, SF, DF, fixed, [report_json(RF)])),
+    read_file_to_string(RF, "{\"belowThreshold\":0,\"mean\":70.0,\"min\":60,\"n\":2,\"threshold\":50}\n", []).
+
+% An index artifact outlives any one grid, so it keeps every length.
+test(saved_index_keeps_every_length,
+     [setup(( tmp_dict("CAT\nBIRD\nLEMON\n", DF), tmp_file(idx, IF) )),
+      cleanup(maplist(delete_file, [DF, IF]))]) :-
+    crosswordsmith_fill:fill_save_index(DF, IF),
+    crosswordsmith_fill:fill_load_index(IF, DF, DBL, _, _),
+    assoc_to_keys(DBL, [3,4,5]).
+
+% The index is built one length at a time, so a whole 50k-word list loads in
+% 80MB (it needs about 62MB; indexing every length at once needed 97MB).
+test(index_build_peak_memory,
+     [setup(( current_prolog_flag(stack_limit, Orig),
+              set_prolog_flag(stack_limit, 80_000_000) )),
+      cleanup(set_prolog_flag(stack_limit, Orig))]) :-
+    crosswordsmith_fill:load_dict('fixtures/dict/enable_50k.txt', _, _).
+
 % --- DP-9: bundled CWL derivative (dicts/cwl50.dict) smoke -------------------
 % The shipped clean-floor artifact loads through the real loader as a clean
 % 1:1 (already A-Z, deduplicated at generation): exactly its recorded 252,200

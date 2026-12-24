@@ -56,7 +56,7 @@
               [ list_to_ord_set/2, ord_intersect/2, ord_intersection/3,
                 ord_subtract/3 ]).
 :- use_module(library(assoc),
-              [ assoc_to_list/2, assoc_to_values/2, gen_assoc/3,
+              [ assoc_to_list/2, assoc_to_values/2,
                 get_assoc/3, is_assoc/1, list_to_assoc/2,
                 ord_list_to_assoc/2, put_assoc/4 ]).
 :- use_module(library(pairs),
@@ -160,6 +160,14 @@ check_no_isolated_cells(Name, Size, WhiteSet, Specs) :-
 
 spec_slot(CellVar, spec(Start, Dir, Cells), slot(Start, Dir, Cells, Vars)) :-
     slot_vars(Cells, CellVar, Vars).
+
+% The distinct slot lengths, for load_dict/5's lengths(Ls). Pass ALL slots, not
+% just the searched ones: the quality report looks up seed pins too.
+slot_lengths(Slots, Lengths) :-
+    maplist(slot_length, Slots, Lengths0),
+    sort(Lengths0, Lengths).
+
+slot_length(slot(_, _, Cells, _), Len) :- length(Cells, Len).
 
 % WhiteCells is a strictly-ascending ordset (mask_white_cells/3 ends in
 % list_to_ord_set/2), so ord_list_to_assoc/2 constructs the balanced assoc
@@ -275,10 +283,18 @@ load_dict(File, DictByLen, Index) :-
 %   min_score(N) - the hard candidate prune (default 1, DP-5: exclude only
 %                  the score-0 blocklist floor; N is in the dict's NATIVE
 %                  units, no normalisation).
+%   lengths(Ls)  - the word lengths to keep: `all` (default) or a list, []
+%                  meaning none. A fill passes its grid's slot lengths: no
+%                  other word can be placed, so indexing the rest only costs
+%                  memory (DP-11). Callers that don't know the grid (the
+%                  artifact builder, load_dict/3) keep all.
+%                  The filter runs after dedupe, prune, shuffle and ordering,
+%                  so a kept bucket is identical to its `all` twin and every
+%                  stderr report still counts the whole file.
 % Scores is `uniform` (plain wordlist: every word scores 1, DP-5) or
-% scores(Assoc) (assoc: normalized letter-list -> score, PRE-prune, so the
-% fill-quality report can score any placed word - incl. a pruned seed - the
-% way score_fill.py would). Dispatch is per FILE, not per line: a file with
+% scores(Assoc) (assoc: normalized letter-list -> score for every word of a
+% kept length, PRE-prune, so the fill-quality report can score any placed
+% word - incl. a pruned seed - the way score_fill.py would). Dispatch is per FILE, not per line: a file with
 % no `;` at all is a plain wordlist and takes the pre-scoring path verbatim
 % (one C-level sub_string scan decides), keeping AC-FILL-6's byte-identity
 % and the gated load_inf counts on every plain-dict rung. A file with any
@@ -288,25 +304,25 @@ load_dict(File, DictByLen, Index) :-
 % (INV-3, AC-FILL-8); a duplicate word keeps its maximum score (the same
 % silent, deterministic dedupe class as the plain path's sort/2).
 load_dict(File, Options, DictByLen, Index, Scores) :-
-    option(min_score(MinScore), Options, 1),
     read_file_lines(File, Lines, Str),
-    load_dict_lines(Lines, Str, File, MinScore, DictByLen, Index, Scores).
+    load_dict_lines(Lines, Str, File, Options, DictByLen, Index, Scores).
 
 load_dict_text(Str, Options, DictByLen, Index, Scores) :-
-    option(min_score(MinScore), Options, 1),
     dictionary_lines(Str, Lines),
-    load_dict_lines(Lines, Str, '<browser dictionary>', MinScore,
+    load_dict_lines(Lines, Str, '<browser dictionary>', Options,
                     DictByLen, Index, Scores).
 
-load_dict_lines(Lines, Str, Source, MinScore, DictByLen, Index, Scores) :-
+load_dict_lines(Lines, Str, Source, Options, DictByLen, Index, Scores) :-
+    option(min_score(MinScore), Options, 1),
+    option(lengths(Lengths), Options, all),
     (   MinScore =< 1,
         \+ sub_string(Str, _, _, _, ";")
     ->  plain_dict_words(Lines, Source, Words),
         Scores = uniform
-    ;   scored_dict_words(Lines, Source, MinScore, Words, ScoreAssoc),
+    ;   scored_dict_words(Lines, Source, MinScore, Lengths, Words, ScoreAssoc),
         Scores = scores(ScoreAssoc)
     ),
-    index_words(Words, DictByLen, Index).
+    index_words(Words, Lengths, DictByLen, Index).
 
 % The pre-scoring plain-wordlist path, byte-for-byte (the gated F-L1 body).
 plain_dict_words(Lines, File, Words) :-
@@ -360,7 +376,7 @@ prng_key_pair(W, K-W) :- prng_draw(K).
 % buckets' internal order, so a reordered bucket IS the new candidate order
 % and the MRV search itself needs zero edits. For a uniform-score file the
 % order collapses to the plain path's lexicographic sort (AC-FILL-6).
-scored_dict_words(Lines, File, MinScore, Words, ScoreAssoc) :-
+scored_dict_words(Lines, File, MinScore, Lengths, Words, ScoreAssoc) :-
     nb_setval(fill_dict_dropped_words, 0),
     nb_setval(fill_dict_malformed_lines, 0),
     convlist(line_word_score, Lines, Pairs0),
@@ -370,19 +386,41 @@ scored_dict_words(Lines, File, MinScore, Words, ScoreAssoc) :-
     warn_malformed_lines(Malformed, File),
     msort(Pairs0, Sorted),                  % word, then score ASCENDING
     dedupe_max_score(Sorted, Pairs),        % duplicate word -> its max score
-    list_to_assoc(Pairs, ScoreAssoc),
+    scores_of_lengths(Lengths, Pairs, ScorePairs),
+    list_to_assoc(ScorePairs, ScoreAssoc),
     prune_min_score(Pairs, MinScore, File, Kept),
     order_score_desc(Kept, Words).
 
 % Shared tail: length buckets + the pattern index. keysort/2 is STABLE, so
 % each length bucket inherits Words' relative order - lexicographic on the
 % plain path, score-descending-then-lex on the scored path.
-index_words(Words, DictByLen, Index) :-
-    map_list_to_pairs(length, Words, LPairs),
+index_words(Words, Lengths, DictByLen, Index) :-
+    words_of_lengths(Lengths, Words, LPairs),
     keysort(LPairs, LSorted),
     group_pairs_by_key(LSorted, LGroups),
     list_to_assoc(LGroups, DictByLen),
     build_index(DictByLen, Index).
+
+% The two lengths(Ls) filters (load_dict/5): Length-Word pairs for the
+% buckets, and Word-Score pairs for the score assoc.
+words_of_lengths(Lengths, Words, LPairs) :-
+    (   Lengths == all
+    ->  map_list_to_pairs(length, Words, LPairs)
+    ;   convlist(word_of_lengths(Lengths), Words, LPairs)
+    ).
+
+word_of_lengths(Lengths, Word, Len-Word) :-
+    length(Word, Len),
+    memberchk(Len, Lengths).
+
+scores_of_lengths(Lengths, Pairs, Kept) :-
+    (   Lengths == all
+    ->  Kept = Pairs
+    ;   include(score_of_lengths(Lengths), Pairs, Kept)
+    ).
+
+score_of_lengths(Lengths, Word-_) :-
+    word_of_lengths(Lengths, Word, _).
 
 % encoding(utf8), NOT the locale default: under LC_ALL=C the default decode
 % mangles multibyte input into U+FFFD mojibake, making the loaded dictionary
@@ -922,18 +960,31 @@ allowed_mark('Z', '\u0301').
 allowed_mark('Z', '\u0307').
 allowed_mark('Z', '\u030c').
 
+% One length bucket at a time, so only that bucket's per-letter triples are
+% ever live: collecting every letter of a big list at once was the engine's
+% memory peak (DP-11). Keys sort by length first and assoc_to_list/2 yields
+% ascending lengths, so the joined key list is the one a single sort would give.
 build_index(DictByLen, Index) :-
+    assoc_to_list(DictByLen, Buckets),
+    index_buckets(Buckets, Sets),
+    list_to_assoc(Sets, Index).
+
+index_buckets([], []).
+index_buckets([Len-Words|Buckets], Sets) :-
+    index_bucket(Len, Words, LenSets),
+    append(LenSets, Rest, Sets),
+    index_buckets(Buckets, Rest).
+
+index_bucket(Len, Words, Sets) :-
     findall(k(Len, P, Ch)-Idx,
-            ( gen_assoc(Len, DictByLen, Words),
-              nth0(Idx, Words, W), nth0(P, W, Ch) ),
+            ( nth0(Idx, Words, W), nth0(P, W, Ch) ),
             Triples),
     keysort(Triples, Sorted),
     group_pairs_by_key(Sorted, Grouped),
     % NB named helper, not a yall lambda (the F-L1 rationale, alpha_chars/2
     % above): un-imported `>>` is interpreted - a meta-call + lambda copy per
     % index key group, on the load_inf-gated dict-load path.
-    maplist(pair_ordset, Grouped, GroupedSets),
-    list_to_assoc(GroupedSets, Index).
+    maplist(pair_ordset, Grouped, Sets).
 
 pair_ordset(K-Is, K-Set) :- list_to_ord_set(Is, Set).
 
@@ -1786,7 +1837,8 @@ fill_outcome(GridDict, SeedDocOrNone, DictionaryText, Options, Outcome) :-
     fill_prepare_seed_doc(SeedDocOrNone, Size, Slots, SearchSlots),
     option(min_score(MinScore), Options, 1),
     fill_effective_budget(Options, Budget),
-    load_dict_text(DictionaryText, [min_score(MinScore)],
+    slot_lengths(Slots, Lengths),
+    load_dict_text(DictionaryText, [min_score(MinScore), lengths(Lengths)],
                    DictByLen, Index, _Scores),
     fill_attempt(SearchSlots, Slots, DictByLen, Index, Budget, Attempt,
                  Numbered, InputWords),
@@ -1851,8 +1903,10 @@ fill_solve(GridFile, SeedFileOrNone, DictFile, SizeMode, Options) :-
     option(report_json(ReportFile), Options, none),
     fill_effective_budget(Options, Budget),
     fill_prepare(GridFile, SeedFileOrNone, Size, Slots, SearchSlots),
+    slot_lengths(Slots, Lengths),
     fill_capacity_guard(
-        load_dict(DictFile, [min_score(MinScore)], DictByLen, Index, Scores),
+        load_dict(DictFile, [min_score(MinScore), lengths(Lengths)],
+                  DictByLen, Index, Scores),
         load(DictFile)),
     fill_capacity_guard(
         fill_place_and_emit(Size, Slots, SearchSlots, DictByLen, Index, none,
