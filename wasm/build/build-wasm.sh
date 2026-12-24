@@ -160,6 +160,10 @@ ninja swipl-web
 #      is a dead-code root, and most of the 231 are never called from JS.
 #   h. -Oz for the LINK only (wasm-opt + libc_optz); the objects stay -Os,
 #      so this is not the parked -Oz recompile (X11).
+# and one fix:
+#   i. web-alloc.c, SWI's pl-alloc.c compiled to keep its stacks in malloc()
+#      memory, listed BEFORE src/libswipl.a like (b) and (f). Emscripten cannot
+#      free the mmap()ed ones once they have been trimmed.
 # The full-registry node swipl.js is untouched: library qlfmake and the value
 # goldens still get every plugin there.
 log "2.6 profile image: crosswordsmith-web (preload keep-list + static extensions: $WASM_STATIC_EXTENSIONS)"
@@ -266,6 +270,20 @@ rm -f "$PROFILE_INC/web-stubs.c.o"
 ( cd "$BUILD_DIR" && bash -c "$STUB_CMD" )
 [ -f "$PROFILE_INC/web-stubs.c.o" ] || { echo "profile image FAILED: no web-stubs.c.o" >&2; exit 1; }
 
+# i. compile web-alloc.c (pl-alloc.c without mmap()ed stacks; the file says
+# why) with pl-alloc.c's exact flags
+ALLOC_CMD="$(cd "$BUILD_DIR" && ninja -t commands src/CMakeFiles/swiplobjs.dir/pl-alloc.c.o | tail -n1)"
+case "$ALLOC_CMD" in
+  *" -I"*" $SWIPL_SRC/src/pl-alloc.c"*) ;;
+  *) echo "profile image FAILED: the pl-alloc.c compile command does not name $SWIPL_SRC/src/pl-alloc.c" >&2; exit 1 ;;
+esac
+ALLOC_CMD="${ALLOC_CMD/ -I/ -I$SWIPL_SRC/src -I}"
+ALLOC_CMD="${ALLOC_CMD//src\/CMakeFiles\/swiplobjs.dir\/pl-alloc.c.o/$PROFILE_INC/web-alloc.c.o}"
+ALLOC_CMD="${ALLOC_CMD/ $SWIPL_SRC\/src\/pl-alloc.c/ $SCRIPT_DIR/web-alloc.c}"
+rm -f "$PROFILE_INC/web-alloc.c.o"
+( cd "$BUILD_DIR" && bash -c "$ALLOC_CMD" )
+[ -f "$PROFILE_INC/web-alloc.c.o" ] || { echo "profile image FAILED: no web-alloc.c.o" >&2; exit 1; }
+
 # g1. the trimmed export list: the exports.json entries named (as _X, 'X' or
 # X) by prolog.js, the worker or the SDK, plus PL_initialise
 python3 -I - "$SWIPL_SRC/src/wasm/exports.json" "$PROFILE_INC/exports-web.json" \
@@ -294,7 +312,7 @@ LINK_CMD="${LINK_CMD/--preload-file $PRELOAD_SRC@swipl/--preload-file $PRELOAD_D
 # (c) + (d). The flag rides on the -o token: ninja's command ends in "&& :",
 # so anything appended to the whole string would go to ":", not to emcc.
 LINK_CMD="${LINK_CMD/-o src\/swipl-web.js/-o $PROFILE_OUT/swipl-web.js --emit-symbol-map -Oz}"
-LINK_CMD="${LINK_CMD/ src\/libswipl.a/ $PROFILE_INC/pl-load.c.o $PROFILE_INC/web-stubs.c.o src/libswipl.a}"
+LINK_CMD="${LINK_CMD/ src\/libswipl.a/ $PROFILE_INC/pl-load.c.o $PROFILE_INC/web-stubs.c.o $PROFILE_INC/web-alloc.c.o src/libswipl.a}"
 # (g) the trimmed export list
 EXPORTS_TOKEN="EXPORTED_FUNCTIONS=@$SWIPL_SRC/src/wasm/exports.json"
 case " $LINK_CMD " in
@@ -346,6 +364,15 @@ for sym in deflate_slow _tr_flush_block zipOpen3 pl_term_minimal2_va pl_stamp_da
   if grep -q ":$sym\$" "$PROFILE_OUT/swipl-web.js.symbols"; then
     echo "profile image FAILED: $sym is still linked - web-stubs.c no longer shadows its archive member" >&2; exit 1
   fi
+done
+for sym in swi_tmp_free swi_stack_free __mmap __munmap; do
+  if grep -q ":$sym\$" "$PROFILE_OUT/swipl-web.js.symbols"; then
+    echo "profile image FAILED: $sym is linked - web-alloc.c no longer replaces every use (see that file)" >&2; exit 1
+  fi
+done
+for sym in tmp_malloc tmp_free; do     # the names above are still SWI's
+  grep -q ":$sym\$" "$PROFILE_OUT/swipl-web.js.symbols" \
+    || { echo "profile image FAILED: $sym is not linked - pl-alloc.c shape changed?" >&2; exit 1; }
 done
 echo "  profile image: $(wc -c < "$PROFILE_OUT/swipl-web.wasm" | tr -d ' ') bytes wasm, $(wc -c < "$PROFILE_OUT/swipl-web.data" | tr -d ' ') bytes data ($dropped plugin archives dropped)"
 
