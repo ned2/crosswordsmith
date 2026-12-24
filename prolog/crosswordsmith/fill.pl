@@ -53,7 +53,8 @@
                 nth1/3, numlist/3, select/3, selectchk/3, subtract/3,
                 sum_list/2 ]).
 :- use_module(library(ordsets),
-              [list_to_ord_set/2, ord_intersect/2, ord_intersection/3]).
+              [ list_to_ord_set/2, ord_intersect/2, ord_intersection/3,
+                ord_subtract/3 ]).
 :- use_module(library(assoc),
               [ assoc_to_list/2, assoc_to_values/2, gen_assoc/3,
                 get_assoc/3, is_assoc/1, list_to_assoc/2,
@@ -99,7 +100,7 @@
 :- use_module(crosswordsmith(core),
               [ assign_clue_numbers/2, check_unique_answers/1,
                 same_letters_pair/3, emit_json/3,
-                build_grid_rows/3, build_words/4,
+                build_grid_rows/3, build_words/4, cell_coord/3,
                 verbose_report/2, pw_answer/2,
                 % §8.4b (DP-6) seed perturbation: fill reads the SAME
                 % module-owned PRNG as arrange's §7.6 knobs (wasm parity).
@@ -120,14 +121,15 @@ fill_budget(800_000_000).   % inference budget (determinism via INV-2, bounded)
 %   slot(Start, Dir, Cells, Vars): Vars are the shared per-cell logical
 %   variables (so an across and a down slot crossing at a cell share that
 %   cell's variable). Returns the slots + the cell->var assoc. Throws on a
-%   malformed grid file (stockgrid_load/2). Benchmark seam: the fill bench's
+%   malformed grid file (stockgrid_load/2) and on a grid with an isolated
+%   white cell (check_no_isolated_cells/4). Benchmark seam: the fill bench's
 %   `grid` bucket (grid_inf) times exactly this goal, and its search sampler
 %   rebuilds fresh slots through it outside the timed window.
 fill_grid(GridFile, Size, Slots, CellVar) :-
     stockgrid_load(GridFile, Grid),
     fill_grid_term(Grid, Size, Slots, CellVar).
 
-fill_grid_term(grid(_Name, Size, Mask), Size, Slots, CellVar) :-
+fill_grid_term(grid(Name, Size, Mask), Size, Slots, CellVar) :-
     mask_white_cells(Mask, Size, WhiteSet),
     init_cell_vars(WhiteSet, CellVar),
     % findall COPIES its template, which would rename the shared cell variables
@@ -138,7 +140,23 @@ fill_grid_term(grid(_Name, Size, Mask), Size, Slots, CellVar) :-
               grid_run(Size, WhiteSet, Dir, Cells),
               Cells = [Start|_] ),
             Specs),
+    check_no_isolated_cells(Name, Size, WhiteSet, Specs),
     maplist(spec_slot(CellVar), Specs, Slots).
+
+% A white cell in no slot (blocks or edges on all four sides) can never get a
+% letter, and the emitted layout would show it as a block, so the output would
+% not be the grid that was asked for. Reject it before searching. This is the
+% only structural rule fill imposes: a grid that breaks a house style
+% (symmetry, checking, short lights) is the setter's choice, and `lint` reports it.
+check_no_isolated_cells(Name, Size, WhiteSet, Specs) :-
+    findall(Cell, ( member(spec(_, _, Cells), Specs), member(Cell, Cells) ), Covered0),
+    list_to_ord_set(Covered0, Covered),
+    ord_subtract(WhiteSet, Covered, Isolated),
+    (   Isolated == []
+    ->  true
+    ;   maplist(cell_coord(Size), Isolated, Coords),
+        throw(error(fill_isolated_cells(Name, Coords), _))
+    ).
 
 spec_slot(CellVar, spec(Start, Dir, Cells), slot(Start, Dir, Cells, Vars)) :-
     slot_vars(Cells, CellVar, Vars).
@@ -2263,6 +2281,8 @@ fill_swi_version(Ver) :-
 
 % --- error messages ----------------------------------------------------------
 :- multifile prolog:error_message//1.
+prolog:error_message(fill_isolated_cells(Name, Coords)) -->
+    [ 'fill: grid ~q has white cells that belong to no word: ~w ([row,col] from 0); each white cell needs a white neighbour'-[Name, Coords] ].
 prolog:error_message(fill_seed_no_slot(A)) -->
     [ 'fill: seed ~q does not match any slot of the grid (check its cells/direction)'-[A] ].
 prolog:error_message(fill_seed_clash(A)) -->

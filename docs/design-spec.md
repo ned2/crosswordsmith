@@ -342,7 +342,8 @@ The path to *authentic* cryptic layout: take a pre-validated legal blocked grid 
 
 **Bifurcation:** `fill`-blocked is built; `fill`-barred (different cell/edge model) is out of scope (§3) and may never ship.
 
-**AC-FILL-1** Given a legal grid + dictionary, `fill` either emits a canonical layout whose every slot is a dictionary word with consistent crossings, or exits non-zero naming the unfillable slot(s) / reporting "not proven within budget".
+**AC-FILL-1** Given a grid whose every white cell belongs to a slot + a dictionary, `fill` either emits a canonical layout whose every slot is a dictionary word with consistent crossings, or exits non-zero naming the unfillable slot(s) / reporting "not proven within budget".
+**AC-FILL-16** A grid with an isolated white cell (no white neighbour, so in no slot) is an input error naming the cells: no fill could give it a letter. Other departures from house style (symmetry, two-letter slots) are accepted.
 **AC-FILL-2** Seed words pinned via `--seeds` appear at exactly their slots in any produced fill (reuses AC-FRAG-3).
 **AC-FILL-3** Output is deterministic (INV-2): identical grid + dictionary + seeds ⇒ byte-identical layout.
 **AC-FILL-4** A produced fill re-validates as a legal layout against the shared metric predicates (the grid's `lint` verdict is unchanged by the fill — letters do not affect structure).

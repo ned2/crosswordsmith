@@ -636,6 +636,15 @@ test(fill_no_fill_is_failure) :-
     get_dict(slots, D, Starts),
     Starts = [_|_].
 
+% Issue #7: a white cell in no slot is bad input, not a fill that failed.
+test(fill_isolated_cell_is_validation) :-
+    bt_fill_params(_{grid: _{name: "iso-3", size: 3, mask: [".#.", "##.", "..#"]}}, Params),
+    bt_fill(Params, Env),
+    bt_error(Env, "validation"),
+    get_dict(error, Env, Error),
+    get_dict(message, Error, Message),
+    once(sub_string(Message, _, _, _, "[0,0]")).
+
 test(fill_budget_exhaustion_is_typed_error) :-
     bt_fill_params(_{budget: 1}, Params),
     bt_fill(Params, Env),

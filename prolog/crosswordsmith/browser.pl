@@ -607,6 +607,7 @@ thrown_type(missing_dictionary,     validation).
 thrown_type(bad_min_score(_),       validation).
 thrown_type(bad_budget(_),          validation).
 thrown_type(stockgrid_invalid(_),   validation).
+thrown_type(fill_isolated_cells(_, _), validation).
 thrown_type(fill_seed_duplicate(_), validation).
 thrown_type(fill_seed_duplicate(_, _), validation).
 thrown_type(fill_seed_clash(_),     validation).
