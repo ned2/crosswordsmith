@@ -241,6 +241,19 @@ test(fuzz_answer_not_string) :-
 test(fuzz_duplicate_answers) :-
     bt_arrange(_{clues: [_{answer: "CAT"}, _{answer: "CAT"}], size: 5}, Env),
     bt_error(Env, "validation").
+% Issue #5: neither word can start in a corner of the grid.
+test(arrange_layout_with_empty_corners) :-
+    Clues = [_{answer: "CAT"}, _{answer: "DAD"}],
+    forall(member(Extra, [_{}, _{bestEffort: true}]),
+           ( put_dict(Extra, _{clues: Clues, size: 3}, Params),
+             bt_arrange(Params, Env),
+             bt_success_result(Env, R),
+             get_dict(words, R, Words),
+             length(Words, 2) )).
+
+test(fuzz_same_letter_answers) :-
+    bt_arrange(_{clues: [_{answer: "RE-COVER"}, _{answer: "RECOVER"}], size: 9}, Env),
+    bt_error(Env, "validation").
 test(fuzz_missing_params) :-
     bt_dispatch(arrange, _{v: 1, id: "t-1", verb: "arrange"}, Env),
     bt_error(Env, "validation").
@@ -632,6 +645,15 @@ test(fill_no_fill_is_failure) :-
     get_dict(detail, Env, D),
     get_dict(slots, D, Starts),
     Starts = [_|_].
+
+% Issue #7: a white cell in no slot is bad input, not a fill that failed.
+test(fill_isolated_cell_is_validation) :-
+    bt_fill_params(_{grid: _{name: "iso-3", size: 3, mask: [".#.", "##.", "..#"]}}, Params),
+    bt_fill(Params, Env),
+    bt_error(Env, "validation"),
+    get_dict(error, Env, Error),
+    get_dict(message, Error, Message),
+    once(sub_string(Message, _, _, _, "[0,0]")).
 
 test(fill_budget_exhaustion_is_typed_error) :-
     bt_fill_params(_{budget: 1}, Params),

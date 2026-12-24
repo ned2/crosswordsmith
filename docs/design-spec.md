@@ -177,10 +177,10 @@ The old interface — `./crossword.pl --input F [--strategy S] [--shuffle] [--al
 
 ### 6.1 Input & metadata passthrough
 - Accepts a word/clue set as JSON or `.pl` fixture; each entry is `{answer, meta?}` where `meta` is opaque (clue text, url, scores, flags).
-- Answers MUST be unique within a set (existing `check_unique_answers/1`); duplicates are an error.
+- Answers MUST be unique within a set, comparing only what goes in the grid: spaces, hyphens and apostrophes are ignored, so `RE-COVER` and `RECOVER` are duplicates (`check_unique_answers/1`). Duplicates are an error.
 - `meta` is joined to the answer **at emit time only**; it never influences placement (INV-1).
 
-**AC-IN-1** A set with duplicate answers is rejected with a clear error.
+**AC-IN-1** A set with duplicate answers, including two spellings with the same letters, is rejected with an error naming them. The same holds for `fill --seeds`.
 **AC-IN-2** Arbitrary `meta` keys round-trip from input to emitted output unchanged.
 
 ### 6.2 Grid model
@@ -239,7 +239,7 @@ A single verb that unifies the old `pack`/`solve` engines into one **determinist
 | **Objective** | Capped per-word reward + small interlock tail (§7.2). |
 | **Outputs** | Stable single best by default; opt-in `--candidates N` returns *meaningfully distinct* layouts (§7.4). |
 | **Word distinction** | Anchors via the fragment grid (§6.6); **priority scores de-scoped** (§3). |
-| **Enumerate** | `--enumerate` retained — exhaustive count/emit of *all* feasible full placements (old `--all`). |
+| **Enumerate** | `--enumerate` retained — exhaustive count of *all* different feasible full placements. |
 
 ### 7.2 Objective (LOCKED form; constants empirically calibrated)
 `maximize  Σ_w [ WCap · min(checked(w), target(w)) + WTail · checked(w) ]`
@@ -250,6 +250,7 @@ A single verb that unifies the old `pack`/`solve` engines into one **determinist
 - **`maximin`/leximin are NOT the search driver** (non-decomposable, useless early bound, defeats pruning). Reserve them only as a tiebreak among final top candidates, or as an optional hard per-word floor (a cheap forward-checkable *constraint*, not the objective).
 
 ### 7.3 Engine properties
+- **Strict search (current, 2026-12-25; `layout_search.pl`).** The search works on relative positions: the first word is placed across on a canvas of side 2N+1, and a window keeps the bounding box within N×N. No start cell is ever chosen, so a completed search is a proof, whatever the first word. Explored placements are banned in later branches, so each layout is visited once. The driver restarts from different first words with growing **node** limits, ending with one unlimited search, under one inference budget, and emits the best-scoring of up to four layouts. The limits count nodes because native and WASM inference counts differ slightly. The bullets below describe the original design.
 - MRV-first DFS over `crossword.pl`'s skeleton with incumbent tracking + admissible-bound pruning; branch step reuses `select_inc`/`find_intersecting_word`/`assign_word` unchanged. Whether the search layer *beyond the first incumbent* earns its keep is gated by a measurement (plan Phase 1.5) — probes suggest the bound prunes little at our sizes.
 - The objective is **additively decomposable** ⇒ incremental per-placement update + cheap admissible bound for pruning.
 - **Anytime with a node/inference-count budget (not wall-clock):** optimization is strictly harder than first-solution search, so the contract is **"best within budget,"** not "proven optimum." MRV-first finds a strong incumbent early; budget exhaustion returns best-so-far. The budget MUST be a node/inference count for determinism (INV-2); a wall-clock cap may exist only as a safety valve that marks output `truncated`. **Budget-exhausted ≠ unplaceable** (see AC-ARR-1).
@@ -261,14 +262,14 @@ A single verb that unifies the old `pack`/`solve` engines into one **determinist
 - **`--candidates N`**: default is a single deterministic best. `N` opts into alternatives selected for **diversity**. Distinctness is sourced from **constructor breadth (multiple deterministic seeds) + greedy diversity**, *not* from a single deterministic B&B's leaves (which are near-duplicates — the global optimum ± one nudged word). Then greedily pick the best, then each next-best whose **placement-distance ≥ τ** from all already-picked (distance = fraction of words placed at a different cell/orientation; τ default ~0.3, tunable/calibrated). This is why candidates ride the greedy path (plan Phase 6).
 
 ### 7.5 Acceptance criteria
-**AC-ARR-1** `arrange --strict` resolves to exactly one of three outcomes and never drops silently: **(a)** all words placed in a legal layout; **(b)** search *completed* without placing a word ⇒ exit non-zero **naming the unplaceable word(s)**; **(c)** budget exhausted before a complete placement ⇒ exit non-zero reporting **"not proven within budget"** (NOT "unplaceable").
-**AC-ARR-2** `arrange --best-effort` places a maximal subset, emits the layout, and reports the dropped set in the payload's `diagnostics.arrange.dropped` (json-output-spec §6.4; echoed on stderr under `--verbose`); never fails when ≥1 word is placeable.
+**AC-ARR-1** `arrange --strict` resolves to exactly one of three outcomes and never drops silently: **(a)** all words placed in a legal layout; **(b)** search *completed* without finding a layout ⇒ exit non-zero, **naming any word that cannot cross another**; this outcome is only reported when no legal layout exists anywhere on the N×N grid; **(c)** budget exhausted before a complete placement ⇒ exit non-zero reporting **"not proven within budget"** (NOT "unplaceable").
+**AC-ARR-2** `arrange --best-effort` places as many words as its greedy constructor can and, if that drops any, tries a short strict search (5M inferences) for a layout of all of them; it emits the layout, and reports the dropped set in the payload's `diagnostics.arrange.dropped` (json-output-spec §6.4; echoed on stderr under `--verbose`); never fails when ≥1 word is placeable.
 **AC-ARR-3** Every emitted layout re-validates as legal against the shared legality core (free property test).
 **AC-ARR-4** For the benchmark fixtures, the optimizer's reward ≥ the old `solve`'s arbitrary-fill reward (no regression in interlock quality).
 **AC-ARR-5** `--max-size N` output is the tight enclosing square (side `max(H,W)` ≤ N), anchored at the content's top-left; `--size N` output is exactly N×N with blocks for empty cells. The two flags are mutually exclusive; a bare `arrange` defaults to `--size 15`.
 **AC-ARR-6** Output is deterministic by default (INV-2): with no `--seed`/`--shuffle`, repeated runs are byte-identical. The opt-in perturbation (§7.6) is the sole randomization: `--seed N` is reproducible; `--shuffle` varies per run and prints its seed under `--verbose`.
 **AC-ARR-7** `--candidates K` returns up to K layouts, each pairwise ≥ τ apart; fewer than K only if fewer ≥τ-distinct layouts exist (and that is reported).
-**AC-ARR-8** `--enumerate` counts/emits all feasible full placements, matching the old `--all` count on shared fixtures.
+**AC-ARR-8** `--enumerate` counts every different feasible full placement on the N×N grid exactly once, whatever order the words are placed in. Translations and transposes count separately.
 **AC-ARR-9** The carried incremental reward equals a from-scratch `layout_reward` recompute on the final placement (delta correctness).
 **AC-ARR-10** A run that hits the node/inference budget returns the best layout found so far and **flags** that the optimum was not proven.
 
@@ -278,7 +279,7 @@ A single verb that unifies the old `pack`/`solve` engines into one **determinist
 
 The default `arrange` search is fully deterministic (INV-2, AC-ARR-6). Two opt-in flags perturb **only** the strict single-layout search, for pseudo-random variety without abandoning reproducibility:
 
-- **`--seed N`** (N ≥ 0) seeds the RNG to `N` and shuffles branch order at two seams — the seed-word choice, and within each equal-MRV-count bucket the candidate order. Same input + same `N` ⇒ byte-identical output. Distinct seeds give distinct layouts, all still placing every word: the fail-first MRV heuristic and reward selection are preserved, only *ties* are reordered.
+- **`--seed N`** (N ≥ 0) seeds the RNG to `N` and shuffles branch order at two seams — the order in which first words are tried, and the order of words with equal MRV counts. Same input + same `N` ⇒ byte-identical output. Distinct seeds give distinct layouts, all still placing every word: the fail-first MRV heuristic and reward selection are preserved, only *ties* are reordered.
 - **`--shuffle`** draws a fresh seed each run (a different layout every time) and, under `--verbose`, prints it so a liked layout reproduces with `--seed N`. Mutually exclusive with `--seed`.
 
 The seed never touches the deterministic flow: with neither flag, no RNG is seeded or consulted (INV-2 holds by construction). The perturbation rides the strict path only — it is rejected in combination with `--best-effort`, `--candidates`, and `--enumerate` (none reach the seam, so silently doing nothing would mislead). When set, the seed is recorded at `diagnostics.arrange.seed` (json-output-spec §6.4).
@@ -342,7 +343,8 @@ The path to *authentic* cryptic layout: take a pre-validated legal blocked grid 
 
 **Bifurcation:** `fill`-blocked is built; `fill`-barred (different cell/edge model) is out of scope (§3) and may never ship.
 
-**AC-FILL-1** Given a legal grid + dictionary, `fill` either emits a canonical layout whose every slot is a dictionary word with consistent crossings, or exits non-zero naming the unfillable slot(s) / reporting "not proven within budget".
+**AC-FILL-1** Given a grid whose every white cell belongs to a slot + a dictionary, `fill` either emits a canonical layout whose every slot is a dictionary word with consistent crossings, or exits non-zero naming the unfillable slot(s) / reporting "not proven within budget".
+**AC-FILL-16** A grid with an isolated white cell (no white neighbour, so in no slot) is an input error naming the cells: no fill could give it a letter. Other departures from house style (symmetry, two-letter slots) are accepted.
 **AC-FILL-2** Seed words pinned via `--seeds` appear at exactly their slots in any produced fill (reuses AC-FRAG-3).
 **AC-FILL-3** Output is deterministic (INV-2): identical grid + dictionary + seeds ⇒ byte-identical layout.
 **AC-FILL-4** A produced fill re-validates as a legal layout against the shared metric predicates (the grid's `lint` verdict is unchanged by the fill — letters do not affect structure).

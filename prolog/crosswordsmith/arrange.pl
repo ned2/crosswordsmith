@@ -77,19 +77,14 @@
                 add_word_cells/3,
                 cell_coord/3,
                 init_gs/2,
-                start_loc/4,
                 next_cell/4,
                 fits_on_grid/4,
                 assign_word/9,
                 check_word_fits/5,
-                find_intersecting_word/6,
                 assign_words_inc/9,
-                assign_words_direct/8,
-                all_crossword/5,
                 % the C1/C48 memo-hygiene seam: run ONCE at each of this
                 % module's top-level search entries (see core.pl)
                 reset_search_memos/0,
-                default_strategy/1,
                 pw_answer/2,
                 pw_cells/2,
                 pw_dir/2,
@@ -98,7 +93,21 @@
                 pw_num/2,
                 remove_x/3,
                 shares_letter/2,
+                % the --seed/--shuffle state (§7.6)
+                current_search_seed/1,
+                seeded_permutation/2,
                 check_unique_answers/1
+              ]).
+
+% The search for layouts of every word, and the floating canvas the greedy
+% constructor shares with it.
+:- use_module(crosswordsmith(layout_search),
+              [ search_layout/7,
+                all_layouts/3,
+                floating_seed/6,
+                frame_window/4,
+                crossing_placement/7,
+                layout_on_grid/4
               ]).
 
 
@@ -224,40 +233,30 @@ cap_status_note(Placed, Note) :-
 
 
 % ---------------------------------------------------------------------------
-% Phase 2-3 - strict layout (construct + rescore + emit) with size framing.
+% Strict layout: search, compare a few, emit, with size framing.
 %
-% Per the Phase-1.5 gate the B&B search is descoped: strict mode constructs a
-% complete placement via the reused MRV-inc path over the strict start corners
-% (arrange_corners/1 - one per transpose-pair; see the note there and E-H1),
-% rescores each with layout_reward/4, and emits the best. place-all-or-fail with
-% budget-aware 3-outcome semantics.
+% layout_search.pl looks for one layout of every word, starting from a chosen
+% first word. This driver restarts it from different first words, scores the
+% layouts it gets with layout_reward/4 and emits the best.
 % ---------------------------------------------------------------------------
 
-% Operation-wide construction budget (inferences) shared by the two strict
-% non-transpose corner representatives. First solutions on puzzle-shaped inputs
-% are 5-462 ms (well under).
+% Inference budget for one whole request, shared by every restart.
 arrange_budget(500_000_000).
 
-% The start corners the STRICT construct path sweeps. This is deliberately a
-% 2-corner subset of core.pl's start_locs/1 ([topleft_across, topleft_down,
-% topright, bottomleft]): the four corners form two TRANSPOSE-PAIRS,
-% {topleft_across, topleft_down} and {topright, bottomleft}. Transposing the
-% grid (swap rows<->cols) maps across<->down while preserving letter order, so
-% the mrv_inc search trees of a pair are exact transposes of each other - same
-% solutions modulo transposition, and layout_reward is transpose-invariant (it
-% counts checked cells), so a pair's first-solution rewards are identical.
-% Sweeping all four therefore does ~2x redundant work in strict mode. We keep
-% ONE corner per pair (topleft_across, topright) - the same two the reward-tie
-% break already prefers (sort(1,@>=) is stable, so ties resolve to the earlier
-% corner). Verified reward-equal AND literal-transpose across every ladder rung
-% in benchmarks/workloads.pl (grids 9/15/21, 8..80 words). See experiment E-H1
-% in docs/experiments.md.
-%
-% SCOPE: strict construct only. start_locs/1 stays 4-corner for the
-% greedy/best-effort/candidates paths, where transposed layouts are legitimately
-% DISTINCT candidates (candidate diversity), and for the fragment/enumerate
-% paths. Do not route those through arrange_corners/1.
-arrange_corners([topleft_across, topright]).
+% search_round(FirstWords, MaxNodes): try this many first words with this node
+% limit each, in this order. A search that has gone wrong rarely recovers, so
+% short searches from several words find most layouts far sooner than one long
+% one. The last round is unlimited: one search run to the end is what proves a
+% list infeasible. Measured in docs/experiments.md (A-F1).
+search_round(8, 200).
+search_round(4, 1000).
+search_round(2, 5000).
+search_round(1, inf).
+
+% Compare this many layouts: more for short lists, where a layout is cheap.
+layouts_to_compare(Words, Count) :-
+    length(Words, N),
+    Count is max(1, min(4, 80 // N)).
 
 % Internal default-budget form: reads arrange_budget/1 and delegates to /6.
 % Outcome contract as documented on /6 below.
@@ -269,15 +268,13 @@ arrange_best_layout(Words, GridLen, Numbered, Reward, Outcome) :-
 %!                      -Numbered:list, -Reward:integer,
 %!                      -Outcome:oneof([placed,not_proven,infeasible])) is det.
 %
-%   Best-scoring complete placement over the strict start corners
-%   (arrange_corners/1), rescored and picked by reward (deterministic:
-%   reward desc, ties by start-corner order). Budget is one operation-wide
-%   inference budget shared by both representatives; the internal /5 reads
-%   the shipped default from arrange_budget/1, and a tiny Budget drives the
-%   AC-ARR-1c / AC-ARR-10
-%   "not proven within budget" path (tests/arrange.plt). Always succeeds
-%   exactly once: a non-placement is Outcome=not_proven (budget hit) or
-%   Outcome=infeasible (search completed, no full placement) — never failure.
+%   The best-scoring complete layout found, at the top-left of the grid (ties
+%   go to the first found). Budget is one inference budget for the whole
+%   request; the internal /5 reads the shipped default from arrange_budget/1.
+%   Always succeeds exactly once. Without a layout, Numbered = [], Reward = -1
+%   and Outcome is not_proven (the budget ran out) or infeasible (the search
+%   ran to the end). If the budget runs out after a layout was found, that
+%   layout is the answer. An empty word list has the empty layout.
 %
 %   Exported for the benchmark search sampler (benchmarks/subjects.pl),
 %   which raises Budget above the shipped default so hard rungs run to true
@@ -287,73 +284,91 @@ arrange_best_layout(Words, GridLen, Numbered, Reward, Outcome) :-
 %   gated counts.
 arrange_best_layout(Words, GridLen, Budget, Numbered, Reward, Outcome) :-
     % Top-level search entry: one memo reset per request (core.pl
-    % reset_search_memos/0, C1/C48). The corner sweep below SHARES the
-    % pair_crossings/answer_letters memos - the reset must never fire
-    % per corner (construct_one bypasses find_crossword/6's seam).
+    % reset_search_memos/0, C1/C48). The restarts share the memos.
     reset_search_memos,
-    arrange_weights(WCap, WTail),
-    arrange_corners(Locs),
-    construct_corners(Locs, Words, GridLen, WCap, WTail, Budget, Results),
-    findall(R-P, member(ok(R, P), Results), OKs),
-    (   OKs = [_|_]
-    ->  sort(1, @>=, OKs, [Reward-BestPlaced|_]),
-        assign_clue_numbers(BestPlaced, Numbered),
-        Outcome = placed
-    ;   Numbered = [], Reward = -1,
-        ( memberchk(budget, Results) -> Outcome = not_proven ; Outcome = infeasible )
-    ).
+    best_layout(Words, GridLen, Budget, Numbered, Reward, Outcome).
 
-% Try each start corner under ONE shared inference budget (§7.3 reads the budget
-% as a single cap on the operation, not per-corner): the running budget is
-% decremented by what each corner actually consumes, so a hard/infeasible input
-% costs at most ~Budget total, not Budget x |corners|. On realistic inputs every
-% corner completes in << Budget, so all corners still run and the
-% best-of-corners selection is unchanged - only the worst case is bounded. Once
-% the running budget is spent, the remaining corners are tagged `budget` without
-% running. Deterministic: inference counts are reproducible (INV-2).
-construct_corners([], _Words, _GL, _WC, _WT, _Budget, []).
-construct_corners([Loc|Locs], Words, GL, WC, WT, Budget, [Res|Rest]) :-
-    (   Budget < 1
-    ->  Res = budget,
-        construct_corners(Locs, Words, GL, WC, WT, Budget, Rest)
-    ;   statistics(inferences, I0),
-        construct_one(Loc, Words, GL, WC, WT, Budget, Res),
-        statistics(inferences, I1),
-        Used is I1 - I0,
-        Budget1 is Budget - Used,
-        construct_corners(Locs, Words, GL, WC, WT, Budget1, Rest)
-    ).
-
-% First MRV-inc complete placement from one corner, rescored, under a budget.
-% Always succeeds with a Res tag: ok(Reward,Placed) | budget | exhausted.
-construct_one(Loc, Words, GridLen, WCap, WTail, Budget, Res) :-
-    % No catch/3 here: call_with_inference_limit/3 handles the budget itself - on
-    % the limit it binds Outcome = inference_limit_exceeded and SUCCEEDS, and it
-    % only re-throws GENUINE exceptions (metacall.md). Infeasibility is a search
-    % FAILURE (Found == none), never an exception, so a thrown error is a real
-    % bug: let it surface (main/0 reports it, exit 1) rather than be silently
-    % reclassified as `exhausted`.
+% arrange_best_layout/6 without the reset, for best-effort, which has done it.
+best_layout([], _GridLen, _Budget, [], 0, placed).
+best_layout(Words, GridLen, Budget, Numbered, Reward, Outcome) :-
+    Words = [_|_],
+    first_words(Words, Firsts),
+    layouts_to_compare(Words, Wanted),
+    % Updated in place, so it survives running out of budget.
+    Best = best(-1, none, 0),
+    findall(round(Count, MaxNodes), search_round(Count, MaxNodes), Rounds),
+    % No catch/3: call_with_inference_limit/3 reports the budget itself, so an
+    % exception here is a real bug and must surface.
     call_with_inference_limit(
-        ( corner_search(Loc, Words, GridLen, P) -> Found = P
-        ; Found = none ),
-        Budget, Outcome),
-    (   Outcome == inference_limit_exceeded -> Res = budget
-    ;   Found == none                       -> Res = exhausted
-    ;   layout_reward(WCap, WTail, Found, R), Res = ok(R, Found)
+        search_rounds(Rounds, Firsts, Words, GridLen, Wanted, Best, End),
+        Budget, Limit),
+    Best = best(Reward, BestPlaced, _),
+    (   BestPlaced \== none
+    ->  assign_clue_numbers(BestPlaced, Numbered),
+        Outcome = placed
+    ;   Numbered = [],
+        (   Limit \== inference_limit_exceeded, End == exhausted
+        ->  Outcome = infeasible
+        ;   Outcome = not_proven
+        )
     ).
 
-% One strict corner: core's direct-bucket MRV driver composed DIRECTLY (init_gs
-% + start_loc + assign_words_direct), NOT via find_crossword/6 - that entry runs
-% reset_search_memos/0 on every call (it is its own top-level seam), which
-% would flush the memo tables between corners. arrange_best_layout/6 owns
-% this request's single reset; the corners share the memos (C1 consolidation:
-% exactly one reset per external call). Fragment and enumerate retain the
-% assoc-backed assign_words_inc/9 path; this representation is strict-only.
-corner_search(Loc, Words, GridLen, PlacedWords) :-
-    init_gs(GridLen, G1),
-    start_loc(Loc, GridLen, StartNum, StartDir),
-    assign_words_direct(Words, [], GridLen, StartNum, StartDir,
-                        G1, _Grid, PlacedWords).
+% The order in which words are tried first: longest first, ties in input
+% order. Under --seed/--shuffle any order (§7.6).
+first_words(Words, Firsts) :-
+    (   current_search_seed(_)
+    ->  seeded_permutation(Words, Firsts)
+    ;   words_longest_first(Words, Firsts)
+    ).
+
+% Stop after the first round that found a layout, or as soon as a search is
+% exhausted without one: it has then covered every layout there is.
+search_rounds([round(Count, MaxNodes)|Rounds], Firsts, Words, GridLen, Wanted,
+              Best, End) :-
+    first_n(Count, Firsts, RoundFirsts),
+    search_round_words(RoundFirsts, MaxNodes, Words, GridLen, Wanted, Best,
+                       RoundEnd),
+    (   RoundEnd == continue, Rounds = [_|_]
+    ->  search_rounds(Rounds, Firsts, Words, GridLen, Wanted, Best, End)
+    ;   End = RoundEnd
+    ).
+
+search_round_words([], _, _, _, _, best(_, _, Found), End) :-
+    ( Found =:= 0 -> End = continue ; End = placed ).
+search_round_words([First|Firsts], MaxNodes, Words, GridLen, Wanted, Best, End) :-
+    ( current_search_seed(_) -> Shuffle = true ; Shuffle = false ),
+    search_layout(Words, First, GridLen, MaxNodes, Shuffle, Result, _Nodes),
+    note_layout(Result, Best),
+    arg(3, Best, Found),
+    (   Found >= Wanted
+    ->  End = placed
+    ;   Result == exhausted, Found =:= 0
+    ->  End = exhausted
+    ;   search_round_words(Firsts, MaxNodes, Words, GridLen, Wanted, Best, End)
+    ).
+
+% Destructive on purpose (see Best above). nb_setarg/3 copies the layout, so
+% nothing in it depends on the search that is about to be undone.
+note_layout(placed(Placed), Best) :-
+    arrange_weights(WCap, WTail),
+    layout_reward(WCap, WTail, Placed, Reward),
+    Best = best(BestReward, _, Found0),
+    Found is Found0 + 1,
+    nb_setarg(3, Best, Found),
+    (   Reward > BestReward
+    ->  nb_setarg(2, Best, Placed),
+        nb_setarg(1, Best, Reward)
+    ;   true
+    ).
+note_layout(node_limit, _).
+note_layout(exhausted, _).
+
+% The first N elements of List, or all of a shorter one.
+first_n(N, List, Prefix) :-
+    length(List, Len),
+    PrefixLen is min(N, Len),
+    length(Prefix, PrefixLen),
+    append(Prefix, _, List).
 
 % Construct the best strict layout, emit it (framed by SizeMode) on stdout,
 % report on stderr. On any non-placed outcome: report + fail with no stdout
@@ -406,18 +421,37 @@ word_shares_letter(Entry, Words) :-
 % --- Phase 4: best-effort (drop) via the greedy constructor ----------------
 % Per the Phase-1.5 result, best-effort is served by metrics.pl's greedy
 % constructor (which drops words it cannot place), NOT a drop-branch on the
-% strict DFS. Construct all four visible corner blocks on the given grid,
-% deriving each transpose partner from one directly searched representative,
+% strict DFS. Construct a layout from each seed word on the given grid,
 % then rescore and pick lexicographically: most words placed, then highest
-% reward.
+% reward. If even that layout drops a word, a short strict search tries to place
+% them all.
+
+% Inference budget for that strict search. On the lists measured it succeeds
+% within 2M or not even at 50M (docs/experiments.md, A-F1).
+best_effort_strict_budget(5_000_000).
+
+arrange_best_effort(Words, GridLen, Numbered, Reward, NumPlaced, Dropped) :-
+    arrange_greedy(Words, GridLen, Numbered0, Reward0, NumPlaced0, Dropped0),
+    (   Dropped0 = [_|_],
+        best_effort_strict_budget(Budget),
+        best_layout(Words, GridLen, Budget, Numbered1, Reward1, placed)
+    ->  Numbered = Numbered1,
+        Reward = Reward1,
+        length(Numbered, NumPlaced),
+        Dropped = []
+    ;   Numbered = Numbered0,
+        Reward = Reward0,
+        NumPlaced = NumPlaced0,
+        Dropped = Dropped0
+    ).
 
 % Best greedy layout on GridLen. The key score(NumPlaced, Reward) compared in
 % standard term order ranks most-placed first, then highest reward.
-arrange_best_effort(Words, GridLen, Numbered, Reward, NumPlaced, Dropped) :-
+arrange_greedy(Words, GridLen, Numbered, Reward, NumPlaced, Dropped) :-
     % Top-level search entry: one memo reset per request (core.pl
     % reset_search_memos/0, C1/C48 - this greedy path never reset before, so
     % its tables grew without bound in persistent processes and its inference
-    % counts depended on call history). The two direct seed blocks below SHARE
+    % counts depended on call history). The seed words' constructions SHARE
     % the memos - do not reset per greedy_construct.
     reset_search_memos,
     arrange_weights(WCap, WTail),
@@ -613,8 +647,8 @@ arrange_outcome(Words, GridLen, best_effort, SizeMode, Outcome) :-
 % desugars to the same terms at the parse boundary below. The engine pins
 % every fragment word at exactly its cells, then solves the unmatched
 % remainder with the SAME construct path as the unseeded engine.
-% This generalises the single seed: instead of seeding one word at a start
-% corner, we seed the whole fragment into (Placed, Grid) and shrink Words.
+% This generalises the single seed: instead of seeding one word, we seed the
+% whole fragment into (Placed, Grid) and shrink Words.
 %
 % Load-bearing properties:
 %   AC-EMIT-2 emit -> re-ingest as fragment -> identical layout (an emitted
@@ -907,9 +941,9 @@ arrange_fragment_strict(Words, Frags, GridLen, Numbered, Reward, Outcome) :-
     ).
 
 % First MRV-inc completion from the seed, under a budget. Always succeeds with a
-% tag: ok(Placed) | budget | exhausted (mirrors construct_one/7).
+% tag: ok(Placed) | budget | exhausted (mirrors arrange_best_layout/6).
 construct_fragment_one(Remaining, SeededPlaced, SeededGrid, GridLen, Budget, Res) :-
-    % No catch/3: see construct_one/7 - the budget is handled inside
+    % No catch/3: see arrange_best_layout/6 - the budget is handled inside
     % call_with_inference_limit/3, and a thrown error is a real bug to surface.
     call_with_inference_limit(
         ( construct_from_seed(Remaining, SeededPlaced, SeededGrid, GridLen, P)
@@ -922,7 +956,7 @@ construct_fragment_one(Remaining, SeededPlaced, SeededGrid, GridLen, Budget, Res
     ).
 
 % Best-effort fragment solve: pin, then place the remainder with the greedy
-% constructor (which drops what it cannot place). greedy_loop/6 already accepts a
+% constructor (which drops what it cannot place). greedy_loop/7 accepts a
 % starting (Placed, Grid), and only ever drops from Remaining - the pins are
 % never dropped (AC-FRAG-3 holds under drop too).
 arrange_fragment_best_effort(Words, Frags, GridLen, Numbered, Reward, NumPlaced, Dropped) :-
@@ -931,7 +965,8 @@ arrange_fragment_best_effort(Words, Frags, GridLen, Numbered, Reward, NumPlaced,
     reset_search_memos,
     arrange_weights(WCap, WTail),
     seed_from_fragment(Frags, Words, GridLen, SeededPlaced, SeededGrid, Remaining),
-    greedy_loop(Remaining, SeededPlaced, GridLen, SeededGrid, FinalPlaced, DroppedEntries),
+    greedy_loop(Remaining, SeededPlaced, GridLen, fixed, SeededGrid,
+                FinalPlaced, DroppedEntries),
     layout_reward(WCap, WTail, FinalPlaced, Reward),
     length(FinalPlaced, NumPlaced),
     maplist(entry_answer, DroppedEntries, Dropped),
@@ -1038,7 +1073,7 @@ prolog:error_message(fragment_thin_off_grid(Answer, Row, Col, Dir, GridLen)) -->
 %
 % Default output is a single deterministic best. `--candidates K` opts into up
 % to K *meaningfully distinct* layouts. Distinctness comes from CONSTRUCTOR
-% BREADTH (the greedy constructor over seed x start-corner) + GREEDY DIVERSITY:
+% BREADTH (the greedy constructor over seed words and their transposes) + GREEDY DIVERSITY:
 % rank the pool best-first, take the best, then each next-best whose
 % placement-distance >= tau from ALL already-picked. This is why candidates ride
 % the greedy path, not a single deterministic search's near-duplicate leaves.
@@ -1055,8 +1090,7 @@ prolog:error_message(fragment_thin_off_grid(Answer, Row, Col, Dir, GridLen)) -->
 % to be calibrated against the fixtures alongside epsilon/target).
 candidate_tau_pct(30).
 
-% The candidate pool: all four historical corner-major blocks, with each
-% transpose partner derived from a directly searched representative, ranked
+% The candidate pool: every greedy construction and its transpose, ranked
 % best-first by score(NumPlaced, Reward) in standard term order. Under --strict
 % only full placements are eligible. Each entry is tagged with its
 % translation-invariant placement assoc (answer -> RelRow-RelCol-Dir).
@@ -1188,24 +1222,29 @@ fewer >=tau-distinct layouts exist~n",
 
 
 % --- enumerate (count all feasible full placements) ------------------------
-% The `--enumerate` engine seam (design-spec §7.1, AC-ARR-8): the exhaustive
-% count of every feasible full placement on an N x N grid, over all four start
-% corners. Reuses core.pl's all_crossword/5 with the production default
-% strategy, so the count matches the old `--all` exactly (strategies only
-% reorder the same search tree). The branch step / legality core are untouched.
+% The `--enumerate` engine seam (design-spec §7.1, AC-ARR-8): the number of
+% different ways to place every word on the N x N grid. all_layouts/3 gives
+% each layout once with the first word across. Each also has a transpose, and
+% each of those can be slid to every offset that keeps it on the grid.
+arrange_enumerate([], _GridLen, 1).
 arrange_enumerate(Words, GridLen, Num) :-
-    default_strategy(Strat),
-    % No reset_search_memos/0 here: all_crossword/5 runs the count through
-    % find_crossword/6, whose own top-level seam resets once per call -
-    % resetting here too would double-fire (C1: one reset per external call).
-    all_crossword(Strat, GridLen, Words, _StartLoc, Num).
+    Words = [_|_],
+    reset_search_memos,
+    aggregate_all(sum(Count),
+                  ( all_layouts(Words, GridLen, Placed),
+                    placement_count(Placed, GridLen, Count) ),
+                  Num).
+
+placement_count(Placed, GridLen, Count) :-
+    placed_bbox(Placed, GridLen, bbox(MinR, MaxR, MinC, MaxC), _Area),
+    Count is 2 * (GridLen - (MaxR - MinR)) * (GridLen - (MaxC - MinC)).
 
 %!  arrange_enumerate_solve(+Words:list, +GridLen:integer) is det.
 %
-%   The `--enumerate` CLI seam: count every feasible full placement of Words
-%   on the GridLen x GridLen grid (all four start corners, the production
-%   default strategy) and print the count on stdout as a bare integer, as the
-%   old CLI did. Throws duplicate_answer(_) on a duplicate input answer.
+%   The `--enumerate` CLI seam: print on stdout, as a bare integer, the number
+%   of different full placements of Words on the GridLen x GridLen grid (which
+%   word is in which cells, in which direction). Throws duplicate_answer(_) on
+%   a duplicate input answer.
 arrange_enumerate_solve(Words, GridLen) :-
     check_unique_answers(Words),
     arrange_enumerate(Words, GridLen, Num),
@@ -1226,51 +1265,40 @@ arrange_enumerate_solve(Words, GridLen) :-
 % --- seed selection (greedy restart diversity) ----------------------------
 
 % Seed candidates: the K longest words (restart diversity to escape greedy
-% local optima). K shrinks as the set grows, so the total start x seed sweep
-% stays bounded (and deterministic).
-% sort(1, @>=) on the positive lengths — the file's own stable-descending
-% idiom (best_move, arrange_best_layout, arrange_candidate_pool) — instead of
-% negating keys for an ascending keysort; both are stable, ties keep input
-% order, same Seeds (audit C30).
+% local optima). K shrinks as the set grows, so the total work stays bounded
+% (and deterministic).
 seed_candidates(Words, Seeds) :-
     length(Words, N),
-    K is max(1, min(5, 80 // N)),
+    K is max(2, min(10, 160 // max(1, N))),
+    words_longest_first(Words, ByLenDesc),
+    first_n(K, ByLenDesc, Seeds).
+
+% sort(1, @>=) on the positive lengths — the file's own stable-descending
+% idiom (best_move, arrange_candidate_pool) — instead of negating keys for an
+% ascending keysort; both are stable, ties keep input order (audit C30).
+words_longest_first(Words, ByLenDesc) :-
     map_list_to_pairs(answer_len, Words, Pairs),
     sort(1, @>=, Pairs, Sorted),
-    pairs_values(Sorted, ByLenDesc),
-    ( length(Prefix, K), append(Prefix, _, ByLenDesc)
-    ->  Seeds = Prefix
-    ;   Seeds = ByLenDesc ).
+    pairs_values(Sorted, ByLenDesc).
 
 answer_len(Entry, WLen) :- word_letters(Entry, _, WLen).
 
-% Build the four visible corner blocks in their historical order while directly
-% searching one representative per transpose pair. A failed source setup emits
-% neither source nor partner, matching the two symmetric old failures. Dropped
-% entries remain copies of the original input terms; they are never rebuilt from
-% answer atoms.
+% One greedy layout from each seed word, followed by their transposes. A seed
+% longer than the grid contributes neither. Dropped entries remain copies of
+% the original input terms; they are never rebuilt from answer atoms.
 greedy_constructions(Words, GridLen, Constructions) :-
     seed_candidates(Words, Seeds),
-    greedy_direct_block(Words, GridLen, topleft_across, Seeds, TLA),
-    transpose_construction_block(TLA, GridLen, TLD),
-    greedy_direct_block(Words, GridLen, topright, Seeds, TR),
-    transpose_construction_block(TR, GridLen, BL),
-    append(TLA, TLD, TopLeft),
-    append(TR, BL, OtherCorners),
-    append(TopLeft, OtherCorners, Constructions).
-
-greedy_direct_block(Words, GridLen, Loc, Seeds, Block) :-
     findall(gc(Placed, Dropped),
             ( member(Seed, Seeds),
-              greedy_construct(Words, GridLen, Loc, Seed, Placed, Dropped) ),
-            Block).
+              greedy_construct(Words, GridLen, Seed, Placed, Dropped) ),
+            Direct),
+    maplist(transpose_construction(GridLen), Direct, Transposed),
+    append(Direct, Transposed, Constructions).
 
-transpose_construction_block([], _GridLen, []).
-transpose_construction_block([gc(Placed,Dropped)|Constructions], GridLen,
-                             [gc(Transposed,TransposedDropped)|Rest]) :-
+transpose_construction(GridLen, gc(Placed, Dropped),
+                       gc(Transposed, TransposedDropped)) :-
     transpose_placed(Placed, GridLen, Transposed),
-    copy_term(Dropped, TransposedDropped),
-    transpose_construction_block(Constructions, GridLen, Rest).
+    copy_term(Dropped, TransposedDropped).
 
 transpose_placed([], _GridLen, []).
 transpose_placed([pw(A,L,Cells,Dir,Len,Start,End,_)|Placed], GridLen,
@@ -1289,21 +1317,15 @@ transpose_cell(GridLen, Cell, Transposed) :-
 transpose_dir(across, down).
 transpose_dir(down, across).
 
-% --- greedy construction from one start location --------------------------
+% --- greedy construction from one seed word --------------------------------
 
-greedy_construct(Words, GridLen, Loc, Seed, Placed, Dropped) :-
-    init_gs(GridLen, G0),
-    start_loc(Loc, GridLen, StartNum, StartDir),
+% Built on layout_search.pl's floating canvas (side W), like the strict search,
+% then moved to the top-left of the grid. Fails if Seed is longer than GridLen.
+greedy_construct(Words, GridLen, Seed, Placed, Dropped) :-
     remove_x(Seed, Words, Rest),
-    seed_word(Seed, StartNum, StartDir, GridLen, G0, SeedPW, G1),
-    greedy_loop(Rest, [SeedPW], GridLen, G1, Placed, Dropped).
-
-% Seed: place the chosen word at the fixed start cell/direction (no crossings).
-seed_word(Entry, Start, Dir, GridLen, GIn, PW, GOut) :-
-    word_letters(Entry, Letters, WLen),
-    fits_on_grid(Dir, Start, WLen, GridLen),
-    Entry = [Word|_],
-    assign_word(Word, Letters, WLen, Start, Dir, GridLen, GIn, PW, GOut).
+    floating_seed(Seed, GridLen, W, GS, SeedPW, _Win),
+    greedy_loop(Rest, [SeedPW], W, floating(GridLen), GS, Floating, Dropped),
+    layout_on_grid(Floating, W, GridLen, Placed).
 
 % Place the globally best-scoring placeable word, repeat; drop the rest. The
 % construction is cut-free: instead of an `( Best -> place ; stop )` if-then-else,
@@ -1312,12 +1334,16 @@ seed_word(Entry, Start, Dir, GridLen, GIn, PW, GOut) :-
 % word_best_placement below; only findall/sort/arithmetic and the winner's one
 % assign_word remain. (This replaced an equivalent cut-based version; it is
 % identical-output and faster - see docs/cryptic-layout-spec.md v1b.1.)
-greedy_loop(Remaining, Placed, GridLen, Grid, FinalPlaced, Dropped) :-
-    next_move(Remaining, Placed, GridLen, Grid, Move),
-    apply_move(Move, Remaining, Placed, GridLen, FinalPlaced, Dropped).
+%
+% Frame says which cells may be used (layout_search.pl frame_window/4):
+% `fixed` around a fragment, floating(N) otherwise.
+greedy_loop(Remaining, Placed, GridLen, Frame, Grid, FinalPlaced, Dropped) :-
+    next_move(Remaining, Placed, GridLen, Frame, Grid, Move),
+    apply_move(Move, Remaining, Placed, GridLen, Frame, FinalPlaced, Dropped).
 
-apply_move(none, Remaining, Placed, _GridLen, Placed, Remaining).
-apply_move(move(Answer, NewPW, NewGrid), Remaining, Placed, GridLen, FinalPlaced, Dropped) :-
+apply_move(none, Remaining, Placed, _GridLen, _Frame, Placed, Remaining).
+apply_move(move(Answer, NewPW, NewGrid), Remaining, Placed, GridLen, Frame,
+           FinalPlaced, Dropped) :-
     % Answer is the winner's ground answer ATOM (atoms survive next_move's
     % findall copy identically); the full entry in Remaining can be non-ground
     % (a .pl fixture's [Answer, _{...}] has an unbound dict tag), so an
@@ -1327,7 +1353,8 @@ apply_move(move(Answer, NewPW, NewGrid), Remaining, Placed, GridLen, FinalPlaced
     % selectchk keeps the original, uncopied tail. (Same term-copy footgun the
     % MRV path avoids via map_list_to_pairs - see core.pl select_inc.)
     selectchk([Answer|_], Remaining, Remaining1),
-    greedy_loop(Remaining1, [NewPW|Placed], GridLen, NewGrid, FinalPlaced, Dropped).
+    greedy_loop(Remaining1, [NewPW|Placed], GridLen, Frame, NewGrid,
+                FinalPlaced, Dropped).
 
 % The best placeable word as move(Answer,PW,Grid), or `none` when nothing fits.
 % Among remaining words with a legal placement, the one whose best placement
@@ -1344,11 +1371,13 @@ apply_move(move(Answer, NewPW, NewGrid), Remaining, Placed, GridLen, FinalPlaced
 % first-tie-wins selection are unchanged.) The max_key_first/3 fold compares
 % KEYS only and keeps the incumbent on ties, so the winner is the
 % FIRST-generated candidate with the maximal score, exactly as before.
-next_move(Remaining, Placed, GridLen, Grid, Move) :-
+next_move(Remaining, Placed, GridLen, Frame, Grid, Move) :-
     placed_bbox(Placed, GridLen, BBox, _),
+    frame_window(Frame, GridLen, BBox, Win),
     findall(Score-Best,
             ( member(Entry, Remaining),
-              word_best_placement(Entry, Placed, GridLen, Grid, BBox, Score, Best) ),
+              word_best_placement(Entry, Placed, GridLen, Win, Grid, BBox,
+                                  Score, Best) ),
             Cands),
     best_move(Cands, Placed, GridLen, Grid, Move).
 
@@ -1395,14 +1424,14 @@ best_move([C|Cs], _Placed, GridLen, Grid, move(Answer, PW, G1)) :-
 % Start < 1 before any arg/3 read and binds no grid cell; placement_key/8 is
 % likewise pure. The surviving keyed descriptor stream and first-tie-wins
 % order are therefore unchanged.
-word_best_placement(Entry, Placed, GridLen, Grid, BBox, Score, Best) :-
+word_best_placement(Entry, Placed, GridLen, Win, Grid, BBox, Score, Best) :-
     word_letters(Entry, Letters, WLen),
     Entry = [Answer|_],
     % Grid is the gs/2 bundle; the scorer reads letters only, so it gets the
     % letter grid, while the legality probe reads both grids of the bundle.
     Grid = gs(LGrid, _BGrid),
     findall(Key-(Start-Dir),
-            ( find_intersecting_word(Letters, WLen, Placed, GridLen, Start, Dir),
+            ( crossing_placement(Letters, WLen, Placed, GridLen, Win, Start, Dir),
               check_word_fits(Letters, Start, Dir, GridLen, Grid),
               placement_key(Letters, Start, Dir, WLen, GridLen, LGrid, BBox, Key) ),
             Keyed),

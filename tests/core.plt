@@ -185,170 +185,6 @@ test(matches_reference, [forall(member(L, [[], [x], [x,y], [x,y,z], [x,y,z,w]]))
 :- end_tests(count_upto2).
 
 
-% Strict direct count buckets and residues (A-D2)
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-:- begin_tests(direct_buckets).
-
-test(stable_ids_do_not_depend_on_nonground_entry_identity) :-
-    Words = [First0, Second0],
-    First0 = ['ONE', _{slot:X}], Second0 = ['TWO', _{slot:Y}],
-    copy_term(Words, Copied),
-    Copied = [CopiedFirst0, CopiedSecond0],
-    CopiedFirst0 = ['ONE', _{slot:CX}],
-    CopiedSecond0 = ['TWO', _{slot:CY}],
-    X \== CX, Y \== CY,
-    crosswordsmith_core:tag_words(Words, Tagged),
-    crosswordsmith_core:tag_words(Copied, CopiedTagged),
-    Tagged = [wid(1, First), wid(2, Second)],
-    CopiedTagged = [wid(1, CopiedFirst), wid(2, CopiedSecond)],
-    First == First0,
-    Second == Second0,
-    CopiedFirst == CopiedFirst0,
-    CopiedSecond == CopiedSecond0.
-
-test(stable_bucket_ties_keep_input_order) :-
-    Words = [['A'], ['B'], ['C'], ['D'], ['E']],
-    crosswordsmith_core:tag_words(Words, Tagged),
-    Buckets = buckets(2, 1, 1, 2, 0, _Guard),
-    crosswordsmith_core:direct_partitions(Tagged, Buckets, Ones, Twos),
-    append(Ones, Twos, Ordered),
-    findall(ID, member(wid(ID, _), Ordered), IDs),
-    IDs == [2, 3, 1, 4].
-
-test(nonsharing_word_retains_stale_bucket_and_empty_residue) :-
-    crosswordsmith_core:tag_words([['XYZ', _{meta:_}]], Tagged),
-    Buckets = buckets(2, _Guard),
-    Residues = residues(none, _ResidueGuard),
-    crosswordsmith_core:refresh_delta_counts(
-        Tagged, Buckets, Residues, [a],
-        _Placed, _Grid, _Start, _Dir, _GS),
-    arg(1, Buckets, Count),
-    Count =:= 2,
-    arg(1, Residues, Residue),
-    Residue == none.
-
-test(setarg_bucket_update_restores_on_backtracking) :-
-    Buckets = buckets(1, _Guard),
-    (   setarg(1, Buckets, 2), arg(1, Buckets, 2), fail
-    ;   arg(1, Buckets, Restored), Restored =:= 1
-    ).
-
-test(delta_previous_zero_uses_newest_source_count_and_residue) :-
-    crosswordsmith_core:direct_delta_result(
-        0, 1, ['TARGET'], _Residues, _Older, 9, _GS,
-        1, proof('NEW', 7, down, 11, across), Count, Residue),
-    Count =:= 1,
-    Residue == proof('NEW', 7, down, 11, across).
-
-test(bucket_one_residue_survives_and_fails_exact_validation) :-
-    residue_fixture(Entry, Older, GS, Proof),
-    Residues = residues(Proof, _Guard),
-    crosswordsmith_core:direct_delta_result(
-        1, 1, Entry, Residues, Older, 9, GS, 0, none,
-        SurvivingCount, SurvivingResidue),
-    SurvivingCount =:= 1,
-    SurvivingResidue == Proof,
-    GS = gs(LGrid, _), arg(10, LGrid, z),
-    crosswordsmith_core:direct_delta_result(
-        1, 1, Entry, Residues, Older, 9, GS, 0, none,
-        FailedCount, FailedResidue),
-    FailedCount =:= 0,
-    FailedResidue == none.
-
-test(bucket_one_newest_source_saturation_discards_residue) :-
-    OldProof = proof('OLD', 1, across, 3, down),
-    Residues = residues(OldProof, _Guard),
-    once(crosswordsmith_core:direct_delta_result(
-        1, 1, ['TARGET'], Residues, _Older, 9, _GS,
-        2, proof('NEW', 7, down, 11, across), Count, Residue)),
-    Count =:= 2,
-    Residue == none.
-
-test(residue_validation_locks_source_and_orientation) :-
-    residue_fixture(Entry, Older, GS,
-                    proof(Source, SourceStart, SourceDir, Start, Dir)),
-    crosswordsmith_core:direct_residue_valid(
-        Entry, Older, 9, GS,
-        proof(Source, SourceStart, SourceDir, Start, Dir)),
-    \+ crosswordsmith_core:direct_residue_valid(
-           Entry, Older, 9, GS,
-           proof('WRONG SOURCE', SourceStart, SourceDir, Start, Dir)),
-    crosswordsmith_core:swap_dir(SourceDir, WrongSourceDir),
-    \+ crosswordsmith_core:direct_residue_valid(
-           Entry, Older, 9, GS,
-           proof(Source, SourceStart, WrongSourceDir, Start, Dir)).
-
-test(proof_counter_preserves_multiplicity_without_geometry_dedup) :-
-    crosswordsmith_core:count_upto2_proof(
-        plunit_direct_buckets:duplicate_proof,
-        _Proof, Count, Residue),
-    Count =:= 2,
-    Residue == proof(same, 1, across, 2, down).
-
-test(previous_bucket_two_always_full_recounts, [nondet]) :-
-    residue_fixture(Entry, Placed, GS, ExpectedResidue),
-    Buckets = buckets(2, _BucketGuard),
-    Residues = residues(none, _ResidueGuard),
-    crosswordsmith_core:direct_delta_recount(
-        1, Entry, 2, Buckets, Residues, Placed, 9, _Start, _Dir, GS),
-    arg(1, Buckets, Count), Count =:= 1,
-    arg(1, Residues, Residue), Residue == ExpectedResidue.
-
-test(nonsharing_word_retains_stale_residue_with_bucket) :-
-    Proof = proof('OLD', 1, across, 3, down),
-    Buckets = buckets(1, _BucketGuard),
-    Residues = residues(Proof, _ResidueGuard),
-    crosswordsmith_core:tag_words([['XYZ', _{meta:_}]], Tagged),
-    crosswordsmith_core:refresh_delta_counts(
-        Tagged, Buckets, Residues, [a], _Placed, _Grid, _Start, _Dir, _GS),
-    arg(1, Buckets, Count), Count =:= 1,
-    arg(1, Residues, Retained), Retained == Proof.
-
-test(bucket_and_residue_updates_restore_together_on_backtracking) :-
-    Old = proof('OLD', 1, across, 3, down),
-    Buckets = buckets(1, _BucketGuard),
-    Residues = residues(Old, _ResidueGuard),
-    (   crosswordsmith_core:direct_store_count(
-            1, Buckets, Residues, 0, none),
-        arg(1, Buckets, 0), arg(1, Residues, none), fail
-    ;   arg(1, Buckets, RestoredCount), RestoredCount =:= 1,
-        arg(1, Residues, RestoredResidue), RestoredResidue == Old
-    ).
-
-test(full_tree_solution_count_matches_assoc_reference,
-     [forall(member(Corner, [topleft_across,topright]))]) :-
-    Words = [['OMEGA POINT', _{meta:_}],
-             ['GNOSTIC GOSPELS', _{meta:_}]],
-    crosswordsmith_core:reset_search_memos,
-    aggregate_all(count,
-        ( init_gs(17, GS0),
-          start_loc(Corner, 17, Start0, Dir0),
-          assign_words_inc(Words, [], none, 17, Start0, Dir0, GS0, _, _) ),
-        AssocCount),
-    crosswordsmith_core:reset_search_memos,
-    aggregate_all(count,
-        ( init_gs(17, GS1),
-          start_loc(Corner, 17, Start1, Dir1),
-          assign_words_direct(Words, [], 17, Start1, Dir1, GS1, _, _) ),
-        DirectCount),
-    DirectCount =:= AssocCount,
-    DirectCount > 0.
-
-residue_fixture(['BDEA'], [Placed], GS, Proof) :-
-    init_gs(9, GS),
-    crosswordsmith_core:assign_word(
-        'BDDA', ['B','D','D','A'], 4, 1, across, 9, GS, Placed, GS),
-    crosswordsmith_core:direct_count_proofs(
-        ['BDEA'], [Placed], 9, _Start, _Dir, GS, Count, Proof),
-    Count =:= 1.
-
-duplicate_proof(proof(same, 1, across, 2, down)).
-duplicate_proof(proof(same, 1, across, 2, down)).
-
-:- end_tests(direct_buckets).
-
-
 % The solver
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -427,6 +263,14 @@ test(research_driver_emits_json) :-
 test(duplicate_answer_rejected, [throws(error(duplicate_answer('CAT'), _))]) :-
     crosswordsmith_core:crossword(5, [['CAT', _{}], ['CAT', _{}]], topleft_across).
 
+% Issue #6: answers that differ only in separators place the same letters, so
+% they are duplicates too, and the error names both spellings.
+test(duplicate_letters_rejected,
+     [throws(error(duplicate_answer('RE-COVER', 'RECOVER'), _))]) :-
+    check_unique_answers([['RE-COVER', _{}], ['CAT', _{}], ['RECOVER', _{}]]).
+test(shared_letters_in_another_order_are_unique) :-
+    check_unique_answers([['TEN', _{}], ['NET', _{}], ['TEN-S', _{}]]).
+
 % Regression for I5: a word must stay a MAXIMAL run. Placing DFEEE across over
 % an already-placed DFEE (same start cell) would make DFEE a "word inside a
 % word" - two same-direction answers at one start, which assign_clue_numbers/2
@@ -490,13 +334,13 @@ test(all_crossword_counts_all_solutions, [true(Num =:= Expected)]) :-
     Words = [['OMEGA POINT', _{}], ['GNOSTIC GOSPELS', _{}]],
     findall(G, crosswordsmith_core:find_crossword(baseline, 17, Words, topleft_across, G, _), Sols),
     length(Sols, Expected),
-    all_crossword(baseline, 17, Words, topleft_across, Num).
+    crosswordsmith_core:all_crossword(baseline, 17, Words, topleft_across, Num).
 
 % Exactly one answer, no leftover choicepoint (guards against a relapse to the
 % length/findall idiom, which re-ran the search per candidate length).
 test(all_crossword_is_deterministic) :-
     Words = [['OMEGA POINT', _{}], ['GNOSTIC GOSPELS', _{}]],
-    findall(N, all_crossword(baseline, 17, Words, topleft_across, N), Counts),
+    findall(N, crosswordsmith_core:all_crossword(baseline, 17, Words, topleft_across, N), Counts),
     Counts = [_].
 
 :- end_tests(solver).

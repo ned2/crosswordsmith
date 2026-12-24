@@ -49,11 +49,12 @@
 :- use_module(library(apply),
               [convlist/3, exclude/3, foldl/4, include/3, maplist/2, maplist/3]).
 :- use_module(library(lists),
-              [ append/2, append/3, member/2, min_list/2, nextto/3, nth0/3,
+              [ append/2, append/3, member/2, min_list/2, nth0/3,
                 nth1/3, numlist/3, select/3, selectchk/3, subtract/3,
                 sum_list/2 ]).
 :- use_module(library(ordsets),
-              [list_to_ord_set/2, ord_intersect/2, ord_intersection/3]).
+              [ list_to_ord_set/2, ord_intersect/2, ord_intersection/3,
+                ord_subtract/3 ]).
 :- use_module(library(assoc),
               [ assoc_to_list/2, assoc_to_values/2, gen_assoc/3,
                 get_assoc/3, is_assoc/1, list_to_assoc/2,
@@ -97,8 +98,9 @@
 % requires; nothing upstream of fill's emit runs it, so emit_fill/4 runs it
 % itself.
 :- use_module(crosswordsmith(core),
-              [ assign_clue_numbers/2, check_unique_answers/1, emit_json/3,
-                build_grid_rows/3, build_words/4,
+              [ assign_clue_numbers/2, check_unique_answers/1,
+                same_letters_pair/3, emit_json/3,
+                build_grid_rows/3, build_words/4, cell_coord/3,
                 verbose_report/2, pw_answer/2,
                 % §8.4b (DP-6) seed perturbation: fill reads the SAME
                 % module-owned PRNG as arrange's §7.6 knobs (wasm parity).
@@ -119,14 +121,15 @@ fill_budget(800_000_000).   % inference budget (determinism via INV-2, bounded)
 %   slot(Start, Dir, Cells, Vars): Vars are the shared per-cell logical
 %   variables (so an across and a down slot crossing at a cell share that
 %   cell's variable). Returns the slots + the cell->var assoc. Throws on a
-%   malformed grid file (stockgrid_load/2). Benchmark seam: the fill bench's
+%   malformed grid file (stockgrid_load/2) and on a grid with an isolated
+%   white cell (check_no_isolated_cells/4). Benchmark seam: the fill bench's
 %   `grid` bucket (grid_inf) times exactly this goal, and its search sampler
 %   rebuilds fresh slots through it outside the timed window.
 fill_grid(GridFile, Size, Slots, CellVar) :-
     stockgrid_load(GridFile, Grid),
     fill_grid_term(Grid, Size, Slots, CellVar).
 
-fill_grid_term(grid(_Name, Size, Mask), Size, Slots, CellVar) :-
+fill_grid_term(grid(Name, Size, Mask), Size, Slots, CellVar) :-
     mask_white_cells(Mask, Size, WhiteSet),
     init_cell_vars(WhiteSet, CellVar),
     % findall COPIES its template, which would rename the shared cell variables
@@ -137,7 +140,23 @@ fill_grid_term(grid(_Name, Size, Mask), Size, Slots, CellVar) :-
               grid_run(Size, WhiteSet, Dir, Cells),
               Cells = [Start|_] ),
             Specs),
+    check_no_isolated_cells(Name, Size, WhiteSet, Specs),
     maplist(spec_slot(CellVar), Specs, Slots).
+
+% A white cell in no slot (blocks or edges on all four sides) can never get a
+% letter, and the emitted layout would show it as a block, so the output would
+% not be the grid that was asked for. Reject it before searching. This is the
+% only structural rule fill imposes: a grid that breaks a house style
+% (symmetry, checking, short lights) is the setter's choice, and `lint` reports it.
+check_no_isolated_cells(Name, Size, WhiteSet, Specs) :-
+    findall(Cell, ( member(spec(_, _, Cells), Specs), member(Cell, Cells) ), Covered0),
+    list_to_ord_set(Covered0, Covered),
+    ord_subtract(WhiteSet, Covered, Isolated),
+    (   Isolated == []
+    ->  true
+    ;   maplist(cell_coord(Size), Isolated, Coords),
+        throw(error(fill_isolated_cells(Name, Coords), _))
+    ).
 
 spec_slot(CellVar, spec(Start, Dir, Cells), slot(Start, Dir, Cells, Vars)) :-
     slot_vars(Cells, CellVar, Vars).
@@ -190,13 +209,15 @@ apply_seed_frags(Frags, Slots, SeededKeys) :-
 % repeat answers; the emit metadata join is keyed on the answer), and neither
 % slot is searched, so the search-side dedup (seed_used/3) cannot catch that
 % shape. Reject up front with a clean hooked error, consistent with
-% fill_seed_no_slot / fill_seed_clash. Detection mirrors core's
-% check_unique_answers/1: msort keeps duplicates, equal neighbours = a dup.
+% fill_seed_no_slot / fill_seed_clash. Same test as core's
+% check_unique_answers/1: same letters, ignoring separators.
 check_unique_seed_answers(Frags) :-
     findall(A, member(frag(A, _, _, _), Frags), Answers),
-    msort(Answers, Sorted),
-    (   nextto(Dup, Dup, Sorted)
-    ->  throw(error(fill_seed_duplicate(Dup), _))
+    (   same_letters_pair(Answers, A1, A2)
+    ->  (   A1 == A2
+        ->  throw(error(fill_seed_duplicate(A1), _))
+        ;   throw(error(fill_seed_duplicate(A1, A2), _))
+        )
     ;   true
     ).
 
@@ -1711,7 +1732,7 @@ fill_attempt(SearchSlots, AllSlots, DictByLen, Index, Outcome, Numbered, InputWo
 %   (search_inf, the metric of record) times exactly this goal with a
 %   pre-loaded dict and fresh slots rebuilt outside the timed window.
 fill_attempt(SearchSlots, AllSlots, DictByLen, Index, Budget, Outcome, Numbered, InputWords) :-
-    % No catch/3: see construct_one/7 in arrange.pl - call_with_inference_limit/3
+    % No catch/3: see arrange_best_layout/6 in arrange.pl - call_with_inference_limit/3
     % binds Limit = inference_limit_exceeded on the budget path and only re-throws
     % genuine errors. Infeasibility is a search FAILURE (R == exhausted), so a
     % thrown error is a real bug and must surface, not be masked as infeasible.
@@ -2260,12 +2281,16 @@ fill_swi_version(Ver) :-
 
 % --- error messages ----------------------------------------------------------
 :- multifile prolog:error_message//1.
+prolog:error_message(fill_isolated_cells(Name, Coords)) -->
+    [ 'fill: grid ~q has white cells that belong to no word: ~w ([row,col] from 0); each white cell needs a white neighbour'-[Name, Coords] ].
 prolog:error_message(fill_seed_no_slot(A)) -->
     [ 'fill: seed ~q does not match any slot of the grid (check its cells/direction)'-[A] ].
 prolog:error_message(fill_seed_clash(A)) -->
     [ 'fill: seed ~q clashes with another seed at a shared cell'-[A] ].
 prolog:error_message(fill_seed_duplicate(A)) -->
     [ 'fill: seed ~q is pinned more than once; answers must be unique'-[A] ].
+prolog:error_message(fill_seed_duplicate(A, B)) -->
+    [ 'fill: seeds ~q and ~q have the same letters; answers must be unique ignoring spaces and punctuation'-[A, B] ].
 % F-L2 index-artifact integrity failures (refuse, never silently rebuild).
 prolog:error_message(fill_index_missing(F)) -->
     [ 'fill: index artifact ~w not found (build one with `fill --dict DICT --save-index ~w`)'-[F, F] ].

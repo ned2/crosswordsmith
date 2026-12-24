@@ -15,6 +15,7 @@
 run_suite :-
     consult('load.pl'),                % the whole implementation, known-good order
     consult('tests/core.plt'),
+    consult('tests/layout_search.plt'),
     consult('tests/arrange.plt'),
     consult('tests/lint.plt'),
     consult('tests/export.plt'),

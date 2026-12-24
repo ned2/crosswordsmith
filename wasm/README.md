@@ -12,7 +12,7 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 > including in-memory `fill` parity against the committed CLI golden. Gates
 > cleared: **#2**
 > inference parity (native↔wasm; exact at 10.1.10, within 0.3% at the 11.1.0,
-> 11.1.1 and 11.1.2 pins, see the Test section) and **#1** a real ~38M-inference search
+> 11.1.1 and 11.1.2 pins, see the Test section) and **#1** a large search
 > completing in-browser with the UI responsive and a prompt `terminate()`
 > cancel. The spike's `Module:Pred` reaches are gone: the Prolog side is the
 > exported `browser_dispatch/3` spine (`prolog/crosswordsmith/browser.pl`).
@@ -560,7 +560,7 @@ fresh worker per case + same-worker liveness after:
 node wasm/test/error_probe.mjs
 # PASS validation:bad-seed         — typed validation envelope; worker survives
 # PASS failure:infeasible-strict   — {status:failure, reason:unplaceable_words}
-# PASS heavy-default-completes     — ~38M search under the 256MB cap → 36 words
+# PASS heavy-default-completes     — 36-word search under the 256MB cap → 36 words
 # PASS heavy-capped-recoverable    — 300KB cap → {error.type:resource_exhausted}
 #      (the cap is derived from a measured ~750KB search peak — see the
 #       HEAVY_STACK_CAP comment in error_probe.mjs)
@@ -649,7 +649,7 @@ readiness (~18 ms on the reference desktop, more on low-core devices). A cancel
 in the first ~100 ms after `create()` can therefore find the spare still
 warming.
 
-**Large-search responsiveness + cancel (gate #1)** — a real ~38.3M-inference
+**Large-search responsiveness + cancel (gate #1)** — a large
 search in headless Chrome: completes, page stays responsive, `terminate()`
 cancels promptly. Needs the server running:
 

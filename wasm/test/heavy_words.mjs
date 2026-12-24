@@ -1,24 +1,30 @@
-// heavy_words.mjs - the HEAVY 36-word set, single-sourced from the certified
-// fixture. Parsed out of fixtures/ladder_15x15_36w.pl at import time (not a
-// checked-in copy), so the probes CANNOT drift from the fixture the ratchet,
-// gate #2 parity, and SEARCH_INF calibration all run on: ~38.3M inferences on
-// a 15x15, satisfiable by construction. Previously this list was inline-
-// triplicated in headless.mjs / error_probe.mjs / yield_probe.mjs (deployment
-// plan §10.4) — import { HEAVY } from './heavy_words.mjs' instead.
+// heavy_words.mjs - word sets for the probes that need real search work, parsed
+// from the native benchmark's fixtures at import time (not checked-in copies), so
+// they cannot drift from what the ratchet and the parity check run on.
+//
+//   HEAVY   36 words, 15x15: a large layout, found in ~1.1M inferences.
+//   DENSE   16 words, 17x17: the slowest rung that completes, ~4.7M inferences.
+//   ENDLESS 16 words, 15x15: runs until the 500M budget is spent (tens of
+//           seconds). For cancellation: it is still running whenever a probe
+//           aborts it. If a better search ever places it, the probes that abort
+//           it fail; pick another unproven list then (docs/experiments.md, A-F1).
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const FIXTURE = join(dirname(fileURLToPath(import.meta.url)),
-                     '../../fixtures/ladder_15x15_36w.pl');
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../../fixtures');
 
-// The fixture is a single clues/1 fact of bare-[Answer] entries: `['DFAD'],`.
-const body = readFileSync(FIXTURE, 'utf8').match(/clues\(\[([\s\S]*?)\]\)\./);
-if (!body) throw new Error(`heavy_words: no clues([...]) fact in ${FIXTURE}`);
-export const HEAVY = [...body[1].matchAll(/\['([A-Z]+)'\]/g)].map(m => m[1]);
+// Each fixture is a single clues/1 fact of bare-[Answer] entries: `['DFAD'],`.
+// Fail loudly on format drift: a silently short list would be a toy search.
+function fixtureWords(file, count) {
+  const body = readFileSync(join(FIXTURES, file), 'utf8').match(/^clues\(\[([\s\S]*?)\]\)\./m);
+  const words = body ? [...body[1].matchAll(/\['([A-Z]+)'\]/g)].map((m) => m[1]) : [];
+  if (words.length !== count)
+    throw new Error(`heavy_words: expected ${count} words from ${file}, got ${words.length} (fixture format changed?)`);
+  return words;
+}
 
-// Fail loudly on fixture-format drift — a silently short list would turn the
-// heavy probes into toys (the searches would no longer exercise ~38M inf).
-if (HEAVY.length !== 36)
-  throw new Error(`heavy_words: expected 36 words from ${FIXTURE}, got ${HEAVY.length} — fixture format changed?`);
+export const HEAVY = fixtureWords('ladder_15x15_36w.pl', 36);
+export const DENSE = fixtureWords('benchmark_16_dense_words.pl', 16);
+export const ENDLESS = fixtureWords('toc_demo.pl', 16);

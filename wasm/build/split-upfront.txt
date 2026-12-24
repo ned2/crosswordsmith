@@ -132,6 +132,7 @@ PL_put_number___LD
 PL_put_term
 PL_put_term___LD
 PL_put_term_from_chars
+PL_put_variable
 PL_put_variable___LD
 PL_raise_exception
 PL_realloc

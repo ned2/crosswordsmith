@@ -154,6 +154,27 @@ test(fill_duplicate_seed_answers_rejected,
     crosswordsmith_fill:fill_grid('fixtures/fill_grid_split3.json', Size, Slots, _),
     crosswordsmith_fill:apply_seeds('fixtures/fill_seed_cow_both.json', Size, Slots, _).
 
+% Issue #6 at the seed boundary: two spellings of the same letters.
+test(fill_same_letters_seeds_rejected,
+     [throws(error(fill_seed_duplicate('CO-W', 'COW'), _))]) :-
+    crosswordsmith_fill:apply_seed_frags(
+        [frag('CO-W', across, 1, [1,2,3]), frag('COW', across, 7, [7,8,9])], [], _).
+
+% Issue #7: a white cell with no white neighbour belongs to no slot, so no fill
+% can give it a letter. It is an error naming the cells, on the file path and
+% the in-memory (browser) path.
+test(fill_isolated_cells_rejected,
+     [throws(error(fill_isolated_cells('iso-3', [[0,0]]), _))]) :-
+    maplist(string_chars, [".#.", "##.", "..#"], Mask),
+    crosswordsmith_fill:fill_grid_term(grid('iso-3', 3, Mask), _, _, _).
+
+% Only isolated cells are refused: grids that merely fail the blocked-uk house
+% style (here: asymmetric, two-letter words) still derive their slots.
+test(fill_accepts_house_style_violations) :-
+    maplist(string_chars, ["##.", "##.", "..#"], Mask),
+    crosswordsmith_fill:fill_grid_term(grid('odd-3', 3, Mask), 3, Slots, _),
+    length(Slots, 2).
+
 % --- thin seed form (§6.6 convenience form at the fill boundary) --------------
 
 % The AC-FRAG-4 analogue for fill: the thin spelling of the COW seed (desugared

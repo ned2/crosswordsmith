@@ -29,6 +29,7 @@
 % harnesses (all compiled into `user`) resolve them unqualified.
 :- use_module(crosswordsmith(core)).
 :- use_module(crosswordsmith(metrics)).
+:- use_module(crosswordsmith(layout_search)).
 :- use_module(crosswordsmith(arrange)).
 :- use_module(crosswordsmith(lint)).
 :- use_module(crosswordsmith(export)).

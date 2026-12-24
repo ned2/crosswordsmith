@@ -1,5 +1,5 @@
 // yield_probe.mjs - gate #1: how the browser build behaves under a genuinely
-// large search (~38M inferences), across four questions the 5-word toy never
+// large search, across four questions the 5-word toy never
 // exercised:
 //
 //   T1 idle ping      - does the worker's ping/pong path work at all (sanity)?
@@ -9,19 +9,19 @@
 //                       from the worker, swept over the heartbeat.
 //   T3 terminate      - is worker.terminate() a prompt cancel mid-search?
 //
-// The heavy word set is fixtures/ladder_15x15_36w.pl (36 words, 15x15,
-// satisfiable; ~38.3M inferences, parity-certified). Prereq: server for the
+// T2 runs DENSE (16 words, 17x17, ~4.7M inferences, completes), T3 terminates
+// ENDLESS (heavy_words.mjs). Prereq: server for the
 // wasm/ tree on $URL's origin + Playwright in wasm/test.
 // Run: node wasm/test/yield_probe.mjs  (exit 0 = all three gates pass; each of
 // T1/T2/T3 asserts and a failure makes the process exit 1).
 
 import { chromium } from 'playwright';
-import { HEAVY as WORDS } from './heavy_words.mjs';
+import { DENSE, ENDLESS } from './heavy_words.mjs';
 
 const URL = process.env.URL || 'http://127.0.0.1:8080/client/harness.html?noauto=1';
-const SEARCH_INF = 38275505;
+const SEARCH_INF = 4670166;   // DENSE (benchmarks/baseline.json)
 // Responsiveness gate: gate #1 measured 0ms main-thread drift (the Worker isolates
-// the UI). Anything near the search's multi-second wall would mean the main thread
+// the UI). Anything near the search's own wall time would mean the main thread
 // was blocked; 200ms is a generous margin that still catches that regression.
 const DRIFT_MAX_MS = 200;
 // terminate() is a synchronous thread kill; gate #1 measured it returns in ~0ms.
@@ -73,10 +73,10 @@ console.log(`T1 idle ping/pong: sent ${t1.sent}, got ${t1.pongs}  -> ${t1ok ? 'P
 
 // T2 - heavy search: completion + main-thread responsiveness + mid-search worker
 // servicing, swept over heartbeat (last value >> total inferences = no-yield control).
-console.log('\nT2 heavy search (36 words / 15x15, ~38.3M inf):');
+console.log('\nT2 heavy search (16 words / 17x17, ~4.7M inf):');
 console.log('  heartbeat      solveMs  placed  mainDriftMax  midSearchPongs   note');
 for (const hb of [10000, 50000, 500000, 2000000000]) {
-  const r = await page.evaluate(async ({ HELPERS, WORDS, hb }) => {
+  const r = await page.evaluate(async ({ HELPERS, DENSE, hb }) => {
     eval(HELPERS);
     const w = await makeWarmWorker(hb);
     let placed = null, err = null, solveMs = 0, midPongs = 0;
@@ -101,7 +101,7 @@ for (const hb of [10000, 50000, 500000, 2000000000]) {
           res();
         }
       };
-      w.postMessage(requestMsg(payload(WORDS, { size: 15, best: false }), hb));
+      w.postMessage(requestMsg(payload(DENSE, { size: 17, best: false }), hb));
     });
     clearInterval(timer);
     w.terminate();
@@ -109,8 +109,8 @@ for (const hb of [10000, 50000, 500000, 2000000000]) {
     let driftMax = 0;
     for (let i = 1; i < ticks.length; i++) driftMax = Math.max(driftMax, Math.abs((ticks[i] - ticks[i - 1]) - 50));
     return { solveMs: Math.round(solveMs), placed, err, driftMax: Math.round(driftMax), midPongs, ticks: ticks.length };
-  }, { HELPERS, WORDS, hb });
-  check(r.err === null && r.placed === 36,
+  }, { HELPERS, DENSE, hb });
+  check(r.err === null && r.placed === 16,
     `T2: heavy search did not complete at heartbeat ${hb} (placed=${r.placed}, err=${r.err})`);
   check(r.driftMax < DRIFT_MAX_MS,
     `T2: main-thread drift ${r.driftMax}ms >= ${DRIFT_MAX_MS}ms at heartbeat ${hb} (UI blocked)`);
@@ -125,7 +125,7 @@ for (const hb of [10000, 50000, 500000, 2000000000]) {
 // promptly (the pass case). This distinction matters because a faster machine or a
 // perf win could finish the search under 800ms and make a naive "any result" flag
 // misreport a working cancel as a failure.
-const t3 = await page.evaluate(async ({ HELPERS, WORDS }) => {
+const t3 = await page.evaluate(async ({ HELPERS, ENDLESS }) => {
   eval(HELPERS);
   const w = await makeWarmWorker(50000);
   let resultPhase = null, terminated = false, killMs = 0;
@@ -134,12 +134,12 @@ const t3 = await page.evaluate(async ({ HELPERS, WORDS }) => {
     if (ev.data.type === 'response' && resultPhase === null)
       resultPhase = terminated ? 'after' : 'before';
   };
-  w.postMessage(requestMsg(payload(WORDS, { size: 15, best: false }), 50000));
+  w.postMessage(requestMsg(payload(ENDLESS, { size: 15, best: false }), 50000));
   await new Promise(r => setTimeout(r, 800));
   const t0 = performance.now(); w.terminate(); terminated = true; killMs = Math.round(performance.now() - t0);
-  await new Promise(r => setTimeout(r, 3000));   // the search would need ~4s more to finish
+  await new Promise(r => setTimeout(r, 3000));   // the search would go on far longer than this
   return { terminateReturnedMs: killMs, resultPhase, watchedMs: Math.round(performance.now() - start) };
-}, { HELPERS, WORDS });
+}, { HELPERS, ENDLESS });
 const t3cancelled = t3.resultPhase === null;
 check(t3cancelled, t3.resultPhase === 'after'
   ? 'T3: terminate() did NOT cancel - a result arrived after terminate'

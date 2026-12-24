@@ -2,12 +2,12 @@
 % the greedy arrange benchmark. Product code is never instrumented.
 
 :- module(greedy_subjects,
-           [ construction_sampler/6,
+           [ construction_sampler/5,
              sweep_sampler/4,
              build_raw_pool/4,
              postprocess_sampler/6,
              command_sampler/7,
-             identity_row/11
+             identity_row/10
            ]).
 
 :- use_module(library(apply), [maplist/3]).
@@ -28,24 +28,24 @@ entry_by_answer(Words, Answer, Entry) :-
     !.
 
 %!  construction_sampler(+Words:list, +GridLen:integer, +SeedAnswer:atom,
-%!                        +Corner:atom, +Expected, -Sample:dict) is det.
+%!                        +Expected, -Sample:dict) is det.
 %
 % One pinned construction. The reset is part of the top-level operation and
-% occurs exactly once; greedy_construct/6 itself deliberately does not reset.
-% SeedAnswer must name an entry in Words, and Corner/Expected must come from the
+% occurs exactly once; greedy_construct/5 itself deliberately does not reset.
+% SeedAnswer must name an entry in Words, and Expected must come from the
 % workload manifest.
-construction_sampler(Words, GridLen, SeedAnswer, Corner, Expected, Sample) :-
+construction_sampler(Words, GridLen, SeedAnswer, Expected, Sample) :-
     require_seed_answer(Words, SeedAnswer),
     inproc_sampler(
         greedy_subjects:construction_operation(
-            Words, GridLen, SeedAnswer, Corner, Expected, _Outcome),
+            Words, GridLen, SeedAnswer, Expected, _Outcome),
         Sample).
 
-construction_operation(Words, GridLen, SeedAnswer, Corner, Expected, Outcome) :-
+construction_operation(Words, GridLen, SeedAnswer, Expected, Outcome) :-
     crosswordsmith_core:reset_search_memos,
     entry_by_answer(Words, SeedAnswer, Seed),
     (   crosswordsmith_arrange:greedy_construct(
-            Words, GridLen, Corner, Seed, Placed, Dropped)
+            Words, GridLen, Seed, Placed, Dropped)
     ->  length(Placed, NP), length(Dropped, ND), Outcome = completed(NP, ND)
     ;   Outcome = setup_failed
     ),
@@ -56,9 +56,9 @@ construction_operation(Words, GridLen, SeedAnswer, Corner, Expected, Outcome) :-
 %!  sweep_sampler(+Words:list, +GridLen:integer, +Command,
 %!                -Sample:dict) is det.
 %
-% Primary gated subject: the product's two directly searched blocks plus their
-% derived visible partners. No semantic counter executes here. The single reset
-% is outside the construction helper, so both direct blocks share product memos
+% Primary gated subject: the product's direct constructions plus their derived
+% transposes. No semantic counter executes here. The single reset
+% is outside the construction helper, so all constructions share product memos
 % exactly as arrange_candidate_pool/4 does. Command is candidates(strict,K),
 % with positive K, or best_effort.
 sweep_sampler(Words, GridLen, Command, Sample) :-
@@ -90,7 +90,8 @@ raw_pool_no_reset(candidates(DropContract, _K), Words, GridLen, Raw) :-
                   WCap, WTail, Placed, Reward) ),
             Raw).
 
-% Exact pre-sort twin of arrange_best_effort/6. Best-effort Raw carries ordered
+% Exact pre-sort twin of arrange_greedy/6, the greedy part of arrange_best_effort/6
+% (which may go on to a strict search). Best-effort Raw carries ordered
 % dropped ANSWERS, with that map performed inside the sweep.
 raw_pool_no_reset(best_effort, Words, GridLen, Raw) :-
     crosswordsmith_arrange:arrange_weights(WCap, WTail),
@@ -131,7 +132,7 @@ postprocess(candidates(_Drop, _CommandK), Raw, GridLen, Total, K,
     maplist(crosswordsmith_arrange:numbered_candidate, Picked, Numbered),
     length(Numbered, Returned).
 
-% Exact post-sweep work from arrange_best_effort/6: non-empty gate, stable
+% Exact post-sweep work from arrange_greedy/6: non-empty gate, stable
 % best-first selection, and numbering. No assoc or diversity work occurs here.
 postprocess(best_effort, Raw, _GridLen, _Total, _K,
             best_effort(Numbered, Reward, NumPlaced, Dropped)) :-
@@ -172,12 +173,12 @@ mode_args(best_effort, ['--best-effort']).
 % ---------------------------------------------------------------------------
 
 %!  identity_row(+Id, +Fixture, +File, +GridLen, +Framing, +Command,
-%!               +SeedAnswer, +Corner, +Expected, +Exe, -Row) is det.
+%!               +SeedAnswer, +Expected, +Exe, -Row) is det.
 %
 %   Build one semantic identity row. Fixture is the stable repository-relative
 %   label recorded in the document; File is its absolute operational path. The
-%   framing, command, seed, corner, and expected outcome come from the manifest.
-identity_row(Id, Fixture, File, GridLen, Framing, Command, SeedAnswer, Corner,
+%   framing, command, seed, and expected outcome come from the manifest.
+identity_row(Id, Fixture, File, GridLen, Framing, Command, SeedAnswer,
              Expected, Exe, Row) :-
     require_framing(Framing),
     require_command(Command),
@@ -199,41 +200,40 @@ identity_row(Id, Fixture, File, GridLen, Framing, Command, SeedAnswer, Corner,
     length(SelectedSigs, CandidateCount),
     Row = _{rung:Id, fixture:Fixture, size:GridLen, framing:Framing,
             mode:CommandJson, construction:_{seed_answer:SeedAnswer,
-                corner:Corner, expected:ExpectedJson},
+                expected:ExpectedJson},
             direct_attempts:Attempts, raw_pool:Raw, selected:SelectedSigs,
             candidate_count:CandidateCount,
             pairwise_distances:Distances, cli:Cli}.
 
-% Identity-only observer: one explicit row for every direct corner x seed slot,
+% Identity-only observer: one explicit row for every seed slot,
 % including failed setup and strict-ineligible completed constructions. It runs
 % under its own reset and never participates in gated sweep measurement.
 direct_attempts(Words, GridLen, Command, Attempts) :-
     crosswordsmith_core:reset_search_memos,
     crosswordsmith_arrange:arrange_weights(WC, WT),
     crosswordsmith_arrange:seed_candidates(Words, Seeds),
-    start_locs(Locs),
     length(Words, Total),
     findall(Attempt,
-            ( member(Corner, Locs), member(Seed, Seeds),
+            ( member(Seed, Seeds),
               Seed = [SeedAnswer|_],
               direct_attempt(Words, GridLen, Command, Total, WC, WT,
-                             Corner, Seed, SeedAnswer, Attempt) ),
+                             Seed, SeedAnswer, Attempt) ),
             Attempts).
 
 direct_attempt(Words, GridLen, Command, Total, WC, WT,
-               Corner, Seed, SeedAnswer, Attempt) :-
+               Seed, SeedAnswer, Attempt) :-
     (   crosswordsmith_arrange:greedy_construct(
-            Words, GridLen, Corner, Seed, Placed, Dropped)
+            Words, GridLen, Seed, Placed, Dropped)
     ->  length(Placed, NP), length(Dropped, ND),
         attempt_eligible(Command, NP, Total, Eligible),
         crosswordsmith_arrange:layout_reward(WC, WT, Placed, Reward),
         placed_signature(Placed, PlacedSig),
         maplist(entry_answer, Dropped, DroppedSig),
-        Attempt = _{corner:Corner,seed_answer:SeedAnswer,outcome:completed,
+        Attempt = _{seed_answer:SeedAnswer,outcome:completed,
                     eligibility:Eligible,
                     score:_{placed:NP,dropped:ND,reward:Reward},
                     placed_signature:PlacedSig,dropped_signature:DroppedSig}
-    ;   Attempt = _{corner:Corner,seed_answer:SeedAnswer,outcome:setup_failed,
+    ;   Attempt = _{seed_answer:SeedAnswer,outcome:setup_failed,
                     eligibility:false,score:null,
                     placed_signature:null,dropped_signature:null}
     ).

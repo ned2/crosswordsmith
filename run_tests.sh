@@ -258,7 +258,7 @@ check_stdout "dropped set in diagnostics" '"OMEGA POINT"' present \
 check_stdout "fill payload has no diagnostics" '"diagnostics"' absent \
     ./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt
 # --verbose opts into the summary (cap-status note included).
-check_stderr "arrange --verbose summary" "placed 6, reward 60 (cap inert" present \
+check_stderr "arrange --verbose summary" "placed 6, reward 72 (cap inert" present \
     ./crosswordsmith arrange --verbose --size 17 --input fixtures/bundled_17_clues.pl
 # fill: quiet by default, summary under --verbose.
 check_stderr "fill quiet by default" "filled" absent \

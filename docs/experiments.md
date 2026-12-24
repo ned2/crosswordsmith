@@ -1498,6 +1498,89 @@ byte-identity on every rung).
   checkout, verify state not success messages.
 
 
+## A-F1 — position-free strict search (2026-12-25, SWI 11.1.2) — ADOPTED
+
+**Problem (issue #5).** Strict search fixed the first word's start cell to one
+of two grid corners. A layout in which no word starts there was never tried, so
+feasible lists were reported as infeasible (`CAT` + `DAD` on any grid). On random
+English words this hit 15% of feasible 2-word lists and 7% of 3-word lists. The
+July gates missed it because every generated fixture plants its layout from (0,0)
+with a small alphabet, so some layout nearly always reaches a corner.
+
+**Change** (`layout_search.pl`). Search relative positions on a (2N+1)-wide
+canvas with a window that keeps the bounding box within N x N. Ban a placement
+once it has been explored, so each layout is visited once. Restart from different
+first words with node limits 8x200, 4x1000, 2x5000, then one unlimited search.
+Keep the best reward of up to `max(1, min(4, 80 // N))` layouts.
+
+**Bans need the blocked-ring step.** Legality depends on the order of placing: a
+cell beside an occupied one can only be filled if the word crossing both is
+already there. With bans alone, some layouts of tightly packed lists are lost,
+occasionally all of them: `BBA BABB BAB BBBA BBAA AA AB AAAA` on 5x5 has 4
+layouts and was reported as infeasible. `close_ring/5` places such words
+"loosely", pays each illegal neighbour pair with a word covering it, and accepts
+the result if some order is legal throughout.
+
+**Completeness check.** `--enumerate` counts against a separate brute-force
+program (every legal state, any position and order; alphabets of 2-10 letters):
+
+| words | lists | agree | over the time limit |
+| --- | ---: | ---: | ---: |
+| 1-6 | 1500 | 1500 | 0 |
+| 7-9 | 471 | 458 | 13 |
+
+`tests/layout_search.plt` keeps a sample, including four lists that fail without
+`close_ring/5`.
+
+**Strict search, old -> new** (2,000M cap, `arrange_best_layout/6`, warm):
+
+| fixture | inferences (M) | reward |
+| --- | ---: | ---: |
+| ladder_09x09_08w | 0.03 -> 0.05 | 79 -> 79 |
+| ladder_15x15_12w | 0.07 -> 0.07 | 122 -> 134 |
+| ladder_21x21_25w | 0.20 -> 0.32 | 280 -> 278 |
+| ladder_15x15_28w | 0.23 -> 0.28 | 314 -> 294 |
+| ladder_15x15_32w | 0.59 -> 0.38 | 349 -> 352 |
+| real_13x13_12w | 2.01 -> 1.28 | 132 -> 144 |
+| real_15x15_18w | 0.17 -> 1.55 | 228 -> 204 |
+| ladder_09x09_16w | 0.41 -> 1.03 | 179 -> 170 |
+| ladder_21x21_80w | 2.93 -> 1.63 | 880 -> 885 |
+| ladder_15x15_34w | 7.54 -> 0.75 | 371 -> 366 |
+| ladder_15x15_36w | 13.24 -> 1.13 | 395 -> 394 |
+| ladder_09x09_17w | 18.66 -> 1.59 | 182 -> 182 |
+| ladder_15x15_40w | 4.26 -> 1.08 | 443 -> 433 |
+| ladder_21x21_82w | 3.57 -> 3.70 | 916 -> 892 |
+| benchmark_16_dense, 17x17 | 2,000 (cap) -> 4.68 | 768 -> 768 |
+| toc_demo, 17x17 | 59.57 -> 1.83 | 180 -> 175 |
+| bundled_17 | 0.04 -> 0.06 | 60 -> 72 |
+| spread_09x09_10w (new) | 0.17, "infeasible" -> 0.17 | none -> 103 |
+| spread_11x11_16w (new) | 2,000 (cap) -> 2.76 | 180 -> 175 |
+
+The hard tail is mostly 4-30x cheaper (21x21/80w 1.8x, 21x21/82w no change) and the
+light rungs cost a little more. Reward
+goes both ways: up on 5 fixtures, down on 10. Tight lists the old engine left
+unproven at 500M now place: three of six near-cliff meshes (15x15/44w, 21x21/84w,
+21x21/88w) for 2-15M, 9x9/19w for 30M, `toc_demo` at 16x16 for 466M (only just). Still
+unproven at 500M: 9x9/18w, 9x9/20w, `toc_demo` at 15x15 and seven of eight random
+16-word English lists on 15x15, although layouts are known for at least the first
+three.
+
+**Greedy** (best-effort, candidates) floats the same way: one construction per
+seed word plus transposes. Cost is 1.4-1.9x on the larger fixtures. On its own it
+still dropped words that fit, even one of `CAT CAR ARC RAT TAR` on 5x5, which the
+corner version placed. So when the best greedy layout drops a word, best-effort now
+runs the strict search with a 5M budget (at most about 0.3 s). Of the 15 lists
+measured where greedy drops a word, strict placed 5 within 2M; the other 10 were
+infeasible (1) or still unproven at 50M (9). Best-effort drops, old -> new:
+`ladder_21x21_80w` 2 -> 0, `ladder_15x15_32w` 2 -> 0, `real_15x15_18w` 2 -> 0,
+`toc_demo` at 17x17 2 -> 0, eight random 12-word lists 7 -> 0 in total.
+
+**Tried and rejected.** Doubling restart limits from the start (36 of 205 hard
+lists unresolved at 60M, against 9).
+
+**Not explored.** Breaking reward ties by the smaller bounding square, which
+would suit `--max-size`; repair search for the lists that are still unproven.
+
 ---
 
 ## Appendix: full experiment-time writeups (landed 2026-07-06 from record branches)

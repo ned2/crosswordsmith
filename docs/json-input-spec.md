@@ -126,7 +126,8 @@ format.
 
 The result is indistinguishable from what `clues/1` returns, so
 `check_unique_answers/1` (the existing answer-uniqueness guard) applies
-uniformly.
+uniformly. It compares letters only, so answers that differ just in spaces,
+hyphens or apostrophes are duplicates.
 
 ## 8. CLI
 

@@ -165,6 +165,8 @@ Implemented in `arrange.pl` (the `layout_reward/4` oracle + a minimal incumbent-
 
 *(Original B&B design retained below for the record; per the Phase-1.5 result the continue-past-first search loop, `upper_bound`, and `placement_delta` are NOT built. Strict mode = the first MRV-inc complete placement, rescored by `layout_reward/4`; place-all-or-fail with the budget-aware 3-outcome semantics.)*
 
+*(Superseded 2026-12-25: the search is now `layout_search.pl`; see design-spec §7.3.)*
+
 **BUILT (2026-06-30).** `arrange.pl` now implements Phases 2–3: `arrange_strict_solve/3` constructs the best of the four start-corner MRV-inc placements (`construct_one/7` under an inference budget), rescores with `layout_reward/4`, and emits via `emit_arrange/4`. Outcomes: `placed` | `infeasible` (names words with no possible crossing via `unplaceable_words/2`, else "grid too small") | `not_proven` (budget hit). Phase-3 framing: `fixed` → `emit_json/3` (exact N×N); `max` → `emit_cropped/6` (tight enclosing **square**, side `max(H,W)`, anchored at the bbox top-left — keeps the single-`gridLength` square schema, design-spec §6.1). Validated: valid+self-consistent JSON, all words placed, reward ≥ single first-solution, byte-identical across runs, both failure outcomes correct, existing 81/81 + golden still green. *(Formal plunit/golden tests for `arrange` are deferred to Phase 7, which owns `run_tests.sh`/golden updates.)*
 
 Standard Prolog branch-and-bound: a mutable incumbent via `nb_setval`, exhaustive DFS that *fails* after recording each complete solution (to keep searching for better), pruned by the bound. The branch step reuses `select_inc`/`find_intersecting_word`/`assign_word` unchanged.
@@ -227,6 +229,8 @@ placement_delta(PW, Placed, Chk, WCap, WTail, Delta, Chk1) :- ...
 % UB_total = Reward + that sum. Prune when UB_total <= incumbent.
 upper_bound(Unplaced, Placed, Reward, Chk, WCap, WTail, UB) :- ...
 ```
+
+> **Correction (2026-12-25).** The note below is wrong for a search that keeps the first word's cell fixed, and the engine was built that way. If the first word starts in a corner, layouts in which another word sticks out above or to the left of it are never tried, and feasible lists were reported as infeasible (issue #5). The position is only immaterial if the grid can slide around the layout, which `layout_search.pl` now does. See `docs/experiments.md`, A-F1.
 
 **Seeding note:** absolute position of the first word is immaterial under `max` (cropped) and, for `fixed`, the search + `fits_on_grid` handle fit — so seed the first word once at a canonical interior position (reusing `start_loc` is fine) rather than branching over all four corners as `solve` does. Trying multiple seeds is an optional breadth knob, not required for correctness.
 

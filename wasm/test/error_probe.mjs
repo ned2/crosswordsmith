@@ -11,7 +11,7 @@
 //   failure:infeasible     strict no-crossing input -> {status:"failure",
 //                          detail.reason:"unplaceable_words"} - a legitimate
 //                          answer, not an error
-//   heavy-default          the ~38M search under the normal 256MB cap
+//   heavy-default          the 36-word search under the normal 256MB cap
 //                          COMPLETES (36 words) - the cap doesn't harm real work
 //   heavy-capped           the same search under a tiny stack cap (see
 //                          HEAVY_STACK_CAP - sized off the measured peak) ->

@@ -1,12 +1,12 @@
 % benchmarks/workloads.pl - the PRODUCT / performance-tracking manifest for arrange.
 %
 % A "cost ladder" of mesh puzzles whose gated arrange search cost climbs from
-% ~0.025M to ~38.5M inferences across THREE realistic grid sizes (9x9 mini, 15x15 daily, 21x21
+% ~0.05M to ~5M inferences across THREE realistic grid sizes (9x9 mini, 15x15 daily, 21x21
 % Sunday). This is the product bench's single source of truth (run_arrange.pl reads
 % only this file), deliberately separate from benchmarks/fixtures.pl (the strategy-
 % research matrix) so a research knob can never leak into the product numbers (plan
 % §6). No strategy column exists here - arrange always runs its production mrv_inc
-% strict search over two non-transpose corner representatives.
+% strict search (layout_search.pl).
 %
 % WHY A LADDER (the hill-climbing charter): arrange search inference counts are
 % stable regression signals under the SWI version recorded in baseline.json.
@@ -16,8 +16,8 @@
 %
 % WHY THREE SIZES: grid size is a COVERAGE axis, not a difficulty axis (difficulty
 % comes from word density + small alphabet, per the gen_mesh_fixture.py K knob). But
-% the algorithm BEHAVES differently by size - branching fan-out, the strict-corner
-% logic, and N^2 memory all scale with the grid - so a change that wins at 15x15 can
+% the algorithm BEHAVES differently by size - branching fan-out and N^2
+% memory scale with the grid - so a change that wins at 15x15 can
 % regress at 21x21. 15x15 (the target size) keeps a deep density ladder; 9x9 and
 % 21x21 each get a light + hard pair as size sentinels. Empirically each size has a
 % difficulty CLIFF (a small grid packed with words either resolves fast or thrashes):
@@ -41,12 +41,21 @@
 % single-corner skeletons that place only at 37/49 - plan par.6); they remain
 % research-matrix fixtures in benchmarks/fixtures.pl.
 %
-% LATENCY PROBE: benchmark_16_dense saturates the SHIPPED 500M budget (its count
-% pins to the budget constant - verified 2026-07-06: outcome placed, 500,000,190
-% inf, ~30-40 s) - degenerate as an inference signal, but it IS the user-felt
-% worst-case cliff the README documents (two representatives share one budget; a deep
-% corner burns it even after a layout was found). It runs as gate=latency: wall
-% reported, search_inf info-only, never ratchet-gated.
+% SPREAD RUNGS: the ladder's planted witnesses all start in a corner of the grid
+% and use a small alphabet, so the words cross in many ways and some layout
+% always reaches a corner. That hid issue #5: a search that could only start in
+% a corner passed every rung. The spread_* rungs are generated with START=any
+% (witness starts mid-grid) and 26 letters (few ways to cross). The old engine
+% called the 9x9 one infeasible and needed over 60M inferences to place the
+% 11x11 one.
+%
+% LATENCY PROBE: toc_demo at 15x15 saturates the SHIPPED 500M budget (its count
+% pins to the budget constant) - degenerate as an inference signal, but it IS the
+% user-felt worst case the README documents. It runs as gate=latency: wall
+% reported, search_inf info-only, never ratchet-gated. Expected is `infeasible`,
+% which both layers accept for "nothing placed"; the outcome is not_proven, and a
+% full layout is known to exist (docs/experiments.md, A-F1). benchmark_16_dense
+% was the probe until A-F1; it now places in a few million and is a normal rung.
 %
 % arrange_workload(Fixture, Size, Mode, Iterations, Warmup, Expected, Tier, Gate,
 %                  Budget, Words)
@@ -73,7 +82,7 @@
 %   Budget     - per-operation inference budget for the SEARCH layer
 %                (arrange_best_layout/6), raised above the shipped 500M default so a
 %                hard rung runs to true completion (a deterministic, ratchetable count)
-%                instead of saturating. 2e9 is ample for this ladder (top gated rung ~38.5M).
+%                instead of saturating. 2e9 is ample for this ladder.
 %                The latency-gated saturation probe instead uses exactly the shipped
 %                500M default, because the user-felt latency of saturation IS its point.
 %   Words      - exact fixture word count, asserted by both benchmark runners so a
@@ -93,6 +102,10 @@ arrange_workload('fixtures/ladder_15x15_32w.pl', 15, size, 10, 3, placed, core, 
 arrange_workload('fixtures/real_13x13_12w.pl',   13, size,  5, 2, placed, core, inf,  2_000_000_000, 12). % 13x13 real,   ~3.55M inf, moderate anchor
 arrange_workload('fixtures/real_15x15_18w.pl',   15, size, 20, 3, placed, core, inf,  2_000_000_000, 18). % 15x15 real,   ~0.25M inf, dense-light anchor
 
+% -- core: witnesses that start mid-grid, 26 letters (see SPREAD RUNGS above) -----
+arrange_workload('fixtures/spread_09x09_10w.pl', 9,  size, 20, 3, placed, core, inf,  2_000_000_000, 10).
+arrange_workload('fixtures/spread_11x11_16w.pl', 11, size,  5, 2, placed, core, inf,  2_000_000_000, 16).
+
 % -- heavy: the hard tail per size; opt in with --heavy -------------------------
 arrange_workload('fixtures/ladder_09x09_16w.pl', 9,  size,  3, 2, placed, heavy, inf, 2_000_000_000, 16). % 9x9  hard,   ~0.66M inf (near its cliff)
 arrange_workload('fixtures/ladder_21x21_80w.pl', 21, size,  2, 1, placed, heavy, inf, 2_000_000_000, 80). % 21x21 hard, ~4.25M inf
@@ -110,5 +123,8 @@ arrange_workload('fixtures/ladder_09x09_17w.pl', 9,  size,  1, 0, placed, heavy,
 arrange_workload('fixtures/ladder_15x15_40w.pl', 15, size,  2, 1, placed, heavy, inf, 2_000_000_000, 40). % 15x15 density sentinel, ~10.3M inf
 arrange_workload('fixtures/ladder_21x21_82w.pl', 21, size,  2, 1, placed, heavy, inf, 2_000_000_000, 82). % 21x21 past the old "hard-for-all" line, ~6.56M inf
 
+% -- heavy: 16 words of one hub-and-spoke shape; the latency probe before A-F1
+arrange_workload('fixtures/benchmark_16_dense_words.pl', 17, size, 2, 1, placed, heavy, inf, 2_000_000_000, 16). % 17x17
+
 % -- heavy: the budget-saturation latency probe (see LATENCY PROBE note above) --
-arrange_workload('fixtures/benchmark_16_dense_words.pl', 17, size, 1, 0, placed, heavy, latency, 500_000_000, 16). % ~30-40 s/layer, wall-latency signal only
+arrange_workload('fixtures/toc_demo.pl', 15, size, 1, 0, infeasible, heavy, latency, 500_000_000, 16). % ~30-45 s/layer, wall-latency signal only
