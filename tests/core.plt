@@ -427,6 +427,14 @@ test(research_driver_emits_json) :-
 test(duplicate_answer_rejected, [throws(error(duplicate_answer('CAT'), _))]) :-
     crosswordsmith_core:crossword(5, [['CAT', _{}], ['CAT', _{}]], topleft_across).
 
+% Issue #6: answers that differ only in separators place the same letters, so
+% they are duplicates too, and the error names both spellings.
+test(duplicate_letters_rejected,
+     [throws(error(duplicate_answer('RE-COVER', 'RECOVER'), _))]) :-
+    check_unique_answers([['RE-COVER', _{}], ['CAT', _{}], ['RECOVER', _{}]]).
+test(shared_letters_in_another_order_are_unique) :-
+    check_unique_answers([['TEN', _{}], ['NET', _{}], ['TEN-S', _{}]]).
+
 % Regression for I5: a word must stay a MAXIMAL run. Placing DFEEE across over
 % an already-placed DFEE (same start cell) would make DFEE a "word inside a
 % word" - two same-direction answers at one start, which assign_clue_numbers/2

@@ -177,10 +177,10 @@ The old interface — `./crossword.pl --input F [--strategy S] [--shuffle] [--al
 
 ### 6.1 Input & metadata passthrough
 - Accepts a word/clue set as JSON or `.pl` fixture; each entry is `{answer, meta?}` where `meta` is opaque (clue text, url, scores, flags).
-- Answers MUST be unique within a set (existing `check_unique_answers/1`); duplicates are an error.
+- Answers MUST be unique within a set, comparing only what goes in the grid: spaces, hyphens and apostrophes are ignored, so `RE-COVER` and `RECOVER` are duplicates (`check_unique_answers/1`). Duplicates are an error.
 - `meta` is joined to the answer **at emit time only**; it never influences placement (INV-1).
 
-**AC-IN-1** A set with duplicate answers is rejected with a clear error.
+**AC-IN-1** A set with duplicate answers, including two spellings with the same letters, is rejected with an error naming them. The same holds for `fill --seeds`.
 **AC-IN-2** Arbitrary `meta` keys round-trip from input to emitted output unchanged.
 
 ### 6.2 Grid model

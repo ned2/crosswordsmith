@@ -154,6 +154,12 @@ test(fill_duplicate_seed_answers_rejected,
     crosswordsmith_fill:fill_grid('fixtures/fill_grid_split3.json', Size, Slots, _),
     crosswordsmith_fill:apply_seeds('fixtures/fill_seed_cow_both.json', Size, Slots, _).
 
+% Issue #6 at the seed boundary: two spellings of the same letters.
+test(fill_same_letters_seeds_rejected,
+     [throws(error(fill_seed_duplicate('CO-W', 'COW'), _))]) :-
+    crosswordsmith_fill:apply_seed_frags(
+        [frag('CO-W', across, 1, [1,2,3]), frag('COW', across, 7, [7,8,9])], [], _).
+
 % --- thin seed form (§6.6 convenience form at the fill boundary) --------------
 
 % The AC-FRAG-4 analogue for fill: the thin spelling of the COW seed (desugared

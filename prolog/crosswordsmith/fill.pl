@@ -49,7 +49,7 @@
 :- use_module(library(apply),
               [convlist/3, exclude/3, foldl/4, include/3, maplist/2, maplist/3]).
 :- use_module(library(lists),
-              [ append/2, append/3, member/2, min_list/2, nextto/3, nth0/3,
+              [ append/2, append/3, member/2, min_list/2, nth0/3,
                 nth1/3, numlist/3, select/3, selectchk/3, subtract/3,
                 sum_list/2 ]).
 :- use_module(library(ordsets),
@@ -97,7 +97,8 @@
 % requires; nothing upstream of fill's emit runs it, so emit_fill/4 runs it
 % itself.
 :- use_module(crosswordsmith(core),
-              [ assign_clue_numbers/2, check_unique_answers/1, emit_json/3,
+              [ assign_clue_numbers/2, check_unique_answers/1,
+                same_letters_pair/3, emit_json/3,
                 build_grid_rows/3, build_words/4,
                 verbose_report/2, pw_answer/2,
                 % §8.4b (DP-6) seed perturbation: fill reads the SAME
@@ -190,13 +191,15 @@ apply_seed_frags(Frags, Slots, SeededKeys) :-
 % repeat answers; the emit metadata join is keyed on the answer), and neither
 % slot is searched, so the search-side dedup (seed_used/3) cannot catch that
 % shape. Reject up front with a clean hooked error, consistent with
-% fill_seed_no_slot / fill_seed_clash. Detection mirrors core's
-% check_unique_answers/1: msort keeps duplicates, equal neighbours = a dup.
+% fill_seed_no_slot / fill_seed_clash. Same test as core's
+% check_unique_answers/1: same letters, ignoring separators.
 check_unique_seed_answers(Frags) :-
     findall(A, member(frag(A, _, _, _), Frags), Answers),
-    msort(Answers, Sorted),
-    (   nextto(Dup, Dup, Sorted)
-    ->  throw(error(fill_seed_duplicate(Dup), _))
+    (   same_letters_pair(Answers, A1, A2)
+    ->  (   A1 == A2
+        ->  throw(error(fill_seed_duplicate(A1), _))
+        ;   throw(error(fill_seed_duplicate(A1, A2), _))
+        )
     ;   true
     ).
 
@@ -2266,6 +2269,8 @@ prolog:error_message(fill_seed_clash(A)) -->
     [ 'fill: seed ~q clashes with another seed at a shared cell'-[A] ].
 prolog:error_message(fill_seed_duplicate(A)) -->
     [ 'fill: seed ~q is pinned more than once; answers must be unique'-[A] ].
+prolog:error_message(fill_seed_duplicate(A, B)) -->
+    [ 'fill: seeds ~q and ~q have the same letters; answers must be unique ignoring spaces and punctuation'-[A, B] ].
 % F-L2 index-artifact integrity failures (refuse, never silently rebuild).
 prolog:error_message(fill_index_missing(F)) -->
     [ 'fill: index artifact ~w not found (build one with `fill --dict DICT --save-index ~w`)'-[F, F] ].

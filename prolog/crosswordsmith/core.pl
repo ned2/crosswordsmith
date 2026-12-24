@@ -65,6 +65,7 @@
             remove_x/3,
             shares_letter/2,
             check_unique_answers/1,
+            same_letters_pair/3,
             % search perturbation (the arrange AND fill --seed / --shuffle
             % knobs; §7.6 + §8.4b draw from the same module-owned PRNG)
             set_search_seed/1,
@@ -289,8 +290,8 @@ read_clues_json(File, Words) :-
 %   json_read_dict does not check shape and atom_string/2 silently coerces (a
 %   number or JSON null would become a bogus atom), so each type is guarded
 %   *before* conversion. Answers are normalised to atoms so the emit-time
-%   answer_meta_assoc/2 join and check_unique_answers/1 (both ==-based)
-%   behave identically across sources.
+%   answer_meta_assoc/2 join and check_unique_answers/1 behave the same
+%   way across sources.
 doc_to_words(Doc, Words) :-
     (   is_dict(Doc), get_dict(clues, Doc, Clues), is_list(Clues)
     ->  true
@@ -1245,6 +1246,11 @@ entry_letters([Word|_], Letters) :-
 % search entry, so inference counts stay self-contained per entry.
 :- table answer_letters/2.
 answer_letters(Word, Letters) :-
+    stripped_letters(Word, Letters).
+
+% The untabled strip, for callers outside a search (check_unique_answers/1):
+% they must not leave memo entries behind before the entry's reset.
+stripped_letters(Word, Letters) :-
     atom_chars(Word, L0),
     exclude(separator_char, L0, Letters).
 
@@ -1631,25 +1637,38 @@ add_group_tail([W2], ClueNum, [WClue2|Clues], Clues) :-
 
 %!  check_unique_answers(+Words:list) is det.
 %
-%   Throw error(duplicate_answer(Dup), _) if two input entries share an
-%   answer; succeed silently otherwise. The emit-time metadata join is keyed
-%   on the answer string, so a duplicate must fail loudly (crosswords do not
-%   repeat answers). A standard error/2 term plus the error_message//1 hook
-%   below renders cleanly; a bare custom throw would print as "Unknown
-%   message".
+%   Throw if two input entries place the same letters; succeed silently
+%   otherwise. Two entries with the same spelling throw
+%   error(duplicate_answer(Answer), _). Two that differ only in separators
+%   ('RE-COVER' and 'RECOVER') throw error(duplicate_answer(A, B), _): they
+%   fill identical cells, so a search could lay one exactly on top of the
+%   other, and a crossword does not repeat an entry. The emit-time metadata
+%   join, keyed on the answer string, also relies on this check.
 check_unique_answers(Words) :-
     findall(A, member([A|_], Words), Answers),
-    msort(Answers, Sorted),
-    % two equal neighbours in the sorted list = a duplicate; nextto/3 finds
-    % the same leftmost pair the old append(_, [Dup,Dup|_], _) probe did,
-    % without the prefix unification (audit C41).
-    (   nextto(Dup, Dup, Sorted)
-    ->  throw(error(duplicate_answer(Dup), _))
+    (   same_letters_pair(Answers, A1, A2)
+    ->  (   A1 == A2
+        ->  throw(error(duplicate_answer(A1), _))
+        ;   throw(error(duplicate_answer(A1, A2), _))
+        )
     ;   true
     ).
 
+%!  same_letters_pair(+Answers:list(atom), -A:atom, -B:atom) is semidet.
+%
+%   True when two members of Answers have the same letters once separators
+%   are dropped. A and B are the first such pair in standard order of the
+%   letters, in list order within the pair (keysort/2 is stable).
+same_letters_pair(Answers, A, B) :-
+    map_list_to_pairs(stripped_letters, Answers, Pairs),
+    keysort(Pairs, Sorted),
+    nextto(Letters-A, Letters-B, Sorted),
+    !.
+
 prolog:error_message(duplicate_answer(Answer)) -->
     [ 'duplicate answer ~q in clues; answers must be unique'-[Answer] ].
+prolog:error_message(duplicate_answer(A, B)) -->
+    [ 'answers ~q and ~q have the same letters; answers must be unique ignoring spaces and punctuation'-[A, B] ].
 
 
 %!  emit_json(+NumberedPlacedWords:list, +Words:list, +GridLen:integer) is det.

@@ -584,6 +584,7 @@ thrown_type(json_no_clues_array,    validation).
 thrown_type(json_invalid_answer(_), validation).
 thrown_type(json_invalid_meta(_),   validation).
 thrown_type(duplicate_answer(_),    validation).
+thrown_type(duplicate_answer(_, _), validation).
 thrown_type(bad_request(_),         validation).
 thrown_type(bad_params(_),          validation).
 thrown_type(bad_size(_),            validation).
@@ -607,6 +608,7 @@ thrown_type(bad_min_score(_),       validation).
 thrown_type(bad_budget(_),          validation).
 thrown_type(stockgrid_invalid(_),   validation).
 thrown_type(fill_seed_duplicate(_), validation).
+thrown_type(fill_seed_duplicate(_, _), validation).
 thrown_type(fill_seed_clash(_),     validation).
 thrown_type(fill_seed_no_slot(_),   validation).
 thrown_type(fragment_bad_toplevel,          validation).

@@ -241,6 +241,9 @@ test(fuzz_answer_not_string) :-
 test(fuzz_duplicate_answers) :-
     bt_arrange(_{clues: [_{answer: "CAT"}, _{answer: "CAT"}], size: 5}, Env),
     bt_error(Env, "validation").
+test(fuzz_same_letter_answers) :-
+    bt_arrange(_{clues: [_{answer: "RE-COVER"}, _{answer: "RECOVER"}], size: 9}, Env),
+    bt_error(Env, "validation").
 test(fuzz_missing_params) :-
     bt_dispatch(arrange, _{v: 1, id: "t-1", verb: "arrange"}, Env),
     bt_error(Env, "validation").
