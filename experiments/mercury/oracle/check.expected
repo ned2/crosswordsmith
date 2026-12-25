@@ -1,0 +1,2242 @@
+request req_benchmark_16_dense_words
+  call first=1 max=200 placed nodes=15 plain=15 digest=7f44acf2067291f6 prng=0 layout=16:239:0,15:205:0,14:171:0,13:137:0,12:103:0,11:69:0,10:35:0,8:13:1,3:3:1,9:15:1,6:9:1,5:7:1,4:5:1,7:11:1,2:1:1,1:1:0
+  call first=2 max=200 placed nodes=15 plain=15 digest=f3d24412170be888 prng=0 layout=16:15:1,15:13:1,14:11:1,13:9:1,12:7:1,11:5:1,10:3:1,8:205:0,3:35:0,9:239:0,6:137:0,5:103:0,4:69:0,7:171:0,1:1:1,2:1:0
+  call first=3 max=200 node_limit nodes=200 plain=59 digest=8d5feb56595b045 prng=0 layout=-
+  call first=4 max=200 node_limit nodes=200 plain=129 digest=e39b65e80fdd10fb prng=0 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=80 digest=c38229008690eaad prng=0 layout=-
+  call first=6 max=200 node_limit nodes=200 plain=85 digest=a721bc9143eb965f prng=0 layout=-
+  call first=7 max=200 node_limit nodes=200 plain=96 digest=65817722872550bd prng=0 layout=-
+  call first=8 max=200 node_limit nodes=200 plain=93 digest=172adcea1d0c17bd prng=0 layout=-
+  request placed reward=768 layout=16:239:0,15:205:0,14:171:0,13:137:0,12:103:0,11:69:0,10:35:0,8:13:1,3:3:1,9:15:1,6:9:1,5:7:1,4:5:1,7:11:1,2:1:1,1:1:0
+request req_benchmark_16_dense_words_s1
+  call first=2 max=200 placed nodes=15 plain=15 digest=6a14132b52a2d320 prng=d78aa8b9f91eb29 layout=8:205:0,5:103:0,7:171:0,6:137:0,4:69:0,3:35:0,9:239:0,15:13:1,16:15:1,10:3:1,14:11:1,12:7:1,13:9:1,11:5:1,1:1:1,2:1:0
+  call first=6 max=200 node_limit nodes=200 plain=60 digest=3c0114db9f1c5626 prng=c981da2a6b19c93b layout=-
+  call first=11 max=200 node_limit nodes=200 plain=29 digest=7a0f8ccb5e468d5 prng=491c1656380caf23 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=48 digest=622a77b4c1f0bf2a prng=58a99a077e9df1c8 layout=-
+  call first=14 max=200 node_limit nodes=200 plain=27 digest=d537f6bb69d5ac42 prng=84bf8220d087731d layout=-
+  call first=3 max=200 node_limit nodes=200 plain=69 digest=1d8cd480c59e483b prng=40c8b1bf9c0f512f layout=-
+  call first=10 max=200 node_limit nodes=200 plain=50 digest=603efdd35674efb8 prng=83f3fa786a6d3eed layout=-
+  call first=8 max=200 node_limit nodes=200 plain=42 digest=90fa4046aa97fb9d prng=45702ddfc4d8ef46 layout=-
+  request placed reward=768 layout=8:205:0,5:103:0,7:171:0,6:137:0,4:69:0,3:35:0,9:239:0,15:13:1,16:15:1,10:3:1,14:11:1,12:7:1,13:9:1,11:5:1,1:1:1,2:1:0
+request req_benchmark_16_dense_words_s7
+  call first=8 max=200 node_limit nodes=200 plain=62 digest=9b52521a84c6296f prng=adc4fd6ac5dbbec1 layout=-
+  call first=11 max=200 node_limit nodes=200 plain=30 digest=43ef13bb8e67d6ae prng=8f27bfdd13842894 layout=-
+  call first=1 max=200 node_limit nodes=200 plain=111 digest=12e261509e9a48cc prng=65a47abe4364edd9 layout=-
+  call first=12 max=200 node_limit nodes=200 plain=42 digest=675ba7ec3882eea0 prng=7aa5023818da02c5 layout=-
+  call first=15 max=200 node_limit nodes=200 plain=96 digest=2a0fdd1330e19df4 prng=313b2e0e557e0e90 layout=-
+  call first=10 max=200 node_limit nodes=200 plain=76 digest=cf2da07c0633087f prng=df002b791b59cd4a layout=-
+  call first=14 max=200 node_limit nodes=200 plain=104 digest=fb5f8a94f1e40a7d prng=cff0719caf9379c2 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=50 digest=62c48e38800b67b5 prng=4d7882178454828 layout=-
+  call first=8 max=1000 node_limit nodes=1000 plain=415 digest=2f1215df8c3c6fdd prng=fa6f4a65354892b7 layout=-
+  call first=11 max=1000 node_limit nodes=1000 plain=137 digest=fd12832988f48d54 prng=274f12845f6ab98 layout=-
+  call first=1 max=1000 placed nodes=15 plain=15 digest=86e9b5e738c555dd prng=2c76001bf0e0d570 layout=16:239:0,13:137:0,14:171:0,10:35:0,12:103:0,11:69:0,15:205:0,8:13:1,3:3:1,6:9:1,5:7:1,9:15:1,4:5:1,2:1:1,7:11:1,1:1:0
+  call first=12 max=1000 node_limit nodes=1000 plain=342 digest=ce2bde89bed2011c prng=5909b20a1d9545e2 layout=-
+  request placed reward=768 layout=16:239:0,13:137:0,14:171:0,10:35:0,12:103:0,11:69:0,15:205:0,8:13:1,3:3:1,6:9:1,5:7:1,9:15:1,4:5:1,2:1:1,7:11:1,1:1:0
+search se_benchmark_16_dense_words_first2
+  call first=2 max=1500 placed nodes=15 plain=15 digest=f3d24412170be888 prng=0 layout=16:15:1,15:13:1,14:11:1,13:9:1,12:7:1,11:5:1,10:3:1,8:205:0,3:35:0,9:239:0,6:137:0,5:103:0,4:69:0,7:171:0,1:1:1,2:1:0
+search se_benchmark_16_dense_words_s5
+  call first=3 max=1500 placed nodes=559 plain=213 digest=140fb36afe24d93 prng=122026abc85b8944 layout=6:137:0,7:171:0,5:103:0,2:1:0,12:7:1,9:239:0,4:69:0,16:15:1,8:205:0,13:9:1,11:5:1,15:13:1,14:11:1,1:1:1,10:3:1,3:35:0
+request req_bundled_17_clues
+  call first=6 max=200 placed nodes=5 plain=5 digest=b53119b3bfd1cc0d prng=0 layout=5:80:1,4:91:1,3:103:0,2:7:0,1:9:1,6:35:0
+  call first=3 max=200 placed nodes=6 plain=6 digest=191ba1152430a1e8 prng=0 layout=6:154:0,5:38:0,4:72:0,2:106:0,1:6:1,3:4:0
+  call first=5 max=200 placed nodes=14 plain=12 digest=362f35157b57b772 prng=0 layout=6:6:1,4:69:0,3:103:0,1:3:1,2:26:1,5:37:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=2904914167434b3a prng=0 layout=5:37:1,6:222:0,4:127:0,3:43:1,2:6:1,1:40:0
+  request placed reward=72 layout=6:6:1,4:69:0,3:103:0,1:3:1,2:26:1,5:37:0
+request req_bundled_17_clues_s1
+  call first=6 max=200 placed nodes=5 plain=5 digest=c787f82fc7ea1518 prng=fa8cfc37711c2dba layout=3:2:0,2:143:1,5:154:0,4:128:0,1:10:1,6:36:0
+  call first=5 max=200 placed nodes=5 plain=5 digest=b76e7098d613d489 prng=3fcd1e15e67972f5 layout=4:61:1,1:105:1,3:103:0,6:22:1,2:7:1,5:18:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=a28f91f0b36e0a9e prng=850d3ff45bd6b830 layout=1:61:1,4:76:1,2:82:1,6:87:0,5:12:1,3:1:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=b007eae6bb9fb72c prng=8dde6e5fd29f0541 layout=1:142:0,6:8:1,2:235:1,3:240:0,5:37:1,4:120:0
+  request placed reward=60 layout=3:2:0,2:143:1,5:154:0,4:128:0,1:10:1,6:36:0
+request req_bundled_17_clues_s7
+  call first=4 max=200 placed nodes=5 plain=5 digest=b007eae6bb9fb72c prng=be1e08c472873596 layout=1:142:0,6:8:1,2:235:1,3:240:0,5:37:1,4:120:0
+  call first=6 max=200 placed nodes=5 plain=5 digest=b53119b3bfd1cc0d prng=35e2aa2e7e47ad1 layout=5:80:1,4:91:1,3:103:0,2:7:0,1:9:1,6:35:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=852ca3776bffcb20 prng=489e4c815d41c00c layout=1:123:1,4:126:1,5:155:0,6:19:1,2:13:1,3:18:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=be534bf886d9ec2f prng=8dde6e5fd29f0547 layout=4:36:1,2:178:0,5:77:1,6:69:0,3:6:1,1:3:0
+  request placed reward=60 layout=1:142:0,6:8:1,2:235:1,3:240:0,5:37:1,4:120:0
+search se_bundled_17_clues_first2
+  call first=2 max=1500 placed nodes=14 plain=12 digest=3a6b9dc9c9ebec5f prng=0 layout=6:86:0,4:5:1,3:7:1,1:35:0,5:37:1,2:138:0
+search se_bundled_17_clues_s5
+  call first=3 max=1500 placed nodes=5 plain=5 digest=c0f1deb5430cb529 prng=454021de755d4540 layout=2:59:1,4:83:1,6:17:1,1:93:0,5:12:1,3:1:0
+request req_ladder_09x09_08w
+  call first=1 max=200 placed nodes=7 plain=7 digest=2299b95c4fc95c5 prng=0 layout=7:6:0,4:7:1,8:46:1,6:51:0,5:46:0,3:33:1,2:31:1,1:31:0
+  call first=2 max=200 placed nodes=7 plain=7 digest=95a047bfb570f81 prng=0 layout=7:46:1,4:55:0,8:6:0,6:51:1,5:6:1,3:49:0,1:31:1,2:31:0
+  call first=4 max=200 placed nodes=20 plain=13 digest=ba009fc5799760b2 prng=0 layout=6:73:0,8:57:1,7:50:1,3:13:0,5:4:1,2:29:0,1:29:1,4:56:0
+  call first=5 max=200 placed nodes=7 plain=7 digest=f8a0d185981877fe prng=0 layout=8:19:1,6:37:0,4:51:1,2:48:0,3:30:1,7:30:0,1:4:1,5:12:0
+  request placed reward=79 layout=7:6:0,4:7:1,8:46:1,6:51:0,5:46:0,3:33:1,2:31:1,1:31:0
+request req_ladder_09x09_08w_s1
+  call first=2 max=200 placed nodes=7 plain=7 digest=145622c6c889fad5 prng=8a8043bceaba8a77 layout=4:58:0,8:49:1,5:46:0,1:29:1,6:29:0,7:6:1,3:13:1,2:12:0
+  call first=1 max=200 placed nodes=7 plain=7 digest=86b807f325187146 prng=2344b9addb213445 layout=8:3:0,6:5:1,4:51:0,2:24:1,3:22:0,7:22:1,5:20:1,1:28:0
+  call first=3 max=200 placed nodes=7 plain=7 digest=bce789b4650766d4 prng=d31e903e47fc4a7c layout=1:42:1,2:2:1,5:10:0,8:13:1,6:42:0,4:22:0,7:16:1,3:16:0
+  call first=4 max=200 placed nodes=7 plain=7 digest=c0ef8550e5d303d4 prng=cdab8c75b9187835 layout=8:4:1,5:66:0,2:48:1,3:46:0,1:28:1,6:28:0,7:2:1,4:11:0
+  request placed reward=84 layout=4:58:0,8:49:1,5:46:0,1:29:1,6:29:0,7:6:1,3:13:1,2:12:0
+request req_ladder_09x09_08w_s7
+  call first=8 max=200 placed nodes=7 plain=7 digest=512c73c08a5df9f0 prng=afd9d6906cdb163e layout=4:51:1,1:66:0,3:48:1,5:46:0,2:28:1,6:28:0,7:2:1,8:10:0
+  call first=4 max=200 placed nodes=9 plain=9 digest=f8031889b411b46 prng=489e4c815d41c00c layout=5:19:0,2:4:1,6:4:0,3:15:0,1:6:1,7:27:1,8:34:1,4:33:0
+  call first=1 max=200 placed nodes=16 plain=12 digest=e2d4e341001a10dd prng=bc092f9ecb87de19 layout=3:53:1,5:51:0,4:42:1,8:1:0,6:3:1,2:39:0,7:22:1,1:21:0
+  call first=6 max=200 placed nodes=7 plain=7 digest=dd2634f3b42fbaae prng=b6962bd63ca40bd2 layout=1:33:1,3:47:1,5:46:0,4:58:0,2:31:1,8:13:0,7:5:1,6:31:0
+  request placed reward=86 layout=1:33:1,3:47:1,5:46:0,4:58:0,2:31:1,8:13:0,7:5:1,6:31:0
+search se_ladder_09x09_08w_first2
+  call first=2 max=1500 placed nodes=7 plain=7 digest=95a047bfb570f81 prng=0 layout=7:46:1,4:55:0,8:6:0,6:51:1,5:6:1,3:49:0,1:31:1,2:31:0
+search se_ladder_09x09_08w_s5
+  call first=3 max=1500 placed nodes=13 plain=8 digest=4564bcf026ad12d2 prng=fa8cfc37711c2dbe layout=8:33:1,7:14:0,1:7:1,2:31:0,6:31:1,4:64:0,5:38:1,3:47:0
+request req_ladder_09x09_16w
+  call first=3 max=200 node_limit nodes=200 plain=42 digest=576b5ccb479929c7 prng=0 layout=-
+  call first=4 max=200 node_limit nodes=200 plain=34 digest=4512123b15b58e4b prng=0 layout=-
+  call first=8 max=200 node_limit nodes=200 plain=24 digest=89dda7f1072bcc5d prng=0 layout=-
+  call first=9 max=200 node_limit nodes=200 plain=97 digest=67260203cd786f21 prng=0 layout=-
+  call first=11 max=200 node_limit nodes=200 plain=62 digest=c9ed8d04f6ab4bf3 prng=0 layout=-
+  call first=14 max=200 placed nodes=107 plain=36 digest=1840a3383f763e12 prng=0 layout=12:1:1,16:19:0,8:64:0,15:47:1,9:21:1,3:47:0,13:41:1,11:5:0,10:7:1,4:24:0,6:26:1,5:77:0,7:43:0,2:43:1,1:60:1,14:59:0
+  call first=15 max=200 node_limit nodes=200 plain=42 digest=26192a955300472f prng=0 layout=-
+  call first=1 max=200 placed nodes=38 plain=21 digest=5fc72615b117334d prng=0 layout=10:65:0,16:6:0,15:48:1,11:8:1,14:23:0,5:46:0,7:11:0,9:3:1,12:29:1,8:29:0,13:23:1,3:78:0,4:53:1,6:41:0,2:42:1,1:60:0
+  request placed reward=170 layout=12:1:1,16:19:0,8:64:0,15:47:1,9:21:1,3:47:0,13:41:1,11:5:0,10:7:1,4:24:0,6:26:1,5:77:0,7:43:0,2:43:1,1:60:1,14:59:0
+request req_ladder_09x09_16w_s1
+  call first=2 max=200 node_limit nodes=200 plain=54 digest=6b55a791ca13b286 prng=d9dae58417c54010 layout=-
+  call first=6 max=200 placed nodes=123 plain=32 digest=bc199180dcd7936f prng=3779b97f4a7c1501 layout=2:8:1,16:78:0,7:61:1,10:55:1,9:73:0,15:49:1,5:47:0,14:24:0,4:3:0,11:4:1,1:30:1,8:30:0,13:24:1,3:60:0,12:44:1,6:42:0
+  call first=11 max=200 placed nodes=22 plain=17 digest=f8684bf5064c6c26 prng=250bd4fff6d146af layout=10:52:0,7:53:1,3:68:0,2:73:0,16:10:0,9:46:1,1:55:0,4:11:1,5:17:1,15:41:1,8:15:0,14:6:1,6:22:0,13:22:1,12:39:1,11:38:0
+  call first=5 max=200 placed nodes=184 plain=84 digest=9c0ffb8b57ee6987 prng=cb48f57c86c9dba5 layout=15:78:0,12:74:0,9:53:1,16:51:0,11:51:1,8:37:1,14:9:1,13:67:0,4:49:1,3:46:0,2:16:0,7:16:1,6:23:0,1:30:1,10:23:1,5:30:0
+  call first=14 max=200 placed nodes=36 plain=22 digest=be10ff8f608abf58 prng=98f481f23fe253d9 layout=3:1:0,9:3:1,6:16:0,15:28:0,2:31:1,10:16:1,4:33:0,11:36:1,5:61:0,8:46:1,1:61:1,7:55:0,16:68:0,12:50:1,13:48:1,14:48:0
+  request placed reward=177 layout=15:78:0,12:74:0,9:53:1,16:51:0,11:51:1,8:37:1,14:9:1,13:67:0,4:49:1,3:46:0,2:16:0,7:16:1,6:23:0,1:30:1,10:23:1,5:30:0
+request req_ladder_09x09_16w_s7
+  call first=8 max=200 placed nodes=77 plain=29 digest=3539ea6f068e43a5 prng=c83888ad2a34a5f4 layout=5:13:0,11:4:1,2:28:1,10:2:0,14:2:1,15:28:0,1:18:1,4:33:0,9:34:1,3:30:1,13:56:0,6:58:1,7:67:0,12:60:1,16:54:1,8:60:0
+  call first=11 max=200 node_limit nodes=200 plain=56 digest=754527bf018112f4 prng=206458dfce07a89e layout=-
+  call first=1 max=200 node_limit nodes=200 plain=50 digest=f84f2e1a32756ee1 prng=d18780ed7bc7e222 layout=-
+  call first=12 max=200 node_limit nodes=200 plain=71 digest=832e11b442c192bb prng=a29138061cc4d520 layout=-
+  call first=15 max=200 node_limit nodes=200 plain=38 digest=3a3be1ffd06898a3 prng=f75edd95d8b35d00 layout=-
+  call first=10 max=200 node_limit nodes=200 plain=69 digest=84264b79e2fd0007 prng=c86894ae79b04ffe layout=-
+  call first=14 max=200 node_limit nodes=200 plain=44 digest=b0b03db1ebea3f64 prng=260768a9ac6724ef layout=-
+  call first=5 max=200 placed nodes=146 plain=49 digest=ab3cbe097fef2bff prng=da88bb5a420bd93d layout=16:19:0,11:6:0,8:7:1,9:23:0,6:74:0,2:44:1,14:47:1,10:3:1,1:56:0,12:40:1,7:12:0,4:14:1,13:68:0,15:51:0,3:42:1,5:40:0
+  request placed reward=172 layout=5:13:0,11:4:1,2:28:1,10:2:0,14:2:1,15:28:0,1:18:1,4:33:0,9:34:1,3:30:1,13:56:0,6:58:1,7:67:0,12:60:1,16:54:1,8:60:0
+search se_ladder_09x09_16w_first2
+  call first=2 max=1500 placed nodes=38 plain=21 digest=e08bc2987543e951 prng=0 layout=10:17:1,16:46:1,15:24:0,11:64:0,14:39:1,5:6:1,7:11:1,9:19:0,12:13:0,8:13:1,13:39:0,3:54:1,4:69:0,6:41:1,1:52:1,2:50:0
+search se_ladder_09x09_16w_s5
+  call first=3 max=1500 node_limit nodes=1500 plain=256 digest=83dd10999d4b6d37 prng=9ca06a68b31613ba layout=-
+request req_ladder_09x09_17w
+  call first=3 max=200 node_limit nodes=200 plain=32 digest=bcf84c60df92a01c prng=0 layout=-
+  call first=4 max=200 node_limit nodes=200 plain=49 digest=65472603ec170430 prng=0 layout=-
+  call first=6 max=200 node_limit nodes=200 plain=79 digest=eff6404f6470b8d2 prng=0 layout=-
+  call first=10 max=200 placed nodes=187 plain=77 digest=f143e85dfa2b00d6 prng=0 layout=14:5:0,15:7:1,16:33:0,17:36:1,12:61:0,4:52:1,3:1:1,8:10:0,7:21:0,9:73:0,6:12:1,5:68:0,11:39:0,2:40:1,13:59:1,1:57:1,10:56:0
+  call first=14 max=200 node_limit nodes=200 plain=33 digest=30329f825422f02d prng=0 layout=-
+  call first=15 max=200 node_limit nodes=200 plain=93 digest=b3c0883748e174e6 prng=0 layout=-
+  call first=16 max=200 node_limit nodes=200 plain=80 digest=853ec15eedbeb10 prng=0 layout=-
+  call first=17 max=200 node_limit nodes=200 plain=32 digest=b1bd055928b0dbcf prng=0 layout=-
+  request placed reward=182 layout=14:5:0,15:7:1,16:33:0,17:36:1,12:61:0,4:52:1,3:1:1,8:10:0,7:21:0,9:73:0,6:12:1,5:68:0,11:39:0,2:40:1,13:59:1,1:57:1,10:56:0
+request req_ladder_09x09_17w_s1
+  call first=11 max=200 node_limit nodes=200 plain=83 digest=c63aa091bc07d664 prng=c623af8783354e71 layout=-
+  call first=8 max=200 node_limit nodes=200 plain=2 digest=a04b76cda4f6502a prng=b63d165f89293ac layout=-
+  call first=1 max=200 placed nodes=16 plain=16 digest=d255801a733bf6f0 prng=5abe732d259d4945 layout=9:78:0,17:53:1,7:52:0,5:64:0,10:46:1,12:36:1,8:34:0,3:6:0,15:46:0,6:7:1,11:23:0,14:3:1,16:11:0,4:14:1,13:40:0,2:40:1,1:58:0
+  call first=10 max=200 node_limit nodes=200 plain=37 digest=d3354d5bba0f0667 prng=6daa2181541306b4 layout=-
+  call first=7 max=200 node_limit nodes=200 plain=48 digest=8caadcef027a46b7 prng=1089175afc2720e0 layout=-
+  call first=14 max=200 placed nodes=17 plain=17 digest=6ca624f26e8f0f07 prng=2c45f41aa1652b60 layout=2:64:0,13:59:1,3:47:1,4:1:0,11:2:1,10:19:0,12:58:0,16:6:0,15:19:1,5:45:1,9:52:0,1:8:1,7:24:0,17:25:1,6:40:0,8:40:1,14:46:0
+  call first=2 max=200 node_limit nodes=200 plain=54 digest=8f474de45da59bb1 prng=50d3ff45bd6b82f1 layout=-
+  call first=6 max=200 placed nodes=16 plain=16 digest=e2de7df846f0ec1c prng=a02ea10cea76388a layout=11:46:1,7:58:1,12:46:0,2:62:1,13:2:1,15:10:0,10:57:0,1:39:1,5:69:0,4:42:1,14:18:1,9:34:0,8:6:0,16:39:0,17:7:1,3:13:1,6:22:0
+  request placed reward=177 layout=9:78:0,17:53:1,7:52:0,5:64:0,10:46:1,12:36:1,8:34:0,3:6:0,15:46:0,6:7:1,11:23:0,14:3:1,16:11:0,4:14:1,13:40:0,2:40:1,1:58:0
+request req_ladder_09x09_17w_s7
+  call first=1 max=200 placed nodes=94 plain=49 digest=30512205ea081d56 prng=d9dae58417c54016 layout=5:1:0,10:2:1,4:13:0,14:28:0,15:30:1,8:7:0,6:7:1,11:34:0,2:35:1,9:79:0,17:54:1,16:51:0,12:56:1,7:51:1,3:55:0,13:58:1,1:67:0
+  call first=14 max=200 node_limit nodes=200 plain=38 digest=31ad9f6e5cf4c565 prng=b928ced0be6e526c layout=-
+  call first=8 max=200 node_limit nodes=200 plain=38 digest=90d31545f78da46a prng=da58af58f2902f33 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=88 digest=21fec63d0a723052 prng=244e526f67b018e layout=-
+  call first=15 max=200 node_limit nodes=200 plain=40 digest=27ef1b7dd249e338 prng=96dfa8cc98e2fc62 layout=-
+  call first=13 max=200 node_limit nodes=200 plain=63 digest=6025d3c92f63266b prng=e0c746cb3709dfb4 layout=-
+  call first=3 max=200 node_limit nodes=200 plain=40 digest=1388c4eb5e082bb9 prng=63bfad99ebe14066 layout=-
+  call first=6 max=200 node_limit nodes=200 plain=40 digest=94157ce4fe1b645e prng=d873e2349b0c81c0 layout=-
+  request placed reward=177 layout=5:1:0,10:2:1,4:13:0,14:28:0,15:30:1,8:7:0,6:7:1,11:34:0,2:35:1,9:79:0,17:54:1,16:51:0,12:56:1,7:51:1,3:55:0,13:58:1,1:67:0
+search se_ladder_09x09_17w_first2
+  call first=2 max=1500 node_limit nodes=1500 plain=227 digest=2476d60f395a00dd prng=0 layout=-
+search se_ladder_09x09_17w_s5
+  call first=3 max=1500 node_limit nodes=1500 plain=346 digest=8f01c6f2edb975de prng=2ddd036b6d9993c4 layout=-
+request req_ladder_15x15_12w
+  call first=2 max=200 placed nodes=11 plain=11 digest=b23f6907f40c0ee9 prng=0 layout=1:98:1,12:96:0,10:20:0,9:7:1,11:51:0,4:106:0,7:79:1,6:51:1,8:46:1,5:78:0,3:33:1,2:46:0
+  call first=3 max=200 placed nodes=11 plain=11 digest=f952f405c5daaa8a prng=0 layout=11:202:0,10:16:0,9:3:1,8:49:1,6:48:0,5:51:1,12:157:1,7:95:0,1:97:1,4:124:0,2:125:1,3:154:0
+  call first=4 max=200 placed nodes=11 plain=11 digest=db5bf0649137d53c prng=0 layout=11:39:1,8:6:0,9:36:0,2:6:1,12:48:0,1:111:0,7:81:1,3:79:0,10:49:1,5:122:0,6:77:1,4:91:0
+  call first=5 max=200 placed nodes=11 plain=11 digest=b23da43e93d2395 prng=0 layout=11:101:0,9:56:1,4:32:1,8:54:0,7:8:1,6:39:1,12:36:0,3:36:1,2:46:0,1:77:0,10:34:1,5:64:0
+  request placed reward=134 layout=11:101:0,9:56:1,4:32:1,8:54:0,7:8:1,6:39:1,12:36:0,3:36:1,2:46:0,1:77:0,10:34:1,5:64:0
+request req_ladder_15x15_12w_s1
+  call first=6 max=200 placed nodes=51 plain=21 digest=f8f73b6f73bde3b9 prng=1dd1b5e54c3d61fe layout=4:65:1,9:31:0,11:83:1,5:3:1,3:3:0,12:6:1,7:41:1,1:69:0,10:24:1,2:80:0,8:52:1,6:51:0
+  call first=10 max=200 placed nodes=15 plain=13 digest=af17924773d323ee prng=8bc9953a2b9fadc4 layout=11:16:0,6:16:1,3:61:0,8:91:1,9:106:0,12:64:1,1:94:0,4:51:1,5:53:1,7:24:1,2:7:1,10:51:0
+  call first=1 max=200 placed nodes=11 plain=11 digest=524eee45da25ecba prng=f9c1748f0b01f98a layout=4:4:0,10:92:1,9:121:0,2:5:1,11:50:0,7:99:1,8:67:0,3:97:0,6:52:1,5:79:0,12:79:1,1:109:0
+  call first=4 max=200 placed nodes=11 plain=11 digest=efc7cc0f1b02874c prng=1434ffd16f5ae0bd layout=8:54:0,2:54:1,11:97:0,7:3:0,1:5:1,12:33:0,9:52:1,3:64:0,10:34:1,5:107:0,6:62:1,4:76:0
+  request placed reward=127 layout=8:54:0,2:54:1,11:97:0,7:3:0,1:5:1,12:33:0,9:52:1,3:64:0,10:34:1,5:107:0,6:62:1,4:76:0
+request req_ladder_15x15_12w_s7
+  call first=4 max=200 placed nodes=94 plain=43 digest=42a3ab5900e7fa1b prng=34e71684c8b1ce6d layout=1:186:1,8:6:0,10:183:0,11:154:1,2:6:1,12:48:0,3:48:1,5:93:0,9:151:0,7:94:1,6:107:1,4:121:0
+  call first=1 max=200 placed nodes=196 plain=51 digest=4c335732fa2583e0 prng=805a6c310ae18e8 layout=5:71:1,10:69:0,11:40:1,7:79:0,8:7:0,9:37:0,2:7:1,12:49:0,3:49:1,6:91:0,4:77:1,1:122:0
+  call first=9 max=200 placed nodes=11 plain=11 digest=6bc930dfce15958 prng=50a3f3446defd8ed layout=10:3:0,3:5:1,1:61:0,5:33:0,12:33:1,11:78:0,8:67:1,2:95:0,6:80:1,4:153:0,7:126:1,9:124:0
+  call first=10 max=200 placed nodes=18 plain=17 digest=5a390d267234d8d4 prng=3779b97f4a7c1507 layout=11:157:1,9:154:0,4:61:1,1:106:0,8:124:1,6:123:0,12:78:1,2:4:1,7:21:1,3:78:0,5:50:1,10:48:0
+  request placed reward=132 layout=1:186:1,8:6:0,10:183:0,11:154:1,2:6:1,12:48:0,3:48:1,5:93:0,9:151:0,7:94:1,6:107:1,4:121:0
+search se_ladder_15x15_12w_first2
+  call first=2 max=1500 placed nodes=11 plain=11 digest=b23f6907f40c0ee9 prng=0 layout=1:98:1,12:96:0,10:20:0,9:7:1,11:51:0,4:106:0,7:79:1,6:51:1,8:46:1,5:78:0,3:33:1,2:46:0
+search se_ladder_15x15_12w_s5
+  call first=3 max=1500 placed nodes=11 plain=11 digest=d0c3cf87aab49f0c prng=489e4c815d41c00a layout=1:126:0,7:8:1,4:35:0,8:36:1,9:66:0,6:69:1,5:96:0,12:96:1,11:139:0,10:124:1,2:122:1,3:151:0
+request req_ladder_15x15_28w
+  call first=1 max=200 placed nodes=27 plain=27 digest=f9b6aad0104f81a5 prng=0 layout=28:130:0,23:106:1,27:151:0,21:153:1,20:67:0,7:198:0,26:170:1,22:170:0,24:143:1,19:5:0,16:47:1,12:30:1,8:43:0,5:143:0,15:37:1,6:79:0,25:113:0,18:100:1,17:100:0,14:56:1,11:47:0,10:28:1,9:55:0,13:35:1,4:35:0,2:8:1,3:10:1,1:23:0
+  call first=3 max=200 placed nodes=27 plain=27 digest=985828b9b630394 prng=0 layout=28:144:1,23:8:0,27:11:1,21:41:0,20:95:1,7:44:1,26:72:0,22:72:1,24:115:0,19:61:1,16:19:0,12:212:0,8:183:1,5:115:1,15:93:0,6:51:1,25:113:1,18:142:0,17:142:1,14:154:0,11:19:1,10:182:0,9:139:1,13:63:0,4:63:1,2:106:0,1:107:1,3:136:0
+  request placed reward=294 layout=28:130:0,23:106:1,27:151:0,21:153:1,20:67:0,7:198:0,26:170:1,22:170:0,24:143:1,19:5:0,16:47:1,12:30:1,8:43:0,5:143:0,15:37:1,6:79:0,25:113:0,18:100:1,17:100:0,14:56:1,11:47:0,10:28:1,9:55:0,13:35:1,4:35:0,2:8:1,3:10:1,1:23:0
+request req_ladder_15x15_28w_s1
+  call first=10 max=200 placed nodes=27 plain=27 digest=a560b1de44898d9b prng=66edcc3b844a1120 layout=21:7:1,18:216:0,17:188:1,11:61:0,22:186:0,20:74:1,15:37:0,27:72:0,13:49:1,8:43:1,23:41:0,14:9:0,2:157:1,3:155:0,19:125:1,28:124:0,7:11:1,25:54:0,9:39:1,26:94:0,1:81:1,16:111:0,5:83:1,24:83:0,12:86:1,6:146:0,4:117:1,10:115:0
+  call first=27 max=200 placed nodes=27 plain=27 digest=c025f7ebd590b9c3 prng=68b4e78d9ffa238a layout=19:145:0,14:148:1,25:176:0,17:176:1,16:189:0,1:159:1,21:139:1,15:169:0,24:141:1,7:156:0,18:113:1,3:111:0,23:67:1,28:88:1,8:86:1,4:46:1,10:85:0,26:76:0,5:48:1,20:63:0,22:20:1,12:67:0,9:42:1,11:35:0,13:23:1,6:23:0,2:10:1,27:40:0
+  request placed reward=309 layout=19:145:0,14:148:1,25:176:0,17:176:1,16:189:0,1:159:1,21:139:1,15:169:0,24:141:1,7:156:0,18:113:1,3:111:0,23:67:1,28:88:1,8:86:1,4:46:1,10:85:0,26:76:0,5:48:1,20:63:0,22:20:1,12:67:0,9:42:1,11:35:0,13:23:1,6:23:0,2:10:1,27:40:0
+request req_ladder_15x15_28w_s7
+  call first=24 max=200 placed nodes=27 plain=27 digest=a35e5c24a170c491 prng=5336963eefba1f87 layout=17:63:1,4:54:0,7:11:0,3:93:0,27:94:1,8:13:1,15:42:0,22:42:1,20:87:0,12:163:0,1:151:1,21:89:1,19:123:0,28:135:1,16:181:0,26:153:1,14:168:0,10:132:0,23:133:1,18:126:1,25:128:1,2:176:0,9:156:0,13:217:0,6:159:1,5:188:1,11:146:1,24:188:0
+  call first=26 max=200 placed nodes=27 plain=27 digest=7ba2f1bdab1a3a76 prng=c71f433138cb2cb1 layout=21:184:0,3:8:0,9:31:1,25:46:0,10:8:1,20:34:0,13:48:1,28:36:1,16:123:0,19:51:0,5:93:0,14:80:1,1:110:0,2:82:1,17:82:0,18:54:1,7:69:0,12:44:1,8:57:0,23:57:1,4:101:0,15:103:1,27:131:0,11:131:1,22:159:0,24:159:1,6:187:1,26:202:0
+  request placed reward=306 layout=17:63:1,4:54:0,7:11:0,3:93:0,27:94:1,8:13:1,15:42:0,22:42:1,20:87:0,12:163:0,1:151:1,21:89:1,19:123:0,28:135:1,16:181:0,26:153:1,14:168:0,10:132:0,23:133:1,18:126:1,25:128:1,2:176:0,9:156:0,13:217:0,6:159:1,5:188:1,11:146:1,24:188:0
+search se_ladder_15x15_28w_first2
+  call first=2 max=1500 node_limit nodes=1500 plain=142 digest=a6bbd7ae6c883caf prng=0 layout=-
+search se_ladder_15x15_28w_s5
+  call first=3 max=1500 placed nodes=51 plain=35 digest=7b98b7f7cb11d480 prng=7531fe6f89f6307c layout=4:3:1,1:136:1,22:47:0,2:49:1,21:12:0,23:158:1,25:171:0,24:14:1,26:214:0,15:42:0,18:171:1,5:42:1,20:55:0,6:184:0,17:8:0,10:10:1,27:79:0,9:37:0,12:98:0,28:37:1,8:69:1,14:66:0,19:66:1,11:166:0,7:139:1,13:139:0,16:110:1,3:109:0
+request req_ladder_15x15_32w
+  call first=1 max=200 placed nodes=31 plain=31 digest=5c9d11c5bfec1c9 prng=0 layout=28:198:0,26:170:1,23:121:1,29:121:0,32:119:1,22:117:0,25:117:1,31:129:0,21:44:1,18:168:0,15:124:1,30:22:1,24:57:0,16:187:0,10:143:1,20:40:0,14:42:1,9:70:0,19:2:0,8:139:0,17:71:1,27:156:0,6:100:1,3:111:1,12:111:0,13:98:0,5:68:1,11:4:1,4:65:0,7:32:1,2:35:1,1:32:0
+  call first=3 max=200 placed nodes=31 plain=31 digest=7e13dfc6f9418797 prng=0 layout=31:207:0,28:1:0,29:163:1,27:45:1,26:31:1,24:127:1,23:141:0,12:73:0,21:173:1,30:173:0,32:99:1,25:129:0,22:58:1,17:161:1,20:46:0,16:161:0,13:119:1,5:117:0,10:87:1,15:85:0,9:4:1,1:41:1,6:54:0,19:39:1,18:67:0,14:19:0,11:21:1,7:52:1,4:48:1,8:50:0,2:50:1,3:77:0
+  request placed reward=352 layout=31:207:0,28:1:0,29:163:1,27:45:1,26:31:1,24:127:1,23:141:0,12:73:0,21:173:1,30:173:0,32:99:1,25:129:0,22:58:1,17:161:1,20:46:0,16:161:0,13:119:1,5:117:0,10:87:1,15:85:0,9:4:1,1:41:1,6:54:0,19:39:1,18:67:0,14:19:0,11:21:1,7:52:1,4:48:1,8:50:0,2:50:1,3:77:0
+request req_ladder_15x15_32w_s1
+  call first=2 max=200 placed nodes=31 plain=31 digest=d0c547c2662c6bbc prng=29b351201f9ae4c6 layout=12:153:0,26:107:1,20:122:0,8:119:1,11:17:0,9:18:1,15:219:0,7:7:0,14:46:0,5:46:1,13:76:0,16:79:1,19:147:0,31:148:1,1:191:0,23:109:0,18:8:1,21:37:1,3:36:0,17:39:1,32:96:1,6:140:1,30:140:0,27:69:0,28:176:1,22:70:1,25:143:1,4:99:0,29:173:0,10:130:1,24:101:1,2:129:0
+  call first=25 max=200 placed nodes=32 plain=32 digest=a70421d053830aa0 prng=338013354bf91011 layout=15:161:1,3:217:0,24:7:0,1:8:1,31:211:0,4:168:1,23:136:0,12:69:0,10:35:0,5:21:1,22:65:0,28:71:1,2:67:1,21:167:0,6:149:1,30:147:0,16:124:1,7:86:0,29:75:1,11:103:0,8:88:1,18:116:0,14:124:0,19:96:1,9:96:0,26:98:1,20:128:0,27:172:1,32:117:1,17:172:0,13:129:1,25:159:0
+  request placed reward=347 layout=12:153:0,26:107:1,20:122:0,8:119:1,11:17:0,9:18:1,15:219:0,7:7:0,14:46:0,5:46:1,13:76:0,16:79:1,19:147:0,31:148:1,1:191:0,23:109:0,18:8:1,21:37:1,3:36:0,17:39:1,32:96:1,6:140:1,30:140:0,27:69:0,28:176:1,22:70:1,25:143:1,4:99:0,29:173:0,10:130:1,24:101:1,2:129:0
+request req_ladder_15x15_32w_s7
+  call first=24 max=200 placed nodes=43 plain=33 digest=1bef87be57bbf822 prng=6b95485bad13af3d layout=11:194:1,26:207:0,18:177:1,29:137:0,12:85:1,5:114:0,8:75:1,31:102:0,27:87:1,10:216:0,7:135:1,4:173:1,23:132:0,32:187:0,1:133:1,16:2:1,30:16:0,22:19:1,17:114:1,3:34:0,15:175:0,25:145:1,21:142:0,20:39:1,28:21:1,13:66:0,14:127:1,2:67:1,9:96:0,19:96:1,6:125:1,24:125:0
+  call first=19 max=200 node_limit nodes=200 plain=2 digest=b5027a5ea19a76b6 prng=60af40ca8f4c0aaf layout=-
+  call first=7 max=200 node_limit nodes=200 plain=2 digest=8c4c50514c5feb3b prng=c5d5f1b3f7e60964 layout=-
+  call first=3 max=200 placed nodes=31 plain=31 digest=352e86dee524f287 prng=fa6f4a65354892b7 layout=32:164:1,19:133:1,23:162:0,14:76:0,8:63:1,25:14:1,13:192:0,6:42:0,21:42:1,17:197:0,31:167:1,28:162:1,9:175:0,5:145:1,22:167:0,12:138:1,10:126:1,29:138:0,15:94:1,1:93:0,2:143:0,26:114:1,30:85:0,16:113:0,27:70:1,24:68:0,7:66:1,20:81:0,11:6:0,4:38:1,18:7:1,3:35:0
+  request placed reward=354 layout=32:164:1,19:133:1,23:162:0,14:76:0,8:63:1,25:14:1,13:192:0,6:42:0,21:42:1,17:197:0,31:167:1,28:162:1,9:175:0,5:145:1,22:167:0,12:138:1,10:126:1,29:138:0,15:94:1,1:93:0,2:143:0,26:114:1,30:85:0,16:113:0,27:70:1,24:68:0,7:66:1,20:81:0,11:6:0,4:38:1,18:7:1,3:35:0
+search se_ladder_15x15_32w_first2
+  call first=2 max=1500 placed nodes=31 plain=31 digest=5601aac170066b7a prng=0 layout=28:44:1,26:72:0,23:9:0,29:9:1,32:203:0,22:173:1,25:173:0,31:129:1,21:198:0,18:42:1,15:54:0,30:92:0,24:169:1,16:103:1,10:115:0,20:138:1,14:168:0,9:140:1,19:16:1,8:55:1,17:155:0,27:86:1,6:142:0,3:83:0,12:83:1,13:112:1,5:110:0,11:46:0,4:65:1,7:18:0,1:18:1,2:63:0
+search se_ladder_15x15_32w_s5
+  call first=3 max=1500 placed nodes=31 plain=31 digest=4b738c7e7867135f prng=9bd4e2c04cfbdf8a layout=29:67:0,1:23:0,4:2:0,25:4:1,8:26:1,16:55:0,5:55:1,23:48:0,7:46:1,22:99:0,18:61:0,28:48:1,13:93:0,26:149:1,2:101:1,6:143:0,10:116:0,21:103:1,19:147:0,9:147:1,12:145:1,31:174:0,17:218:0,30:174:1,11:187:0,14:157:1,32:94:1,24:155:0,20:166:0,27:140:1,15:137:1,3:137:0
+request req_ladder_15x15_34w
+  call first=2 max=200 node_limit nodes=200 plain=44 digest=912d127cc5acd480 prng=0 layout=-
+  call first=4 max=200 placed nodes=33 plain=33 digest=89a698c858bb363f prng=0 layout=30:214:0,31:59:1,27:7:1,25:185:1,24:26:1,32:220:0,28:178:1,23:24:0,18:9:1,17:102:0,34:72:1,5:114:0,15:70:1,33:106:1,26:97:1,29:52:0,21:83:0,22:53:1,20:95:0,19:95:1,12:149:1,6:176:0,16:146:1,13:123:0,9:144:0,8:144:1,7:123:1,2:171:0,1:196:0,14:152:1,10:156:1,3:184:0,11:154:1,4:151:0
+  call first=5 max=200 placed nodes=33 plain=33 digest=d73efb1c9aefe734 prng=0 layout=27:15:1,33:177:0,24:43:0,34:10:0,26:147:1,32:43:1,30:147:0,31:214:0,25:61:0,29:10:1,28:85:0,23:174:1,17:119:1,15:116:0,14:187:0,2:172:1,20:37:0,22:86:1,19:129:0,18:38:1,21:170:0,13:141:1,9:66:0,16:114:1,6:141:0,12:49:0,7:51:1,8:97:1,1:91:1,10:106:0,4:63:1,3:110:0,11:80:1,5:78:0
+  request placed reward=366 layout=27:15:1,33:177:0,24:43:0,34:10:0,26:147:1,32:43:1,30:147:0,31:214:0,25:61:0,29:10:1,28:85:0,23:174:1,17:119:1,15:116:0,14:187:0,2:172:1,20:37:0,22:86:1,19:129:0,18:38:1,21:170:0,13:141:1,9:66:0,16:114:1,6:141:0,12:49:0,7:51:1,8:97:1,1:91:1,10:106:0,4:63:1,3:110:0,11:80:1,5:78:0
+request req_ladder_15x15_34w_s1
+  call first=28 max=200 node_limit nodes=200 plain=61 digest=305dc211f5130d8e prng=b1613926d434e99 layout=-
+  call first=20 max=200 placed nodes=33 plain=33 digest=f6ccd64fdcc35fee prng=9f631964845c045a layout=23:190:1,3:189:0,18:215:0,2:142:1,30:170:1,29:211:0,22:168:1,34:167:0,24:137:1,6:24:0,14:10:1,1:54:0,21:136:0,5:54:1,13:161:1,11:208:0,4:163:1,25:76:1,28:89:1,26:161:0,32:117:1,9:106:0,17:64:1,8:64:0,27:116:0,19:86:1,15:98:0,31:66:1,16:108:1,7:142:0,12:123:0,10:110:1,33:98:1,20:110:0
+  call first=33 max=200 node_limit nodes=200 plain=58 digest=bd190346384a4792 prng=7233ebcf410909c2 layout=-
+  call first=11 max=200 node_limit nodes=200 plain=50 digest=ccdc13518daa44be prng=6043d124c8292a8d layout=-
+  call first=24 max=200 placed nodes=33 plain=33 digest=5226a63810ebe27d prng=19ea69ca61626c0f layout=31:156:0,6:91:0,18:13:1,32:8:0,15:121:1,2:84:0,17:121:0,16:5:1,14:18:0,28:18:1,34:62:0,1:123:1,10:138:0,23:110:1,4:64:1,9:41:0,27:109:0,22:11:1,29:54:0,20:54:1,19:97:0,25:223:0,33:180:1,21:119:1,26:117:0,3:193:0,13:117:1,12:97:1,7:127:0,11:163:1,30:129:1,8:144:0,5:146:1,24:176:0
+  request placed reward=361 layout=23:190:1,3:189:0,18:215:0,2:142:1,30:170:1,29:211:0,22:168:1,34:167:0,24:137:1,6:24:0,14:10:1,1:54:0,21:136:0,5:54:1,13:161:1,11:208:0,4:163:1,25:76:1,28:89:1,26:161:0,32:117:1,9:106:0,17:64:1,8:64:0,27:116:0,19:86:1,15:98:0,31:66:1,16:108:1,7:142:0,12:123:0,10:110:1,33:98:1,20:110:0
+request req_ladder_15x15_34w_s7
+  call first=18 max=200 placed nodes=33 plain=33 digest=6195a62b05667429 prng=c277c71110018e9a layout=10:190:1,5:213:0,27:188:0,19:106:1,29:106:0,22:160:0,30:168:1,6:135:1,13:148:0,4:118:1,31:130:0,21:183:0,3:158:1,8:170:0,34:140:1,20:35:0,23:78:1,15:22:1,12:140:0,32:78:0,9:67:0,25:80:1,24:111:1,33:110:0,7:98:1,17:100:1,26:98:0,28:54:1,11:29:1,2:42:0,1:54:0,14:10:1,16:12:1,18:10:0
+  call first=1 max=200 node_limit nodes=200 plain=2 digest=9a0e6fc1db6ce65d prng=d41a23e7fd9228bc layout=-
+  call first=4 max=200 node_limit nodes=200 plain=57 digest=a690392887df095f prng=ea163f0b889d1be2 layout=-
+  call first=32 max=200 placed nodes=33 plain=33 digest=7fe86b1732603453 prng=9e49d3e892f28b1d layout=14:197:0,25:37:0,24:37:1,23:221:0,5:10:0,26:13:1,34:55:0,1:78:0,20:65:1,7:95:0,12:67:0,27:74:1,4:86:0,18:176:1,22:56:1,29:99:0,2:69:1,13:202:0,10:187:1,3:215:0,31:107:1,8:136:0,17:112:0,30:97:1,19:135:1,15:147:0,21:147:1,33:124:1,6:174:0,28:170:1,9:169:0,11:141:1,16:144:1,32:141:0
+  request placed reward=371 layout=10:190:1,5:213:0,27:188:0,19:106:1,29:106:0,22:160:0,30:168:1,6:135:1,13:148:0,4:118:1,31:130:0,21:183:0,3:158:1,8:170:0,34:140:1,20:35:0,23:78:1,15:22:1,12:140:0,32:78:0,9:67:0,25:80:1,24:111:1,33:110:0,7:98:1,17:100:1,26:98:0,28:54:1,11:29:1,2:42:0,1:54:0,14:10:1,16:12:1,18:10:0
+search se_ladder_15x15_34w_first2
+  call first=2 max=1500 node_limit nodes=1500 plain=117 digest=363409261886066 prng=0 layout=-
+search se_ladder_15x15_34w_s5
+  call first=3 max=1500 placed nodes=33 plain=33 digest=4ff809e39e0bbcae prng=69806f36061457be layout=30:165:1,25:178:0,29:148:1,1:189:0,32:174:1,33:22:0,14:146:0,20:201:0,28:171:1,19:117:1,16:61:0,18:171:0,24:116:0,23:2:1,13:7:1,15:90:1,11:143:1,12:103:0,22:61:1,4:91:0,27:73:1,8:70:0,5:55:1,10:141:0,7:112:1,21:79:1,17:53:0,6:109:0,34:17:0,31:66:1,9:53:1,2:65:0,26:20:1,3:35:0
+request req_ladder_15x15_36w
+  call first=1 max=200 node_limit nodes=200 plain=53 digest=e5ae1c1446488713 prng=0 layout=-
+  call first=4 max=200 placed nodes=35 plain=35 digest=e20802b7ee0489e7 prng=0 layout=35:4:0,34:211:0,32:168:1,28:122:1,27:121:0,33:168:0,24:141:0,22:141:1,20:206:0,36:187:1,18:186:0,26:135:1,17:148:0,15:176:1,13:174:1,21:174:0,30:130:1,29:133:1,31:130:0,25:76:1,14:4:1,11:31:0,5:17:1,7:62:0,8:102:1,12:101:0,19:91:0,16:43:1,23:56:0,6:56:1,9:69:0,1:64:1,2:79:0,10:69:1,3:66:1,4:96:0
+  call first=5 max=200 node_limit nodes=200 plain=45 digest=d7f64793d6294c55 prng=0 layout=-
+  call first=6 max=200 placed nodes=35 plain=35 digest=d90e54a4760c832b prng=0 layout=36:27:0,33:13:1,31:186:0,30:19:0,28:179:1,27:184:1,24:159:1,23:177:0,26:162:1,32:159:0,21:56:0,22:41:1,19:104:1,14:131:1,35:131:0,29:87:1,13:52:1,34:199:0,18:156:1,20:154:0,16:127:1,11:84:0,10:85:1,7:113:0,12:98:1,5:1:0,25:4:1,4:31:1,9:126:0,15:48:0,17:48:1,2:96:0,1:76:0,3:96:1,8:79:1,6:108:0
+  request placed reward=394 layout=36:27:0,33:13:1,31:186:0,30:19:0,28:179:1,27:184:1,24:159:1,23:177:0,26:162:1,32:159:0,21:56:0,22:41:1,19:104:1,14:131:1,35:131:0,29:87:1,13:52:1,34:199:0,18:156:1,20:154:0,16:127:1,11:84:0,10:85:1,7:113:0,12:98:1,5:1:0,25:4:1,4:31:1,9:126:0,15:48:0,17:48:1,2:96:0,1:76:0,3:96:1,8:79:1,6:108:0
+request req_ladder_15x15_36w_s1
+  call first=6 max=200 placed nodes=35 plain=35 digest=fd4537a01a344711 prng=acabb7eed4724578 layout=30:161:0,15:133:1,29:132:0,3:76:0,1:105:1,28:100:1,9:128:0,14:70:0,12:68:1,31:102:0,23:41:1,35:59:1,20:128:1,16:58:0,5:156:0,13:126:1,17:13:0,18:13:1,25:40:0,7:10:1,27:197:0,11:7:0,8:124:0,26:33:1,2:168:1,10:8:1,32:47:0,4:35:0,34:166:0,22:122:1,21:137:0,33:94:1,24:94:0,19:20:1,36:66:1,6:65:0
+  call first=16 max=200 node_limit nodes=200 plain=2 digest=3588ccf5364cd4f2 prng=4e415c4b3ba13c57 layout=-
+  call first=1 max=200 node_limit nodes=200 plain=59 digest=6f723a36aea8ee01 prng=643d776ec6ac2f7d layout=-
+  call first=33 max=200 placed nodes=45 plain=40 digest=98e25851c2efcd8d prng=235713dceec94346 layout=32:212:0,23:200:0,18:170:1,24:41:0,14:72:0,16:10:0,5:11:1,31:53:0,22:168:0,9:139:1,4:139:0,3:55:1,15:83:0,19:1:0,20:2:1,21:47:0,29:34:1,6:91:1,13:106:0,2:78:1,26:78:0,8:74:1,28:102:0,12:102:1,36:112:1,10:81:1,17:83:1,1:111:0,30:129:0,25:114:1,34:164:1,11:177:0,27:159:0,7:177:1,35:160:1,33:189:0
+  request placed reward=395 layout=30:161:0,15:133:1,29:132:0,3:76:0,1:105:1,28:100:1,9:128:0,14:70:0,12:68:1,31:102:0,23:41:1,35:59:1,20:128:1,16:58:0,5:156:0,13:126:1,17:13:0,18:13:1,25:40:0,7:10:1,27:197:0,11:7:0,8:124:0,26:33:1,2:168:1,10:8:1,32:47:0,4:35:0,34:166:0,22:122:1,21:137:0,33:94:1,24:94:0,19:20:1,36:66:1,6:65:0
+request req_ladder_15x15_36w_s7
+  call first=4 max=200 placed nodes=44 plain=38 digest=bcf0d73d37bf3ea5 prng=372bfbabbf2ccff4 layout=16:127:1,33:77:1,25:92:0,36:169:0,24:181:0,9:152:1,10:152:0,32:124:1,22:29:1,20:57:0,18:124:0,35:80:1,12:80:0,28:31:1,15:187:1,27:202:0,19:159:1,34:31:0,14:161:1,23:159:0,2:11:1,3:119:1,6:132:0,26:117:1,5:42:1,31:3:1,7:48:0,29:5:0,11:5:1,8:115:0,1:70:1,17:35:0,13:39:0,21:39:1,30:37:1,4:67:0
+  call first=26 max=200 placed nodes=35 plain=35 digest=ce9e4445b1df903b prng=ccc252fb172aa902 layout=17:24:1,25:17:1,29:179:1,16:211:0,28:220:0,27:207:0,18:177:1,20:11:1,15:130:0,32:189:0,34:181:1,12:181:0,30:138:1,33:144:1,36:101:0,13:140:1,35:137:0,9:109:0,11:94:1,14:92:0,2:63:1,3:127:1,5:142:0,7:115:1,8:59:1,6:62:0,22:72:0,31:57:1,19:54:0,24:113:0,10:55:1,21:83:1,1:82:0,23:35:1,4:37:1,26:34:0
+  request placed reward=375 layout=16:127:1,33:77:1,25:92:0,36:169:0,24:181:0,9:152:1,10:152:0,32:124:1,22:29:1,20:57:0,18:124:0,35:80:1,12:80:0,28:31:1,15:187:1,27:202:0,19:159:1,34:31:0,14:161:1,23:159:0,2:11:1,3:119:1,6:132:0,26:117:1,5:42:1,31:3:1,7:48:0,29:5:0,11:5:1,8:115:0,1:70:1,17:35:0,13:39:0,21:39:1,30:37:1,4:67:0
+search se_ladder_15x15_36w_s5
+  call first=3 max=1500 placed nodes=90 plain=46 digest=d264a5e045cdb38d prng=7b22cc0cf3a4f1e0 layout=6:2:0,19:2:1,36:32:0,1:34:1,16:49:0,9:21:1,10:81:0,5:38:1,13:36:0,2:9:1,20:104:1,22:216:0,25:30:1,12:187:1,35:24:0,33:11:1,31:55:0,17:73:0,30:121:1,23:121:0,29:58:1,7:182:1,32:197:0,15:102:0,18:102:1,28:187:0,4:154:1,14:123:1,34:159:1,27:130:0,11:153:0,26:115:1,24:126:1,21:141:0,8:128:1,3:158:0
+request req_ladder_15x15_40w
+  call first=1 max=200 node_limit nodes=200 plain=49 digest=736d070c761c9758 prng=0 layout=-
+  call first=2 max=200 placed nodes=44 plain=41 digest=bfb8d59698ca4426 prng=0 layout=31:220:0,35:192:1,40:190:0,36:161:1,37:143:1,38:142:0,39:8:1,30:52:0,28:115:1,34:11:0,25:11:1,29:161:0,33:117:1,22:90:1,10:115:0,23:88:1,27:30:1,26:57:0,20:83:1,32:40:0,18:87:0,24:42:1,1:69:0,21:54:1,17:81:0,12:66:1,15:64:0,8:3:0,19:3:1,13:32:0,11:34:1,7:76:0,16:62:1,6:107:0,9:108:1,14:137:0,5:198:0,3:169:1,4:140:1,2:168:0
+  call first=5 max=200 placed nodes=95 plain=45 digest=8535d5662d2dc678 prng=0 layout=19:13:1,40:43:0,38:44:1,32:88:0,31:90:1,36:118:0,35:9:0,27:10:1,33:125:0,20:5:0,37:165:1,16:5:1,34:207:0,13:177:1,12:100:0,39:95:0,26:37:0,22:118:1,11:130:0,29:70:1,9:68:1,18:67:0,3:37:1,17:49:0,21:49:1,28:31:0,1:31:1,10:76:0,30:77:1,25:106:0,23:218:0,24:131:1,14:174:0,6:174:1,15:187:0,8:157:1,7:155:0,4:125:1,2:108:1,5:137:0
+  request placed reward=433 layout=31:220:0,35:192:1,40:190:0,36:161:1,37:143:1,38:142:0,39:8:1,30:52:0,28:115:1,34:11:0,25:11:1,29:161:0,33:117:1,22:90:1,10:115:0,23:88:1,27:30:1,26:57:0,20:83:1,32:40:0,18:87:0,24:42:1,1:69:0,21:54:1,17:81:0,12:66:1,15:64:0,8:3:0,19:3:1,13:32:0,11:34:1,7:76:0,16:62:1,6:107:0,9:108:1,14:137:0,5:198:0,3:169:1,4:140:1,2:168:0
+request req_ladder_15x15_40w_s1
+  call first=26 max=200 node_limit nodes=200 plain=46 digest=bb17aca116c76bc1 prng=35172286182d7871 layout=-
+  call first=20 max=200 node_limit nodes=200 plain=45 digest=4a95cdc85cb4b74d prng=1e31cde7eb34b612 layout=-
+  call first=15 max=200 placed nodes=50 plain=46 digest=2f174efc91ee8243 prng=9a9deb721fbecb3a layout=29:28:1,34:57:0,25:5:1,8:39:0,14:9:1,4:193:1,18:200:0,17:218:0,19:32:1,24:59:1,2:102:0,3:103:1,39:134:1,37:132:0,33:190:0,27:132:1,35:160:0,21:20:0,28:7:0,5:7:1,32:53:1,26:51:0,6:173:1,31:51:1,36:79:0,20:160:1,40:113:0,1:99:1,16:172:0,12:62:0,9:142:0,11:49:1,13:127:1,38:154:0,7:91:0,30:92:1,22:122:0,23:152:1,10:124:1,15:167:0
+  call first=40 max=200 node_limit nodes=200 plain=60 digest=82ba1a70ec1f9b98 prng=11970533c5650e1b layout=-
+  call first=24 max=200 node_limit nodes=200 plain=47 digest=916920d7271ea159 prng=d12e6b76c84d1101 layout=-
+  call first=28 max=200 placed nodes=39 plain=39 digest=bf6787340b413999 prng=d28a345196b72a layout=27:23:1,33:12:0,40:216:0,4:157:1,20:180:1,26:177:0,38:220:0,17:86:0,18:74:1,22:91:1,29:91:0,14:196:0,5:167:1,13:175:1,2:63:1,9:190:0,39:147:1,31:188:1,7:185:0,24:140:1,21:166:0,36:118:0,23:138:1,12:138:0,15:118:1,37:145:0,3:116:1,8:109:1,6:108:0,25:96:1,32:114:0,19:99:1,34:96:0,16:12:1,11:40:0,30:40:1,1:52:0,10:52:1,35:50:1,28:65:0
+  request placed reward=428 layout=27:23:1,33:12:0,40:216:0,4:157:1,20:180:1,26:177:0,38:220:0,17:86:0,18:74:1,22:91:1,29:91:0,14:196:0,5:167:1,13:175:1,2:63:1,9:190:0,39:147:1,31:188:1,7:185:0,24:140:1,21:166:0,36:118:0,23:138:1,12:138:0,15:118:1,37:145:0,3:116:1,8:109:1,6:108:0,25:96:1,32:114:0,19:99:1,34:96:0,16:12:1,11:40:0,30:40:1,1:52:0,10:52:1,35:50:1,28:65:0
+request req_ladder_15x15_40w_s7
+  call first=8 max=200 node_limit nodes=200 plain=87 digest=ac101c7695dc8e4 prng=edc22781fbd0dbbf layout=-
+  call first=11 max=200 node_limit nodes=200 plain=5 digest=8b3de24f790a2d8a prng=e9987536add22cc5 layout=-
+  call first=19 max=200 placed nodes=77 plain=48 digest=b67a221cd326d6fb prng=ebdd5a5da44d2e4c layout=34:222:0,16:177:1,25:150:1,38:177:0,23:115:0,29:6:0,3:2:0,12:3:1,20:63:1,18:61:1,40:61:0,5:133:1,35:132:0,33:14:1,31:32:1,7:8:1,27:102:1,17:12:0,14:75:1,10:102:0,36:12:1,28:73:1,1:70:0,30:25:0,24:32:0,39:25:1,13:20:1,11:52:0,4:65:0,6:52:1,21:203:0,26:174:1,32:172:0,2:128:1,37:126:0,8:96:0,9:96:1,15:109:0,22:109:1,19:138:0
+  call first=24 max=200 placed nodes=72 plain=45 digest=13218b8a4ac82a8a prng=ec0d665ef3c8d856 layout=19:188:1,10:215:0,22:19:1,39:170:1,8:192:1,15:104:1,12:151:1,3:181:0,5:168:1,37:168:0,11:116:0,14:61:0,7:164:1,34:191:0,25:161:1,38:47:1,16:91:0,26:117:1,20:160:0,35:130:1,33:127:0,32:70:1,18:121:0,31:128:1,36:156:0,23:141:1,29:139:0,13:83:0,6:94:1,40:109:0,28:22:0,27:81:1,9:96:0,1:53:1,21:52:0,17:9:1,4:39:0,2:11:1,30:13:1,24:26:0
+  request placed reward=428 layout=19:188:1,10:215:0,22:19:1,39:170:1,8:192:1,15:104:1,12:151:1,3:181:0,5:168:1,37:168:0,11:116:0,14:61:0,7:164:1,34:191:0,25:161:1,38:47:1,16:91:0,26:117:1,20:160:0,35:130:1,33:127:0,32:70:1,18:121:0,31:128:1,36:156:0,23:141:1,29:139:0,13:83:0,6:94:1,40:109:0,28:22:0,27:81:1,9:96:0,1:53:1,21:52:0,17:9:1,4:39:0,2:11:1,30:13:1,24:26:0
+search se_ladder_15x15_40w_first2
+  call first=2 max=1500 placed nodes=44 plain=41 digest=bfb8d59698ca4426 prng=0 layout=31:220:0,35:192:1,40:190:0,36:161:1,37:143:1,38:142:0,39:8:1,30:52:0,28:115:1,34:11:0,25:11:1,29:161:0,33:117:1,22:90:1,10:115:0,23:88:1,27:30:1,26:57:0,20:83:1,32:40:0,18:87:0,24:42:1,1:69:0,21:54:1,17:81:0,12:66:1,15:64:0,8:3:0,19:3:1,13:32:0,11:34:1,7:76:0,16:62:1,6:107:0,9:108:1,14:137:0,5:198:0,3:169:1,4:140:1,2:168:0
+search se_ladder_15x15_40w_s5
+  call first=3 max=1500 node_limit nodes=1500 plain=127 digest=7be84e58ddb3362d prng=f9f180905a7da398 layout=-
+request req_ladder_21x21_25w
+  call first=4 max=200 placed nodes=24 plain=24 digest=a80699d316ffcbf0 prng=0 layout=25:260:0,23:260:1,21:300:0,20:237:1,18:22:1,17:64:0,16:3:0,13:3:1,12:45:0,19:47:1,8:108:0,7:109:1,9:150:0,6:152:1,3:235:0,5:193:1,24:193:0,2:154:1,14:33:0,22:33:1,10:154:0,15:93:1,11:114:0,1:74:1,4:74:0
+  call first=5 max=200 placed nodes=24 plain=24 digest=8d54803bab99fdfa prng=0 layout=25:43:0,24:45:1,20:108:0,19:49:0,23:52:1,18:110:1,17:13:0,22:13:1,14:142:0,13:173:0,21:113:1,16:134:0,12:54:0,8:93:0,9:136:1,7:157:0,6:61:1,4:96:1,3:138:0,2:98:1,15:100:1,11:57:1,10:98:0,1:59:1,5:80:0
+  call first=8 max=200 placed nodes=24 plain=24 digest=45db5d5601500a97 prng=0 layout=24:360:0,20:298:1,22:14:1,19:55:1,21:297:0,16:279:0,13:237:1,25:53:0,23:53:1,18:92:0,15:94:1,14:157:0,4:158:1,17:169:0,10:128:1,5:198:0,1:177:1,11:134:1,9:128:0,7:237:0,2:109:1,3:151:0,6:132:1,12:175:1,8:174:0
+  request placed reward=278 layout=25:260:0,23:260:1,21:300:0,20:237:1,18:22:1,17:64:0,16:3:0,13:3:1,12:45:0,19:47:1,8:108:0,7:109:1,9:150:0,6:152:1,3:235:0,5:193:1,24:193:0,2:154:1,14:33:0,22:33:1,10:154:0,15:93:1,11:114:0,1:74:1,4:74:0
+request req_ladder_21x21_25w_s1
+  call first=16 max=200 placed nodes=24 plain=24 digest=27db3a0a68fdbb35 prng=157e514eb040040a layout=14:148:1,3:29:1,1:240:0,6:34:1,15:199:1,5:53:0,24:53:1,7:114:0,8:93:1,23:158:1,18:197:0,20:155:1,13:153:0,2:172:0,17:148:0,4:111:1,12:129:0,21:87:1,19:48:0,9:2:1,25:6:1,22:67:0,11:86:0,10:25:1,16:23:0
+  call first=8 max=200 placed nodes=24 plain=24 digest=144b56fd05577a4b prng=a94d8d4bec8dcaae layout=16:5:1,3:24:0,22:274:1,13:24:1,4:87:0,20:89:1,15:274:0,25:131:0,24:133:1,9:195:0,7:200:1,6:405:0,19:277:1,10:318:0,2:364:1,11:279:1,5:236:0,14:344:0,12:218:0,21:197:1,23:363:0,18:302:1,1:260:0,17:261:1,8:300:0
+  call first=25 max=200 placed nodes=24 plain=24 digest=ee3976ae561ccaf0 prng=a9cb5720c758b9cb layout=10:260:0,1:151:1,3:316:1,11:191:0,6:192:1,23:337:0,5:297:1,24:297:0,20:235:1,8:234:0,14:216:1,15:216:0,19:198:1,2:139:1,13:179:0,17:198:0,21:137:1,4:155:0,22:114:1,18:8:1,12:112:0,16:70:0,7:70:1,9:68:1,25:88:0
+  request placed reward=268 layout=16:5:1,3:24:0,22:274:1,13:24:1,4:87:0,20:89:1,15:274:0,25:131:0,24:133:1,9:195:0,7:200:1,6:405:0,19:277:1,10:318:0,2:364:1,11:279:1,5:236:0,14:344:0,12:218:0,21:197:1,23:363:0,18:302:1,1:260:0,17:261:1,8:300:0
+request req_ladder_21x21_25w_s7
+  call first=13 max=200 placed nodes=24 plain=24 digest=8c7a6bae8b22a1a3 prng=9ca06a68b31613bc layout=20:3:1,24:65:0,3:68:1,12:110:0,23:148:1,2:169:0,9:116:0,7:117:1,8:158:0,11:111:1,25:214:1,6:202:1,16:171:1,19:151:0,15:152:1,10:213:0,4:221:0,21:158:1,22:156:1,5:197:0,14:197:1,18:216:1,1:239:0,17:240:1,13:279:0
+  call first=14 max=200 placed nodes=24 plain=24 digest=521bcc4eea0fd0d0 prng=a5ef62a904a94fea layout=9:17:1,20:56:0,3:56:1,12:148:1,19:74:0,13:148:0,16:116:0,8:88:1,23:130:0,2:90:1,5:74:1,10:90:0,17:92:1,15:175:1,4:134:0,11:135:1,25:177:0,22:179:1,24:219:0,1:237:0,21:220:1,6:279:1,7:300:0,18:239:1,14:281:0
+  call first=23 max=200 placed nodes=24 plain=24 digest=ff94ab911df86d47 prng=9d9bfe1268abf1f6 layout=1:90:0,17:48:1,12:4:1,15:66:0,8:190:0,21:325:0,19:66:1,7:285:1,4:283:0,25:129:0,13:130:1,16:172:0,20:221:0,5:179:1,14:241:1,18:239:0,9:174:1,24:215:0,3:218:1,2:258:0,10:258:1,22:300:0,11:302:1,6:325:1,23:344:0
+  request placed reward=280 layout=1:90:0,17:48:1,12:4:1,15:66:0,8:190:0,21:325:0,19:66:1,7:285:1,4:283:0,25:129:0,13:130:1,16:172:0,20:221:0,5:179:1,14:241:1,18:239:0,9:174:1,24:215:0,3:218:1,2:258:0,10:258:1,22:300:0,11:302:1,6:325:1,23:344:0
+search se_ladder_21x21_25w_first2
+  call first=2 max=1500 placed nodes=24 plain=24 digest=60f776d8e6e2cc58 prng=0 layout=21:337:0,19:65:0,25:67:1,22:109:0,12:90:1,8:277:1,18:319:0,13:280:1,1:215:0,11:153:0,24:216:1,20:279:0,7:29:0,16:220:0,9:240:1,23:239:0,15:9:1,17:72:0,4:178:1,6:96:1,3:115:0,5:73:1,14:176:0,10:134:1,2:134:0
+search se_ladder_21x21_25w_s5
+  call first=3 max=1500 placed nodes=24 plain=24 digest=f5fc2b010aa8626a prng=25d75ca85ceb7ae3 layout=10:64:1,15:106:0,13:2:0,4:5:1,12:67:1,20:67:0,16:203:1,21:201:0,17:8:1,7:160:1,14:49:0,24:49:1,25:111:0,9:155:0,5:93:1,22:93:0,6:16:1,2:35:0,23:14:1,18:53:0,11:95:1,19:55:1,8:116:0,1:119:1,3:160:0
+request req_ladder_21x21_80w
+  call first=3 max=200 placed nodes=79 plain=79 digest=4b1eb3f6ccf8a2e1 prng=0 layout=79:190:0,75:383:0,78:36:0,72:416:0,71:353:1,74:351:0,66:362:1,77:427:0,63:351:1,57:359:0,67:103:0,51:410:0,69:318:1,50:391:0,42:349:1,41:366:1,40:347:0,43:365:0,29:305:1,38:15:1,36:55:0,68:13:1,31:152:0,32:10:0,28:171:1,27:5:1,24:11:1,21:86:1,76:24:0,62:24:1,19:86:0,16:233:1,80:88:1,73:109:0,60:303:0,52:226:0,65:49:1,70:69:0,64:51:0,20:240:1,44:51:1,55:259:0,59:210:1,34:196:1,54:251:1,61:249:0,37:316:0,49:228:1,47:274:1,35:268:0,25:274:0,14:235:1,30:103:1,48:143:0,22:185:0,56:143:1,13:268:1,15:286:0,33:224:1,45:79:1,12:162:0,58:243:0,53:162:1,26:181:0,4:222:1,39:220:0,46:233:0,17:98:0,9:178:1,11:98:1,23:194:1,10:194:0,18:176:0,5:139:1,8:138:0,7:134:1,6:75:1,2:134:0,1:94:1,3:93:0
+  request placed reward=885 layout=79:190:0,75:383:0,78:36:0,72:416:0,71:353:1,74:351:0,66:362:1,77:427:0,63:351:1,57:359:0,67:103:0,51:410:0,69:318:1,50:391:0,42:349:1,41:366:1,40:347:0,43:365:0,29:305:1,38:15:1,36:55:0,68:13:1,31:152:0,32:10:0,28:171:1,27:5:1,24:11:1,21:86:1,76:24:0,62:24:1,19:86:0,16:233:1,80:88:1,73:109:0,60:303:0,52:226:0,65:49:1,70:69:0,64:51:0,20:240:1,44:51:1,55:259:0,59:210:1,34:196:1,54:251:1,61:249:0,37:316:0,49:228:1,47:274:1,35:268:0,25:274:0,14:235:1,30:103:1,48:143:0,22:185:0,56:143:1,13:268:1,15:286:0,33:224:1,45:79:1,12:162:0,58:243:0,53:162:1,26:181:0,4:222:1,39:220:0,46:233:0,17:98:0,9:178:1,11:98:1,23:194:1,10:194:0,18:176:0,5:139:1,8:138:0,7:134:1,6:75:1,2:134:0,1:94:1,3:93:0
+request req_ladder_21x21_80w_s1
+  call first=66 max=200 node_limit nodes=200 plain=96 digest=729d14a68a1fae11 prng=7be2fc1231939a04 layout=-
+  call first=2 max=200 placed nodes=79 plain=79 digest=2dadd6d20226215f prng=835f815d3f4b37c0 layout=11:20:1,44:96:0,67:316:1,78:301:1,72:96:1,41:23:0,32:4:1,20:426:0,15:337:0,29:18:0,9:60:0,42:18:1,3:318:1,69:380:0,50:362:1,47:362:0,64:192:1,14:190:1,18:190:0,71:128:1,62:365:1,55:386:0,37:367:1,35:367:0,63:237:1,59:350:0,60:327:1,12:329:1,6:326:0,77:284:1,65:258:0,80:243:1,70:282:0,28:219:1,10:217:0,53:152:0,73:43:1,45:110:1,33:128:0,23:85:0,58:66:1,22:7:0,26:7:1,25:66:0,5:71:0,30:48:1,24:48:0,27:176:1,57:50:1,79:113:0,74:176:0,49:115:1,7:136:0,36:273:1,75:292:0,4:271:1,40:139:1,1:37:0,34:160:0,19:37:1,39:223:0,48:120:1,56:120:0,21:78:0,43:80:1,13:143:0,17:145:1,31:185:0,61:185:1,68:224:1,38:266:0,16:247:0,46:247:1,76:310:0,54:312:1,52:439:0,8:354:0,51:398:1,66:355:1,2:397:0
+  request placed reward=877 layout=11:20:1,44:96:0,67:316:1,78:301:1,72:96:1,41:23:0,32:4:1,20:426:0,15:337:0,29:18:0,9:60:0,42:18:1,3:318:1,69:380:0,50:362:1,47:362:0,64:192:1,14:190:1,18:190:0,71:128:1,62:365:1,55:386:0,37:367:1,35:367:0,63:237:1,59:350:0,60:327:1,12:329:1,6:326:0,77:284:1,65:258:0,80:243:1,70:282:0,28:219:1,10:217:0,53:152:0,73:43:1,45:110:1,33:128:0,23:85:0,58:66:1,22:7:0,26:7:1,25:66:0,5:71:0,30:48:1,24:48:0,27:176:1,57:50:1,79:113:0,74:176:0,49:115:1,7:136:0,36:273:1,75:292:0,4:271:1,40:139:1,1:37:0,34:160:0,19:37:1,39:223:0,48:120:1,56:120:0,21:78:0,43:80:1,13:143:0,17:145:1,31:185:0,61:185:1,68:224:1,38:266:0,16:247:0,46:247:1,76:310:0,54:312:1,52:439:0,8:354:0,51:398:1,66:355:1,2:397:0
+request req_ladder_21x21_80w_s7
+  call first=8 max=200 node_limit nodes=200 plain=75 digest=9a23c3844b41f8b1 prng=135e2085e115208b layout=-
+  call first=44 max=200 placed nodes=80 plain=80 digest=29e484ddce59ebc9 prng=2abffb580eed89b layout=50:158:0,19:118:1,2:175:0,77:390:1,28:183:0,67:82:1,57:80:0,24:38:1,39:240:1,76:260:0,63:22:1,74:22:0,62:36:0,51:381:0,20:24:1,14:183:1,11:146:1,41:165:0,78:165:1,29:225:0,31:66:0,42:226:1,58:340:1,4:252:1,68:438:0,9:372:0,36:398:1,38:396:0,16:396:1,61:414:0,48:351:1,56:250:0,7:250:1,59:302:1,64:311:0,25:364:1,69:427:0,8:290:1,15:287:0,40:409:0,60:367:1,43:320:0,66:349:0,23:366:0,6:305:1,18:307:1,46:305:0,73:245:1,3:242:0,17:295:1,33:337:0,65:276:1,79:297:0,5:278:1,75:278:0,13:237:1,47:235:0,54:15:1,27:13:0,53:13:1,70:172:1,30:77:1,52:117:0,45:53:0,1:129:1,32:200:1,12:171:0,10:198:0,21:135:1,49:54:1,72:48:0,35:94:0,37:94:1,26:90:0,71:48:1,80:109:0,34:110:1,22:133:0,55:133:1,44:152:0
+  request placed reward=884 layout=50:158:0,19:118:1,2:175:0,77:390:1,28:183:0,67:82:1,57:80:0,24:38:1,39:240:1,76:260:0,63:22:1,74:22:0,62:36:0,51:381:0,20:24:1,14:183:1,11:146:1,41:165:0,78:165:1,29:225:0,31:66:0,42:226:1,58:340:1,4:252:1,68:438:0,9:372:0,36:398:1,38:396:0,16:396:1,61:414:0,48:351:1,56:250:0,7:250:1,59:302:1,64:311:0,25:364:1,69:427:0,8:290:1,15:287:0,40:409:0,60:367:1,43:320:0,66:349:0,23:366:0,6:305:1,18:307:1,46:305:0,73:245:1,3:242:0,17:295:1,33:337:0,65:276:1,79:297:0,5:278:1,75:278:0,13:237:1,47:235:0,54:15:1,27:13:0,53:13:1,70:172:1,30:77:1,52:117:0,45:53:0,1:129:1,32:200:1,12:171:0,10:198:0,21:135:1,49:54:1,72:48:0,35:94:0,37:94:1,26:90:0,71:48:1,80:109:0,34:110:1,22:133:0,55:133:1,44:152:0
+search se_ladder_21x21_80w_first2
+  call first=2 max=1500 placed nodes=79 plain=79 digest=7c74c2dd999c5f36 prng=0 layout=80:24:1,79:64:0,76:312:1,64:64:1,63:428:0,68:388:1,77:106:0,72:124:0,66:83:1,59:273:1,62:312:0,56:241:1,52:27:1,51:265:1,67:232:1,61:280:1,78:69:0,74:7:0,65:319:1,50:342:1,49:342:0,48:324:1,46:21:1,45:82:0,42:19:1,40:17:0,39:387:0,57:17:1,71:260:0,69:197:1,38:10:1,33:31:0,70:13:1,31:75:0,30:391:0,29:350:1,23:347:1,21:347:0,19:306:1,17:306:0,15:250:1,11:57:0,10:57:1,75:317:1,73:136:0,60:118:0,34:118:1,58:317:0,53:276:1,54:71:1,37:267:1,35:108:1,36:112:0,28:274:0,55:256:0,43:214:1,47:213:0,27:149:1,22:149:0,25:89:1,24:288:0,32:167:1,44:160:0,18:162:1,41:186:0,26:131:0,16:112:1,13:248:1,14:154:0,20:186:1,7:247:0,12:174:1,8:205:1,5:203:0,6:195:0,9:203:1,3:221:0,1:156:1,4:179:1,2:177:0
+request req_ladder_21x21_82w
+  call first=2 max=200 node_limit nodes=200 plain=94 digest=38f9bb13d45c2531 prng=0 layout=-
+  call first=3 max=200 placed nodes=81 plain=81 digest=b7608cb02cb11138 prng=0 layout=81:383:1,75:34:0,74:214:1,68:22:0,61:399:1,60:16:0,59:169:0,57:17:1,82:57:0,71:36:1,79:434:0,69:393:1,65:84:1,78:22:1,80:227:0,56:187:0,70:166:1,52:82:0,77:61:1,72:128:1,64:85:0,66:268:0,73:396:0,62:355:1,54:164:0,50:123:1,58:121:0,47:100:1,45:293:1,63:312:0,51:214:0,41:97:0,48:312:1,46:352:0,43:173:1,42:352:1,40:392:0,53:329:1,37:128:0,76:111:1,67:66:1,39:66:0,49:47:1,36:47:0,34:407:0,30:345:1,29:348:0,22:306:1,27:383:0,26:343:1,55:343:0,20:5:0,32:8:1,16:29:0,11:10:1,44:76:1,24:325:0,23:304:1,38:268:1,13:73:0,18:74:1,35:114:0,33:114:1,10:319:0,31:278:1,25:278:0,7:259:1,2:173:0,21:155:1,28:155:0,14:287:0,17:301:0,15:224:1,12:261:1,9:261:0,5:243:0,19:201:1,8:157:1,4:162:1,6:199:0,1:160:1,3:181:0
+  request placed reward=892 layout=81:383:1,75:34:0,74:214:1,68:22:0,61:399:1,60:16:0,59:169:0,57:17:1,82:57:0,71:36:1,79:434:0,69:393:1,65:84:1,78:22:1,80:227:0,56:187:0,70:166:1,52:82:0,77:61:1,72:128:1,64:85:0,66:268:0,73:396:0,62:355:1,54:164:0,50:123:1,58:121:0,47:100:1,45:293:1,63:312:0,51:214:0,41:97:0,48:312:1,46:352:0,43:173:1,42:352:1,40:392:0,53:329:1,37:128:0,76:111:1,67:66:1,39:66:0,49:47:1,36:47:0,34:407:0,30:345:1,29:348:0,22:306:1,27:383:0,26:343:1,55:343:0,20:5:0,32:8:1,16:29:0,11:10:1,44:76:1,24:325:0,23:304:1,38:268:1,13:73:0,18:74:1,35:114:0,33:114:1,10:319:0,31:278:1,25:278:0,7:259:1,2:173:0,21:155:1,28:155:0,14:287:0,17:301:0,15:224:1,12:261:1,9:261:0,5:243:0,19:201:1,8:157:1,4:162:1,6:199:0,1:160:1,3:181:0
+request req_ladder_21x21_82w_s1
+  call first=28 max=200 placed nodes=81 plain=81 digest=a6ce7ea931a1190d prng=c85d3d0b5184c3f0 layout=37:304:1,74:431:0,23:233:1,54:294:1,22:371:1,51:368:1,71:371:0,69:52:0,73:11:1,8:11:0,61:313:0,58:303:0,70:436:0,30:424:0,48:271:1,5:376:1,2:387:0,50:125:1,16:122:0,9:395:0,41:332:1,35:14:1,26:228:0,33:228:1,44:331:0,80:268:0,72:268:1,77:286:0,49:244:1,17:101:1,59:4:0,52:4:1,21:44:0,55:23:1,7:35:0,18:82:0,4:86:0,14:316:0,60:174:1,57:366:1,39:406:0,76:364:1,78:274:1,10:87:1,53:127:0,46:127:1,19:190:0,20:173:0,68:274:0,45:192:1,63:382:0,34:340:1,47:41:1,82:233:0,11:112:1,15:132:0,81:340:0,27:299:1,29:39:0,65:18:1,1:93:1,6:235:1,3:114:0,75:58:0,13:37:1,24:96:1,12:184:1,32:98:0,42:98:1,66:138:0,40:139:1,43:203:0,25:244:0,79:182:1,36:179:0,64:180:1,38:261:1,67:219:0,56:220:1,31:259:0,62:238:1,28:298:0
+  request placed reward=914 layout=37:304:1,74:431:0,23:233:1,54:294:1,22:371:1,51:368:1,71:371:0,69:52:0,73:11:1,8:11:0,61:313:0,58:303:0,70:436:0,30:424:0,48:271:1,5:376:1,2:387:0,50:125:1,16:122:0,9:395:0,41:332:1,35:14:1,26:228:0,33:228:1,44:331:0,80:268:0,72:268:1,77:286:0,49:244:1,17:101:1,59:4:0,52:4:1,21:44:0,55:23:1,7:35:0,18:82:0,4:86:0,14:316:0,60:174:1,57:366:1,39:406:0,76:364:1,78:274:1,10:87:1,53:127:0,46:127:1,19:190:0,20:173:0,68:274:0,45:192:1,63:382:0,34:340:1,47:41:1,82:233:0,11:112:1,15:132:0,81:340:0,27:299:1,29:39:0,65:18:1,1:93:1,6:235:1,3:114:0,75:58:0,13:37:1,24:96:1,12:184:1,32:98:0,42:98:1,66:138:0,40:139:1,43:203:0,25:244:0,79:182:1,36:179:0,64:180:1,38:261:1,67:219:0,56:220:1,31:259:0,62:238:1,28:298:0
+request req_ladder_21x21_82w_s7
+  call first=14 max=200 node_limit nodes=200 plain=96 digest=a484b76aeec9a938 prng=f1e0822a21a3feb1 layout=-
+  call first=80 max=200 node_limit nodes=200 plain=89 digest=c4222644ae4ed0f4 prng=dfe50fdc80989374 layout=-
+  call first=68 max=200 node_limit nodes=200 plain=88 digest=53f818a5424c6a66 prng=d851db4b2289dda8 layout=-
+  call first=81 max=200 node_limit nodes=200 plain=82 digest=7ca2b31551d0ed57 prng=2cc66b642afd946d layout=-
+  call first=11 max=200 placed nodes=185 plain=97 digest=9fc7fdc88f19154c prng=72f6c9492dc52bda layout=24:31:0,82:31:1,10:376:0,71:72:0,1:225:0,43:2:1,23:207:0,49:336:1,27:209:1,64:312:1,32:333:0,7:293:1,36:23:0,50:25:1,72:66:0,45:292:0,22:250:0,26:66:1,67:106:0,63:423:0,54:381:1,38:215:0,65:149:1,44:200:0,6:148:0,33:109:1,25:130:0,39:75:1,40:260:0,62:337:1,19:379:0,53:319:1,15:240:1,9:318:0,58:300:0,46:258:1,5:276:0,20:211:1,42:104:1,14:409:0,35:253:0,3:96:0,61:132:1,30:213:1,56:234:0,31:173:1,77:173:0,80:134:1,37:134:0,59:364:1,4:325:0,48:136:1,55:157:0,16:384:0,17:101:0,21:19:0,18:20:1,68:59:0,60:368:1,13:38:1,57:78:0,51:78:1,74:141:0,75:345:1,78:139:1,12:250:1,34:227:1,73:366:0,52:284:0,2:268:0,81:327:1,47:268:1,69:142:1,28:181:0,41:183:1,76:243:0,29:348:0,8:244:1,79:307:0,70:308:1,66:352:1,11:371:0
+  request placed reward=889 layout=24:31:0,82:31:1,10:376:0,71:72:0,1:225:0,43:2:1,23:207:0,49:336:1,27:209:1,64:312:1,32:333:0,7:293:1,36:23:0,50:25:1,72:66:0,45:292:0,22:250:0,26:66:1,67:106:0,63:423:0,54:381:1,38:215:0,65:149:1,44:200:0,6:148:0,33:109:1,25:130:0,39:75:1,40:260:0,62:337:1,19:379:0,53:319:1,15:240:1,9:318:0,58:300:0,46:258:1,5:276:0,20:211:1,42:104:1,14:409:0,35:253:0,3:96:0,61:132:1,30:213:1,56:234:0,31:173:1,77:173:0,80:134:1,37:134:0,59:364:1,4:325:0,48:136:1,55:157:0,16:384:0,17:101:0,21:19:0,18:20:1,68:59:0,60:368:1,13:38:1,57:78:0,51:78:1,74:141:0,75:345:1,78:139:1,12:250:1,34:227:1,73:366:0,52:284:0,2:268:0,81:327:1,47:268:1,69:142:1,28:181:0,41:183:1,76:243:0,29:348:0,8:244:1,79:307:0,70:308:1,66:352:1,11:371:0
+search se_ladder_21x21_82w_first2
+  call first=2 max=1500 placed nodes=1361 plain=203 digest=fb3695eca6e38212 prng=0 layout=74:85:1,70:354:0,69:106:0,65:312:1,59:193:0,61:16:1,58:211:0,50:170:0,67:253:0,77:151:1,55:151:0,64:237:0,49:254:1,46:309:0,45:398:1,42:396:0,82:396:1,71:435:0,40:393:1,62:391:0,60:349:1,53:346:0,39:230:1,73:248:1,76:267:0,75:66:1,57:87:0,66:68:1,52:267:1,68:68:0,41:285:0,38:28:0,35:228:0,33:187:1,32:346:1,30:186:0,24:316:1,23:401:0,21:359:1,20:407:0,80:383:0,78:358:0,81:365:0,19:344:1,18:146:1,17:341:0,15:297:1,14:20:1,13:296:0,63:18:0,54:18:1,34:58:0,11:278:1,9:59:1,47:144:0,79:123:1,8:120:0,56:121:1,48:161:0,44:162:1,31:302:0,28:278:0,72:239:1,43:202:0,37:203:1,29:243:0,51:222:1,27:260:0,26:220:1,25:220:0,22:179:1,16:176:0,12:135:1,4:112:1,36:133:0,6:29:1,7:92:0,10:94:1,3:115:0,5:75:1,1:56:1,2:75:0
+search se_ladder_21x21_82w_s5
+  call first=3 max=1500 node_limit nodes=1500 plain=65 digest=2e014d2a9b2cc098 prng=eb6a465b84b8272 layout=-
+request req_real_13x13_12w
+  call first=12 max=200 placed nodes=127 plain=41 digest=699caae91db83889 prng=0 layout=11:44:1,7:39:1,10:124:0,6:159:0,9:131:0,5:6:0,8:68:1,4:10:1,3:46:1,2:150:0,1:86:1,12:79:0
+  call first=5 max=200 node_limit nodes=200 plain=62 digest=89b56ddc59257d2 prng=0 layout=-
+  call first=7 max=200 placed nodes=18 plain=15 digest=bd96995913c7c5c7 prng=0 layout=11:94:1,12:132:0,10:84:1,9:76:1,8:97:0,5:1:1,4:26:1,3:59:0,1:14:0,6:23:1,2:6:1,7:32:0
+  call first=8 max=200 node_limit nodes=200 plain=86 digest=e99fd051308b579b prng=0 layout=-
+  call first=4 max=200 node_limit nodes=200 plain=58 digest=1344c978de947cf5 prng=0 layout=-
+  call first=10 max=200 node_limit nodes=200 plain=55 digest=ea70cd701c0c74cd prng=0 layout=-
+  call first=1 max=200 node_limit nodes=200 plain=100 digest=180c5e1283b62914 prng=0 layout=-
+  call first=9 max=200 node_limit nodes=200 plain=79 digest=fbe978b1a983c9c5 prng=0 layout=-
+  request placed reward=144 layout=11:94:1,12:132:0,10:84:1,9:76:1,8:97:0,5:1:1,4:26:1,3:59:0,1:14:0,6:23:1,2:6:1,7:32:0
+request req_real_13x13_12w_s1
+  call first=6 max=200 node_limit nodes=200 plain=55 digest=3db98818ea88e75d prng=c4da5e0a42502b24 layout=-
+  call first=10 max=200 node_limit nodes=200 plain=85 digest=957b723f2ac0362f prng=cef4ddf2f9fd9b82 layout=-
+  call first=1 max=200 placed nodes=112 plain=28 digest=19fdab6e7ba90a7 prng=e3f5656ccf72b06e layout=8:132:0,9:158:0,10:80:1,11:49:1,5:13:1,12:92:0,6:70:0,7:19:1,3:3:1,4:28:0,2:8:1,1:21:0
+  call first=4 max=200 node_limit nodes=200 plain=77 digest=dae5c0cf8d37ad24 prng=2ff1dc911498eb3d layout=-
+  call first=3 max=200 placed nodes=60 plain=31 digest=80c764e2e7d0da0b prng=8a3285e95f6b4564 layout=4:158:0,7:68:1,10:1:1,8:14:0,6:35:1,1:4:1,5:68:0,9:73:1,12:132:0,2:115:1,11:65:1,3:114:0
+  call first=7 max=200 placed nodes=18 plain=15 digest=24379a0b7337548e prng=b6486e02b154c6b9 layout=11:94:1,12:132:0,9:162:0,10:84:1,8:97:0,5:1:1,4:26:1,3:59:0,1:14:0,6:23:1,2:6:1,7:32:0
+  call first=9 max=200 node_limit nodes=200 plain=63 digest=252f5c39bcaed366 prng=279e77fa789b8d49 layout=-
+  call first=11 max=200 node_limit nodes=200 plain=67 digest=2f30edc3f2bcfe29 prng=d56375653e774c03 layout=-
+  request placed reward=144 layout=4:158:0,7:68:1,10:1:1,8:14:0,6:35:1,1:4:1,5:68:0,9:73:1,12:132:0,2:115:1,11:65:1,3:114:0
+request req_real_13x13_12w_s7
+  call first=4 max=200 node_limit nodes=200 plain=90 digest=23879c84cde6ccb7 prng=4a77c2028c99e1e layout=-
+  call first=1 max=200 placed nodes=85 plain=30 digest=62829e2496965d04 prng=47d2c4d8f7278bdc layout=6:3:0,2:165:0,5:144:0,8:76:1,4:65:1,10:72:0,7:3:1,11:118:0,3:83:1,9:94:0,12:21:1,1:31:0
+  call first=9 max=200 node_limit nodes=200 plain=34 digest=e29edbf80c8238d6 prng=73e8acf249110d31 layout=-
+  call first=10 max=200 node_limit nodes=200 plain=76 digest=e782fe857f2310bb prng=1c3aa6948008f9a4 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=85 digest=d0373c3412c2e6b6 prng=bbbb71cb40389906 layout=-
+  call first=12 max=200 placed nodes=200 plain=69 digest=d50bc29a1018c52 prng=306fa665ef63da60 layout=3:126:1,5:40:1,1:131:0,4:159:0,7:28:0,10:82:1,6:9:0,2:91:1,11:11:1,8:56:0,9:35:1,12:94:0
+  call first=8 max=200 node_limit nodes=200 plain=69 digest=3e76987cf808e546 prng=5a70b5599a4e0438 layout=-
+  call first=6 max=200 node_limit nodes=200 plain=73 digest=f4e439422daa2bd4 prng=44a4a6375ebebb1c layout=-
+  request placed reward=132 layout=6:3:0,2:165:0,5:144:0,8:76:1,4:65:1,10:72:0,7:3:1,11:118:0,3:83:1,9:94:0,12:21:1,1:31:0
+search se_real_13x13_12w_first2
+  call first=2 max=1500 placed nodes=916 plain=310 digest=70168c40552d6cc prng=0 layout=10:18:0,9:137:0,7:2:1,11:40:0,12:30:1,6:147:0,1:163:0,5:72:1,3:110:0,8:22:1,4:11:1,2:87:0
+search se_real_13x13_12w_s5
+  call first=3 max=1500 placed nodes=989 plain=297 digest=cbd7292568552dd5 prng=4c7a40f91ff129f1 layout=9:73:1,8:159:0,4:88:1,1:103:1,5:96:0,6:120:0,10:45:0,12:6:1,7:14:0,2:54:1,11:4:1,3:53:0
+request req_real_15x15_18w
+  call first=7 max=200 node_limit nodes=200 plain=31 digest=765e38f280025d3f prng=0 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=36 digest=d59e4f9b9d346ae8 prng=0 layout=-
+  call first=10 max=200 node_limit nodes=200 plain=46 digest=9c4d471128500837 prng=0 layout=-
+  call first=11 max=200 node_limit nodes=200 plain=69 digest=fce198276cf94825 prng=0 layout=-
+  call first=16 max=200 node_limit nodes=200 plain=64 digest=cf750170162fb8d1 prng=0 layout=-
+  call first=9 max=200 placed nodes=128 plain=37 digest=9455d6a534be4c3b prng=0 layout=17:7:1,18:4:0,15:5:1,16:216:0,14:147:1,13:61:0,7:2:1,12:151:0,4:96:1,2:110:0,6:83:1,3:161:0,11:89:1,10:98:0,1:14:1,5:10:1,8:27:1,9:24:0
+  call first=12 max=200 node_limit nodes=200 plain=46 digest=9138336ae1c4ed64 prng=0 layout=-
+  call first=14 max=200 node_limit nodes=200 plain=58 digest=ed17f61a98f6d2c8 prng=0 layout=-
+  request placed reward=204 layout=17:7:1,18:4:0,15:5:1,16:216:0,14:147:1,13:61:0,7:2:1,12:151:0,4:96:1,2:110:0,6:83:1,3:161:0,11:89:1,10:98:0,1:14:1,5:10:1,8:27:1,9:24:0
+request req_real_15x15_18w_s1
+  call first=6 max=200 node_limit nodes=200 plain=45 digest=93d56fb300a5659c prng=69ce2d0991639ccd layout=-
+  call first=1 max=200 node_limit nodes=200 plain=56 digest=8fe420056b2c7512 prng=f024be7b2e1f7849 layout=-
+  call first=17 max=200 node_limit nodes=200 plain=81 digest=3ef1000f232e5c6f prng=7f4c7e5841a3a0d6 layout=-
+  call first=8 max=200 node_limit nodes=200 plain=58 digest=7d74581b2f1370c7 prng=5a30fc9de5f7c52 layout=-
+  call first=9 max=200 node_limit nodes=200 plain=68 digest=4eeae9c3c412ae5a prng=41467b9476da404c layout=-
+  call first=4 max=200 node_limit nodes=200 plain=48 digest=31c67dfd6f6706aa prng=3236c1b80b13ecc4 layout=-
+  call first=15 max=200 node_limit nodes=200 plain=57 digest=847f14d856432a91 prng=c15e81951e981551 layout=-
+  call first=7 max=200 node_limit nodes=200 plain=61 digest=22d72d2640f53380 prng=706cd07d2558f758 layout=-
+  call first=6 max=1000 placed nodes=965 plain=264 digest=d508aa63cabbcd50 prng=220dc25fade41ff9 layout=14:47:1,11:61:0,5:5:1,10:35:0,17:27:1,3:84:0,9:136:1,18:181:0,13:124:1,16:75:1,4:219:0,2:192:0,12:148:1,7:153:0,8:114:0,15:97:1,1:84:1,6:126:0
+  call first=1 max=1000 placed nodes=261 plain=54 digest=c0f6dd407c9c3b36 prng=2a136922be9238da layout=4:204:0,15:74:1,8:160:1,13:116:0,18:64:0,11:211:0,6:35:0,17:151:1,9:10:1,5:156:0,16:181:0,7:7:1,2:78:1,14:65:1,10:107:0,3:84:1,12:42:1,1:84:0
+  call first=17 max=1000 node_limit nodes=1000 plain=97 digest=f5a3392bf5d43077 prng=38d5652b9f09474f layout=-
+  call first=8 max=1000 node_limit nodes=1000 plain=315 digest=425215360d75fec1 prng=6febb7632ecaea0 layout=-
+  request placed reward=211 layout=4:204:0,15:74:1,8:160:1,13:116:0,18:64:0,11:211:0,6:35:0,17:151:1,9:10:1,5:156:0,16:181:0,7:7:1,2:78:1,14:65:1,10:107:0,3:84:1,12:42:1,1:84:0
+request req_real_15x15_18w_s7
+  call first=4 max=200 node_limit nodes=200 plain=87 digest=ebbddd3471512b39 prng=cef4ddf2f9fd9b88 layout=-
+  call first=9 max=200 node_limit nodes=200 plain=33 digest=77509e9e8890013a prng=e53eb6ea1057d3c1 layout=-
+  call first=3 max=200 node_limit nodes=200 plain=113 digest=d2dea2e44cf8a2b3 prng=3b55adf70d2b7eee layout=-
+  call first=6 max=200 node_limit nodes=200 plain=99 digest=3624e9cfd0ef669d prng=bc393ba01b038823 layout=-
+  call first=17 max=200 node_limit nodes=200 plain=54 digest=1fe41b5d45ab4314 prng=c43ee2632bb1a104 layout=-
+  call first=11 max=200 node_limit nodes=200 plain=61 digest=140bfe74aa474b3 prng=9e19c7e74376e113 layout=-
+  call first=16 max=200 node_limit nodes=200 plain=32 digest=d06e5d9fef8b17d prng=e80165e5e19dc465 layout=-
+  call first=15 max=200 node_limit nodes=200 plain=38 digest=d9398aa7991db19b prng=99248df38f5dfde9 layout=-
+  call first=4 max=1000 placed nodes=226 plain=62 digest=9c67d2782312d2a prng=fd7fb73491ddc86e layout=3:179:1,6:8:1,12:183:0,14:190:0,16:215:0,17:161:1,8:141:1,1:116:0,7:151:0,5:58:1,11:92:0,9:69:0,13:10:1,2:16:0,15:21:0,18:6:1,10:3:1,4:47:0
+  call first=9 max=1000 node_limit nodes=1000 plain=311 digest=619a9e81b41e14da prng=ba06b0a83830959d layout=-
+  call first=3 max=1000 node_limit nodes=1000 plain=238 digest=72285fd28d63db90 prng=af9e72ebf533e02c layout=-
+  call first=6 max=1000 placed nodes=476 plain=129 digest=791e2e13b061374 prng=87647f4a65f9c8be layout=13:156:0,14:135:1,17:151:1,12:213:0,18:153:1,16:181:0,4:5:1,9:18:1,10:17:0,7:7:1,8:177:0,11:117:1,5:110:0,1:84:1,2:29:1,3:84:0,15:12:1,6:41:0
+  request placed reward=204 layout=3:179:1,6:8:1,12:183:0,14:190:0,16:215:0,17:161:1,8:141:1,1:116:0,7:151:0,5:58:1,11:92:0,9:69:0,13:10:1,2:16:0,15:21:0,18:6:1,10:3:1,4:47:0
+search se_real_15x15_18w_first2
+  call first=2 max=1500 placed nodes=1354 plain=303 digest=63769f0adadee12b prng=0 layout=13:80:1,16:46:1,17:121:0,18:66:0,11:6:0,15:9:1,10:33:1,7:32:0,9:43:1,5:216:0,12:142:1,14:170:0,8:119:1,6:75:1,1:117:0,4:130:1,3:117:1,2:144:0
+search se_real_15x15_18w_s5
+  call first=3 max=1500 node_limit nodes=1500 plain=194 digest=91c7afbb25c1e59f prng=7cb9db5dbfd95a40 layout=-
+request req_spread_09x09_10w
+  call first=7 max=200 placed nodes=43 plain=16 digest=8a839fcdc87ef6c4 prng=0 layout=2:37:1,10:37:0,5:68:0,1:51:1,9:48:0,3:30:1,8:30:0,6:4:1,4:2:1,7:10:0
+  call first=9 max=200 placed nodes=19 plain=15 digest=a191eb7ea0082f0c prng=0 layout=2:37:1,10:37:0,4:2:1,7:10:0,6:4:1,8:30:0,5:68:0,3:30:1,1:51:1,9:48:0
+  call first=6 max=200 placed nodes=115 plain=62 digest=557465da512b59d5 prng=0 layout=2:5:0,10:5:1,5:44:1,1:51:0,9:24:1,3:22:0,8:22:1,4:10:0,7:2:1,6:28:0
+  call first=8 max=200 placed nodes=159 plain=102 digest=2a497fe9f52b07dd prng=0 layout=4:2:1,7:10:0,6:4:1,2:37:1,10:37:0,5:68:0,1:51:1,9:48:0,3:30:1,8:30:0
+  request placed reward=103 layout=2:37:1,10:37:0,5:68:0,1:51:1,9:48:0,3:30:1,8:30:0,6:4:1,4:2:1,7:10:0
+request req_spread_09x09_10w_s1
+  call first=6 max=200 node_limit nodes=200 plain=89 digest=58772a3c656de9f6 prng=60fcfe9e1a9b4fbc layout=-
+  call first=9 max=200 node_limit nodes=200 plain=59 digest=875c95b1cd5c521 prng=b3b5cb082f8a801f layout=-
+  call first=8 max=200 placed nodes=84 plain=55 digest=f7614077fef3f850 prng=3c21359f7345b318 layout=4:2:1,7:10:0,6:4:1,5:68:0,2:37:1,1:51:1,9:48:0,10:37:0,3:30:1,8:30:0
+  call first=1 max=200 placed nodes=9 plain=9 digest=4cab7ecd647bed18 prng=e329ddc469587c3e layout=4:10:0,7:2:1,6:28:0,2:5:0,10:5:1,8:22:1,3:22:0,9:24:1,5:44:1,1:51:0
+  call first=5 max=200 placed nodes=11 plain=11 digest=ef998cb988687628 prng=3f7f60425b2a2de2 layout=4:2:1,7:10:0,6:4:1,8:30:0,2:37:1,10:37:0,3:30:1,9:48:0,1:51:1,5:68:0
+  call first=7 max=200 placed nodes=74 plain=32 digest=3785b0896d22d31c prng=a29138061cc4d51a layout=5:68:0,2:37:1,1:51:1,10:37:0,9:48:0,3:30:1,8:30:0,6:4:1,4:2:1,7:10:0
+  request placed reward=103 layout=4:2:1,7:10:0,6:4:1,5:68:0,2:37:1,1:51:1,9:48:0,10:37:0,3:30:1,8:30:0
+request req_spread_09x09_10w_s7
+  call first=8 max=200 placed nodes=180 plain=112 digest=937de96f1a5109b4 prng=97f8ee488a4c75a5 layout=4:2:1,7:10:0,6:4:1,5:68:0,1:51:1,9:48:0,2:37:1,10:37:0,3:30:1,8:30:0
+  call first=7 max=200 node_limit nodes=200 plain=54 digest=f937344e000852b4 prng=d90f5ddbb1ab0be6 layout=-
+  call first=3 max=200 node_limit nodes=200 plain=95 digest=ad60d36333e0069d prng=2bc82a45c69a3c49 layout=-
+  call first=5 max=200 placed nodes=62 plain=35 digest=a1a15116e4bbbe61 prng=d2aecb81442a61c layout=4:2:1,7:10:0,6:4:1,8:30:0,2:37:1,10:37:0,3:30:1,9:48:0,1:51:1,5:68:0
+  call first=9 max=200 node_limit nodes=200 plain=60 digest=60acd2518f0a8843 prng=e705d23c2c07e62b layout=-
+  call first=1 max=200 placed nodes=9 plain=9 digest=251465f175db9a68 prng=efd700a7a2d0333c layout=4:10:0,7:2:1,6:28:0,8:22:1,2:5:0,10:5:1,3:22:0,9:24:1,5:44:1,1:51:0
+  call first=6 max=200 placed nodes=109 plain=59 digest=29975e2d197d6cfc prng=52e8d86b646ada74 layout=5:44:1,2:5:0,1:51:0,10:5:1,9:24:1,3:22:0,8:22:1,4:10:0,7:2:1,6:28:0
+  request placed reward=103 layout=4:2:1,7:10:0,6:4:1,5:68:0,1:51:1,9:48:0,2:37:1,10:37:0,3:30:1,8:30:0
+search se_spread_09x09_10w_first2
+  call first=2 max=1500 placed nodes=287 plain=148 digest=76d60604b6b5c51b prng=0 layout=4:10:0,7:2:1,6:28:0,5:44:1,1:51:0,9:24:1,8:22:1,3:22:0,10:5:1,2:5:0
+search se_spread_09x09_10w_s5
+  call first=3 max=1500 placed nodes=65 plain=20 digest=40a91b22d7b4dfc2 prng=935172286182d78c layout=5:44:1,1:51:0,4:10:0,7:2:1,6:28:0,8:22:1,9:24:1,2:5:0,10:5:1,3:22:0
+request req_spread_11x11_16w
+  call first=1 max=200 node_limit nodes=200 plain=55 digest=70fbbe4b4d0f505 prng=0 layout=-
+  call first=7 max=200 node_limit nodes=200 plain=77 digest=37843090c2a5ad8e prng=0 layout=-
+  call first=9 max=200 node_limit nodes=200 plain=122 digest=de1f8d645e67b2b8 prng=0 layout=-
+  call first=16 max=200 node_limit nodes=200 plain=33 digest=92c86163228b5a8 prng=0 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=83 digest=95e632f8675a6d49 prng=0 layout=-
+  call first=6 max=200 node_limit nodes=200 plain=55 digest=f2fd7dd8c5c5f4da prng=0 layout=-
+  call first=8 max=200 node_limit nodes=200 plain=40 digest=f802c1a8ccece08d prng=0 layout=-
+  call first=10 max=200 node_limit nodes=200 plain=101 digest=75247e31dd531f54 prng=0 layout=-
+  call first=1 max=1000 node_limit nodes=1000 plain=209 digest=2928ff1d201cf996 prng=0 layout=-
+  call first=7 max=1000 node_limit nodes=1000 plain=468 digest=c2d20951644bf963 prng=0 layout=-
+  call first=9 max=1000 placed nodes=659 plain=373 digest=43d70a44e31221ab prng=0 layout=15:56:1,6:83:1,14:116:0,7:74:1,8:74:0,13:53:1,1:10:1,10:51:0,16:18:1,12:12:1,2:14:1,4:16:0,11:5:1,5:56:0,3:35:1,9:34:0
+  call first=16 max=1000 placed nodes=234 plain=42 digest=6f1535751edb2f3d prng=0 layout=4:84:0,2:75:0,11:53:1,13:53:0,8:21:1,10:18:0,5:7:1,14:4:0,15:93:1,12:91:1,7:90:0,9:48:1,6:56:0,3:4:1,1:13:1,16:23:0
+  request placed reward=175 layout=4:84:0,2:75:0,11:53:1,13:53:0,8:21:1,10:18:0,5:7:1,14:4:0,15:93:1,12:91:1,7:90:0,9:48:1,6:56:0,3:4:1,1:13:1,16:23:0
+request req_spread_11x11_16w_s1
+  call first=2 max=200 node_limit nodes=200 plain=67 digest=fcf0605d158b127d prng=44749a360f43110c layout=-
+  call first=6 max=200 node_limit nodes=200 plain=57 digest=c911b0b7b44e5a61 prng=ecc693d8463afd7f layout=-
+  call first=11 max=200 node_limit nodes=200 plain=53 digest=a510e11d0c617937 prng=7890291271daab42 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=62 digest=a97bce84b5cd033c prng=6b95485bad13af37 layout=-
+  call first=14 max=200 node_limit nodes=200 plain=51 digest=f0c8db447a2b7b14 prng=2afca29d60800813 layout=-
+  call first=3 max=200 node_limit nodes=200 plain=76 digest=d110006f4969f45a prng=8bf9a13b7b1b57ce layout=-
+  call first=10 max=200 node_limit nodes=200 plain=33 digest=5ac5416e18737ca9 prng=9ee54f8fa991153d layout=-
+  call first=8 max=200 node_limit nodes=200 plain=50 digest=a3c18c894541d375 prng=baa22c4f4ecf1fbd layout=-
+  call first=2 max=1000 node_limit nodes=1000 plain=500 digest=704935861ff10b26 prng=a86453d14a9ffb75 layout=-
+  call first=6 max=1000 node_limit nodes=1000 plain=234 digest=2f639647b44e8b11 prng=bb024451edc673d1 layout=-
+  call first=11 max=1000 placed nodes=970 plain=691 digest=92fdda7aba8b4066 prng=7e27e139280e9b8b layout=8:15:0,10:6:1,12:38:1,1:35:0,16:25:1,3:56:0,14:56:1,5:89:0,15:92:1,13:52:1,9:113:0,2:54:1,4:95:1,6:74:0,7:75:1,11:94:0
+  call first=5 max=1000 node_limit nodes=1000 plain=191 digest=7b60d84a755f36a7 prng=d01525fad6e397be layout=-
+  request placed reward=175 layout=8:15:0,10:6:1,12:38:1,1:35:0,16:25:1,3:56:0,14:56:1,5:89:0,15:92:1,13:52:1,9:113:0,2:54:1,4:95:1,6:74:0,7:75:1,11:94:0
+request req_spread_11x11_16w_s7
+  call first=8 max=200 node_limit nodes=200 plain=102 digest=80ce38b447ca102e prng=363068020996f1ba layout=-
+  call first=11 max=200 node_limit nodes=200 plain=83 digest=8314643e62e6043d prng=9a8b91430c16bc3f layout=-
+  call first=1 max=200 node_limit nodes=200 plain=33 digest=3537b2d63392913a prng=767b4feccadb53cb layout=-
+  call first=12 max=200 node_limit nodes=200 plain=71 digest=b8238d5ed695bca3 prng=6ac9c0b346f97b0d layout=-
+  call first=15 max=200 node_limit nodes=200 plain=82 digest=dbfc6e7955191ef4 prng=bb6db3f7b4e953f3 layout=-
+  call first=10 max=200 node_limit nodes=200 plain=45 digest=76b65264ccde4c4c prng=4df39e77b051f74a layout=-
+  call first=14 max=200 node_limit nodes=200 plain=89 digest=3beadc5ffcfbd897 prng=3b85b9f85ca728f8 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=93 digest=213cc57797a8aea7 prng=574296b801e53378 layout=-
+  call first=8 max=1000 node_limit nodes=1000 plain=302 digest=5e2fe8dbba1bfcc9 prng=fc6671b8a0744f2b layout=-
+  call first=11 max=1000 placed nodes=434 plain=247 digest=bc0dc1d643399c0b prng=8c0bfb6a8ec366d5 layout=13:86:0,1:2:1,12:35:0,5:20:1,16:28:0,10:75:1,6:5:0,4:101:0,3:73:0,7:6:1,2:80:1,15:51:1,14:48:0,9:37:1,8:56:1,11:78:0
+  call first=1 max=1000 node_limit nodes=1000 plain=215 digest=f9077120d762ae93 prng=cda034d290ecec33 layout=-
+  call first=12 max=1000 node_limit nodes=1000 plain=412 digest=b2331902b7510682 prng=39357d2e3e009b69 layout=-
+  request placed reward=170 layout=13:86:0,1:2:1,12:35:0,5:20:1,16:28:0,10:75:1,6:5:0,4:101:0,3:73:0,7:6:1,2:80:1,15:51:1,14:48:0,9:37:1,8:56:1,11:78:0
+search se_spread_11x11_16w_first2
+  call first=2 max=1500 placed nodes=768 plain=197 digest=44f469bc9546d30b prng=0 layout=16:57:1,8:54:1,13:63:0,11:63:1,9:92:0,12:70:1,15:2:0,14:4:1,1:67:0,10:38:1,5:37:0,7:7:1,6:6:0,4:11:1,3:9:1,2:20:0
+search se_spread_11x11_16w_s5
+  call first=3 max=1500 node_limit nodes=1500 plain=414 digest=a4f20f7aa8e48a23 prng=d139c319f0789d0d layout=-
+request req_toc_demo_17
+  call first=11 max=200 node_limit nodes=200 plain=38 digest=8375455f5e9954ce prng=0 layout=-
+  call first=9 max=200 node_limit nodes=200 plain=30 digest=2ab8996fb1cc5aad prng=0 layout=-
+  call first=10 max=200 node_limit nodes=200 plain=54 digest=d74d40ccd68ad29c prng=0 layout=-
+  call first=12 max=200 node_limit nodes=200 plain=59 digest=b8b461bd745d1310 prng=0 layout=-
+  call first=13 max=200 node_limit nodes=200 plain=48 digest=f4b47ac0de61a204 prng=0 layout=-
+  call first=14 max=200 node_limit nodes=200 plain=50 digest=142ab1f462cbe3c9 prng=0 layout=-
+  call first=15 max=200 placed nodes=98 plain=40 digest=8a4137521e26cc14 prng=0 layout=12:66:1,8:79:0,7:257:0,16:281:0,14:153:1,10:230:0,9:54:1,13:9:0,6:132:1,11:107:1,5:154:1,4:9:1,3:45:1,2:127:0,1:127:1,15:188:0
+  call first=16 max=200 node_limit nodes=200 plain=44 digest=9b12288f6c6dec1c prng=0 layout=-
+  request placed reward=175 layout=12:66:1,8:79:0,7:257:0,16:281:0,14:153:1,10:230:0,9:54:1,13:9:0,6:132:1,11:107:1,5:154:1,4:9:1,3:45:1,2:127:0,1:127:1,15:188:0
+search se_toc_demo_first2
+  call first=2 max=1500 node_limit nodes=1500 plain=241 digest=5ae87de987013793 prng=0 layout=-
+search se_toc_demo_s5
+  call first=3 max=1500 node_limit nodes=1500 plain=410 digest=4f160d0e2ea7894d prng=250bd4fff6d146b3 layout=-
+search se_english16_0
+  call first=1 max=2000 node_limit nodes=2000 plain=353 digest=796ff0796209caac prng=0 layout=-
+search se_english16_0_s9
+  call first=4 max=2000 node_limit nodes=2000 plain=177 digest=74588de88745f3cd prng=fd1f9f31f2e6745c layout=-
+search se_english16_1
+  call first=1 max=2000 node_limit nodes=2000 plain=293 digest=be52028726a26718 prng=0 layout=-
+search se_english16_1_s9
+  call first=4 max=2000 node_limit nodes=2000 plain=543 digest=725e829b33f533f7 prng=731d2549e2f6d903 layout=-
+search se_english16_2
+  call first=1 max=2000 node_limit nodes=2000 plain=243 digest=45fea81937d48fdd prng=0 layout=-
+search se_english16_2_s9
+  call first=4 max=2000 node_limit nodes=2000 plain=374 digest=12e7be016545a182 prng=547fe7bc309f42d6 layout=-
+search se_english16_3
+  call first=1 max=2000 node_limit nodes=2000 plain=196 digest=ed2a2c25477eee46 prng=0 layout=-
+search se_english16_3_s9
+  call first=4 max=2000 node_limit nodes=2000 plain=421 digest=46b715d80e77ff82 prng=e6880867513cf710 layout=-
+request nedsh_s0
+  call first=2 max=200 placed nodes=5 plain=5 digest=8156b815d64a87ed prng=be1e08c47287358f layout=3:1:1,1:79:0,6:30:0,5:55:1,4:35:1,2:55:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=2f732f02c2d23938 prng=35e2aa2e7e47aca layout=2:92:0,5:145:0,4:120:0,3:5:1,6:8:1,1:30:0
+  call first=6 max=200 placed nodes=5 plain=5 digest=a96a264fa05af2a6 prng=aa66d2c7ddf743f0 layout=1:35:0,2:57:0,3:10:1,5:121:0,4:97:1,6:92:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=da3925cab3b8a00d prng=efa6f4a65354892b layout=1:16:1,6:8:1,5:10:1,3:27:0,2:32:1,4:108:0
+  request placed reward=60 layout=3:1:1,1:79:0,6:30:0,5:55:1,4:35:1,2:55:0
+request nedsh_s1
+  call first=6 max=200 placed nodes=5 plain=5 digest=12387cc4f0409b65 prng=5c55827df1d1b1a5 layout=1:23:1,5:12:1,4:42:1,3:40:0,2:45:1,6:95:0
+  call first=5 max=200 placed nodes=5 plain=5 digest=aaea436c5fbfc203 prng=35e2aa2e7e47acb layout=4:137:0,1:100:0,2:61:1,6:105:0,3:2:1,5:67:0
+  call first=3 max=200 placed nodes=6 plain=6 digest=9c81ed082a63aef5 prng=489e4c815d41c006 layout=5:10:1,4:109:0,6:28:1,2:133:0,1:85:1,3:79:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=1f34649089fd5256 prng=8dde6e5fd29f0541 layout=1:29:1,5:12:1,3:40:0,6:95:0,2:45:1,4:121:0
+  request placed reward=60 layout=1:23:1,5:12:1,4:42:1,3:40:0,2:45:1,6:95:0
+request nedsh_s2
+  call first=5 max=200 placed nodes=5 plain=5 digest=b94684836f8de876 prng=5c55827df1d1b1a6 layout=4:43:0,1:120:0,6:14:0,2:92:0,3:5:1,5:70:0
+  call first=2 max=200 placed nodes=5 plain=5 digest=5ed93cd780ba976 prng=35e2aa2e7e47acc layout=6:30:0,3:1:1,1:79:0,5:55:1,4:35:1,2:55:0
+  call first=6 max=200 placed nodes=19 plain=15 digest=4a94789f1dea04a7 prng=aa66d2c7ddf743f2 layout=3:1:0,1:7:1,4:107:0,5:31:0,2:31:1,6:81:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=811c74e753e1cb68 prng=efa6f4a65354892d layout=2:63:1,6:107:0,4:45:1,5:69:0,3:4:1,1:14:0
+  request placed reward=60 layout=4:43:0,1:120:0,6:14:0,2:92:0,3:5:1,5:70:0
+request nedsh_s3
+  call first=4 max=200 placed nodes=5 plain=5 digest=977dfbb1841165c2 prng=fa8cfc37711c2dbc layout=5:12:1,1:29:1,3:40:0,6:95:0,2:45:1,4:121:0
+  call first=2 max=200 placed nodes=14 plain=9 digest=a34a0d0dde4239a7 prng=3fcd1e15e67972f7 layout=6:92:0,5:118:0,3:3:1,1:47:0,4:48:1,2:68:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=35ee104aa195ae94 prng=850d3ff45bd6b832 layout=4:128:1,2:148:0,6:2:1,1:82:0,5:58:1,3:53:0
+  call first=6 max=200 placed nodes=5 plain=5 digest=fca1eea78de7a30a prng=2c15e81951e98158 layout=1:98:1,3:92:0,2:31:1,5:31:0,4:7:1,6:2:0
+  request placed reward=60 layout=5:12:1,1:29:1,3:40:0,6:95:0,2:45:1,4:121:0
+request nedsh_s4
+  call first=5 max=200 placed nodes=5 plain=5 digest=42725299ac1bb9dc prng=5c55827df1d1b1a8 layout=2:61:1,1:97:1,6:105:0,4:28:0,3:2:1,5:67:0
+  call first=6 max=200 placed nodes=6 plain=6 digest=ef610b9aa0f49ec4 prng=c6ef372fe94f82a4 layout=2:30:0,5:10:1,3:79:0,4:81:1,1:112:1,6:120:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=1f34649089fd5256 prng=c2f590e5eacc7df layout=1:29:1,5:12:1,3:40:0,6:95:0,2:45:1,4:121:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=128a53e1927b95b5 prng=516f7aecd40a0d1a layout=4:124:1,2:144:0,3:9:1,5:63:1,6:65:1,1:87:0
+  request placed reward=60 layout=2:61:1,1:97:1,6:105:0,4:28:0,3:2:1,5:67:0
+request nedsh_s5
+  call first=3 max=200 placed nodes=6 plain=6 digest=62b87a41a7059094 prng=fa8cfc37711c2dbe layout=2:30:0,5:10:1,4:81:1,1:134:0,6:70:1,3:79:0
+  call first=6 max=200 placed nodes=5 plain=5 digest=a96a264fa05af2a6 prng=a195a45c672ef6e4 layout=1:35:0,2:57:0,3:10:1,5:121:0,4:97:1,6:92:0
+  call first=5 max=200 placed nodes=5 plain=5 digest=f36855e4d4004422 prng=489e4c815d41c00a layout=4:126:0,6:61:1,1:72:1,3:66:0,2:5:1,5:5:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=1f34649089fd5256 prng=8dde6e5fd29f0545 layout=1:29:1,5:12:1,3:40:0,6:95:0,2:45:1,4:121:0
+  request placed reward=60 layout=2:30:0,5:10:1,4:81:1,1:134:0,6:70:1,3:79:0
+request nedsh_s6
+  call first=3 max=200 placed nodes=11 plain=8 digest=281e88a1572ad1de prng=98c475f0f066a9d4 layout=6:135:0,2:30:0,5:10:1,4:109:0,1:85:1,3:79:0
+  call first=5 max=200 placed nodes=5 plain=5 digest=5bcff88e7463386e prng=3fcd1e15e67972fa layout=6:61:1,1:72:1,4:68:1,3:66:0,2:5:1,5:5:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=e632dca436d89e3f prng=e6d5c63adc8c3c20 layout=6:81:0,3:1:0,1:7:1,5:31:0,2:31:1,4:107:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=e391bd091740bfe6 prng=8dde6e5fd29f0546 layout=6:87:1,3:92:0,2:31:1,5:31:0,4:7:1,1:6:0
+  request placed reward=60 layout=6:135:0,2:30:0,5:10:1,4:109:0,1:85:1,3:79:0
+request nedsh_s7
+  call first=4 max=200 placed nodes=5 plain=5 digest=29d7793a87be1b5 prng=fa8cfc37711c2dc0 layout=5:122:0,6:58:0,3:7:1,1:94:0,2:55:1,4:131:0
+  call first=6 max=200 placed nodes=5 plain=5 digest=ad9a44cb24f5d3a8 prng=a195a45c672ef6e6 layout=4:88:0,1:29:1,5:12:1,3:40:0,2:45:1,6:95:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=88a189fb6a3a8b3 prng=e6d5c63adc8c3c21 layout=6:8:1,5:10:1,1:95:1,4:108:0,2:32:1,3:27:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=1b5530b88f737677 prng=2c15e81951e9815c layout=5:144:0,4:119:0,2:79:0,6:55:0,3:4:1,1:14:0
+  request placed reward=60 layout=5:122:0,6:58:0,3:7:1,1:94:0,2:55:1,4:131:0
+request nedsh_s8
+  call first=5 max=200 placed nodes=5 plain=5 digest=7423bad2360a673e prng=5c55827df1d1b1ac layout=2:9:1,3:66:0,1:55:1,6:105:0,4:110:1,5:134:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=5353d391de4f3484 prng=a195a45c672ef6e7 layout=1:87:0,6:8:1,4:88:1,5:108:0,2:32:1,3:27:0
+  call first=2 max=200 placed nodes=5 plain=5 digest=4453fd7171e7d2 prng=489e4c815d41c00d layout=6:92:0,5:118:0,3:3:1,1:47:0,4:48:1,2:68:0
+  call first=4 max=200 placed nodes=6 plain=6 digest=c0780c237d4af775 prng=516f7aecd40a0d1e layout=3:1:0,1:7:1,6:81:0,5:31:0,2:31:1,4:107:0
+  request placed reward=60 layout=2:9:1,3:66:0,1:55:1,6:105:0,4:110:1,5:134:0
+request nedsh_s9
+  call first=5 max=200 placed nodes=5 plain=5 digest=ce2778a994826308 prng=be1e08c472873598 layout=3:1:0,2:6:1,6:132:0,4:86:1,1:82:1,5:106:0
+  call first=2 max=200 placed nodes=5 plain=5 digest=2e7af46bff999c25 prng=35e2aa2e7e47ad3 layout=6:148:0,1:98:1,5:118:0,3:3:1,4:48:1,2:68:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=4ca2d2abfb6fb84a prng=489e4c815d41c00e layout=6:8:1,5:10:1,1:16:1,3:27:0,2:32:1,4:108:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=1cfe4b9934217b32 prng=8dde6e5fd29f0549 layout=4:42:0,5:38:1,6:61:1,2:69:0,3:4:1,1:14:0
+  request placed reward=60 layout=3:1:0,2:6:1,6:132:0,4:86:1,1:82:1,5:106:0
+request nedsh_s10
+  call first=5 max=200 placed nodes=5 plain=5 digest=637d113a957708fe prng=5c55827df1d1b1ae layout=1:125:0,6:61:1,4:68:1,3:66:0,2:5:1,5:5:0
+  call first=6 max=200 placed nodes=5 plain=5 digest=5be2cf4e4c3b66e2 prng=35e2aa2e7e47ad4 layout=4:113:1,1:112:0,2:64:1,5:70:0,3:5:1,6:14:0
+  call first=2 max=200 placed nodes=5 plain=5 digest=c698d83587a320d7 prng=aa66d2c7ddf743fa layout=5:63:1,1:87:0,3:9:1,6:119:0,4:124:1,2:144:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=35ee104aa195ae94 prng=efa6f4a653548935 layout=4:128:1,2:148:0,6:2:1,1:82:0,5:58:1,3:53:0
+  request placed reward=60 layout=1:125:0,6:61:1,4:68:1,3:66:0,2:5:1,5:5:0
+request nedsh_s11
+  call first=4 max=200 placed nodes=5 plain=5 digest=da3925cab3b8a00d prng=fa8cfc37711c2dc4 layout=1:16:1,6:8:1,5:10:1,3:27:0,2:32:1,4:108:0
+  call first=1 max=200 placed nodes=10 plain=7 digest=2c6f43c0e90885a5 prng=3fcd1e15e67972ff layout=3:1:1,2:66:0,6:24:1,4:98:0,5:22:1,1:46:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=d48cb39ff6c8041e prng=850d3ff45bd6b83a layout=6:112:0,1:62:1,5:82:0,2:6:1,4:3:1,3:1:0
+  call first=6 max=200 placed nodes=5 plain=5 digest=7a659eccfa422f55 prng=2c15e81951e98160 layout=1:29:1,5:12:1,3:40:0,4:121:0,2:45:1,6:95:0
+  request placed reward=60 layout=1:16:1,6:8:1,5:10:1,3:27:0,2:32:1,4:108:0
+request nedsh_s12
+  call first=4 max=200 placed nodes=5 plain=5 digest=29d7793a87be1b5 prng=fa8cfc37711c2dc5 layout=5:122:0,6:58:0,3:7:1,1:94:0,2:55:1,4:131:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=f405a861c42a784b prng=3fcd1e15e6797300 layout=5:95:0,6:9:1,1:58:0,2:19:1,4:16:1,3:14:0
+  call first=5 max=200 placed nodes=5 plain=5 digest=4e6d2320045716be prng=e6d5c63adc8c3c26 layout=4:88:0,2:12:1,3:105:0,6:161:0,1:111:1,5:135:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=a16e7cc2884b706c prng=2c15e81951e98161 layout=2:63:1,6:107:0,5:69:0,4:42:0,3:4:1,1:14:0
+  request placed reward=72 layout=5:95:0,6:9:1,1:58:0,2:19:1,4:16:1,3:14:0
+request nedsh_s13
+  call first=2 max=200 placed nodes=5 plain=5 digest=4453fd7171e7d2 prng=5c55827df1d1b1b1 layout=6:92:0,5:118:0,3:3:1,1:47:0,4:48:1,2:68:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=a32b51fa2c20ca72 prng=a195a45c672ef6ec layout=5:15:0,4:68:1,2:9:1,1:121:0,6:57:1,3:66:0
+  call first=1 max=200 placed nodes=10 plain=7 digest=2c6f43c0e90885a5 prng=e6d5c63adc8c3c27 layout=3:1:1,2:66:0,6:24:1,4:98:0,5:22:1,1:46:0
+  call first=5 max=200 placed nodes=5 plain=5 digest=c913864d655db94b prng=8dde6e5fd29f054d layout=1:27:0,2:10:1,3:2:1,6:53:0,4:58:1,5:82:0
+  request placed reward=60 layout=6:92:0,5:118:0,3:3:1,1:47:0,4:48:1,2:68:0
+request nedsh_s14
+  call first=3 max=200 placed nodes=5 plain=5 digest=6bd6e97ff61afab8 prng=fa8cfc37711c2dc7 layout=2:12:1,6:161:0,4:107:1,5:135:0,1:111:1,3:105:0
+  call first=6 max=200 placed nodes=6 plain=6 digest=ef610b9aa0f49ec4 prng=6526b0e96899fec3 layout=2:30:0,5:10:1,3:79:0,4:81:1,1:112:1,6:120:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=977dfbb1841165c2 prng=aa66d2c7ddf743fe layout=5:12:1,1:29:1,3:40:0,6:95:0,2:45:1,4:121:0
+  call first=2 max=200 placed nodes=14 plain=9 digest=a34a0d0dde4239a7 prng=efa6f4a653548939 layout=6:92:0,5:118:0,3:3:1,1:47:0,4:48:1,2:68:0
+  request placed reward=60 layout=2:12:1,6:161:0,4:107:1,5:135:0,1:111:1,3:105:0
+request nedsh_s15
+  call first=6 max=200 placed nodes=5 plain=5 digest=d56dee24ae4ab106 prng=5c55827df1d1b1b3 layout=2:53:1,5:53:0,1:33:1,3:27:0,4:10:1,6:5:0
+  call first=2 max=200 placed nodes=5 plain=5 digest=c1e4d1ce11772b8d prng=a195a45c672ef6ee layout=1:28:0,6:92:0,5:118:0,3:3:1,4:48:1,2:68:0
+  call first=5 max=200 placed nodes=5 plain=5 digest=637d113a957708fe prng=489e4c815d41c014 layout=1:125:0,6:61:1,4:68:1,3:66:0,2:5:1,5:5:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=69cc21d31ef0259b prng=8dde6e5fd29f054f layout=1:84:0,5:12:1,6:35:1,3:40:0,2:45:1,4:121:0
+  request placed reward=72 layout=1:84:0,5:12:1,6:35:1,3:40:0,2:45:1,4:121:0
+request nedsh_s16
+  call first=6 max=200 placed nodes=5 plain=5 digest=a487960192de696f prng=be1e08c47287359f layout=3:11:1,5:122:0,2:21:1,1:69:0,4:45:1,6:40:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=3c4a110e4a299fce prng=35e2aa2e7e47ada layout=6:58:0,5:122:0,3:7:1,1:94:0,2:55:1,4:131:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=811c74e753e1cb68 prng=489e4c815d41c015 layout=2:63:1,6:107:0,4:45:1,5:69:0,3:4:1,1:14:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=c6ff00b5b7fc23cf prng=8dde6e5fd29f0550 layout=1:10:1,6:82:0,5:108:0,2:32:1,4:29:1,3:27:0
+  request placed reward=60 layout=3:11:1,5:122:0,2:21:1,1:69:0,4:45:1,6:40:0
+request nedsh_s17
+  call first=4 max=200 placed nodes=5 plain=5 digest=e632dca436d89e3f prng=5c55827df1d1b1b5 layout=6:81:0,3:1:0,1:7:1,5:31:0,2:31:1,4:107:0
+  call first=5 max=200 placed nodes=5 plain=5 digest=b900df730dfac1ba prng=35e2aa2e7e47adb layout=3:10:1,1:67:0,2:28:1,6:92:0,4:97:1,5:121:0
+  call first=1 max=200 placed nodes=5 plain=5 digest=128a53e1927b95b5 prng=489e4c815d41c016 layout=4:124:1,2:144:0,3:9:1,5:63:1,6:65:1,1:87:0
+  call first=2 max=200 placed nodes=5 plain=5 digest=5ed93cd780ba976 prng=efa6f4a65354893c layout=6:30:0,3:1:1,1:79:0,5:55:1,4:35:1,2:55:0
+  request placed reward=60 layout=6:81:0,3:1:0,1:7:1,5:31:0,2:31:1,4:107:0
+request nedsh_s18
+  call first=5 max=200 placed nodes=5 plain=5 digest=c3c76c43200f4a76 prng=5c55827df1d1b1b6 layout=2:62:1,6:53:1,4:118:0,1:28:0,3:3:1,5:68:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=e632dca436d89e3f prng=35e2aa2e7e47adc layout=6:81:0,3:1:0,1:7:1,5:31:0,2:31:1,4:107:0
+  call first=3 max=200 placed nodes=5 plain=5 digest=4df2d92c2412aa23 prng=489e4c815d41c017 layout=4:89:1,1:112:1,2:109:0,6:9:1,5:19:1,3:14:0
+  call first=6 max=200 placed nodes=5 plain=5 digest=7a659eccfa422f55 prng=efa6f4a65354893d layout=1:29:1,5:12:1,3:40:0,4:121:0,2:45:1,6:95:0
+  request placed reward=60 layout=2:62:1,6:53:1,4:118:0,1:28:0,3:3:1,5:68:0
+request nedsh_s19
+  call first=1 max=200 placed nodes=5 plain=5 digest=8487091296d39ae4 prng=fa8cfc37711c2dcc layout=6:100:1,2:122:0,5:32:1,3:27:0,4:10:1,1:9:0
+  call first=2 max=200 placed nodes=5 plain=5 digest=2e7af46bff999c25 prng=3fcd1e15e6797307 layout=6:148:0,1:98:1,5:118:0,3:3:1,4:48:1,2:68:0
+  call first=4 max=200 placed nodes=5 plain=5 digest=69cc21d31ef0259b prng=850d3ff45bd6b842 layout=1:84:0,5:12:1,6:35:1,3:40:0,2:45:1,4:121:0
+  call first=5 max=200 placed nodes=5 plain=5 digest=b94684836f8de876 prng=2c15e81951e98168 layout=4:43:0,1:120:0,6:14:0,2:92:0,3:5:1,5:70:0
+  request placed reward=72 layout=1:84:0,5:12:1,6:35:1,3:40:0,2:45:1,4:121:0
+request nedsh
+  call first=3 max=200 placed nodes=15 plain=12 digest=ff8f7265fc97c742 prng=0 layout=6:28:1,5:10:1,4:109:0,2:133:0,1:85:1,3:79:0
+  call first=2 max=200 placed nodes=5 plain=5 digest=4453fd7171e7d2 prng=0 layout=6:92:0,5:118:0,3:3:1,1:47:0,4:48:1,2:68:0
+  call first=5 max=200 placed nodes=10 plain=7 digest=f1c5bc937a249244 prng=0 layout=3:1:0,2:6:1,6:132:0,4:86:1,1:82:1,5:106:0
+  call first=6 max=200 placed nodes=5 plain=5 digest=9cddce41f46b067b prng=0 layout=5:148:0,3:8:1,2:119:0,4:40:1,1:71:1,6:79:0
+  request placed reward=60 layout=6:28:1,5:10:1,4:109:0,2:133:0,1:85:1,3:79:0
+enum plt_0
+  enum layouts=1 placements=10 plain=0 digest=6122ec41cc0029b1
+request plt_0_req
+  call first=1 max=200 placed nodes=0 plain=0 digest=cbf29ce484222325 prng=0 layout=1:1:0
+  request placed reward=0 layout=1:1:0
+enum plt_1
+  enum layouts=2 placements=16 plain=1 digest=a2650d2f96d85e8
+request plt_1_req
+  call first=1 max=200 placed nodes=1 plain=1 digest=8f0e134739a81fef prng=0 layout=2:2:1,1:1:0
+  call first=2 max=200 placed nodes=1 plain=1 digest=a9dd3b47491324f7 prng=0 layout=1:2:1,2:1:0
+  request placed reward=12 layout=2:2:1,1:1:0
+enum plt_2
+  enum layouts=2 placements=4 plain=5 digest=83b3d4bd19de5cab
+request plt_2_req
+  call first=1 max=200 placed nodes=2 plain=2 digest=577c5447a228987f prng=0 layout=3:7:0,2:2:1,1:1:0
+  call first=2 max=200 placed nodes=2 plain=2 digest=bfe971cd4bade6e2 prng=0 layout=3:3:1,1:1:1,2:4:0
+  call first=3 max=200 placed nodes=6 plain=6 digest=461580b01a72ca5f prng=0 layout=1:1:0,2:2:1,3:7:0
+  request placed reward=24 layout=3:7:0,2:2:1,1:1:0
+enum plt_3
+  enum layouts=0 placements=0 plain=5 digest=cd936a121ce5cd8
+request plt_3_req
+  call first=2 max=200 exhausted nodes=9 plain=5 digest=cf676a334eda332d prng=0 layout=-
+  request infeasible reward=-1 layout=-
+enum plt_4
+  enum layouts=3 placements=6 plain=83 digest=73da81a740f1d442
+request plt_4_req
+  call first=1 max=200 placed nodes=79 plain=40 digest=e6ec750c2ce02b15 prng=0 layout=4:1:1,2:4:1,5:5:0,3:6:1,1:13:0
+  call first=5 max=200 placed nodes=61 plain=27 digest=20cc86807779d113 prng=0 layout=4:1:1,2:13:0,3:6:1,1:4:1,5:5:0
+  call first=3 max=200 placed nodes=7 plain=7 digest=32683612a691b931 prng=0 layout=4:1:0,1:13:0,5:2:1,2:4:1,3:6:0
+  call first=2 max=200 placed nodes=7 plain=7 digest=144e2b8dbabf4ae7 prng=0 layout=4:1:1,1:4:1,5:5:0,3:6:1,2:13:0
+  request placed reward=43 layout=4:1:1,2:4:1,5:5:0,3:6:1,1:13:0
+enum plt_5
+  enum layouts=4 placements=8 plain=19 digest=dc9778f1dd53893b
+request plt_5_req
+  call first=1 max=200 placed nodes=3 plain=3 digest=768ad551e7dedbf2 prng=0 layout=2:15:0,4:1:1,3:3:1,1:5:0
+  call first=3 max=200 placed nodes=3 plain=3 digest=7daffcc2122b2c84 prng=0 layout=2:12:1,4:1:0,1:2:1,3:9:0
+  call first=4 max=200 placed nodes=3 plain=3 digest=2e66c4995b007adb prng=0 layout=2:12:1,3:9:0,1:2:1,4:1:0
+  call first=2 max=200 placed nodes=4 plain=4 digest=ffaef685f3106f26 prng=0 layout=3:1:1,4:13:0,1:4:1,2:3:0
+  request placed reward=36 layout=2:15:0,4:1:1,3:3:1,1:5:0
+enum plt_6
+  enum layouts=0 placements=0 plain=6 digest=1003e8f3f62e85d8
+request plt_6_req
+  call first=1 max=200 exhausted nodes=6 plain=6 digest=1003e8f3f62e85d8 prng=0 layout=-
+  request infeasible reward=-1 layout=-
+enum plt_7
+  enum layouts=2 placements=8 plain=1 digest=576a5ff9e12b4ce0
+request plt_7_req
+  call first=1 max=200 placed nodes=1 plain=1 digest=8f14e34739aded0d prng=0 layout=2:3:1,1:1:0
+  call first=2 max=200 placed nodes=1 plain=1 digest=a977474748bc8629 prng=0 layout=1:1:1,2:7:0
+  request placed reward=12 layout=2:3:1,1:1:0
+enum plt_8
+  enum layouts=1 placements=2 plain=1 digest=aa8f0e4cb6a687fe
+request plt_8_req
+  call first=1 max=200 placed nodes=1 plain=1 digest=9ec28c0803b74d1d prng=0 layout=2:2:1,1:4:0
+  call first=2 max=200 placed nodes=1 plain=1 digest=ae434aee8216965b prng=0 layout=1:2:1,2:4:0
+  request placed reward=12 layout=2:2:1,1:4:0
+enum plt_9
+  enum layouts=1 placements=18 plain=1 digest=483454d4401a9a8a
+request plt_9_req
+  call first=1 max=200 placed nodes=1 plain=1 digest=9de90c0802fe82dd prng=0 layout=2:2:1,1:6:0
+  call first=2 max=200 placed nodes=1 plain=1 digest=ad69caee815dcc1b prng=0 layout=1:2:1,2:6:0
+  request placed reward=12 layout=2:2:1,1:6:0
+enum plt_10
+  enum layouts=2 placements=4 plain=14021 digest=5e769cc65d931896
+request plt_10_req
+  call first=2 max=200 node_limit nodes=200 plain=33 digest=b905d26a51029fc3 prng=0 layout=-
+  call first=4 max=200 node_limit nodes=200 plain=47 digest=b442ad851b9fe315 prng=0 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=57 digest=eb559363b56ecdd5 prng=0 layout=-
+  call first=8 max=200 node_limit nodes=200 plain=43 digest=b5e77f5b71d65c3d prng=0 layout=-
+  call first=1 max=200 node_limit nodes=200 plain=27 digest=8305bcea4fc90d71 prng=0 layout=-
+  call first=3 max=200 node_limit nodes=200 plain=47 digest=5a93cdf347399030 prng=0 layout=-
+  call first=6 max=200 node_limit nodes=200 plain=38 digest=1b197c71943eeafe prng=0 layout=-
+  call first=7 max=200 node_limit nodes=200 plain=31 digest=50991686e17c51d5 prng=0 layout=-
+  call first=2 max=1000 node_limit nodes=1000 plain=134 digest=3ac920bf8eeae4c6 prng=0 layout=-
+  call first=4 max=1000 node_limit nodes=1000 plain=147 digest=8821b94a6f272fc2 prng=0 layout=-
+  call first=5 max=1000 node_limit nodes=1000 plain=177 digest=948ae9a0469e23f7 prng=0 layout=-
+  call first=8 max=1000 node_limit nodes=1000 plain=168 digest=683adf1d2fa0dce0 prng=0 layout=-
+  call first=2 max=5000 node_limit nodes=5000 plain=695 digest=c5f8483b08fd47bb prng=0 layout=-
+  call first=4 max=5000 node_limit nodes=5000 plain=917 digest=e70e11424b74b3f prng=0 layout=-
+  call first=2 max=inf placed nodes=36232 plain=5499 digest=6f29d1218bb8487a prng=0 layout=7:17:1,6:16:0,5:1:1,4:22:0,8:10:1,1:13:0,3:3:1,2:1:0
+  request placed reward=86 layout=7:17:1,6:16:0,5:1:1,4:22:0,8:10:1,1:13:0,3:3:1,2:1:0
+enum plt_11
+  enum layouts=8 placements=16 plain=13029 digest=8e4145174f1537a4
+request plt_11_req
+  call first=1 max=200 node_limit nodes=200 plain=56 digest=5ab21e065245044 prng=0 layout=-
+  call first=2 max=200 node_limit nodes=200 plain=23 digest=c4df1d778a905f92 prng=0 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=20 digest=2497c6b1dd6c5314 prng=0 layout=-
+  call first=3 max=200 node_limit nodes=200 plain=23 digest=d29c42019be7ba6c prng=0 layout=-
+  call first=4 max=200 node_limit nodes=200 plain=95 digest=fb14fbdeb8e44a1c prng=0 layout=-
+  call first=6 max=200 node_limit nodes=200 plain=36 digest=b5856cd729766505 prng=0 layout=-
+  call first=7 max=200 node_limit nodes=200 plain=37 digest=5f61aeef11053eeb prng=0 layout=-
+  call first=8 max=200 node_limit nodes=200 plain=27 digest=73aa39d5d27edcc4 prng=0 layout=-
+  call first=1 max=1000 node_limit nodes=1000 plain=181 digest=33fbfe8332dc0fbf prng=0 layout=-
+  call first=2 max=1000 node_limit nodes=1000 plain=155 digest=8f23fb3c45f4b9d6 prng=0 layout=-
+  call first=5 max=1000 node_limit nodes=1000 plain=96 digest=76a0ca329a86c37 prng=0 layout=-
+  call first=3 max=1000 node_limit nodes=1000 plain=128 digest=59b01755f627e840 prng=0 layout=-
+  call first=1 max=5000 node_limit nodes=5000 plain=643 digest=ad96dd25755d4a89 prng=0 layout=-
+  call first=2 max=5000 node_limit nodes=5000 plain=643 digest=a166e3691ad97601 prng=0 layout=-
+  call first=1 max=inf placed nodes=28007 plain=2917 digest=139f88e0125f08fa prng=0 layout=7:5:1,8:9:0,5:9:1,6:1:0,4:2:1,2:11:0,3:11:1,1:21:0
+  request placed reward=81 layout=7:5:1,8:9:0,5:9:1,6:1:0,4:2:1,2:11:0,3:11:1,1:21:0
+enum plt_12
+  enum layouts=4 placements=8 plain=2339 digest=7ba4ccb4870e115d
+request plt_12_req
+  call first=1 max=200 node_limit nodes=200 plain=63 digest=aaaa3a00c2f515a5 prng=0 layout=-
+  call first=5 max=200 node_limit nodes=200 plain=43 digest=3b0f0e0134360899 prng=0 layout=-
+  call first=6 max=200 node_limit nodes=200 plain=72 digest=1e5b207e5b1d9082 prng=0 layout=-
+  call first=8 max=200 placed nodes=31 plain=25 digest=470448bc8c60901d prng=0 layout=5:14:0,4:10:1,6:8:1,7:7:0,3:3:1,2:9:0,1:1:1,8:1:0
+  call first=2 max=200 node_limit nodes=200 plain=62 digest=99907046d21a9e43 prng=0 layout=-
+  call first=3 max=200 node_limit nodes=200 plain=75 digest=1525397656dfae49 prng=0 layout=-
+  call first=4 max=200 node_limit nodes=200 plain=67 digest=dc56d0ffe2c93901 prng=0 layout=-
+  call first=7 max=200 node_limit nodes=200 plain=45 digest=d0653cb56931d899 prng=0 layout=-
+  request placed reward=76 layout=5:14:0,4:10:1,6:8:1,7:7:0,3:3:1,2:9:0,1:1:1,8:1:0
+enum plt_13
+  enum layouts=53 placements=106 plain=8099 digest=4f05afc9cf9e56de
+request plt_13_req
+  call first=1 max=200 node_limit nodes=200 plain=63 digest=dc1ae2448976dfe3 prng=0 layout=-
+  call first=2 max=200 placed nodes=6 plain=6 digest=3751b2d7d3644c63 prng=0 layout=7:20:1,6:19:0,5:9:0,4:4:1,3:11:0,1:1:1,2:1:0
+  call first=3 max=200 placed nodes=6 plain=6 digest=b5896039e165c34b prng=0 layout=6:21:0,5:1:1,4:10:1,7:17:1,2:17:0,1:3:1,3:1:0
+  call first=4 max=200 placed nodes=7 plain=7 digest=14bf73b38fd0bda8 prng=0 layout=7:21:0,6:11:0,5:20:1,3:4:1,2:7:0,1:7:1,4:17:0
+  call first=5 max=200 node_limit nodes=200 plain=60 digest=ccadb3cb6115fecb prng=0 layout=-
+  call first=6 max=200 node_limit nodes=200 plain=50 digest=40209330e6b1fe80 prng=0 layout=-
+  call first=7 max=200 node_limit nodes=200 plain=51 digest=8ed304055db1455d prng=0 layout=-
+  request placed reward=69 layout=7:20:1,6:19:0,5:9:0,4:4:1,3:11:0,1:1:1,2:1:0
+enum rnd0_enum
+  enum layouts=2 placements=4 plain=23 digest=83cea2e404c2e947
+search rnd0_se
+  call first=4 max=3000 placed nodes=10 plain=6 digest=4fe4292a46e590c6 prng=f1bbcdcbfa53e0a8 layout=3:4:1,1:2:1,2:6:1,4:4:0
+enum rnd1_enum
+  enum layouts=2 placements=16 plain=4 digest=22f3a6c4cda7c56
+search rnd1_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=7cc75849cdccacb4 prng=0 layout=1:10:0,2:2:1,3:1:0
+enum rnd2_enum
+  enum layouts=4 placements=24 plain=1 digest=ae6957410c7a5b5c
+search rnd2_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8ea82347395187ed prng=0 layout=2:3:1,1:1:0
+enum rnd3_enum
+  enum layouts=0 placements=0 plain=47 digest=1cb7f72621633c0e
+search rnd3_se
+  call first=2 max=3000 exhausted nodes=145 plain=45 digest=d675c3fa119b8858 prng=8a8043bceaba8a79 layout=-
+enum rnd4_enum
+  enum layouts=2 placements=4 plain=203 digest=af65aba7b819b82e
+search rnd4_se
+  call first=2 max=3000 placed nodes=170 plain=60 digest=f23b0004d10224d6 prng=0 layout=5:13:0,4:4:1,1:6:0,3:2:1,2:1:0
+enum rnd5_enum
+  enum layouts=59 placements=144 plain=756 digest=fc63b4458082a14d
+search rnd5_se
+  call first=5 max=3000 placed nodes=4 plain=4 digest=34d2f8f6b88bdee3 prng=0 layout=4:4:0,3:4:1,2:16:0,1:6:1,5:6:0
+enum rnd6_enum
+  enum layouts=160 placements=656 plain=117 digest=a13f7987103721a4
+search rnd6_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=5d80a8d8411c473f prng=b54cda58fbbee884 layout=2:14:1,1:13:0,4:3:1,3:1:0
+search rnd7_se
+  call first=2 max=3000 placed nodes=198 plain=85 digest=f5670ac8ac9333db prng=0 layout=7:17:1,6:1:1,1:16:0,4:13:1,5:13:0,3:4:1,2:3:0
+enum rnd8_enum
+  enum layouts=0 placements=0 plain=29 digest=50149fcf6dd85e6e
+search rnd8_se
+  call first=3 max=3000 exhausted nodes=114 plain=43 digest=26d3c64098cb3c38 prng=0 layout=-
+search rnd9_se
+  call first=3 max=3000 exhausted nodes=98 plain=44 digest=6f0cb0ff18db9d0c prng=3a5a1a4d5795a0b6 layout=-
+enum rnd10_enum
+  enum layouts=6 placements=96 plain=1 digest=d0e1a216dcfe48bc
+search rnd10_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8e129b4738d27ce1 prng=0 layout=2:1:1,1:1:0
+search rnd11_se
+  call first=3 max=3000 node_limit nodes=3000 plain=631 digest=18540ddd52cdfe25 prng=0 layout=-
+enum rnd12_enum
+  enum layouts=10 placements=96 plain=8 digest=529a207f15e1a0e0
+search rnd12_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=95b955a96f463f90 prng=daa66d2c7ddf744b layout=1:7:1,3:1:1,2:6:0
+enum rnd13_enum
+  enum layouts=2 placements=8 plain=1 digest=3f14e03e50881cf8
+search rnd13_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aa139b4749415787 prng=0 layout=1:1:1,2:4:0
+enum rnd14_enum
+  enum layouts=2 placements=16 plain=1 digest=a2650d2f96d85e8
+search rnd14_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f0e134739a81fef prng=0 layout=2:2:1,1:1:0
+search rnd15_se
+  call first=6 max=3000 exhausted nodes=1771 plain=429 digest=f75d1f6524d68529 prng=ae42c73fa0a6ade6 layout=-
+enum rnd16_enum
+  enum layouts=2 placements=4 plain=4 digest=cc1ede73212f6df5
+search rnd16_se
+  call first=2 max=3000 placed nodes=3 plain=3 digest=850d06d62c597b0c prng=0 layout=1:7:0,3:1:1,2:1:0
+enum rnd17_enum
+  enum layouts=2 placements=8 plain=1 digest=cd94a7b52546f8cc
+search rnd17_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=a9d66f47490d5ea5 prng=0 layout=1:1:1,2:1:0
+enum rnd18_enum
+  enum layouts=10 placements=96 plain=22 digest=bd83f91aee95853a
+search rnd18_se
+  call first=2 max=3000 placed nodes=3 plain=3 digest=e5d1c2fe334960d7 prng=1715609f7c746c7b layout=4:2:0,1:2:1,3:11:1,2:11:0
+enum rnd19_enum
+  enum layouts=4 placements=24 plain=1 digest=27db7ddb32cd4070
+search rnd19_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aa49fb47496f8a17 prng=0 layout=1:2:1,2:1:0
+enum rnd20_enum
+  enum layouts=0 placements=0 plain=61 digest=c7d72b47a0ca2ec6
+search rnd20_se
+  call first=1 max=3000 exhausted nodes=164 plain=61 digest=c7d72b47a0ca2ec6 prng=0 layout=-
+search rnd21_se
+  call first=6 max=3000 placed nodes=2237 plain=573 digest=fb82ac67cab4e90c prng=e53eb6ea1057d3cf layout=7:19:0,2:4:1,3:21:0,5:11:1,1:11:0,4:2:1,6:2:0
+enum rnd22_enum
+  enum layouts=0 placements=0 plain=37 digest=6c606850457ff56a
+search rnd22_se
+  call first=4 max=3000 exhausted nodes=137 plain=42 digest=cf136beb0cbab9d3 prng=0 layout=-
+enum rnd23_enum
+  enum layouts=65 placements=412 plain=41 digest=dfa08ba3730962f3
+search rnd23_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=6d742369a7522106 prng=0 layout=2:6:1,4:6:0,1:4:1,3:4:0
+enum rnd24_enum
+  enum layouts=4 placements=24 plain=1 digest=9dfd6563da645c44
+search rnd24_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aa49fb47496f8a17 prng=9e3779b97f4a7c2d layout=1:2:1,2:1:0
+search rnd25_se
+  call first=7 max=3000 exhausted nodes=1824 plain=511 digest=cc026f44635ec76a prng=0 layout=-
+enum rnd26_enum
+  enum layouts=16 placements=88 plain=11 digest=e8ad809b1467622b
+search rnd26_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=ad5b1b2fd2e27ccc prng=0 layout=3:3:1,1:10:1,2:9:0
+enum rnd27_enum
+  enum layouts=12 placements=24 plain=1 digest=afc57e503fa767c8
+search rnd27_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8e9a8b473945fb49 prng=9e3779b97f4a7c30 layout=2:1:1,1:1:0
+enum rnd28_enum
+  enum layouts=4 placements=8 plain=9 digest=54014143a7ad0262
+search rnd28_se
+  call first=3 max=3000 placed nodes=4 plain=4 digest=9dbba77d36983288 prng=0 layout=2:1:0,1:2:1,3:8:0
+enum rnd29_enum
+  enum layouts=0 placements=0 plain=416 digest=a8db6c6f9e153b7a
+search rnd29_se
+  call first=4 max=3000 exhausted nodes=1727 plain=415 digest=95bdb12e782034f1 prng=0 layout=-
+enum rnd30_enum
+  enum layouts=4 placements=20 plain=12 digest=8defa1a497fdbbc3
+search rnd30_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=12f1199962503ffb prng=1715609f7c746c87 layout=2:3:0,1:3:1,4:12:1,3:11:0
+enum rnd31_enum
+  enum layouts=0 placements=0 plain=42 digest=bfc53090e3bb4f67
+search rnd31_se
+  call first=4 max=3000 exhausted nodes=51 plain=32 digest=e8a8862a2a4563aa prng=0 layout=-
+enum rnd32_enum
+  enum layouts=1 placements=2 plain=25 digest=9c98abaf513dbffa
+search rnd32_se
+  call first=1 max=3000 placed nodes=21 plain=11 digest=67a0072e27796494 prng=0 layout=4:3:1,3:1:0,2:1:1,1:7:0
+enum rnd33_enum
+  enum layouts=4 placements=8 plain=8 digest=da313ce789348189
+search rnd33_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=bdc493501140dc06 prng=daa66d2c7ddf7460 layout=2:7:0,1:2:1,3:1:0
+enum rnd34_enum
+  enum layouts=4 placements=24 plain=1 digest=7403f34aa7d8f6bc
+search rnd34_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aa432f474969c3c5 prng=0 layout=1:1:1,2:1:0
+enum rnd35_enum
+  enum layouts=2 placements=4 plain=13 digest=d2687156a9056d92
+search rnd35_se
+  call first=2 max=3000 placed nodes=18 plain=10 digest=f28eed5538f2ff30 prng=0 layout=1:1:1,4:5:0,3:6:1,2:10:0
+enum rnd36_enum
+  enum layouts=98 placements=258 plain=512 digest=473ca566498fb69f
+search rnd36_se
+  call first=4 max=3000 placed nodes=4 plain=4 digest=d5e410eead34d215 prng=f1bbcdcbfa53e0cc layout=2:13:0,1:4:1,5:16:0,3:1:1,4:1:0
+enum rnd37_enum
+  enum layouts=34 placements=336 plain=12 digest=1418328d27a5ea32
+search rnd37_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=3dd7f2d4b92ab279 prng=0 layout=3:11:0,1:1:1,2:1:0
+enum rnd38_enum
+  enum layouts=5 placements=40 plain=1 digest=25368bdf5dc52542
+search rnd38_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aa49fb47496f8a17 prng=0 layout=1:2:1,2:1:0
+enum rnd39_enum
+  enum layouts=0 placements=0 plain=15 digest=3a75cf18b24b6da7
+search rnd39_se
+  call first=2 max=3000 exhausted nodes=21 plain=10 digest=5c4377b5f6364683 prng=81af155173f23d8c layout=-
+enum rnd40_enum
+  enum layouts=0 placements=0 plain=29 digest=b68506b4eb3d82b1
+search rnd40_se
+  call first=5 max=3000 exhausted nodes=173 plain=54 digest=9890bb7a6ef8a70a prng=0 layout=-
+search rnd41_se
+  call first=8 max=3000 placed nodes=9 plain=9 digest=a852bfd2115bce10 prng=0 layout=7:4:0,5:21:0,4:5:1,1:13:0,6:8:1,3:1:0,2:2:1,8:7:0
+enum rnd42_enum
+  enum layouts=16 placements=92 plain=29 digest=e08eb4c7947cf4a
+search rnd42_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=c1cdc8f662aaef2b prng=78dde6e5fd29f07e layout=1:14:1,4:11:0,2:3:1,3:3:0
+enum rnd43_enum
+  enum layouts=1 placements=2 plain=13 digest=8a7e3e3b5498accb
+search rnd43_se
+  call first=2 max=3000 placed nodes=13 plain=6 digest=99ef9e0dbdede593 prng=0 layout=4:1:1,3:1:0,1:3:1,2:7:0
+enum rnd44_enum
+  enum layouts=0 placements=0 plain=17 digest=59c5cb5f180502d
+search rnd44_se
+  call first=2 max=3000 exhausted nodes=35 plain=17 digest=4b4c1676c171c810 prng=0 layout=-
+search rnd45_se
+  call first=8 max=3000 node_limit nodes=3000 plain=588 digest=1d51f9dc17cb6808 prng=f82a653e3ecd9156 layout=-
+enum rnd46_enum
+  enum layouts=1 placements=24 plain=1 digest=1d6825580cd7dc8e
+search rnd46_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=ad8bc6ee817aabb5 prng=0 layout=1:2:1,2:1:0
+enum rnd47_enum
+  enum layouts=15 placements=40 plain=184 digest=984560aadcf36653
+search rnd47_se
+  call first=1 max=3000 placed nodes=61 plain=22 digest=8590f2952452233f prng=0 layout=5:21:0,3:3:0,4:5:1,2:13:1,1:12:0
+enum rnd48_enum
+  enum layouts=9 placements=22 plain=9 digest=8a4996deb38fad1e
+search rnd48_se
+  call first=1 max=3000 placed nodes=4 plain=4 digest=fa218845ce3b40e prng=daa66d2c7ddf746f layout=2:1:0,3:2:1,1:9:0
+search rnd49_se
+  call first=3 max=3000 exhausted nodes=720 plain=236 digest=df801845510aba3 prng=0 layout=-
+enum rnd50_enum
+  enum layouts=27 placements=64 plain=186 digest=255a28a5aa81e013
+search rnd50_se
+  call first=2 max=3000 placed nodes=4 plain=4 digest=57a4451f5e5cd735 prng=0 layout=4:11:1,3:11:0,5:5:1,1:3:1,2:8:0
+enum rnd51_enum
+  enum layouts=0 placements=0 plain=12 digest=b568939692876376
+search rnd51_se
+  call first=4 max=3000 exhausted nodes=41 plain=19 digest=187b46c596b5cf82 prng=454021de755d456e layout=-
+enum rnd52_enum
+  enum layouts=1 placements=2 plain=4 digest=b2926157fdcd29b2
+search rnd52_se
+  call first=1 max=3000 placed nodes=3 plain=3 digest=3cdaac1dc4efbe24 prng=0 layout=4:1:1,3:4:0,2:5:1,1:8:0
+enum rnd53_enum
+  enum layouts=1 placements=4 plain=4 digest=fefd671127503efc
+search rnd53_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=4bb71061f38119a4 prng=0 layout=2:5:0,1:2:1,3:1:0
+enum rnd54_enum
+  enum layouts=8 placements=36 plain=7 digest=36e4304cbf44aa33
+search rnd54_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=8642b66f974208b2 prng=daa66d2c7ddf7475 layout=2:5:0,3:2:1,1:2:0
+enum rnd55_enum
+  enum layouts=161 placements=430 plain=579 digest=fcad204deeef150a
+search rnd55_se
+  call first=1 max=3000 placed nodes=4 plain=4 digest=aae43d694eb2728a prng=0 layout=5:14:1,4:12:1,3:11:0,2:1:1,1:1:0
+enum rnd56_enum
+  enum layouts=6 placements=12 plain=9 digest=55cc305f3165c0e5
+search rnd56_se
+  call first=2 max=3000 placed nodes=6 plain=6 digest=174e9b28a27c13f prng=0 layout=1:9:0,3:1:1,2:1:0
+enum rnd57_enum
+  enum layouts=0 placements=0 plain=13 digest=873c20d704c8fba1
+search rnd57_se
+  call first=3 max=3000 exhausted nodes=7 plain=3 digest=e5e4112f48745828 prng=9e3779b97f4a7c4e layout=-
+enum rnd58_enum
+  enum layouts=3 placements=36 plain=1 digest=575a3a68a7365262
+search rnd58_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aaed1b4749fa21c7 prng=0 layout=1:1:1,2:6:0
+enum rnd59_enum
+  enum layouts=2 placements=4 plain=21 digest=71a31188c6db6288
+search rnd59_se
+  call first=2 max=3000 placed nodes=19 plain=7 digest=281296ea0966341f prng=0 layout=4:6:1,1:7:0,3:1:1,2:1:0
+enum rnd60_enum
+  enum layouts=0 placements=0 plain=7 digest=e2c56fdaca8e5242
+search rnd60_se
+  call first=1 max=3000 exhausted nodes=7 plain=7 digest=e2c56fdaca8e5242 prng=9e3779b97f4a7c51 layout=-
+enum rnd61_enum
+  enum layouts=9 placements=108 plain=1 digest=8efe814665722a0a
+search rnd61_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8e129b4738d27ce1 prng=0 layout=2:1:1,1:1:0
+enum rnd62_enum
+  enum layouts=6 placements=48 plain=1 digest=9c31b4acc7253a3e
+search rnd62_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8e9a8b473945fb49 prng=0 layout=2:1:1,1:1:0
+enum rnd63_enum
+  enum layouts=0 placements=0 plain=375 digest=f122ebcd50599823
+search rnd63_se
+  call first=4 max=3000 exhausted nodes=1476 plain=295 digest=4184dfc417e9c0c8 prng=e60a3e9276720829 layout=-
+enum rnd64_enum
+  enum layouts=22 placements=44 plain=15 digest=2247fc9e0fba53d0
+search rnd64_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=1aa45c6f9a29d2a0 prng=0 layout=2:9:0,1:1:1,3:1:0
+enum rnd65_enum
+  enum layouts=0 placements=0 plain=7 digest=b9bf79a514799c86
+search rnd65_se
+  call first=2 max=3000 exhausted nodes=7 plain=5 digest=6d230e4e744eaf47 prng=0 layout=-
+enum rnd66_enum
+  enum layouts=2 placements=4 plain=4 digest=a9346b0708236365
+search rnd66_se
+  call first=3 max=3000 placed nodes=4 plain=4 digest=5db23502641fe1ca prng=daa66d2c7ddf7481 layout=1:4:1,2:3:1,3:4:0
+enum rnd67_enum
+  enum layouts=43 placements=262 plain=42 digest=413fb22071d10599
+search rnd67_se
+  call first=1 max=3000 placed nodes=5 plain=5 digest=69c16b5fe6c2d971 prng=0 layout=3:6:1,4:11:0,2:3:1,1:3:0
+enum rnd68_enum
+  enum layouts=36 placements=84 plain=58 digest=777f6882f438d3c4
+search rnd68_se
+  call first=4 max=3000 placed nodes=3 plain=3 digest=b4c6d60cd9e20e46 prng=0 layout=3:1:0,2:2:1,1:9:1,4:9:0
+enum rnd69_enum
+  enum layouts=16 placements=40 plain=50 digest=782b1fbdcf2cc5fb
+search rnd69_se
+  call first=2 max=3000 placed nodes=3 plain=3 digest=582239afd48891f6 prng=b54cda58fbbee8c3 layout=3:4:1,4:9:0,1:2:1,2:1:0
+enum rnd70_enum
+  enum layouts=25 placements=50 plain=110 digest=3eb03d5e566cb6bc
+search rnd70_se
+  call first=3 max=3000 placed nodes=90 plain=46 digest=5b2318da43e07c3 prng=0 layout=5:4:1,2:9:0,1:1:0,4:2:1,3:6:0
+enum rnd71_enum
+  enum layouts=0 placements=0 plain=4 digest=b2e9e59d25c42798
+search rnd71_se
+  call first=1 max=3000 exhausted nodes=4 plain=4 digest=b2e9e59d25c42798 prng=0 layout=-
+enum rnd72_enum
+  enum layouts=39 placements=252 plain=15 digest=1a33804d7e6c6322
+search rnd72_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=cc313c4504ee1373 prng=daa66d2c7ddf7487 layout=3:11:0,1:2:1,2:1:0
+search rnd73_se
+  call first=1 max=3000 exhausted nodes=2507 plain=539 digest=ad70525094048156 prng=0 layout=-
+enum rnd74_enum
+  enum layouts=1 placements=12 plain=5 digest=7a8e581b19783e13
+search rnd74_se
+  call first=4 max=3000 placed nodes=3 plain=3 digest=ca24e9c0651cf7b prng=0 layout=2:12:0,3:7:1,1:1:1,4:6:0
+enum rnd75_enum
+  enum layouts=230 placements=836 plain=373 digest=2bfb15f3734dff3b
+search rnd75_se
+  call first=2 max=3000 placed nodes=5 plain=5 digest=e2108bc6dd2187c3 prng=2e2ac13ef8e8d91d layout=5:3:0,4:3:1,3:16:0,1:12:1,2:12:0
+enum rnd76_enum
+  enum layouts=3 placements=6 plain=1 digest=28622407ec065292
+search rnd76_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=a9d66f47490d5ea5 prng=0 layout=1:1:1,2:1:0
+search rnd77_se
+  call first=6 max=3000 node_limit nodes=3000 plain=514 digest=6c2b1e39a2a3450c prng=0 layout=-
+enum rnd78_enum
+  enum layouts=162 placements=1148 plain=85 digest=b054112680bf56f9
+search rnd78_se
+  call first=1 max=3000 placed nodes=3 plain=3 digest=2c11ab067f8b2584 prng=b54cda58fbbee8cc layout=2:3:0,4:3:1,3:12:1,1:11:0
+search rnd79_se
+  call first=4 max=3000 placed nodes=1243 plain=476 digest=24dc5c456bfc78a7 prng=0 layout=7:16:0,1:2:1,5:6:0,2:23:0,8:8:1,6:13:0,3:5:1,4:4:0
+enum rnd80_enum
+  enum layouts=0 placements=0 plain=38 digest=6b33b9f98f7b36a
+search rnd80_se
+  call first=2 max=3000 exhausted nodes=39 plain=26 digest=5ae798651aed0f36 prng=0 layout=-
+enum rnd81_enum
+  enum layouts=19 placements=58 plain=91 digest=502bedcad6adb03f
+search rnd81_se
+  call first=1 max=3000 placed nodes=4 plain=4 digest=e42a83afe75457e9 prng=2e2ac13ef8e8d923 layout=2:1:0,5:2:1,3:16:1,4:19:1,1:16:0
+enum rnd82_enum
+  enum layouts=10 placements=34 plain=8 digest=57d028beadcf368c
+search rnd82_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=a03df1781d677d83 prng=0 layout=3:13:0,1:1:1,2:1:0
+enum rnd83_enum
+  enum layouts=0 placements=0 plain=366 digest=7f4436e09d430251
+search rnd83_se
+  call first=1 max=3000 exhausted nodes=1866 plain=366 digest=7f4436e09d430251 prng=0 layout=-
+enum rnd84_enum
+  enum layouts=11 placements=38 plain=8 digest=187fc35975d16e5
+search rnd84_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=17d05d73f4db7d5 prng=daa66d2c7ddf7493 layout=3:9:0,2:1:1,1:1:0
+enum rnd85_enum
+  enum layouts=2 placements=32 plain=1 digest=ef93fea40e4c6f0c
+search rnd85_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=a7e643474767d143 prng=0 layout=1:4:1,2:1:0
+enum rnd86_enum
+  enum layouts=31 placements=76 plain=81 digest=d6c88fcce386c752
+search rnd86_se
+  call first=2 max=3000 placed nodes=3 plain=3 digest=351ff62df41f9912 prng=0 layout=4:14:0,3:5:0,1:2:1,2:2:0
+enum rnd87_enum
+  enum layouts=44 placements=220 plain=58 digest=3c95023b216fd7f2
+search rnd87_se
+  call first=1 max=3000 placed nodes=3 plain=3 digest=f377bb16d796db4e prng=b54cda58fbbee8d5 layout=3:1:1,4:18:0,2:3:1,1:6:0
+enum rnd88_enum
+  enum layouts=0 placements=0 plain=79 digest=478bf326d2d133f7
+search rnd88_se
+  call first=2 max=3000 exhausted nodes=226 plain=78 digest=b0b1e78d90affbe6 prng=0 layout=-
+enum rnd89_enum
+  enum layouts=3 placements=6 plain=1 digest=32ce2e27963071e
+search rnd89_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f074b4739a26069 prng=0 layout=2:1:1,1:1:0
+enum rnd90_enum
+  enum layouts=0 placements=0 plain=11 digest=9420392d4b40f4d1
+search rnd90_se
+  call first=4 max=3000 exhausted nodes=15 plain=12 digest=1235d1c15d48a260 prng=538454127b0964ed layout=-
+enum rnd91_enum
+  enum layouts=1 placements=2 plain=156 digest=4ea79132edb14f60
+search rnd91_se
+  call first=3 max=3000 placed nodes=16 plain=12 digest=ed5ebb00ac764acc prng=0 layout=5:13:0,2:4:1,4:2:0,1:5:1,6:2:1,3:5:0
+enum rnd92_enum
+  enum layouts=18 placements=36 plain=83 digest=2b22856497a974a
+search rnd92_se
+  call first=4 max=3000 placed nodes=3 plain=3 digest=a8c6163f39703170 prng=0 layout=3:4:1,2:9:0,1:1:1,4:1:0
+search rnd93_se
+  call first=2 max=3000 node_limit nodes=3000 plain=334 digest=e98726d881e5e76c prng=bb3da7f6656daa3f layout=-
+enum rnd94_enum
+  enum layouts=30 placements=60 plain=77 digest=aa4570b1b8e93a95
+search rnd94_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=962651dbc6d649c8 prng=0 layout=4:13:0,2:3:1,1:1:1,3:1:0
+search rnd95_se
+  call first=3 max=3000 node_limit nodes=3000 plain=432 digest=bd3c8b29481f7f9e prng=0 layout=-
+enum rnd96_enum
+  enum layouts=0 placements=0 plain=1 digest=347e64281bb381aa
+search rnd96_se
+  call first=1 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=60 layout=-
+enum rnd97_enum
+  enum layouts=3 placements=6 plain=9 digest=226e515b8c4d1915
+search rnd97_se
+  call first=1 max=3000 placed nodes=3 plain=3 digest=d673c218a3256f73 prng=0 layout=3:13:0,2:3:1,1:1:0
+enum rnd98_enum
+  enum layouts=23 placements=50 plain=15 digest=54153dd350f54272
+search rnd98_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=a1c161781eb0ac91 prng=0 layout=3:9:0,1:1:1,2:1:0
+enum rnd99_enum
+  enum layouts=4 placements=8 plain=1 digest=417b5124329f3790
+search rnd99_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f074b4739a26069 prng=9e3779b97f4a7c78 layout=2:1:1,1:1:0
+enum rnd100_enum
+  enum layouts=13 placements=52 plain=21 digest=824563f352d1da15
+search rnd100_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=a1c9fcc341760e0e prng=0 layout=4:1:1,2:6:0,1:7:1,3:17:0
+enum rnd101_enum
+  enum layouts=4 placements=8 plain=9 digest=4fe97816449d2973
+search rnd101_se
+  call first=1 max=3000 placed nodes=4 plain=4 digest=be950d34427d939a prng=0 layout=3:6:1,2:1:1,1:4:0
+enum rnd102_enum
+  enum layouts=4 placements=12 plain=6 digest=6487e8bf7cb3b918
+search rnd102_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=7ca7957cc92ba428 prng=daa66d2c7ddf74a5 layout=3:3:1,1:1:1,2:1:0
+enum rnd103_enum
+  enum layouts=251 placements=730 plain=555 digest=a07c3c4713c6b623
+search rnd103_se
+  call first=3 max=3000 placed nodes=4 plain=4 digest=38e383916e1ef48e prng=0 layout=5:21:0,4:11:1,2:11:0,1:2:1,3:2:0
+enum rnd104_enum
+  enum layouts=0 placements=0 plain=27 digest=8f74212369ac9cdf
+search rnd104_se
+  call first=1 max=3000 exhausted nodes=47 plain=27 digest=8f74212369ac9cdf prng=0 layout=-
+enum rnd105_enum
+  enum layouts=677 placements=2240 plain=1048 digest=543a15c8bb1515aa
+search rnd105_se
+  call first=5 max=3000 placed nodes=4 plain=4 digest=fccd94a55121fb73 prng=8ff34785799e5d26 layout=3:6:1,1:11:0,2:9:0,4:4:1,5:3:0
+enum rnd106_enum
+  enum layouts=32 placements=164 plain=36 digest=828dda48cdda2399
+search rnd106_se
+  call first=4 max=3000 placed nodes=4 plain=4 digest=4b6d683b3eb307dd prng=0 layout=3:3:1,2:6:1,1:14:1,4:11:0
+search rnd107_se
+  call first=4 max=3000 node_limit nodes=3000 plain=672 digest=f76fcd60c998f8ec prng=0 layout=-
+enum rnd108_enum
+  enum layouts=23 placements=56 plain=45 digest=6a9014cdc7c76e7f
+search rnd108_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=c487e70fcf920fa prng=b54cda58fbbee8ea layout=1:9:1,2:9:0,4:2:1,3:1:0
+enum rnd109_enum
+  enum layouts=24 placements=56 plain=167 digest=e35d1726c83da046
+search rnd109_se
+  call first=2 max=3000 placed nodes=4 plain=4 digest=66839f120ba103c2 prng=0 layout=3:11:1,5:5:1,4:21:0,1:13:1,2:13:0
+enum rnd110_enum
+  enum layouts=14 placements=72 plain=10 digest=f8a72a6ef8c8a0cb
+search rnd110_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=26369d5115b396f3 prng=0 layout=3:10:0,2:2:1,1:1:0
+enum rnd111_enum
+  enum layouts=0 placements=0 plain=34 digest=a974c433414d8d92
+search rnd111_se
+  call first=1 max=3000 exhausted nodes=87 plain=34 digest=24c9c73897f5576b prng=d5336963eefba267 layout=-
+enum rnd112_enum
+  enum layouts=49 placements=336 plain=58 digest=de9fcbc2c7654d56
+search rnd112_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=cef5e1e5de84da73 prng=0 layout=4:16:0,2:8:0,1:3:1,3:2:0
+enum rnd113_enum
+  enum layouts=0 placements=0 plain=26 digest=b0360f3087869d3a
+search rnd113_se
+  call first=3 max=3000 exhausted nodes=280 plain=82 digest=f2d6233b770001ab prng=0 layout=-
+enum rnd114_enum
+  enum layouts=2 placements=4 plain=18 digest=4d5097e06e93bfe4
+search rnd114_se
+  call first=4 max=3000 placed nodes=12 plain=6 digest=b6419cbd6d67b156 prng=b54cda58fbbee8f0 layout=1:8:0,2:2:0,3:2:1,4:4:0
+search rnd115_se
+  call first=4 max=3000 placed nodes=35 plain=15 digest=e5a5476389cdbf21 prng=0 layout=2:4:0,7:1:0,6:4:1,3:7:0,5:2:1,1:18:1,4:17:0
+enum rnd116_enum
+  enum layouts=0 placements=0 plain=1 digest=347e64281bb381aa
+search rnd116_se
+  call first=2 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=0 layout=-
+enum rnd117_enum
+  enum layouts=4 placements=16 plain=1 digest=32f769b952f573ec
+search rnd117_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aa139b4749415787 prng=9e3779b97f4a7c8a layout=1:1:1,2:4:0
+enum rnd118_enum
+  enum layouts=10 placements=96 plain=10 digest=9f471a87fd1d7262
+search rnd118_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=f600d3886857f956 prng=0 layout=3:1:0,1:2:1,2:7:0
+enum rnd119_enum
+  enum layouts=7 placements=24 plain=12 digest=3215f881036be0a4
+search rnd119_se
+  call first=1 max=3000 placed nodes=3 plain=3 digest=c07a4189f1b9eb68 prng=0 layout=2:1:0,4:4:1,3:2:1,1:10:0
+enum rnd120_enum
+  enum layouts=0 placements=0 plain=26 digest=8e1effcd96d589c4
+search rnd120_se
+  call first=5 max=3000 exhausted nodes=119 plain=38 digest=d8d0f588e649378c prng=afd9d6906cdb16af layout=-
+enum rnd121_enum
+  enum layouts=174 placements=450 plain=750 digest=279d773c17764489
+search rnd121_se
+  call first=3 max=3000 placed nodes=6 plain=6 digest=73aa4072054f2a2a prng=0 layout=5:6:1,4:16:0,2:8:0,1:3:1,3:2:0
+enum rnd122_enum
+  enum layouts=4 placements=8 plain=9 digest=54014143a7ad0262
+search rnd122_se
+  call first=3 max=3000 placed nodes=4 plain=4 digest=9dbba77d36983288 prng=0 layout=2:1:0,1:2:1,3:8:0
+enum rnd123_enum
+  enum layouts=31 placements=70 plain=59 digest=bce6bdf6525de63e
+search rnd123_se
+  call first=4 max=3000 placed nodes=4 plain=4 digest=7cdb416d59e0b1ba prng=b54cda58fbbee8f9 layout=1:1:0,3:1:1,2:10:1,4:9:0
+enum rnd124_enum
+  enum layouts=131 placements=338 plain=380 digest=4eb469a181910bb7
+search rnd124_se
+  call first=4 max=3000 placed nodes=27 plain=7 digest=9a21d797c39f5d81 prng=0 layout=2:22:0,3:13:0,5:8:1,1:1:1,4:6:0
+search rnd125_se
+  call first=7 max=3000 node_limit nodes=3000 plain=516 digest=3bed5a674f1dc657 prng=0 layout=-
+enum rnd126_enum
+  enum layouts=5 placements=32 plain=6 digest=cec9c44ba098f408
+search rnd126_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=695a233f22f7d1a prng=daa66d2c7ddf74bd layout=1:4:1,2:11:1,3:11:0
+enum rnd127_enum
+  enum layouts=2 placements=12 plain=5 digest=7254c4127c527a00
+search rnd127_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=f4937e3ecc320ada prng=0 layout=1:5:1,3:3:1,2:5:0
+enum rnd128_enum
+  enum layouts=0 placements=0 plain=43 digest=4a2ad29733fc8e9d
+search rnd128_se
+  call first=5 max=3000 exhausted nodes=144 plain=45 digest=d63dfd5e1716574f prng=0 layout=-
+enum rnd129_enum
+  enum layouts=5 placements=60 plain=1 digest=ea015410d047bc12
+search rnd129_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aad1eb4749e3087f prng=9e3779b97f4a7c96 layout=1:2:1,2:1:0
+enum rnd130_enum
+  enum layouts=18 placements=36 plain=61 digest=c4d2a2237e4bf0dd
+search rnd130_se
+  call first=3 max=3000 placed nodes=5 plain=5 digest=f61630ba57bf1c0d prng=0 layout=4:13:0,2:1:1,1:6:1,3:5:0
+search rnd131_se
+  call first=4 max=3000 placed nodes=18 plain=15 digest=b7c3bddc95b2d60b prng=0 layout=6:1:1,3:11:0,5:12:1,7:17:0,2:10:1,1:14:1,4:14:0
+enum rnd132_enum
+  enum layouts=3 placements=54 plain=1 digest=454b2b8db8b112a2
+search rnd132_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aacb1f4749dd422d prng=9e3779b97f4a7c99 layout=1:1:1,2:1:0
+search rnd133_se
+  call first=5 max=3000 exhausted nodes=179 plain=50 digest=3616a2e5aa78c4b3 prng=0 layout=-
+enum rnd134_enum
+  enum layouts=8 placements=16 plain=1 digest=6451a1673caabaf8
+search rnd134_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8ea82347395187ed prng=0 layout=2:3:1,1:1:0
+enum rnd135_enum
+  enum layouts=2 placements=32 plain=1 digest=216e64c61d5e61a4
+search rnd135_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aaa2574749ba9c41 prng=9e3779b97f4a7c9c layout=1:1:1,2:11:0
+enum rnd136_enum
+  enum layouts=1 placements=2 plain=21 digest=6542be5c79e31023
+search rnd136_se
+  call first=4 max=3000 placed nodes=19 plain=10 digest=6ee623a262744356 prng=0 layout=3:1:0,2:1:1,1:6:1,4:7:0
+search rnd137_se
+  call first=4 max=3000 placed nodes=364 plain=126 digest=d219e18e1df4f704 prng=0 layout=7:1:0,2:10:1,5:13:0,3:11:1,6:3:1,1:17:1,4:16:0
+enum rnd138_enum
+  enum layouts=1 placements=2 plain=3 digest=eac1dbf91a7a7307
+search rnd138_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=509d370a9cfe8188 prng=3c6ef372fe94f8b4 layout=2:1:0,3:1:1,1:7:0
+enum rnd139_enum
+  enum layouts=0 placements=0 plain=16 digest=4be522a95e2bccfb
+search rnd139_se
+  call first=2 max=3000 exhausted nodes=25 plain=13 digest=5e9d669ae0f975ed prng=0 layout=-
+enum rnd140_enum
+  enum layouts=200 placements=736 plain=89 digest=b54e3bdc47419c15
+search rnd140_se
+  call first=2 max=3000 placed nodes=3 plain=3 digest=30ba74d6befe3315 prng=0 layout=4:11:1,3:11:0,1:2:1,2:2:0
+enum rnd141_enum
+  enum layouts=0 placements=0 plain=51 digest=ea5b44179240695c
+search rnd141_se
+  call first=4 max=3000 exhausted nodes=142 plain=37 digest=4572409e90ca83c5 prng=d5336963eefba285 layout=-
+enum rnd142_enum
+  enum layouts=0 placements=0 plain=13 digest=d8c5ca2493293b98
+search rnd142_se
+  call first=2 max=3000 exhausted nodes=13 plain=13 digest=554c79b9419e7b89 prng=0 layout=-
+search rnd143_se
+  call first=5 max=3000 exhausted nodes=504 plain=83 digest=5f54915857a4007f prng=0 layout=-
+enum rnd144_enum
+  enum layouts=4 placements=8 plain=10 digest=2fe48852ce59206c
+search rnd144_se
+  call first=2 max=3000 placed nodes=4 plain=4 digest=721140414b557677 prng=daa66d2c7ddf74cf layout=3:1:0,1:1:1,2:7:0
+enum rnd145_enum
+  enum layouts=0 placements=0 plain=5 digest=e8e9cc051dc2a5e0
+search rnd145_se
+  call first=1 max=3000 exhausted nodes=5 plain=5 digest=e8e9cc051dc2a5e0 prng=0 layout=-
+enum rnd146_enum
+  enum layouts=0 placements=0 plain=20 digest=ddc9e68329e0517d
+search rnd146_se
+  call first=5 max=3000 exhausted nodes=30 plain=17 digest=9c1db2601d5137a2 prng=0 layout=-
+enum rnd147_enum
+  enum layouts=48 placements=488 plain=52 digest=902020e97659af63
+search rnd147_se
+  call first=1 max=3000 placed nodes=3 plain=3 digest=5431b2322724d107 prng=b54cda58fbbee911 layout=2:2:1,3:16:0,4:6:1,1:6:0
+enum rnd148_enum
+  enum layouts=0 placements=0 plain=32 digest=cd2acb5c482b1a76
+search rnd148_se
+  call first=3 max=3000 exhausted nodes=118 plain=34 digest=d99b6a852b34c974 prng=0 layout=-
+enum rnd149_enum
+  enum layouts=0 placements=0 plain=42 digest=f2de5de8db8d6004
+search rnd149_se
+  call first=1 max=3000 exhausted nodes=155 plain=42 digest=f2de5de8db8d6004 prng=0 layout=-
+enum rnd150_enum
+  enum layouts=36 placements=152 plain=52 digest=58ac270c8d484988
+search rnd150_se
+  call first=1 max=3000 placed nodes=8 plain=6 digest=f7013c8a33b50299 prng=b54cda58fbbee914 layout=4:14:0,3:9:1,2:1:1,1:16:0
+enum rnd151_enum
+  enum layouts=19 placements=82 plain=138 digest=c2ba020ebc880a0a
+search rnd151_se
+  call first=6 max=3000 placed nodes=21 plain=17 digest=d7a81147708b401 prng=0 layout=5:1:1,2:6:0,3:8:1,1:17:0,4:17:1,6:21:0
+enum rnd152_enum
+  enum layouts=2 placements=36 plain=1 digest=7a59b3424ada61c4
+search rnd152_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aa49fb47496f8a17 prng=0 layout=1:2:1,2:1:0
+enum rnd153_enum
+  enum layouts=0 placements=0 plain=1 digest=347e64281bb381aa
+search rnd153_se
+  call first=2 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=99 layout=-
+enum rnd154_enum
+  enum layouts=104 placements=478 plain=75 digest=b889ca3524e22dc5
+search rnd154_se
+  call first=2 max=3000 placed nodes=3 plain=3 digest=f870534f09882517 prng=0 layout=4:6:0,3:4:1,1:18:1,2:17:0
+enum rnd155_enum
+  enum layouts=0 placements=0 plain=1 digest=347e64281bb381aa
+search rnd155_se
+  call first=2 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=0 layout=-
+enum rnd156_enum
+  enum layouts=0 placements=0 plain=7 digest=977681cbe46328fe
+search rnd156_se
+  call first=4 max=3000 exhausted nodes=10 plain=9 digest=12a7df1e6ee6167f prng=538454127b09652f layout=-
+enum rnd157_enum
+  enum layouts=15 placements=88 plain=54 digest=5620b59bc25c84c0
+search rnd157_se
+  call first=1 max=3000 placed nodes=4 plain=4 digest=bbd5725e3d59894 prng=0 layout=5:16:0,4:22:0,2:7:1,3:1:1,1:6:0
+enum rnd158_enum
+  enum layouts=7 placements=14 plain=197 digest=b6c35dc93e492322
+search rnd158_se
+  call first=5 max=3000 placed nodes=5 plain=5 digest=179837c62ecb4b8d prng=0 layout=4:1:1,3:13:0,2:11:0,1:3:1,5:3:0
+enum rnd159_enum
+  enum layouts=3 placements=6 plain=1 digest=9e58bcb84248073a
+search rnd159_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f0e134739a81fef prng=9e3779b97f4a7cb4 layout=2:2:1,1:1:0
+enum rnd160_enum
+  enum layouts=0 placements=0 plain=22 digest=ccd98ff45de04ca8
+search rnd160_se
+  call first=4 max=3000 exhausted nodes=64 plain=28 digest=b3a4636d79369d26 prng=0 layout=-
+enum rnd161_enum
+  enum layouts=0 placements=0 plain=145 digest=8c20ed9126540614
+search rnd161_se
+  call first=2 max=3000 exhausted nodes=604 plain=165 digest=6c2ee29973c6045b prng=0 layout=-
+enum rnd162_enum
+  enum layouts=4 placements=16 plain=5 digest=250b13d3f37a7468
+search rnd162_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=7a1fd320ba7c5334 prng=daa66d2c7ddf74e1 layout=1:2:1,2:4:1,3:4:0
+enum rnd163_enum
+  enum layouts=0 placements=0 plain=26 digest=153cb199e9621273
+search rnd163_se
+  call first=3 max=3000 exhausted nodes=100 plain=33 digest=34a2a034a22dcf32 prng=0 layout=-
+enum rnd164_enum
+  enum layouts=0 placements=0 plain=13 digest=3098b18e690766c
+search rnd164_se
+  call first=3 max=3000 exhausted nodes=30 plain=14 digest=baaaee1dae73d8aa prng=0 layout=-
+enum rnd165_enum
+  enum layouts=1 placements=2 plain=30 digest=8ea40d222d3e32d9
+search rnd165_se
+  call first=2 max=3000 placed nodes=31 plain=20 digest=19f207720e7eea48 prng=8d12e6b76c84db6 layout=3:4:1,4:14:0,1:2:1,2:1:0
+enum rnd166_enum
+  enum layouts=2 placements=16 plain=1 digest=a2650d2f96d85e8
+search rnd166_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=a9dd3b47491324f7 prng=0 layout=1:2:1,2:1:0
+enum rnd167_enum
+  enum layouts=0 placements=0 plain=108 digest=340b7fd8b3445dde
+search rnd167_se
+  call first=1 max=3000 exhausted nodes=334 plain=108 digest=340b7fd8b3445dde prng=0 layout=-
+enum rnd168_enum
+  enum layouts=18 placements=244 plain=11 digest=84bf842548f270db
+search rnd168_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=278f90553ad033b4 prng=daa66d2c7ddf74e7 layout=2:6:0,3:3:1,1:3:0
+search rnd169_se
+  call first=5 max=3000 node_limit nodes=3000 plain=746 digest=ee6badec6d53ec92 prng=0 layout=-
+enum rnd170_enum
+  enum layouts=2 placements=8 plain=11 digest=ad89f2d4e0919218
+search rnd170_se
+  call first=4 max=3000 placed nodes=3 plain=3 digest=eb26fc1e80dfc2a4 prng=0 layout=3:1:1,1:6:0,2:7:1,4:12:0
+enum rnd171_enum
+  enum layouts=6 placements=48 plain=1 digest=d0b3b8c48c5a8d98
+search rnd171_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aad8b74749e8ced1 prng=9e3779b97f4a7cc0 layout=1:3:1,2:1:0
+enum rnd172_enum
+  enum layouts=21 placements=42 plain=13 digest=ea5dd8e0796c2d3b
+search rnd172_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=a1c161781eb0ac91 prng=0 layout=3:9:0,1:1:1,2:1:0
+search rnd173_se
+  call first=6 max=3000 exhausted nodes=1466 plain=325 digest=842a958259538bf5 prng=0 layout=-
+enum rnd174_enum
+  enum layouts=0 placements=0 plain=1 digest=347e64281bb381aa
+search rnd174_se
+  call first=2 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=ae layout=-
+enum rnd175_enum
+  enum layouts=0 placements=0 plain=43 digest=4d64764680928a98
+search rnd175_se
+  call first=5 max=3000 exhausted nodes=244 plain=61 digest=a78df04411f555d4 prng=0 layout=-
+enum rnd176_enum
+  enum layouts=0 placements=0 plain=1 digest=347e64281bb381aa
+search rnd176_se
+  call first=2 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=0 layout=-
+enum rnd177_enum
+  enum layouts=2 placements=42 plain=4 digest=5f821d8edfdb9974
+search rnd177_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=45fbd0c40b1a8d5e prng=daa66d2c7ddf74f0 layout=3:3:1,2:1:1,1:1:0
+enum rnd178_enum
+  enum layouts=19 placements=204 plain=8 digest=c7bf8b4c0627f851
+search rnd178_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=3fed7ad4baeff86c prng=0 layout=3:2:1,1:16:1,2:16:0
+enum rnd179_enum
+  enum layouts=2 placements=4 plain=1 digest=999fb4e957b69556
+search rnd179_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aa49fb47496f8a17 prng=0 layout=1:2:1,2:1:0
+enum rnd180_enum
+  enum layouts=7 placements=28 plain=1 digest=6f34048be7b30eb8
+search rnd180_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8e9a8b473945fb49 prng=9e3779b97f4a7cc9 layout=2:1:1,1:1:0
+enum rnd181_enum
+  enum layouts=70 placements=220 plain=233 digest=4eebd90f04f30614
+search rnd181_se
+  call first=1 max=3000 placed nodes=4 plain=4 digest=b19790c62865615c prng=0 layout=5:4:1,4:2:0,3:2:1,2:11:1,1:11:0
+enum rnd182_enum
+  enum layouts=0 placements=0 plain=7 digest=8f3ea4e732a3ce2d
+search rnd182_se
+  call first=3 max=3000 exhausted nodes=7 plain=7 digest=5e7d5c071d88d983 prng=0 layout=-
+search rnd183_se
+  call first=1 max=3000 exhausted nodes=1125 plain=312 digest=572505789a5506e3 prng=3779b97f4a7c15b7 layout=-
+enum rnd184_enum
+  enum layouts=4 placements=64 plain=1 digest=6969006fb95b57d8
+search rnd184_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aad8b74749e8ced1 prng=0 layout=1:3:1,2:1:0
+search rnd185_se
+  call first=7 max=3000 node_limit nodes=3000 plain=592 digest=686ebb45248261a7 prng=0 layout=-
+enum rnd186_enum
+  enum layouts=0 placements=0 plain=41 digest=dce100a19dc1acbd
+search rnd186_se
+  call first=3 max=3000 exhausted nodes=143 plain=41 digest=25d37fa4ba1485e5 prng=11a25cd6ed909adc layout=-
+search rnd187_se
+  call first=6 max=3000 exhausted nodes=2140 plain=662 digest=5ab5d27c6a17fbde prng=0 layout=-
+enum rnd188_enum
+  enum layouts=0 placements=0 plain=128 digest=efdf7890c47d0c6
+search rnd188_se
+  call first=2 max=3000 exhausted nodes=509 plain=153 digest=75bbfbc822579b8d prng=0 layout=-
+enum rnd189_enum
+  enum layouts=1 placements=2 plain=451 digest=c01b40adad9d7298
+search rnd189_se
+  call first=3 max=3000 placed nodes=358 plain=63 digest=5d3c06f038a3f3c6 prng=9c22a093d84b2555 layout=6:7:0,2:3:1,4:1:0,5:8:1,1:1:1,3:13:0
+enum rnd190_enum
+  enum layouts=3 placements=6 plain=1 digest=a63b3e4b5792ebd2
+search rnd190_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f44734739d6527f prng=0 layout=2:1:1,1:4:0
+enum rnd191_enum
+  enum layouts=0 placements=0 plain=15 digest=a9378aae5580dda5
+search rnd191_se
+  call first=1 max=3000 exhausted nodes=42 plain=15 digest=a9378aae5580dda5 prng=0 layout=-
+enum rnd192_enum
+  enum layouts=1 placements=2 plain=14 digest=994bbefafebe1b99
+search rnd192_se
+  call first=1 max=3000 placed nodes=14 plain=8 digest=ef0dd9f3f81d52e7 prng=f1bbcdcbfa53e168 layout=2:4:1,3:1:0,4:2:1,1:13:0
+enum rnd193_enum
+  enum layouts=7 placements=64 plain=6 digest=de2399b835929888
+search rnd193_se
+  call first=1 max=3000 placed nodes=3 plain=3 digest=7eb0ea708e24faa3 prng=0 layout=3:1:0,2:1:1,1:11:0
+enum rnd194_enum
+  enum layouts=11 placements=24 plain=31 digest=a58b94b1add9220
+search rnd194_se
+  call first=4 max=3000 placed nodes=3 plain=3 digest=2b4082f9135b78ae prng=0 layout=3:10:1,2:9:0,1:1:1,4:1:0
+enum rnd195_enum
+  enum layouts=2 placements=4 plain=46 digest=fc63beddf3c5b4b0
+search rnd195_se
+  call first=4 max=3000 placed nodes=14 plain=11 digest=58d93a66bc8834d1 prng=f1bbcdcbfa53e16b layout=2:13:0,3:4:1,1:2:1,4:5:0
+enum rnd196_enum
+  enum layouts=0 placements=0 plain=25 digest=7e7c6a29d0298769
+search rnd196_se
+  call first=1 max=3000 exhausted nodes=107 plain=25 digest=7e7c6a29d0298769 prng=0 layout=-
+search rnd197_se
+  call first=6 max=3000 node_limit nodes=3000 plain=391 digest=700009dca353d74d prng=0 layout=-
+enum rnd198_enum
+  enum layouts=0 placements=0 plain=8 digest=4a7f555cf63d6873
+search rnd198_se
+  call first=4 max=3000 exhausted nodes=20 plain=15 digest=b1b7501a5578bbe4 prng=d5336963eefba2be layout=-
+enum rnd199_enum
+  enum layouts=9 placements=18 plain=10 digest=ee09622c147ba2
+search rnd199_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=a8ec517858caad3f prng=0 layout=3:13:0,1:1:1,2:5:0
+enum rnd200_enum
+  enum layouts=114 placements=536 plain=66 digest=f0525643c91790d6
+search rnd200_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=2e3dd53febc3abec prng=0 layout=4:13:1,2:11:0,1:1:1,3:1:0
+enum rnd201_enum
+  enum layouts=1 placements=32 plain=1 digest=483454d4401a9a8a
+search rnd201_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=9de90c0802fe82dd prng=9e3779b97f4a7cde layout=2:2:1,1:6:0
+enum rnd202_enum
+  enum layouts=4 placements=8 plain=1 digest=55fab9e1316a4930
+search rnd202_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f074b4739a26069 prng=0 layout=2:1:1,1:1:0
+enum rnd203_enum
+  enum layouts=0 placements=0 plain=10 digest=12bf093e025b41be
+search rnd203_se
+  call first=4 max=3000 exhausted nodes=29 plain=12 digest=b2db891a012ef412 prng=0 layout=-
+enum rnd204_enum
+  enum layouts=0 placements=0 plain=4 digest=1fe1168bf0e9d5d2
+search rnd204_se
+  call first=2 max=3000 exhausted nodes=29 plain=18 digest=626e7638a824ca8a prng=538454127b09655f layout=-
+enum rnd205_enum
+  enum layouts=6 placements=26 plain=28 digest=53e86cd835ac2538
+search rnd205_se
+  call first=2 max=3000 placed nodes=12 plain=8 digest=d99325a977a032b4 prng=0 layout=4:1:1,3:6:0,1:8:1,5:19:1,2:18:0
+enum rnd206_enum
+  enum layouts=0 placements=0 plain=19 digest=267fcb797796eae8
+search rnd206_se
+  call first=2 max=3000 exhausted nodes=44 plain=19 digest=e53756bd0e883fa4 prng=0 layout=-
+search rnd207_se
+  call first=2 max=3000 exhausted nodes=458 plain=106 digest=ed4c16bffb1aa95e prng=4689735bb6426957 layout=-
+enum rnd208_enum
+  enum layouts=2 placements=16 plain=1 digest=a2650d2f96d85e8
+search rnd208_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f0e134739a81fef prng=0 layout=2:2:1,1:1:0
+search rnd209_se
+  call first=5 max=3000 placed nodes=7 plain=7 digest=7219f471d5a7c8ca prng=0 layout=3:15:1,7:18:0,2:2:0,6:3:1,4:11:0,1:11:1,5:21:0
+enum rnd210_enum
+  enum layouts=31 placements=140 plain=55 digest=d132b8804d384bea
+search rnd210_se
+  call first=2 max=3000 placed nodes=3 plain=3 digest=655bc21d78b1ae1d prng=b54cda58fbbee950 layout=3:16:0,1:1:1,4:4:1,2:1:0
+enum rnd211_enum
+  enum layouts=7 placements=60 plain=5 digest=f600ec9ceabaca94
+search rnd211_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=381629793ee5db0d prng=0 layout=2:1:1,1:3:1,3:1:0
+enum rnd212_enum
+  enum layouts=0 placements=0 plain=1 digest=347e64281bb381aa
+search rnd212_se
+  call first=2 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=0 layout=-
+search rnd213_se
+  call first=2 max=3000 exhausted nodes=273 plain=68 digest=8b0ef2a17fa50623 prng=cfc0659b6017d086 layout=-
+enum rnd214_enum
+  enum layouts=3 placements=6 plain=229 digest=3510e58f8a8f1459
+search rnd214_se
+  call first=4 max=3000 placed nodes=375 plain=101 digest=4dd4ba822ceac3b3 prng=0 layout=5:1:1,3:10:1,1:9:0,2:4:1,4:1:0
+enum rnd215_enum
+  enum layouts=4 placements=32 plain=1 digest=b9f53c538df5fa40
+search rnd215_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8ea82347395187ed prng=0 layout=2:3:1,1:1:0
+enum rnd216_enum
+  enum layouts=0 placements=0 plain=20 digest=6dcadfe8bdd4464b
+search rnd216_se
+  call first=2 max=3000 exhausted nodes=32 plain=13 digest=ecd012e7d6b853bc prng=8ff34785799e5d95 layout=-
+enum rnd217_enum
+  enum layouts=0 placements=0 plain=6 digest=ffb5364bab1d5f98
+search rnd217_se
+  call first=2 max=3000 exhausted nodes=4 plain=4 digest=837982574de1e2ac prng=0 layout=-
+enum rnd218_enum
+  enum layouts=9 placements=108 plain=1 digest=63ff879b8748b21a
+search rnd218_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aacb1f4749dd422d prng=0 layout=1:1:1,2:1:0
+enum rnd219_enum
+  enum layouts=14 placements=120 plain=9 digest=76b9daef18079eab
+search rnd219_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=97b96e1cc52356a7 prng=daa66d2c7ddf751a layout=1:6:0,2:2:1,3:2:0
+enum rnd220_enum
+  enum layouts=4 placements=8 plain=11 digest=cc79ea4330ffde5
+search rnd220_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=8d9ecdc26a9dfd6c prng=0 layout=3:3:1,2:1:1,1:1:0
+enum rnd221_enum
+  enum layouts=4 placements=12 plain=4 digest=b16c5e279751ed
+search rnd221_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=1c6b87102dd3e7cf prng=0 layout=2:1:1,1:7:1,3:5:0
+enum rnd222_enum
+  enum layouts=3 placements=16 plain=4 digest=5d7f7fabe1388a44
+search rnd222_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=cf39bdebd1038b60 prng=daa66d2c7ddf751d layout=2:1:0,3:2:1,1:9:0
+enum rnd223_enum
+  enum layouts=6 placements=12 plain=10 digest=754c6a49d7cb3ef5
+search rnd223_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=afc45eb8fa12c198 prng=0 layout=2:7:0,1:1:1,3:1:0
+enum rnd224_enum
+  enum layouts=29 placements=72 plain=51 digest=db2b466a6c400714
+search rnd224_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=184d9f9d83ce1bda prng=0 layout=2:10:1,4:9:0,1:1:1,3:1:0
+search rnd225_se
+  call first=7 max=3000 placed nodes=1519 plain=469 digest=965b2ac37ad15abb prng=df002b791b59ce24 layout=1:4:1,2:6:0,5:1:1,4:20:1,6:23:0,3:18:1,7:16:0
+enum rnd226_enum
+  enum layouts=1 placements=32 plain=1 digest=1d6825580cd7dc8e
+search rnd226_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=9de23c0802f8b5bf prng=0 layout=2:1:1,1:6:0
+enum rnd227_enum
+  enum layouts=66 placements=316 plain=48 digest=269cb339884ebcd9
+search rnd227_se
+  call first=4 max=3000 placed nodes=3 plain=3 digest=1bd0a0a6638347d8 prng=0 layout=3:13:1,2:12:0,1:2:1,4:1:0
+enum rnd228_enum
+  enum layouts=2 placements=4 plain=87 digest=a5edc4b00919f8ab
+search rnd228_se
+  call first=4 max=3000 placed nodes=96 plain=33 digest=2aab74f92edb26ee prng=98c475f0f066aab2 layout=3:1:0,5:8:1,2:10:0,1:2:1,4:13:0
+enum rnd229_enum
+  enum layouts=2 placements=8 plain=1 digest=a1ef0af7f352095e
+search rnd229_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aa432f474969c3c5 prng=0 layout=1:1:1,2:1:0
+enum rnd230_enum
+  enum layouts=0 placements=0 plain=34 digest=51799442025861e0
+search rnd230_se
+  call first=3 max=3000 exhausted nodes=127 plain=36 digest=d79fee82fecfa601 prng=0 layout=-
+enum rnd231_enum
+  enum layouts=0 placements=0 plain=5 digest=310820d9e840f9f8
+search rnd231_se
+  call first=3 max=3000 exhausted nodes=9 plain=6 digest=dc37732f0c4b3e88 prng=8ff34785799e5da4 layout=-
+enum rnd232_enum
+  enum layouts=1 placements=2 plain=35 digest=98e876ff24a11a45
+search rnd232_se
+  call first=2 max=3000 placed nodes=10 plain=6 digest=e4d1335406c1b91 prng=0 layout=3:1:1,5:1:0,4:14:0,1:3:1,2:7:0
+search rnd233_se
+  call first=6 max=3000 exhausted nodes=2810 plain=806 digest=6416346c25c8fa31 prng=0 layout=-
+enum rnd234_enum
+  enum layouts=2 placements=4 plain=7 digest=779fec74920097bc
+search rnd234_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=35bb72cf41193205 prng=daa66d2c7ddf7529 layout=2:3:1,3:4:1,1:4:0
+search rnd235_se
+  call first=2 max=3000 placed nodes=644 plain=216 digest=133a530d1cb59f6 prng=0 layout=8:14:1,5:3:0,3:5:1,7:12:0,6:21:0,4:1:1,1:7:1,2:6:0
+enum rnd236_enum
+  enum layouts=33 placements=66 plain=72 digest=99c1245564b832
+search rnd236_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=8a545bf772e9d162 prng=0 layout=4:9:1,2:9:0,1:2:1,3:1:0
+search rnd237_se
+  call first=5 max=3000 exhausted nodes=328 plain=105 digest=58c2f80f6fbcf8fb prng=185eb21cbd5990a3 layout=-
+enum rnd238_enum
+  enum layouts=3 placements=6 plain=10 digest=9bf62988e3ae56a0
+search rnd238_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=577c5447a228987f prng=0 layout=3:7:0,2:2:1,1:1:0
+enum rnd239_enum
+  enum layouts=2 placements=64 plain=1 digest=b50be96e60baa45c
+search rnd239_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8e129b4738d27ce1 prng=0 layout=2:1:1,1:1:0
+enum rnd240_enum
+  enum layouts=2 placements=32 plain=1 digest=18825631ffb09634
+search rnd240_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aaf3e74749ffe819 prng=9e3779b97f4a7d05 layout=1:2:1,2:6:0
+enum rnd241_enum
+  enum layouts=391 placements=914 plain=1847 digest=ea683c0553ffef3a
+search rnd241_se
+  call first=1 max=3000 placed nodes=5 plain=5 digest=37244223a52d04e0 prng=0 layout=6:15:1,4:1:1,5:16:0,3:3:0,2:3:1,1:13:0
+enum rnd242_enum
+  enum layouts=26 placements=60 plain=56 digest=cd05650a5187589
+search rnd242_se
+  call first=4 max=3000 placed nodes=5 plain=5 digest=a56639abefdd39a4 prng=0 layout=3:2:0,2:2:1,1:9:1,4:9:0
+search rnd243_se
+  call first=5 max=3000 placed nodes=22 plain=8 digest=6271a8c3f8c2d3e4 prng=1fe68f0af33cba6d layout=2:5:1,6:3:0,1:3:1,4:1:1,7:22:0,3:14:1,5:11:0
+enum rnd244_enum
+  enum layouts=0 placements=0 plain=4 digest=327d6e5035a37f08
+search rnd244_se
+  call first=2 max=3000 exhausted nodes=4 plain=4 digest=6854f7fd40b734bc prng=0 layout=-
+enum rnd245_enum
+  enum layouts=17 placements=58 plain=179 digest=66ef378ca20d943a
+search rnd245_se
+  call first=2 max=3000 placed nodes=23 plain=14 digest=1b9eceaad9d4965d prng=0 layout=6:1:0,1:2:1,5:7:0,4:9:1,3:17:1,2:17:0
+enum rnd246_enum
+  enum layouts=63 placements=444 plain=51 digest=1cfc3f54f3a914d4
+search rnd246_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=14463dc03cfe6190 prng=b54cda58fbbee974 layout=1:12:1,2:11:0,4:1:1,3:1:0
+enum rnd247_enum
+  enum layouts=91 placements=190 plain=2200 digest=2e87f1584a476308
+search rnd247_se
+  call first=3 max=3000 placed nodes=14 plain=7 digest=21234a5a1cb248b prng=0 layout=6:10:1,5:1:1,4:6:0,2:3:1,1:17:1,3:17:0
+enum rnd248_enum
+  enum layouts=0 placements=0 plain=6 digest=3143afa076e0aa58
+search rnd248_se
+  call first=3 max=3000 exhausted nodes=13 plain=8 digest=e9b9fc3e5ffbfaa5 prng=0 layout=-
+enum rnd249_enum
+  enum layouts=7 placements=76 plain=16 digest=9541af2e9f99b90e
+search rnd249_se
+  call first=4 max=3000 placed nodes=3 plain=3 digest=c5d3cc2151a9f0fa prng=b54cda58fbbee977 layout=3:6:1,2:6:0,1:3:1,4:3:0
+enum rnd250_enum
+  enum layouts=15 placements=34 plain=10 digest=b8437ee8f9625182
+search rnd250_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=48a401b49f5692c6 prng=0 layout=3:3:1,1:1:1,2:1:0
+enum rnd251_enum
+  enum layouts=560 placements=1500 plain=1478 digest=fd764770e12ae7bb
+search rnd251_se
+  call first=5 max=3000 placed nodes=5 plain=5 digest=f4b30a3c95dc0c1 prng=0 layout=6:24:0,4:14:1,3:12:0,2:7:1,1:1:1,5:6:0
+enum rnd252_enum
+  enum layouts=10 placements=120 plain=7 digest=d22d436eb09c04fc
+search rnd252_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=cb8084450457ef1f prng=daa66d2c7ddf753b layout=3:7:0,1:2:1,2:1:0
+enum rnd253_enum
+  enum layouts=0 placements=0 plain=4 digest=25af616904f6724e
+search rnd253_se
+  call first=1 max=3000 exhausted nodes=4 plain=4 digest=25af616904f6724e prng=0 layout=-
+enum rnd254_enum
+  enum layouts=0 placements=0 plain=165 digest=cac0cde9487be0a9
+search rnd254_se
+  call first=3 max=3000 exhausted nodes=574 plain=142 digest=ef2d3c25a1c0ff77 prng=0 layout=-
+enum rnd255_enum
+  enum layouts=0 placements=0 plain=29 digest=27d15350ac9c2cfe
+search rnd255_se
+  call first=3 max=3000 exhausted nodes=43 plain=17 digest=eacb3a68e0063e9d prng=6a99b4b1f77dd1fb layout=-
+enum rnd256_enum
+  enum layouts=17 placements=92 plain=8 digest=8dcc2b621d953143
+search rnd256_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=5cff6a6ee8c17883 prng=0 layout=2:3:1,1:6:1,3:6:0
+enum rnd257_enum
+  enum layouts=0 placements=0 plain=321 digest=ee057613bba6a6dd
+search rnd257_se
+  call first=4 max=3000 exhausted nodes=1100 plain=302 digest=31ab1c761cc058be prng=0 layout=-
+enum rnd258_enum
+  enum layouts=130 placements=678 plain=200 digest=7bcfa8978eeef640
+search rnd258_se
+  call first=2 max=3000 placed nodes=4 plain=4 digest=3ca8546194bfd5b4 prng=8ff34785799e5dbf layout=4:16:0,5:1:0,3:2:1,1:14:1,2:12:0
+enum rnd259_enum
+  enum layouts=62 placements=128 plain=1669 digest=d4a929c7ffc18064
+search rnd259_se
+  call first=4 max=3000 placed nodes=311 plain=72 digest=102d2246d2e0e7b0 prng=0 layout=6:16:0,2:5:1,3:8:0,5:3:1,1:1:1,4:1:0
+enum rnd260_enum
+  enum layouts=16 placements=48 plain=39 digest=aa355b18aa479cd2
+search rnd260_se
+  call first=2 max=3000 placed nodes=3 plain=3 digest=2a4f98411c93ad2b prng=0 layout=4:5:1,3:9:0,1:3:1,2:2:0
+enum rnd261_enum
+  enum layouts=4 placements=8 plain=1 digest=55fab9e1316a4930
+search rnd261_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f074b4739a26069 prng=9e3779b97f4a7d1a layout=2:1:1,1:1:0
+enum rnd262_enum
+  enum layouts=36 placements=238 plain=16 digest=5ca45463cf876dac
+search rnd262_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=aa1a0b3f40cdc7bc prng=0 layout=3:4:1,2:1:1,1:1:0
+search rnd263_se
+  call first=6 max=3000 node_limit nodes=3000 plain=273 digest=8af5504e261e2a61 prng=0 layout=-
+enum rnd264_enum
+  enum layouts=2 placements=8 plain=5 digest=42837014cad2e071
+search rnd264_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=bec3615f3c7f3846 prng=daa66d2c7ddf7547 layout=2:11:0,3:3:1,1:1:0
+search rnd265_se
+  call first=7 max=3000 exhausted nodes=1026 plain=237 digest=433838e286c28ac prng=0 layout=-
+enum rnd266_enum
+  enum layouts=11 placements=88 plain=10 digest=8babb4059a459fc1
+search rnd266_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=64f9439dcff1a9ad prng=0 layout=3:2:0,1:2:1,2:11:0
+enum rnd267_enum
+  enum layouts=0 placements=0 plain=60 digest=6fbb4742078d130
+search rnd267_se
+  call first=4 max=3000 exhausted nodes=297 plain=69 digest=e583e81f3c5080c4 prng=935172286182d892 layout=-
+enum rnd268_enum
+  enum layouts=0 placements=0 plain=41 digest=f8959b965d73bc85
+search rnd268_se
+  call first=3 max=3000 exhausted nodes=138 plain=47 digest=b87f41a31fad25c prng=0 layout=-
+enum rnd269_enum
+  enum layouts=0 placements=0 plain=35 digest=c62c1837795c991b
+search rnd269_se
+  call first=4 max=3000 exhausted nodes=140 plain=54 digest=e6303f01891cc88e prng=0 layout=-
+enum rnd270_enum
+  enum layouts=2 placements=32 plain=1 digest=7cbe3fefcbb3e758
+search rnd270_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=91569b473b98bf7b prng=9e3779b97f4a7d23 layout=2:4:1,1:1:0
+enum rnd271_enum
+  enum layouts=8 placements=140 plain=7 digest=df7c49a99e8c921e
+search rnd271_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=cb8084450457ef1f prng=0 layout=3:7:0,1:2:1,2:1:0
+enum rnd272_enum
+  enum layouts=1 placements=2 plain=22 digest=6e9615ecd13a794e
+search rnd272_se
+  call first=2 max=3000 placed nodes=25 plain=10 digest=95afa2bfa1f6d69b prng=0 layout=1:4:1,4:7:0,3:3:1,2:2:0
+enum rnd273_enum
+  enum layouts=96 placements=226 plain=434 digest=8e572b1dbe190313
+search rnd273_se
+  call first=4 max=3000 placed nodes=60 plain=23 digest=8009a05aefd26aaa prng=6a99b4b1f77dd20d layout=2:2:0,3:4:1,5:12:0,1:12:1,4:16:0
+enum rnd274_enum
+  enum layouts=9 placements=40 plain=40 digest=faa809b63e086f44
+search rnd274_se
+  call first=2 max=3000 placed nodes=5 plain=5 digest=a3d96acf38231ed1 prng=0 layout=5:4:1,3:6:0,1:8:1,4:17:1,2:16:0
+enum rnd275_enum
+  enum layouts=0 placements=0 plain=159 digest=4c4637659d0980a8
+search rnd275_se
+  call first=5 max=3000 exhausted nodes=494 plain=115 digest=43d0d073f66395db prng=0 layout=-
+enum rnd276_enum
+  enum layouts=0 placements=0 plain=25 digest=9ea18d23fba0aeab
+search rnd276_se
+  call first=3 max=3000 exhausted nodes=52 plain=28 digest=c95e1603220b7276 prng=a708a824f612ca3a layout=-
+enum rnd277_enum
+  enum layouts=13 placements=26 plain=147 digest=bb3ec7c5a394de66
+search rnd277_se
+  call first=4 max=3000 placed nodes=28 plain=12 digest=510db7d607b38daa prng=0 layout=5:11:1,3:2:1,2:4:1,1:9:1,4:9:0
+enum rnd278_enum
+  enum layouts=3 placements=54 plain=1 digest=a3cbcf8b139af2b2
+search rnd278_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aad8b74749e8ced1 prng=0 layout=1:3:1,2:1:0
+enum rnd279_enum
+  enum layouts=0 placements=0 plain=49 digest=70f1a3818f718bdb
+search rnd279_se
+  call first=5 max=3000 exhausted nodes=314 plain=77 digest=2c69051916aed820 prng=489e4c815d41c11c layout=-
+enum rnd280_enum
+  enum layouts=4 placements=10 plain=18 digest=ad027a41279b1829
+search rnd280_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=a98266fd9450cbfc prng=0 layout=2:1:0,4:2:1,1:8:1,3:14:0
+enum rnd281_enum
+  enum layouts=0 placements=0 plain=556 digest=f3ef44b18e6bc28e
+search rnd281_se
+  call first=6 max=3000 exhausted nodes=2755 plain=596 digest=cfb5b999f64ea1dc prng=0 layout=-
+enum rnd282_enum
+  enum layouts=28 placements=88 plain=46 digest=c4b3a71802974331
+search rnd282_se
+  call first=1 max=3000 placed nodes=3 plain=3 digest=dd2eb46213bc59d6 prng=b54cda58fbbee998 layout=3:9:1,4:9:0,2:2:1,1:1:0
+enum rnd283_enum
+  enum layouts=0 placements=0 plain=19 digest=4b2a3cbf9bac8971
+search rnd283_se
+  call first=3 max=3000 exhausted nodes=30 plain=14 digest=fe520b56242ec4f7 prng=0 layout=-
+enum rnd284_enum
+  enum layouts=94 placements=556 plain=72 digest=ce4596793a93ec28
+search rnd284_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=317009596d956e2e prng=0 layout=4:1:1,2:1:0,1:3:1,3:8:0
+search rnd285_se
+  call first=2 max=3000 exhausted nodes=281 plain=59 digest=6dca8d1ee4c8e83b prng=aa66d2c7ddf7450d layout=-
+enum rnd286_enum
+  enum layouts=0 placements=0 plain=31 digest=ddeb03af9e33f967
+search rnd286_se
+  call first=5 max=3000 exhausted nodes=114 plain=53 digest=b0fe8b468110d687 prng=0 layout=-
+enum rnd287_enum
+  enum layouts=3 placements=12 plain=1 digest=b9a049ee33ace67e
+search rnd287_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f0e134739a81fef prng=0 layout=2:2:1,1:1:0
+enum rnd288_enum
+  enum layouts=7 placements=84 plain=1 digest=65b12fcea7608ad2
+search rnd288_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8e129b4738d27ce1 prng=9e3779b97f4a7d35 layout=2:1:1,1:1:0
+enum rnd289_enum
+  enum layouts=0 placements=0 plain=38 digest=9d19aefd3ee5d72b
+search rnd289_se
+  call first=5 max=3000 exhausted nodes=123 plain=41 digest=b7a837670ac06b00 prng=0 layout=-
+enum rnd290_enum
+  enum layouts=3 placements=12 plain=1 digest=45429a25fe90dc5a
+search rnd290_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=a9d66f47490d5ea5 prng=0 layout=1:1:1,2:1:0
+enum rnd291_enum
+  enum layouts=3 placements=24 plain=4 digest=e25aef153954165b
+search rnd291_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=af78e1c192a46366 prng=daa66d2c7ddf7562 layout=1:13:0,2:3:1,3:1:0
+enum rnd292_enum
+  enum layouts=2 placements=4 plain=54 digest=60dc945bbfc795b4
+search rnd292_se
+  call first=1 max=3000 placed nodes=109 plain=39 digest=de514897c99c715f prng=0 layout=3:4:1,2:14:0,4:1:0,5:2:1,1:9:0
+search rnd293_se
+  call first=7 max=3000 node_limit nodes=3000 plain=455 digest=2e049fe5f72843e6 prng=0 layout=-
+enum rnd294_enum
+  enum layouts=8 placements=68 plain=7 digest=201c43e5d9274e07
+search rnd294_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=8f619c0c2ed0d05a prng=daa66d2c7ddf7565 layout=1:3:1,2:1:1,3:1:0
+enum rnd295_enum
+  enum layouts=24 placements=224 plain=35 digest=a5516487cea16cb3
+search rnd295_se
+  call first=2 max=3000 placed nodes=3 plain=3 digest=29b30fe31b5faaa0 prng=0 layout=3:11:1,4:11:0,1:2:1,2:2:0
+enum rnd296_enum
+  enum layouts=0 placements=0 plain=42 digest=9171ed4bc23589bc
+search rnd296_se
+  call first=5 max=3000 exhausted nodes=138 plain=47 digest=959ac63d3b53d84d prng=0 layout=-
+enum rnd297_enum
+  enum layouts=0 placements=0 plain=248 digest=2e15c80fa3f05782
+search rnd297_se
+  call first=5 max=3000 exhausted nodes=1272 plain=239 digest=cdb061b72823beac prng=ff34785799e5ccf9 layout=-
+enum rnd298_enum
+  enum layouts=0 placements=0 plain=180 digest=3ff964a042e0fdb5
+search rnd298_se
+  call first=5 max=3000 exhausted nodes=767 plain=202 digest=247ba79efea6a692 prng=0 layout=-
+enum rnd299_enum
+  enum layouts=278 placements=770 plain=646 digest=3409cfacdac5d572
+search rnd299_se
+  call first=2 max=3000 placed nodes=20 plain=9 digest=b8081961a77f379 prng=0 layout=5:10:1,4:18:0,3:12:0,1:3:1,2:1:0
+enum rnd300_enum
+  enum layouts=2 placements=8 plain=1 digest=cd94a7b52546f8cc
+search rnd300_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f074b4739a26069 prng=9e3779b97f4a7d41 layout=2:1:1,1:1:0
+enum rnd301_enum
+  enum layouts=14 placements=80 plain=7 digest=880d2bcd9d86dc3b
+search rnd301_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=9d5f30661889466d prng=0 layout=3:5:0,2:3:1,1:3:0
+enum rnd302_enum
+  enum layouts=4 placements=8 plain=10 digest=ff34f49ba4599f9
+search rnd302_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=b72783cd3461f579 prng=0 layout=3:7:0,1:2:1,2:2:0
+enum rnd303_enum
+  enum layouts=1 placements=2 plain=31 digest=900ca00b443c0cbe
+search rnd303_se
+  call first=4 max=3000 placed nodes=45 plain=20 digest=5c3811f5c0b9d8d2 prng=cc623af878335616 layout=3:6:1,2:7:0,1:1:1,4:1:0
+enum rnd304_enum
+  enum layouts=1 placements=6 plain=3 digest=85cb5d84bd23a30c
+search rnd304_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=8064e018a1d51774 prng=0 layout=1:3:0,2:3:1,3:5:0
+enum rnd305_enum
+  enum layouts=135 placements=620 plain=89 digest=aeb909821592dfaa
+search rnd305_se
+  call first=1 max=3000 placed nodes=3 plain=3 digest=1a1b543d6dca3a37 prng=0 layout=4:8:1,3:11:0,2:1:1,1:1:0
+enum rnd306_enum
+  enum layouts=4 placements=72 plain=1 digest=646475d69628c8e0
+search rnd306_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8e19634738d83c67 prng=9e3779b97f4a7d47 layout=2:2:1,1:1:0
+enum rnd307_enum
+  enum layouts=618 placements=1960 plain=1325 digest=1e1feace175c5e16
+search rnd307_se
+  call first=3 max=3000 placed nodes=14 plain=6 digest=6761f6a118e8c2c7 prng=0 layout=5:4:0,6:5:1,2:14:0,4:14:1,1:17:1,3:16:0
+enum rnd308_enum
+  enum layouts=0 placements=0 plain=67 digest=4abb33f7a8a0da94
+search rnd308_se
+  call first=1 max=3000 exhausted nodes=168 plain=67 digest=4abb33f7a8a0da94 prng=0 layout=-
+enum rnd309_enum
+  enum layouts=3 placements=6 plain=1 digest=65c0e5e82d67f7f2
+search rnd309_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=a977474748bc8629 prng=9e3779b97f4a7d4a layout=1:1:1,2:7:0
+enum rnd310_enum
+  enum layouts=20 placements=66 plain=89 digest=f673f3596c425d03
+search rnd310_se
+  call first=3 max=3000 placed nodes=5 plain=5 digest=6636a42c968018f1 prng=0 layout=1:16:1,2:16:0,4:7:0,5:3:1,3:13:0
+enum rnd311_enum
+  enum layouts=0 placements=0 plain=8 digest=e1d561fd7c44ba60
+search rnd311_se
+  call first=3 max=3000 exhausted nodes=22 plain=6 digest=47cb8287aeb8c5f0 prng=0 layout=-
+enum rnd312_enum
+  enum layouts=4 placements=36 plain=6 digest=2e5e977734df6438
+search rnd312_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=c49a6f44287f5266 prng=daa66d2c7ddf7577 layout=1:8:1,2:1:1,3:6:0
+enum rnd313_enum
+  enum layouts=0 placements=0 plain=61 digest=b55034292b64ffd0
+search rnd313_se
+  call first=5 max=3000 exhausted nodes=125 plain=39 digest=5a3fe468ad09e3dd prng=0 layout=-
+enum rnd314_enum
+  enum layouts=0 placements=0 plain=14 digest=e609cdf8cbc60d3d
+search rnd314_se
+  call first=1 max=3000 exhausted nodes=21 plain=14 digest=e609cdf8cbc60d3d prng=0 layout=-
+search rnd315_se
+  call first=3 max=3000 exhausted nodes=897 plain=153 digest=9702521157d46d1a prng=cb96b350121921f2 layout=-
+enum rnd316_enum
+  enum layouts=1 placements=24 plain=1 digest=cbd2135a67c89db2
+search rnd316_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=9e0b0408031b5bab prng=0 layout=2:2:1,1:11:0
+enum rnd317_enum
+  enum layouts=0 placements=0 plain=17 digest=34d8f5a55f7d3960
+search rnd317_se
+  call first=4 max=3000 exhausted nodes=60 plain=24 digest=7d2a7b9c8aff81d0 prng=0 layout=-
+enum rnd318_enum
+  enum layouts=288 placements=728 plain=634 digest=ffa8d0d9363a46ae
+search rnd318_se
+  call first=5 max=3000 placed nodes=5 plain=5 digest=da18c5edd1706d67 prng=8ff34785799e5dfb layout=2:1:0,1:3:1,3:21:0,4:11:1,5:11:0
+enum rnd319_enum
+  enum layouts=5 placements=10 plain=8 digest=5eb006b32187768a
+search rnd319_se
+  call first=1 max=3000 placed nodes=3 plain=3 digest=f00a6f57532ac349 prng=0 layout=3:7:0,2:3:1,1:1:0
+enum rnd320_enum
+  enum layouts=27 placements=54 plain=207 digest=aeb7b2ad015a1d20
+search rnd320_se
+  call first=2 max=3000 placed nodes=4 plain=4 digest=bf9ccc96664821ed prng=0 layout=5:9:1,3:8:1,4:9:0,1:2:1,2:2:0
+enum rnd321_enum
+  enum layouts=14 placements=52 plain=64 digest=49cb8d3487bdd6d4
+search rnd321_se
+  call first=2 max=3000 placed nodes=8 plain=8 digest=333392d27bb5b8b3 prng=2e2ac13ef8e8da13 layout=1:6:1,5:5:1,4:3:0,3:3:1,2:6:0
+enum rnd322_enum
+  enum layouts=17 placements=120 plain=8 digest=c15e079c7182c91
+search rnd322_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=5a9f186ee6bca2d8 prng=0 layout=2:11:0,1:1:1,3:1:0
+enum rnd323_enum
+  enum layouts=0 placements=0 plain=107 digest=512c7ef27b6c40b7
+search rnd323_se
+  call first=3 max=3000 exhausted nodes=299 plain=100 digest=a83fbaead8f39f40 prng=0 layout=-
+enum rnd324_enum
+  enum layouts=22 placements=216 plain=8 digest=ad7696afb7f29c99
+search rnd324_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=aa91033f4132e089 prng=daa66d2c7ddf7583 layout=3:16:0,2:1:1,1:1:0
+search rnd325_se
+  call first=4 max=3000 node_limit nodes=3000 plain=1132 digest=c599ea21f5d1bff4 prng=0 layout=-
+enum rnd326_enum
+  enum layouts=5 placements=60 plain=1 digest=2b1b952bf90ff96e
+search rnd326_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aad1eb4749e3087f prng=0 layout=1:2:1,2:1:0
+search rnd327_se
+  call first=1 max=3000 exhausted nodes=841 plain=172 digest=cbf289d75c08d722 prng=12ebae542e75beb6 layout=-
+enum rnd328_enum
+  enum layouts=6 placements=12 plain=96 digest=180a72093f769fa1
+search rnd328_se
+  call first=2 max=3000 placed nodes=54 plain=18 digest=9241121f0ef4b6c5 prng=0 layout=4:5:1,1:15:0,5:4:1,3:2:1,2:5:0
+enum rnd329_enum
+  enum layouts=3 placements=6 plain=4 digest=1d90a6d690f42e18
+search rnd329_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=71e35a6d8f0f06b2 prng=0 layout=1:7:0,3:1:1,2:1:0
+enum rnd330_enum
+  enum layouts=5 placements=60 plain=1 digest=3bb1543ce1019996
+search rnd330_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aacb1f4749dd422d prng=9e3779b97f4a7d5f layout=1:1:1,2:1:0
+search rnd331_se
+  call first=5 max=3000 node_limit nodes=3000 plain=409 digest=b665a1b8c95a48a prng=0 layout=-
+enum rnd332_enum
+  enum layouts=0 placements=0 plain=176 digest=d6459fb93eec6e28
+search rnd332_se
+  call first=3 max=3000 exhausted nodes=661 plain=160 digest=6981849236abdcf3 prng=0 layout=-
+enum rnd333_enum
+  enum layouts=0 placements=0 plain=15 digest=162b787aa3e717c4
+search rnd333_se
+  call first=1 max=3000 exhausted nodes=23 plain=15 digest=65bcb1e49559175c prng=2e2ac13ef8e8da1f layout=-
+enum rnd334_enum
+  enum layouts=20 placements=128 plain=13 digest=931c1a1911b06555
+search rnd334_se
+  call first=3 max=3000 placed nodes=2 plain=2 digest=eb96c18861f2db3a prng=0 layout=2:1:0,1:2:1,3:7:0
+search rnd335_se
+  call first=3 max=3000 placed nodes=398 plain=120 digest=93d84e238a5519d4 prng=0 layout=6:9:0,5:10:1,7:22:0,4:1:0,2:1:1,1:13:1,3:11:0
+enum rnd336_enum
+  enum layouts=2 placements=32 plain=1 digest=ca8ca602847cc420
+search rnd336_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8e129b4738d27ce1 prng=9e3779b97f4a7d65 layout=2:1:1,1:1:0
+search rnd337_se
+  call first=6 max=3000 placed nodes=292 plain=128 digest=14486e0205e945ff prng=0 layout=7:4:1,1:2:0,5:2:1,2:11:1,4:13:0,3:5:1,6:5:0
+enum rnd338_enum
+  enum layouts=2 placements=8 plain=1 digest=576a5ff9e12b4ce0
+search rnd338_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=a977474748bc8629 prng=0 layout=1:1:1,2:7:0
+enum rnd339_enum
+  enum layouts=0 placements=0 plain=62 digest=ea3ce45a314ac934
+search rnd339_se
+  call first=6 max=3000 exhausted nodes=248 plain=63 digest=a402a70affa3e671 prng=e6d5c63adc8c3d6d layout=-
+enum rnd340_enum
+  enum layouts=0 placements=0 plain=9 digest=ffdb437d453cb9eb
+search rnd340_se
+  call first=3 max=3000 exhausted nodes=26 plain=15 digest=caad0af4c2981f89 prng=0 layout=-
+enum rnd341_enum
+  enum layouts=0 placements=0 plain=9 digest=4334f41ef67c5b3b
+search rnd341_se
+  call first=4 max=3000 exhausted nodes=34 plain=17 digest=c15300f06e000144 prng=0 layout=-
+enum rnd342_enum
+  enum layouts=23 placements=216 plain=8 digest=b3aa65dcbf2dc36f
+search rnd342_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=d5494b84979c7e50 prng=daa66d2c7ddf7595 layout=3:1:1,1:3:1,2:1:0
+enum rnd343_enum
+  enum layouts=0 placements=0 plain=1 digest=347e64281bb381aa
+search rnd343_se
+  call first=2 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=0 layout=-
+enum rnd344_enum
+  enum layouts=4 placements=72 plain=1 digest=dcbe8fdb976bcd5c
+search rnd344_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8e71c3473923555d prng=0 layout=2:2:1,1:6:0
+search rnd345_se
+  call first=8 max=3000 exhausted nodes=859 plain=130 digest=1d508e15ec07b69d prng=82f866ceb4d7620b layout=-
+enum rnd346_enum
+  enum layouts=0 placements=0 plain=68 digest=68d6b8a3696dd9b5
+search rnd346_se
+  call first=1 max=3000 exhausted nodes=128 plain=68 digest=68d6b8a3696dd9b5 prng=0 layout=-
+enum rnd347_enum
+  enum layouts=2 placements=10 plain=2 digest=cebe1f23724709b3
+search rnd347_se
+  call first=2 max=3000 placed nodes=2 plain=2 digest=e953af340674a1f6 prng=0 layout=3:4:1,1:2:1,2:1:0
+enum rnd348_enum
+  enum layouts=20 placements=68 plain=27 digest=b3e11ad027f0e664
+search rnd348_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=39f205093f1af597 prng=b54cda58fbbee9da layout=4:5:1,1:5:0,2:3:1,3:3:0
+enum rnd349_enum
+  enum layouts=5 placements=12 plain=6 digest=394d1fa877b7cd5b
+search rnd349_se
+  call first=3 max=3000 placed nodes=4 plain=4 digest=2e1f3f4d7ce18f19 prng=0 layout=1:7:0,2:1:1,3:1:0
+enum rnd350_enum
+  enum layouts=0 placements=0 plain=11 digest=87425e647d0e29c0
+search rnd350_se
+  call first=3 max=3000 exhausted nodes=75 plain=32 digest=74af353b956fbe6f prng=0 layout=-
+enum rnd351_enum
+  enum layouts=0 placements=0 plain=8 digest=bd593fe9a2fe7ff5
+search rnd351_se
+  call first=1 max=3000 exhausted nodes=21 plain=8 digest=bd593fe9a2fe7ff5 prng=daa66d2c7ddf759e layout=-
+enum rnd352_enum
+  enum layouts=0 placements=0 plain=73 digest=d0538cc71791ce7b
+search rnd352_se
+  call first=1 max=3000 exhausted nodes=199 plain=73 digest=d0538cc71791ce7b prng=0 layout=-
+search rnd353_se
+  call first=7 max=3000 node_limit nodes=3000 plain=686 digest=52a090586b0ec17a prng=0 layout=-
+enum rnd354_enum
+  enum layouts=0 placements=0 plain=4 digest=ddabb419eee2c3ce
+search rnd354_se
+  call first=1 max=3000 exhausted nodes=4 plain=4 digest=ddabb419eee2c3ce prng=9e3779b97f4a7d77 layout=-
+enum rnd355_enum
+  enum layouts=0 placements=0 plain=71 digest=c84bd2207f9323e2
+search rnd355_se
+  call first=3 max=3000 exhausted nodes=237 plain=57 digest=e9e7ded777bea8ee prng=0 layout=-
+enum rnd356_enum
+  enum layouts=4 placements=8 plain=7 digest=17b7f8b9f71b39b1
+search rnd356_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=bb954d34f3055d89 prng=0 layout=2:7:0,1:3:1,3:2:0
+search rnd357_se
+  call first=6 max=3000 exhausted nodes=284 plain=112 digest=7a6b35b2bcc08bee prng=949ac3a5a267fc39 layout=-
+enum rnd358_enum
+  enum layouts=0 placements=0 plain=85 digest=f16d7ead79e98ca
+search rnd358_se
+  call first=3 max=3000 exhausted nodes=206 plain=80 digest=c3bf28e8676afe07 prng=0 layout=-
+enum rnd359_enum
+  enum layouts=0 placements=0 plain=59 digest=e55a12f5d568374c
+search rnd359_se
+  call first=5 max=3000 exhausted nodes=239 plain=57 digest=9d4a5f42e3453cb5 prng=0 layout=-
+enum rnd360_enum
+  enum layouts=21 placements=44 plain=44 digest=e32d655fb8361e5f
+search rnd360_se
+  call first=4 max=3000 placed nodes=16 plain=5 digest=ec899f5d9d5469b6 prng=538454127b0965fb layout=2:1:0,3:2:1,1:12:1,4:10:0
+enum rnd361_enum
+  enum layouts=2 placements=8 plain=1 digest=a2650d2f96d85e8
+search rnd361_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=a9dd3b47491324f7 prng=0 layout=1:2:1,2:1:0
+enum rnd362_enum
+  enum layouts=21 placements=46 plain=195 digest=2cdd1375ebcdda99
+search rnd362_se
+  call first=1 max=3000 placed nodes=42 plain=18 digest=21da4ee3d5af7daf prng=0 layout=4:2:0,3:3:1,5:21:0,2:6:1,1:11:0
+enum rnd363_enum
+  enum layouts=2 placements=8 plain=1 digest=b9cdb1aaadd70c88
+search rnd363_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=a9d66f47490d5ea5 prng=9e3779b97f4a7d80 layout=1:1:1,2:1:0
+enum rnd364_enum
+  enum layouts=2 placements=4 plain=51 digest=c3bb2b7c4823d12f
+search rnd364_se
+  call first=4 max=3000 placed nodes=22 plain=6 digest=84dcf4fb3e9e2377 prng=0 layout=3:4:1,2:13:0,5:7:1,1:2:1,4:6:0
+enum rnd365_enum
+  enum layouts=10 placements=40 plain=91 digest=f470b2ca5ef58bdc
+search rnd365_se
+  call first=5 max=3000 placed nodes=64 plain=33 digest=315d7006ab71ccb6 prng=0 layout=4:6:0,3:7:1,1:17:0,2:4:1,5:14:0
+enum rnd366_enum
+  enum layouts=7 placements=14 plain=7 digest=7b04810dd3d7f95c
+search rnd366_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=8ea97cf9c090dff3 prng=daa66d2c7ddf75ad layout=1:13:0,2:2:1,3:5:0
+enum rnd367_enum
+  enum layouts=521 placements=1652 plain=1303 digest=3a56ee2dd0b4b98a
+search rnd367_se
+  call first=5 max=3000 placed nodes=9 plain=7 digest=20be9711ba38c113 prng=0 layout=4:6:0,6:2:1,2:4:0,3:5:1,1:13:1,5:12:0
+enum rnd368_enum
+  enum layouts=15 placements=34 plain=61 digest=7ff942024d3aaec8
+search rnd368_se
+  call first=3 max=3000 placed nodes=3 plain=3 digest=fa1bdcd17b6cbf9a prng=0 layout=4:14:0,2:3:1,1:5:1,3:5:0
+search rnd369_se
+  call first=4 max=3000 exhausted nodes=417 plain=81 digest=f5bbfbf8b41f13da prng=76c90dc0562a9a48 layout=-
+enum rnd370_enum
+  enum layouts=10 placements=52 plain=7 digest=c8738b77afa7af25
+search rnd370_se
+  call first=1 max=3000 placed nodes=4 plain=4 digest=b691ff82d1a00dfa prng=0 layout=2:9:0,3:1:1,1:1:0
+enum rnd371_enum
+  enum layouts=13 placements=92 plain=5 digest=126305dcb08da2fb
+search rnd371_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=6d90b6ba98f1d2d1 prng=0 layout=3:17:0,2:2:1,1:1:0
+enum rnd372_enum
+  enum layouts=0 placements=0 plain=9 digest=cb60ae2716588651
+search rnd372_se
+  call first=2 max=3000 exhausted nodes=11 plain=6 digest=8550a6ec63afc65f prng=78dde6e5fd29f1c8 layout=-
+enum rnd373_enum
+  enum layouts=2 placements=12 plain=21 digest=2120dc9eadcaf97
+search rnd373_se
+  call first=1 max=3000 placed nodes=4 plain=4 digest=d86b92634c749f6b prng=0 layout=2:14:0,3:4:1,4:2:1,1:6:0
+enum rnd374_enum
+  enum layouts=0 placements=0 plain=1 digest=347e64281bb381aa
+search rnd374_se
+  call first=2 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=0 layout=-
+search rnd375_se
+  call first=2 max=3000 node_limit nodes=3000 plain=368 digest=4b87336ac4e6c717 prng=bc86f973a652cea6 layout=-
+enum rnd376_enum
+  enum layouts=4 placements=64 plain=1 digest=c927d39e43851e54
+search rnd376_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=aacb1f4749dd422d prng=0 layout=1:1:1,2:1:0
+search rnd377_se
+  call first=1 max=3000 node_limit nodes=3000 plain=599 digest=e7607b99ceb618c3 prng=0 layout=-
+enum rnd378_enum
+  enum layouts=0 placements=0 plain=39 digest=a58df62cf993b031
+search rnd378_se
+  call first=4 max=3000 exhausted nodes=132 plain=45 digest=22331565219b0f8 prng=ec48ca036b700fdb layout=-
+enum rnd379_enum
+  enum layouts=1 placements=32 plain=1 digest=e847819449635b22
+search rnd379_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=ad7096ee8163926d prng=0 layout=1:1:1,2:6:0
+enum rnd380_enum
+  enum layouts=2 placements=8 plain=1 digest=30bff973ac4b8d8c
+search rnd380_se
+  call first=1 max=3000 placed nodes=1 plain=1 digest=8f44734739d6527f prng=0 layout=2:1:1,1:4:0
+enum rnd381_enum
+  enum layouts=0 placements=0 plain=28 digest=e7d1a07600e8aa5b
+search rnd381_se
+  call first=2 max=3000 exhausted nodes=72 plain=30 digest=9e2c042f86a80cdd prng=3fcd1e15e6797471 layout=-
+enum rnd382_enum
+  enum layouts=2 placements=8 plain=1 digest=2dc245d2b3343f30
+search rnd382_se
+  call first=2 max=3000 placed nodes=1 plain=1 digest=a9d66f47490d5ea5 prng=0 layout=1:1:1,2:1:0
+enum rnd383_enum
+  enum layouts=9 placements=58 plain=27 digest=900f73f393ff19e1
+search rnd383_se
+  call first=2 max=3000 placed nodes=12 plain=6 digest=1d1bbb955efba877 prng=0 layout=3:14:0,4:4:0,1:4:1,2:6:0
+enum rnd384_enum
+  enum layouts=39 placements=276 plain=9 digest=da4b96a5c4779279
+search rnd384_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=279660553ad600d2 prng=daa66d2c7ddf75bf layout=2:6:0,3:4:1,1:4:0
+enum rnd385_enum
+  enum layouts=0 placements=0 plain=15 digest=61eaf5238f9fc2ce
+search rnd385_se
+  call first=1 max=3000 exhausted nodes=19 plain=15 digest=61eaf5238f9fc2ce prng=0 layout=-
+enum rnd386_enum
+  enum layouts=0 placements=0 plain=1 digest=347e64281bb381aa
+search rnd386_se
+  call first=2 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=0 layout=-
+enum rnd387_enum
+  enum layouts=6 placements=12 plain=6 digest=4ff5b1a7517c8400
+search rnd387_se
+  call first=1 max=3000 placed nodes=4 plain=4 digest=b9115c016aa69565 prng=daa66d2c7ddf75c2 layout=3:5:0,2:2:1,1:1:0
+enum rnd388_enum
+  enum layouts=8 placements=120 plain=9 digest=fbf0e7371ef8d20d
+search rnd388_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=6abcd6ba968ace4e prng=0 layout=3:1:1,2:7:1,1:6:0
+enum rnd389_enum
+  enum layouts=526 placements=1490 plain=805 digest=d7adac90d7cd6ea6
+search rnd389_se
+  call first=4 max=3000 placed nodes=4 plain=4 digest=435a9744bb6e00a prng=0 layout=3:18:0,5:3:1,2:21:0,1:6:1,4:6:0
+enum rnd390_enum
+  enum layouts=1 placements=2 plain=22 digest=a1cc9b763d9db454
+search rnd390_se
+  call first=3 max=3000 placed nodes=6 plain=6 digest=d03dc9b1a0cb2799 prng=538454127b096619 layout=4:3:1,1:1:0,2:1:1,3:7:0
+enum rnd391_enum
+  enum layouts=0 placements=0 plain=100 digest=e32aa8f51f51f86b
+search rnd391_se
+  call first=1 max=3000 exhausted nodes=197 plain=100 digest=e32aa8f51f51f86b prng=0 layout=-
+enum rnd392_enum
+  enum layouts=16 placements=96 plain=10 digest=4e1783e8c303c84e
+search rnd392_se
+  call first=1 max=3000 placed nodes=2 plain=2 digest=9cb8a86617fbc82e prng=0 layout=3:3:1,2:1:1,1:1:0
+enum rnd393_enum
+  enum layouts=1 placements=2 plain=38 digest=fefe21e28b290d21
+search rnd393_se
+  call first=1 max=3000 placed nodes=28 plain=16 digest=f7135b71857fc988 prng=8ff34785799e5e46 layout=3:1:0,2:1:1,4:8:1,1:13:0
+enum rnd394_enum
+  enum layouts=6 placements=36 plain=7 digest=a7bbcf9ddb6d6c31
+search rnd394_se
+  call first=2 max=3000 placed nodes=3 plain=3 digest=6eb9cb63bcf8b8ce prng=0 layout=3:6:0,1:3:1,2:3:0
+enum rnd395_enum
+  enum layouts=0 placements=0 plain=14 digest=607e50079a0cbaa
+search rnd395_se
+  call first=2 max=3000 exhausted nodes=26 plain=12 digest=3eb3e0dd785ccf45 prng=0 layout=-
+enum rnd396_enum
+  enum layouts=24 placements=60 plain=235 digest=862965ec6e78ed8e
+search rnd396_se
+  call first=5 max=3000 placed nodes=5 plain=5 digest=9e82a33c1d346af2 prng=cc623af878335673 layout=3:1:1,4:3:1,2:21:0,1:12:1,5:11:0
+enum rnd397_enum
+  enum layouts=0 placements=0 plain=3 digest=2bcc85c933b7d2b3
+search rnd397_se
+  call first=2 max=3000 exhausted nodes=1 plain=1 digest=347e64281bb381aa prng=0 layout=-
+enum rnd398_enum
+  enum layouts=2 placements=4 plain=19 digest=f5fa58c386510489
+search rnd398_se
+  call first=4 max=3000 placed nodes=6 plain=5 digest=1f335973ae3df6a4 prng=0 layout=3:7:0,2:1:0,1:2:1,4:5:0
+enum rnd399_enum
+  enum layouts=0 placements=0 plain=21 digest=9251e09f970be948
+search rnd399_se
+  call first=5 max=3000 exhausted nodes=48 plain=15 digest=afdaabee0a33370f prng=81af155173f23ef4 layout=-
