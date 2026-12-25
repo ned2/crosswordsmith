@@ -1,0 +1,8 @@
+swi first ever 110.0 ms {"id":"1","result":{"diagnostics":{"arrange":{"capInert":true,"dropped":[],"reward":60,"seed":1}
+merc first ever 14.7 ms placed 60 1:23:1,5:12:1,4:42:1,3:40:0,2:45:1,6:95:0
+swi   new worker to first answer 97.0 ms; later answers 10.40 ms
+merc  new worker to first answer 11.5 ms; later answers 0.20 ms
+swi first ever 116.2 ms {"id":"1","result":{"diagnostics":{"arrange":{"capInert":true,"dropped":[],"reward":60,"seed":1}
+merc first ever 14.6 ms placed 60 1:23:1,5:12:1,4:42:1,3:40:0,2:45:1,6:95:0
+swi   new worker to first answer 99.8 ms; later answers 10.60 ms
+merc  new worker to first answer 11.5 ms; later answers 0.20 ms

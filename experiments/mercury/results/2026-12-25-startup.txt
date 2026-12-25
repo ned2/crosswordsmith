@@ -1,0 +1,7 @@
+swipl alone                              18.4 ms     14.9 MiB
+Prolog, engine loaded from source       100.6 ms     19.4 MiB
+Prolog, one request (run twice)         106.2 ms     20.0 MiB
+m1t@hlc.gc.tr alone                       2.4 ms      6.6 MiB
+m1t@hlc.gc.tr, one request                4.5 ms      7.9 MiB
+m2@hlc.gc alone                           2.1 ms      6.0 MiB
+m2@hlc.gc, one request                    3.8 ms      7.3 MiB

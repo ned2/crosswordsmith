@@ -1,0 +1,20 @@
+enable1 outcome nodes P0-once P0 P0-O fill_m fill_c
+fill_grid_04a.json filled 8 1.056 0.958 0.759 0.259 0.221
+fill_grid_05a.json filled 17 6.073 6.098 4.832 2.978 1.703
+fill_grid_09a.json filled 501,32 159.910 18.923 14.645 2.870 2.403
+fill_grid_11a.json filled 45 9.266 9.248 7.027 1.444 1.336
+fill_grid_13a.json filled 66 18.899 18.981 14.652 3.725 3.414
+fill_grid_15a.json filled 99 22.314 22.912 17.730 3.898 3.496
+fill_grid_17a.json filled 107 410.838 25.837 20.317 3.434 3.050
+fill_grid_21a.json filled 501,751,1126,162 295.950 275.057 216.193 40.083 36.143
+
+enable_10k outcome nodes P0-once P0 P0-O fill_m fill_c
+fill_grid_04a.json infeasible 138 18.954 18.771 13.358 0.986 0.505
+fill_grid_05a.json infeasible 453 310.726 282.246 197.978 16.207 11.105
+fill_grid_09a.json infeasible 34 8.715 9.037 6.554 0.392 0.247
+fill_grid_11a.json infeasible 17 2.383 2.439 1.783 0.083 0.046
+fill_grid_13a.json infeasible 52 28.762 29.686 20.945 1.285 0.824
+fill_grid_15a.json infeasible 97 177.334 180.587 130.133 9.132 6.223
+fill_grid_17a.json infeasible 34 35.360 35.956 25.762 1.513 0.908
+fill_grid_21a.json infeasible 27 20.796 15.810 11.763 0.620 0.415
+
