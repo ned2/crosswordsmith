@@ -33,6 +33,8 @@
     % Digest (check builds only).
 :- pred digest_reset(io::di, io::uo) is det.
 :- pred digest(uint64::out, int::out, io::di, io::uo) is det.
+    % For the C version, which hashes for itself.
+:- pred set_digest(uint64::in, int::in, io::di, io::uo) is det.
 :- pred hash(int::in, io::di, io::uo) is det.
 :- pred hash_node(list(int)::in, list(int)::in, io::di, io::uo) is det.
 :- pred hash_place(int::in, int::in, dir::in, io::di, io::uo) is det.
@@ -96,6 +98,7 @@ take_nth(N, [X | Xs], Y, Rest) :-
 
 digest_reset(!IO) :- set_digest_state(0xCBF29CE484222325_u64, !IO), set_plain_nodes(0, !IO).
 digest(D, P, !IO) :- get_digest_state(D, !IO), get_plain_nodes(P, !IO).
+set_digest(D, P, !IO) :- set_digest_state(D, !IO), set_plain_nodes(P, !IO).
 hash(V, !IO) :-
     get_digest_state(D, !IO),
     set_digest_state((D `xor` uint64.cast_from_int(V)) * 0x100000001B3_u64, !IO).

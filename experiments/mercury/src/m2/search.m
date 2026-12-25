@@ -490,12 +490,19 @@ has_legal_order(Placed, W) :-
 legal_order([], _, _, !S, !Dead, yes).
 legal_order(Left @ [_ | _], IsFirst, W, !S, !Dead, Ok) :-
     Key = list.map((func(P) = P ^ pw_word ^ w_id), Left),
-    ( if list.member(Key, !.Dead) then
+    ( if is_dead(!.Dead, Key) then
         Ok = no
     else
         next_word([], Left, IsFirst, W, !S, !Dead, Ok),
         ( Ok = yes ; Ok = no, !:Dead = [Key | !.Dead] )
     ).
+
+    % list.member/2 would compare through the generic unify, 9 times slower.
+:- pred is_dead(list(list(int))::in, list(int)::in) is semidet.
+is_dead([K | Ks], Key) :- ( if same(K, Key) then true else is_dead(Ks, Key) ).
+:- pred same(list(int)::in, list(int)::in) is semidet.
+same([], []).
+same([X | Xs], [X | Ys]) :- same(Xs, Ys).
 
 :- pred next_word(list(pw)::in, list(pw)::in, bool::in, int::in, array(int)::array_di, array(int)::array_uo,
     list(list(int))::in, list(list(int))::out, bool::out) is det.
