@@ -28,6 +28,7 @@
 :- pred seed(uint64::in, io::di, io::uo) is det.
 :- pred prng_state(uint64::out, io::di, io::uo) is det.
 :- impure func draw = uint64.
+:- impure pred set_state(uint64::in) is det.
 :- impure pred seeded_permutation(list(T)::in, list(T)::out) is det.
 
     % Digest (check builds only).
@@ -66,6 +67,7 @@ add_node :- semipure get_node_count(N), impure set_node_count(N + 1).
 seed(S, !IO) :- set_prng(S, !IO).
 prng_state(S, !IO) :- get_prng(S, !IO).
 
+set_state(S) :- impure set_prng(S).
 draw = V :-
     semipure get_prng(S0),
     S1 = S0 + 0x9E3779B97F4A7C15_u64,
