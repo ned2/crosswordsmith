@@ -146,9 +146,9 @@ A better algorithm did: all 8 now finish in about a second or less. The Mercury 
 
 1. **Limit the order check. Done** (A-F2): a backwards test settles almost every case, and the
    search behind it now counts towards the node limit.
-2. **Ship the command line as a saved state.** In a quick probe on one request, `swipl -c` cut
-   the whole command from 0.16 s to 0.09 s with identical output. Search speed barely shows at
-   that scale: `-O` made no visible difference to the same kind of request.
+2. **Ship the command line as a saved state. Done** (`make cli`): small requests went from
+   about 100 ms to about 35 ms with identical output. Search speed barely shows at that scale:
+   `-O` made no visible difference to the same kind of request.
 3. **Consider `-O` for long searches.** It gives 1.4 times for no code. But it also reduces the
    inference count by about a third, so requests that stop at the inference budget would search
    further and could give different answers. Benchmark baselines would need re-recording.
