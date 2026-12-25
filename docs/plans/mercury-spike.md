@@ -1,6 +1,6 @@
 # Mercury spike: is Mercury faster than SWI-Prolog on our search?
 
-**Status:** in progress, started 2026-12-25. Exploratory. Nothing here ships by default.
+**Status:** done 2026-12-25; see the [findings](../research/mercury-spike-2026.md). Exploratory. Nothing here ships by default.
 Reviewed against the code and the Mercury install before starting; the traps that review
 found are recorded below.
 
@@ -57,7 +57,9 @@ not edited. Digest runs are separate from timed runs.
 Only small, tightly packed lists do. So the check also uses:
 
 - the lists in `tests/layout_search.plt`, whose counts came from an independent brute-force
-  program. Those counts include transposed layouts; `all_layouts/3` gives exactly half;
+  program. (Correction: this said `all_layouts/3` gives exactly half those counts, because
+  they include transposed layouts. They also count every position in the grid, so half is
+  right only when a layout fills the grid.);
 - a batch of random lists, many of them short words over a small alphabet.
 
 The inference budget has no Mercury equivalent, so every comparison workload either

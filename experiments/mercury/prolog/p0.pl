@@ -133,7 +133,7 @@ check(T) :-
     ; true ).
 
 % A few searches never come back: has_legal_order/2 has no node limit. Such
-% tasks are reported on stderr and left out (tasks/drop_slow.sh).
+% tasks are reported on stderr and left out (see tasks/oracle.sh).
 check_limited(T) :-
     T = task(_, ID, _, _, _, _, _),
     catch(( with_output_to(string(S), call_with_time_limit(20, check(T))), write(S) ),
