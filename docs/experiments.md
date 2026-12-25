@@ -1583,6 +1583,32 @@ would suit `--max-size`; repair search for the lists that are still unproven.
 
 ---
 
+## A-F2 — proving that a layout has no legal order (2026-12-25, SWI 11.1.2) — ADOPTED
+
+**Problem.** `close_ring/5` accepts a layout only if its words can be placed in some
+legal order. `has_legal_order/2` searched for that order outside the node limit. The
+search is exponential when there is none, and most of its time went into `memberchk/2`
+on long lists, which the inference budget barely sees. Of 72 seeded `arrange --strict`
+requests on the ladder fixtures, 8 ran past 30 s. One (`ladder_15x15_40w`, seed 10) took
+15 minutes and then succeeded.
+
+**Change.** `comes_apart/1` runs first. It takes away, repeatedly, every word that could
+have been placed last. A word can't be last if two neighbouring cells of it are both
+crossed by words still there. If words remain that can't be taken away, there is no legal
+order. This needs no backtracking, because taking words away never stops another from
+going. The old search still decides the rest, and each of its dead ends now counts as a
+node.
+
+**Evidence.** On 1,941 layouts that reached the check, old and new answers agree. All
+1,930 without a legal order were settled by `comes_apart/1`. Results, node counts and
+search paths are identical on the 897 tasks of the Mercury spike's oracle (branch
+`mercury-spike`).
+
+| request (`--strict --seed`) | before | after |
+| --- | ---: | ---: |
+| ladder_15x15_40w, seed 10 | 898 s | 0.26 s, same output |
+| the other 7 stuck requests | over 30 s | 0.25-1.0 s |
+
 ## Appendix: full experiment-time writeups (landed 2026-07-06 from record branches)
 
 The close-out entries above summarize E-H8/E-H10/E-H10b; the sections below are

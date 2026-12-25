@@ -41,15 +41,17 @@
 
 % All library imports carry explicit import lists so a
 % qsave_program(..., [autoload(false)]) build resolves them (P11/C5).
-:- use_module(library(apply), [exclude/3, maplist/2, maplist/3, maplist/4]).
+:- use_module(library(apply),
+              [exclude/3, include/3, maplist/2, maplist/3, maplist/4]).
 :- use_module(library(lists),
-              [append/3, list_to_set/2, member/2, min_list/2, reverse/2,
-               select/3]).
+              [append/2, append/3, list_to_set/2, member/2, min_list/2,
+               reverse/2, select/3]).
+:- use_module(library(ordsets), [ord_memberchk/2]).
 :- use_module(crosswordsmith(core),
               [ init_gs/2, assign_word/9, check_word_fits/5, count_upto2/2,
                 shares_letter/2, pair_crossings/3, entry_letters/2,
                 seeded_permutation/2,
-                pw_answer/2, pw_letters/2, pw_dir/2, pw_start/2 ]).
+                pw_answer/2, pw_cells/2, pw_letters/2, pw_dir/2, pw_start/2 ]).
 
 
 % --- the floating canvas ------------------------------------------------------
@@ -355,8 +357,8 @@ count_bucket(2, T, Ones, Ones, [T|Twos], Twos).
 close_ring(Words, Placed, Win, LS, Out) :-
     Words = [_,_|_],                    % a ring needs two words
     place_loosely(Words, [], Placed, Win, LS, Out),
-    LS = ls(_, W, _, _, _, _, _),
-    has_legal_order(Out, W).
+    LS = ls(_, W, _, _, _, Limit, _),
+    has_legal_order(Out, W, Limit).
 
 place_loosely([], [], Placed, _Win, _LS, Placed).
 place_loosely([T|Ts], [], Placed, Win, LS, Out) :-
@@ -483,14 +485,58 @@ fill_cells_([L|Ls], [Cell|Cells], LGrid) :-
     fill_cells_(Ls, Cells, LGrid).
 
 % True if the words of a layout can be placed one by one, each crossing an
-% earlier one and each legal when placed. Seen holds the sets of words left
-% over that are known not to work.
-has_legal_order(Placed, W) :-
+% earlier one and each legal when placed. comes_apart/1 is not needed for a
+% correct answer, but it is what keeps this fast: without it, proving that a
+% layout of 40 words has no legal order could take many minutes.
+has_legal_order(Placed, W, Limit) :-
+    comes_apart(Placed),
     init_gs(W, GS),
-    once(legal_order(Placed, first, W, GS, seen([]))).
+    once(legal_order(Placed, first, W, GS, Limit, seen([]))).
 
-legal_order([], _, _, _, _).
-legal_order([PW|PWs], Which, W, GS, Seen) :-
+% True if the words can be taken away until none is left, each being one that
+% may have been placed last. Every legal order read backwards does this, so
+% failure proves that there is none. (Success proves nothing: the words left
+% need not stay connected.)
+%
+% A word may not be last if two neighbouring cells of it are both crossed: of
+% the two words crossing there, the later one would have been placed beside the
+% earlier one with nothing through both. Taking words away only removes
+% crossings, so a word that can go now can still go later. The order does not
+% matter, and no backtracking is needed.
+comes_apart([]).
+comes_apart([PW|PWs]) :-
+    Placed = [PW|PWs],
+    crossed_cells(Placed, Crossed),
+    include(crossed_side_by_side(Crossed), Placed, Stuck),
+    Stuck \== Placed,
+    comes_apart(Stuck).
+
+crossed_side_by_side(Crossed, PW) :-
+    pw_cells(PW, Cells),
+    append(_, [Cell1, Cell2|_], Cells),
+    ord_memberchk(Cell1, Crossed),
+    ord_memberchk(Cell2, Crossed),
+    !.
+
+% The cells that belong to two words, in order.
+crossed_cells(Placed, Crossed) :-
+    maplist(pw_cells, Placed, CellLists),
+    append(CellLists, Cells),
+    msort(Cells, Sorted),
+    repeated(Sorted, Crossed).
+
+repeated([], []).
+repeated([Cell|Cells], Crossed) :-
+    (   Cells = [Cell|Cells1]
+    ->  Crossed = [Cell|Crossed1],
+        repeated(Cells1, Crossed1)
+    ;   repeated(Cells, Crossed)
+    ).
+
+% Seen holds the sets of words left over that are known not to work. Each one
+% counts as a node, so that this search too stops at the node limit.
+legal_order([], _, _, _, _, _).
+legal_order([PW|PWs], Which, W, GS, Limit, Seen) :-
     Left = [PW|PWs],
     maplist(pw_answer, Left, Key),
     arg(1, Seen, Dead),
@@ -499,9 +545,10 @@ legal_order([PW|PWs], Which, W, GS, Seen) :-
         Next = pw(Answer, Letters, Cells, Dir, Len, Start, _, _),
         ( Which == first -> true ; crosses(Cells, GS) ),
         assign_word(Answer, Letters, Len, Start, Dir, W, GS, _, GS),
-        legal_order(Left1, later, W, GS, Seen)
+        legal_order(Left1, later, W, GS, Limit, Seen)
     ->  true
-    ;   arg(1, Seen, Dead1),
+    ;   count_node(Limit),
+        arg(1, Seen, Dead1),
         nb_setarg(1, Seen, [Key|Dead1]),
         fail
     ).
