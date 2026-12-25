@@ -10,12 +10,13 @@ here = os.path.dirname(os.path.abspath(__file__)); os.chdir(here)
 SWI = ['swipl', 'prolog/p0.pl']; SWIO = ['swipl', '-O', 'prolog/p0.pl']
 PGO = os.environ.get('PGO_SWIPL', 'swipl-pgo')
 def merc(b): return [f'bin/{b}']
-SUBJECTS = {'P0': SWI, 'P0-O': SWIO, 'P1': [PGO, 'prolog/p0.pl'], 'P1-O': [PGO, '-O', 'prolog/p0.pl']}
+SUBJECTS = {'P0': SWI, 'P0-O': SWIO, 'P1': [PGO, 'prolog/p0.pl'], 'P1-O': [PGO, '-O', 'prolog/p0.pl'], 'C1-O': SWIO, 'C1': SWI}
 TARGET = float(os.environ.get('TARGET_MS', 1500)); CORE = os.environ.get('CORE', '6')
 def run(sub, tid, reps):
     cmd = SUBJECTS.get(sub.split('+')[0]) or merc(sub.split('+')[0])
     extra = ['warm'] if sub.endswith('+warm') else []
     env = dict(os.environ)
+    if sub.startswith('C1'): env['C1'] = '1'
     p = subprocess.run(['taskset', '-c', CORE, 'perf', 'stat', '-x,', '-e', 'instructions:u,cycles:u', '--',
                         '/usr/bin/time', '-f', 'RSS %M', *cmd, 'bench', 'tasks/bench.txt', tid, str(reps), *extra],
                        capture_output=True, text=True, env=env)

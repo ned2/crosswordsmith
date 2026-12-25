@@ -18,7 +18,8 @@
 :- use_module(library(time)).
 :- prolog_load_context(directory, D),
    atom_concat(D, '/../../../load.pl', Load),
-   user:consult(Load).
+   user:consult(Load),
+   ( getenv('C1', _) -> atom_concat(D, '/../src/c1/c1.pl', C1), user:consult(C1) ; true ).
 
 :- initialization(main, main).
 

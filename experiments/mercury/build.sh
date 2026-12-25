@@ -5,6 +5,7 @@ cd "$(dirname "$0")" || exit 1
 export PATH=$HOME/src/mercury/current/bin:$PATH
 [ $# = 0 ] && set -- m1p m1c m1t m2
 mkdir -p bin/check
+[ -e bin/place.so ] && [ bin/place.so -nt src/c1/place.c ] || swipl-ld -shared -O2 -o bin/place.so src/c1/place.c || exit 1
 one() { # name dir... grade digest
     local name=$1 v=${1%%[@+]*} grade=asm_fast.gc out=bin/$1 flags="-O4 --intermodule-optimization" dirs
     case $v in m1t) grade=asm_fast.gc.tr;; esac
