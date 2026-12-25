@@ -11,16 +11,13 @@
 
 :- pred search_layout(problem::in, int::in, int::in, max_nodes::in, bool::in,
     outcome::out, int::out, io::di, io::uo) is det.
-:- pred all_layouts(problem::in, int::in,
-    pred(layout, A, A, io, io)::in(pred(in, in, out, di, uo) is det),
-    A::in, A::out, io::di, io::uo) is det.
+    % Every layout (first word first): how many, and how many placements on the grid.
+:- pred enumerate(problem::in, int::in, int::out, int::out, io::di, io::uo) is det.
 
 :- func triples(layout) = list(triple).
 :- func reward(problem, int, layout) = int.
-:- func placement_count(layout, int) = int.
-
 :- implementation.
-:- import_module cells.
+:- import_module cells, pairs.
 :- import_module char, exception, int, maybe, require, solutions, univ.
 
 :- type layout == list(pw).
@@ -60,13 +57,16 @@ search_layout(Prob, First, N, Limit, Shuffle, Res, Nodes, !IO) :-
         semipure get_nodes(Nodes)
     ).
 
-all_layouts(Prob, N, Pred, !A, !IO) :-
+enumerate(Prob, N, Layouts, Placements, !IO) :-
     promise_pure (
         impure reset_nodes,
-        promise_equivalent_solutions [!:A, !:IO] (
+        promise_equivalent_solutions [Layouts, Placements] (
             unsorted_aggregate2(
                 (pred(L::out) is nondet :- promise_pure (impure layout_from(Prob, 1, N, unlimited, no, L))),
-                Pred, !A, !IO)
+                (pred(L::in, A0::in, A0 + 1::out, P0::in, P::out) is det :-
+                    P = P0 + placement_count(L, N),
+                    trace [compile_time(flag("digest")), io(!TIO)] hash_layout(triples(L), !TIO)),
+                0, Layouts, 0, Placements)
         )
     ).
 
@@ -416,6 +416,7 @@ reward(_, _, Ps) = list.foldl((func(P, R) = R + word_reward(P ^ pw_len, checked(
 checked(P, Ps) = list.length(list.filter((pred(C::in) is semidet :-
     some [Q] ( list.member(Q, Ps), Q ^ pw_id \= P ^ pw_id, list.member(C, Q ^ pw_cells) )), P ^ pw_cells)).
 
+:- func placement_count(layout, int) = int.
 placement_count(Ps, N) = 2 * (N - (MaxR - MinR)) * (N - (MaxC - MinC)) :-
     Row = (func(C) = (C - 1) // N), Col = (func(C) = (C - 1) mod N),
     MinR = list.foldl((func(P, M) = int.min(M, Row(P ^ pw_start))), Ps, N),

@@ -3,7 +3,7 @@
 #   ./build.sh [NAME...]     NAME = version[@grade][+opt]; default: the main set
 cd "$(dirname "$0")" || exit 1
 export PATH=$HOME/src/mercury/current/bin:$PATH
-[ $# = 0 ] && set -- m1p m1c m1t
+[ $# = 0 ] && set -- m1p m1c m1t m2
 mkdir -p bin/check
 one() { # name dir... grade digest
     local name=$1 v=${1%%[@+]*} grade=asm_fast.gc out=bin/$1 flags="-O4 --intermodule-optimization" dirs

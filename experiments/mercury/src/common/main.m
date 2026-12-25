@@ -71,9 +71,7 @@ run(Log, task(Kind, _, Size, Limit, Seed, First, Words), Out, !IO) :-
     else if Kind = "request" then
         request(Log, Prob, Size, Shuffle, Out, !IO)
     else
-        all_layouts(Prob, Size, (pred(L::in, {A, B}::in, AB::out, IO0::di, IO::uo) is det :-
-            AB = {A + 1, B + placement_count(L, Size)},
-            ( Log = yes, hash_layout(triples(L), IO0, IO) ; Log = no, IO = IO0 )), {0, 0}, {Ls, Ps}, !IO),
+        enumerate(Prob, Size, Ls, Ps, !IO),
         Out = o_enum(Ls, Ps)
     ).
 

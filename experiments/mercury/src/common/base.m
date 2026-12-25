@@ -6,21 +6,16 @@
 % would be silently undone in a .tr grade.
 :- module base.
 :- interface.
+:- import_module pairs.
 :- import_module char, io, list, uint64.
 
 :- type dir ---> across ; down.
 :- type entry ---> entry(e_id :: int, e_letters :: list(char), e_len :: int).
-:- type crossing ---> x(int, int).              % position in placed word, in new word
 :- type triple ---> t(int, int, dir).           % word ID, start cell on the grid, direction
 :- type problem ---> problem(p_words :: list(entry), p_memo :: memo).
 :- type max_nodes ---> nodes(int) ; unlimited.
-:- type memo.
 
 :- pred new_problem(list(list(char))::in, problem::out, io::di, io::uo) is det.
-
-    % crossings(Memo, New, NewLetters, Placed, PlacedLetters): pair_crossings/3 in
-    % core.pl, in the same order, computed once per pair of words and request.
-:- func crossings(memo, int, list(char), int, list(char)) = list(crossing).
 
 :- pred shares_letter(list(char)::in, list(char)::in) is semidet.
 
@@ -49,66 +44,11 @@
 :- func word_reward(int, int) = int.            % length, checked cells
 
 :- implementation.
-:- import_module array, int, maybe, require.
+:- import_module int, require.
 
-:- type memo ---> memo(int, array(maybe(list(crossing)))).
-
-new_problem(Words, problem(Entries, memo(K, Table)), !IO) :-
-    list.length(Words, K),
+new_problem(Words, problem(Entries, new_memo(list.length(Words))), !IO) :-
     list.map_foldl((pred(Ls::in, entry(I, Ls, list.length(Ls))::out, I::in, I+1::out) is det),
-        Words, Entries, 1, _),
-    % IDs are 1-based. Allocated here, per request, and filled in place below.
-    array.init((K + 1) * (K + 1), no, Table0),
-    promise_pure (
-        impure touch(Table0),
-        Table = Table0
-    ).
-
-    % Stops the compiler from treating the empty table as a constant.
-:- impure pred touch(array(T)::in) is det.
-:- pragma no_inline(pred(touch/1)).
-:- pragma foreign_proc("C", touch(A::in),
-    [will_not_call_mercury, thread_safe], "(void) A;").
-
-:- pragma foreign_decl("C", "#include ""mercury_library_types.h""").
-
-:- semipure pred peek(array(T)::in, int::in, T::out) is det.
-:- pragma foreign_proc("C", peek(A::in, I::in, X::out),
-    [promise_semipure, will_not_call_mercury, thread_safe, will_not_modify_trail],
-    "X = ((MR_ArrayType *) A)->elements[I];").
-:- impure pred poke(array(T)::in, int::in, T::in) is det.
-:- pragma foreign_proc("C", poke(A::in, I::in, X::in),
-    [will_not_call_mercury, thread_safe, will_not_modify_trail],
-    "((MR_ArrayType *) A)->elements[I] = X;").
-
-crossings(memo(K, Table), New, NewLs, Placed, PlacedLs) = Xs :-
-    promise_pure (
-        Slot = New * (K + 1) + Placed,
-        semipure peek(Table, Slot, Old),
-        (
-            Old = yes(Xs)
-        ;
-            Old = no,
-            compute_crossings(NewLs, PlacedLs, Xs),
-            impure poke(Table, Slot, yes(Xs))
-        )
-    ).
-
-    % For each distinct shared letter in the new word's order: placed position
-    % ascending, then new position ascending.
-:- pred compute_crossings(list(char)::in, list(char)::in, list(crossing)::out) is det.
-compute_crossings(NewLs, PlacedLs, Xs) :-
-    Vals = list.remove_dups(list.filter((pred(L::in) is semidet :- list.member(L, PlacedLs)), NewLs)),
-    Xs = list.condense(list.map((func(V) = Ys :-
-        PPs = positions(V, PlacedLs, 1),
-        Ps = positions(V, NewLs, 1),
-        Ys = list.condense(list.map((func(PP) = list.map((func(P) = x(PP, P)), Ps)), PPs))), Vals)).
-
-:- func positions(char, list(char), int) = list(int).
-positions(_, [], _) = [].
-positions(V, [L | Ls], I) = Is :-
-    Is0 = positions(V, Ls, I + 1),
-    ( if L = V then Is = [I | Is0] else Is = Is0 ).
+        Words, Entries, 1, _).
 
 shares_letter([L | Ls], Others) :-
     ( if list.member(L, Others) then true else shares_letter(Ls, Others) ).
