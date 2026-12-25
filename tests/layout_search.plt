@@ -100,4 +100,47 @@ test(exports_leave_no_choicepoints) :-
                  Det = true),
     assertion(Det == true).
 
+% A layout close_ring/5 meets in the first list that needs it. Its words can only
+% be placed in an illegal order.
+layout_without_order(11, Placed) :-
+    maplist(placed_word(11),
+            [ 'AA'-96-across, 'BAB'-85-down, 'AB'-75-across, 'BBAA'-106-across,
+              'AAAA'-75-down, 'BBBA'-83-across, 'BABB'-61-down, 'BBA'-61-across ],
+            Placed).
+
+placed_word(W, Answer-Start-Dir, pw(Answer, Letters, Cells, Dir, Len, Start, End, _)) :-
+    atom_chars(Answer, Letters),
+    length(Letters, Len),
+    ( Dir == across -> Step = 1 ; Step = W ),
+    End is Start + Step*(Len - 1),
+    findall(Cell, ( between(1, Len, I), Cell is Start + Step*(I - 1) ), Cells).
+
+test(no_order_is_proved_without_searching) :-
+    layout_without_order(_, Placed),
+    assertion(\+ crosswordsmith_layout_search:comes_apart(Placed)).
+
+% The search it saves gives the same answer, and stops at the node limit.
+test(order_search_agrees) :-
+    layout_without_order(W, Placed),
+    assertion(\+ order_search(Placed, W, inf)).
+test(order_search_obeys_node_limit, throws(layout_node_limit)) :-
+    layout_without_order(W, Placed),
+    order_search(Placed, W, 3).
+
+order_search(Placed, W, Max) :-
+    crosswordsmith_core:init_gs(W, GS),
+    crosswordsmith_layout_search:legal_order(Placed, first, W, GS,
+                                             limit(nodes(0), Max), seen([])).
+
+% These spent many minutes on the order of a layout's words: that search did not
+% count towards the node limit, and used few inferences for its running time.
+test(seeded_requests_finish,
+     [ forall(member(File-N-Seed, ['fixtures/ladder_15x15_40w.pl'-15-10,
+                                   'fixtures/ladder_21x21_82w.pl'-21-2])),
+       cleanup(crosswordsmith_core:set_search_seed(-1)) ]) :-
+    load_clues(File, Words),
+    crosswordsmith_core:set_search_seed(Seed),
+    crosswordsmith_arrange:arrange_best_layout(Words, N, 50_000_000, _, _, Outcome),
+    assertion(Outcome == placed).
+
 :- end_tests(layout_search).
