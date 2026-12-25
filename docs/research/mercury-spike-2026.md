@@ -2,7 +2,8 @@
 
 **Status:** finished spike, 2026-12-25. **Plan:** [mercury-spike.md](../plans/mercury-spike.md).
 **Code and raw results:** [experiments/mercury](../../experiments/mercury/README.md).
-Nothing in the shipped engine was changed.
+The spike itself changed nothing in the shipped engine. The bug it found was fixed separately,
+on 2026-12-25 ([A-F2](../experiments.md)); the timings here are from before that fix.
 
 ## Summary
 
@@ -16,8 +17,8 @@ very large integers, which SWI-Prolog already does in C.
 
 I don't recommend moving the engine to Mercury. For everyday requests the search is already a
 small part of the total time, and three cheaper changes came out of the spike
-([below](#what-is-worth-doing)). The main one is a bug: some ordinary seeded requests run for
-many minutes.
+([below](#what-is-worth-doing)). The main one was a bug, now fixed: some ordinary seeded
+requests ran for many minutes.
 
 ## What was compared
 
@@ -125,28 +126,26 @@ word positions for `arrange`.
 
 ## Bug found in the shipped engine
 
-**Some ordinary `arrange --strict --seed N` requests run for many minutes.** On the 15×15
+**Fixed 2026-12-25:** see entry A-F2 in the [experiments log](../experiments.md).
+
+Some ordinary `arrange --strict --seed N` requests ran for many minutes. On the 15×15
 40-word and 21×21 80- and 82-word lists, 8 of 72 seeded requests ran past 30 seconds. One
 (`ladder_15x15_40w`, seed 10) took 15 minutes and then succeeded.
 
-The cause is `has_legal_order/2` in
-[layout_search.pl](../../prolog/crosswordsmith/layout_search.pl). It looks for a legal order in
-which to place a finished layout's words, and that search doesn't count towards the node limit.
-All 8 requests were stuck there. It also dominates some requests that do finish: 9.4 of 9.5
-seconds for `ladder_15x15_32w`, seed 7.
+The cause was `has_legal_order/2` in
+[layout_search.pl](../../prolog/crosswordsmith/layout_search.pl). It looked for a legal order
+in which to place a finished layout's words, and that search didn't count towards the node
+limit. All 8 requests were stuck there. It also dominated some requests that did finish: 9.4
+of 9.5 seconds for `ladder_15x15_32w`, seed 7.
 
-A faster language doesn't fix it. All 8 also ran past 60 seconds in the fast Mercury version.
-
-To reproduce:
-
-```sh
-./crosswordsmith arrange --strict --size 15 --seed 10 --input fixtures/ladder_15x15_40w.pl
-```
+A faster language didn't fix it. All 8 also ran past 60 seconds in the fast Mercury version.
+A better algorithm did: all 8 now finish in about a second or less. The Mercury versions in
+[experiments/mercury](../../experiments/mercury/README.md) still have the old check.
 
 ## What is worth doing
 
-1. **Limit the order check.** Count its steps against the node limit, or find a better
-   algorithm. This is the only finding that users can hit today.
+1. **Limit the order check. Done** (A-F2): a backwards test settles almost every case, and the
+   search behind it now counts towards the node limit.
 2. **Ship the command line as a saved state.** In a quick probe on one request, `swipl -c` cut
    the whole command from 0.16 s to 0.09 s with identical output. Search speed barely shows at
    that scale: `-O` made no visible difference to the same kind of request.

@@ -132,7 +132,7 @@ check(T) :-
     ; Out = enum(A, B) -> nb_getval(digest, H), nb_getval(plain, Pl), format("  enum layouts=~w placements=~w plain=~w digest=~16r~n", [A, B, Pl, H])
     ; true ).
 
-% A few searches never come back: has_legal_order/2 has no node limit. Such
+% A few searches never came back: has_legal_order had no node limit until A-F2. Such
 % tasks are reported on stderr and left out (see tasks/oracle.sh).
 check_limited(T) :-
     T = task(_, ID, _, _, _, _, _),
