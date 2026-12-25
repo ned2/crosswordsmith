@@ -388,8 +388,17 @@ NOT SWI's default full-library, 13-package image.
   `test/stack_free.mjs` checks that memory stays flat. The cost is about 55 ms
   (6%) and 66 MB on a 50,000-word 13x13 fill, whose stacks now really shrink
   and have to grow again; other workloads are within 1-4% either way, and the
-  peak of a 173,000-word fill falls from about 720 to 500 MB. When bumping the
-  SWI pin, check whether both problems are fixed upstream.
+  peak of a 173,000-word fill falls from about 720 to 500 MB.
+
+  Both problems are fixed upstream, after 11.1.2: the leak in `78d718c41`
+  ([#1685](https://github.com/SWI-Prolog/swipl-devel/issues/1685)) and
+  `tmp_free()` in `1194ebb48`. Once the SWI pin includes both, choose between
+  (measure first):
+  - **SWI's own `pl-alloc.c`:** `web-alloc.c` and its link checks go. In a
+    test build with the same leak fix, the 50,000-word fill lost its 6% and
+    66 MB, but a 173,000-word fill peaked at 718 MB, not 496 MB.
+  - **`malloc()` stacks, for the lower peak:** `web-alloc.c` stays, without its
+    own `tmp_free()` and `stack_free()`.
 
 The pinned SWI tree is never patched and its own `wasm-preload/` staging is
 never touched (its files are ninja outputs — in-place pruning would be

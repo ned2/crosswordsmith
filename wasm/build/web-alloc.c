@@ -16,7 +16,10 @@
    But that path has a bug of its own on 32-bit targets such as wasm32:
    tmp_malloc() puts a `word` (8 bytes) before the block, and tmp_free() steps
    back over a size_t (4 bytes), so it passes free() the wrong address. Hence
-   the two functions below; the build fails if SWI's are still linked. */
+   the two functions below; the build fails if SWI's are still linked.
+
+   Both are fixed upstream after 11.1.2, in 78d718c41 (#1685) and 1194ebb48.
+   wasm/README.md, "Stack memory", has the options once the pin includes them. */
 
 #define EMIT_ALLOC_INLINES 1    /* as pl-alloc.c does before this include */
 #include "pl-incl.h"            /* config.h, and the real prototypes */
