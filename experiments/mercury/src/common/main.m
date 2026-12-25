@@ -167,3 +167,15 @@ round([First | Firsts], Max, Log, Prob, N, Shuffle, Wanted, !Best, End, !IO) :-
     ( if Found >= Wanted then End = placed_end
     else if Res = exhausted, Found = 0 then End = exhausted_end
     else round(Firsts, Max, Log, Prob, N, Shuffle, Wanted, !Best, End, !IO) ).
+
+%---------------------------------------------------------------------------%
+% For the browser build: words separated by spaces, seed -1 = none.
+% The answer is "outcome reward id:start:dir,..." on a Size x Size grid.
+
+:- pred solve(string::in, int::in, int::in, string::out, io::di, io::uo) is det.
+:- pragma foreign_export("C", solve(in, in, in, out, di, uo), "search_solve").
+solve(Words, Size, Seed, Answer, !IO) :-
+    Task = task("request", "", Size, unlimited, Seed, 1, list.map(string.to_char_list, string.words(Words))),
+    run(no, Task, Out, !IO),
+    ( Out = o_request(O, R, Ts), Answer = string.format("%s %d %s", [s(O), i(R), s(layout_text(Ts))])
+    ; ( Out = o_search(_, _) ; Out = o_enum(_, _) ), Answer = "" ).
