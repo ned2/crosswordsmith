@@ -103,6 +103,17 @@ A 2026 competitive re-scan ([`research/setter-tool-landscape-2026.md`](./researc
 
 These do not change any `done` engine row above. Only item 3 sits under the still-open engine **OD-8**; `xword` has its own spec/status tracker. The full ranked, surface-split roadmap is in the research doc §F.
 
+### Engine and browser backlog (2026-12-26)
+
+Left over from the browser performance and memory work. None is urgent or started.
+
+| # | Item | What is known | Next step |
+|---|---|---|---|
+| 1 | **Same fill, different result.** Near the 256 MB stack limit, one request can succeed and the next identical one return `resource_exhausted`. | The case seen: the 172,823-word `enable1` list on a grid with slots of 12 different lengths (2 to 15), in Chrome. It worked once, then failed three times in a row. The outcome depends on when Prolog collects garbage ([`../wasm/README.md`](../wasm/README.md), "Large word lists"). | Make a borderline request end the same way every time, either by collecting garbage at fixed points during the load or by using less memory. Test: repeat that fill in one worker. The grid is 15x15 with every second row all black, and the other rows split into across slots of 3+11, 4+10, 6+8, 7+7, 13, 12+2, 14 and 15. |
+| 2 | **Big fills on a real phone.** | A fill with `enable1` peaks at about 500 MB of WASM memory. Measured on one laptop only; a phone browser may end the tab before the engine reports an error. | Open a test page on a phone, fill with `enable_50k` and then `enable1`, and record the result and any crash. Then document a safe list size for phones. Needs a person with the phone. |
+| 3 | **A build on another computer.** | Two builds on one machine, with different folders, file systems, toolchain copies, `HOME`, language and time zone, gave byte-identical files. A different computer is untested. | Run `wasm/build/build-wasm.sh` on a second machine or in CI and compare the `buildId` in `build-manifest.json`. |
+| 4 | **Trim three more library predicates.** | The build reports "3 more library ones could be: --update-drop". The saving is tiny. | At the next engine change, run `make-state.sh --update-drop` and review the diff of `state-drop.txt` ([`../wasm/README.md`](../wasm/README.md)). Not worth a release alone: a new engine file costs each returning visitor a download. |
+
 ### Audit & remediation (2026-06-30) — done
 
 A full 7-lane multi-agent code review (spec-conformance AC-by-AC, per-module correctness for `arrange`/`fill`/`lint`/`stockgrid`/`export`, CLI + cross-cutting invariants, tests + docs integrity) with adversarial per-finding verification produced **16 findings** (2 high, 2 med, 11 low, 1 nit); **all 16 are fixed**. Highlights:
