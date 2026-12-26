@@ -123,8 +123,9 @@ word positions for `arrange`.
   element unless its lower bound is 0. Reported upstream on 2026-12-26 as
   [#158](https://github.com/Mercury-Language/mercury/issues/158), with related bugs in the
   development version as [#157](https://github.com/Mercury-Language/mercury/issues/157).
-- **Flexibility:** there is no interactive way to inspect or patch a running search as there
-  is in SWI-Prolog. Every change means a rebuild.
+- **Flexibility:** every change means a rebuild. A running search can be inspected with
+  Mercury's debugger, `mdb`, if it was built with debugging on, but it can't be patched as it
+  can in SWI-Prolog.
 
 ## Bug found in the shipped engine
 
