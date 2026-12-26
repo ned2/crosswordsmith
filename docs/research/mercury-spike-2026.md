@@ -120,7 +120,9 @@ word positions for `arrange`.
   must survive backtracking, so they need impure code. Two optimisations that reorder goals
   had to be turned off to keep the search order exact.
 - **Small ecosystem:** I hit one library bug. In 22.01.9, `bt_array` returns the wrong
-  element unless its lower bound is 0. I haven't checked whether it is already reported.
+  element unless its lower bound is 0. Reported upstream on 2026-12-26 as
+  [#158](https://github.com/Mercury-Language/mercury/issues/158), with related bugs in the
+  development version as [#157](https://github.com/Mercury-Language/mercury/issues/157).
 - **Flexibility:** there is no interactive way to inspect or patch a running search as there
   is in SWI-Prolog. Every change means a rebuild.
 
