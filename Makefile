@@ -2,7 +2,7 @@
 
 SHELL := /bin/bash
 
-.PHONY: test test-wasm test-xword xword-parity unit golden update-golden fuzz bench bench-check bench-exact bench-record bench-log bench-history bench-matrix bench-arrange-verify bench-arrange-promote bench-greedy bench-greedy-check bench-greedy-exact bench-greedy-record bench-greedy-log bench-greedy-history bench-greedy-identity bench-greedy-verify bench-greedy-promote
+.PHONY: test cli test-wasm test-xword xword-parity unit golden update-golden fuzz bench bench-check bench-exact bench-record bench-log bench-history bench-matrix bench-arrange-verify bench-arrange-promote bench-greedy bench-greedy-check bench-greedy-exact bench-greedy-record bench-greedy-log bench-greedy-history bench-greedy-identity bench-greedy-verify bench-greedy-promote
 
 BENCH_FORMAT ?= text
 BENCH_ARGS ?=
@@ -10,6 +10,16 @@ BENCH_ARGS ?=
 # Full suite: plunit tests + golden-output regression.
 test:
 	./run_tests.sh
+
+# The CLI as one precompiled file, bin/crosswordsmith: same behaviour as the
+# ./crosswordsmith script, about 60 ms less start-up per run. Always rebuilt (in
+# under a second), because neither an engine edit nor a new swipl updates it.
+# The class must stay `runtime`: in a `development` state swipl itself reads our
+# arguments (--help prints swipl's help). A runtime state can't autoload, hence
+# --undefined=error.
+cli:
+	@mkdir -p bin
+	swipl -o bin/crosswordsmith --class=runtime --undefined=error -c crosswordsmith
 
 # One-command wasm battery (wasm/test/run_all.sh): stage swipl-web artifacts +
 # qcompile the app qlf with the WASM swipl (both skipped when fresh), then

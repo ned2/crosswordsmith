@@ -13,6 +13,7 @@ __pycache__/
 
 # SWI-Prolog (compiled Quick Load Files + saved states)
 *.qlf
+/bin/
 
 # Scratch / working files
 scratch/

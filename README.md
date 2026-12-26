@@ -74,6 +74,18 @@ swipl` shebang, so it follows your `PATH`). A bare invocation prints usage and
 exits non-zero; every capability is a verb. If you do not have execute permission
 set, run it as `swipl crosswordsmith <args…>`.
 
+The script loads the source on every run, which takes most of the time of a small
+request. `make cli` builds the same program into one precompiled file,
+`bin/crosswordsmith`, which cuts such a request from about 100 ms to about 35 ms:
+
+    $ make cli
+    $ bin/crosswordsmith arrange --input <file> [options]
+
+The file is a SWI-Prolog saved state, for use on the machine that built it: it needs
+the same `swipl`, and takes `fill`'s default word list from this checkout. Run
+`make cli` again after changing the source or updating SWI-Prolog. It ignores
+`--stack-limit`, so use the script when a `fill` needs a larger stack.
+
     $ ./crosswordsmith arrange --input <file> [options]
 
 ### `arrange` — lay out a closed set of words

@@ -108,6 +108,9 @@ the README.
 
 ## Verification
 
+- `make test` also builds the precompiled CLI (`make cli`, into the gitignored
+  `bin/`) and repeats the CLI checks on it. While editing, run the
+  `./crosswordsmith` script: `bin/crosswordsmith` doesn't pick up source changes.
 - Full native suite: `make test` or `./run_tests.sh` (plunit + goldens + CLI
   exit-code checks).
 - Fast inner loop: `make unit` (plunit only) — prefer this while iterating on
