@@ -98,6 +98,10 @@ the README.
   rather than accumulating it in a growing prose plan. Post-compaction
   recovery then reloads a 40-line script instead of re-reading a 777-line
   document (which one session did 34 times).
+- `/tmp` is a small ramdisk shared by every session, and agent scratchpads live
+  there. Put large output (build trees, source copies, bundles, big logs) in
+  the gitignored `scratch/` instead, and delete it when the work is finished.
+  Say so when you brief a subagent.
 - Items marked best-effort / optional / Stretch carry an implicit STOP
   condition: if the happy path fails, document the gap and move on — that IS
   the completed outcome. Do not research or build probes to close the gap,
