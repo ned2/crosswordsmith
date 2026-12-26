@@ -19,7 +19,7 @@ All built on this machine (GCC 15.3.0, cmake 4.3.4, Ninja, `RelWithDebInfo`
 |---|---|---|---|
 | `v10110` | `aa6289399` (V10.1.10-17) | scratch rebuild | OFF |
 | `v1110` | `6429d4aca` (V11.1.0-31) | scratch rebuild — the reference | OFF |
-| `v1111` | `2ecdb58d4` (V11.1.1-133) | the installed `/home/ned/opt/swipl-devel` | OFF (stale cache) |
+| `v1111` | `2ecdb58d4` (V11.1.1-133) | the installed `~/opt/swipl-devel` | OFF (stale cache) |
 | `v1110on` | `6429d4aca` | scratch rebuild | ON |
 
 Scratch sources were exported with `git archive` from the `~/src/swipl-devel`

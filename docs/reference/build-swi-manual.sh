@@ -57,7 +57,7 @@ heading() { grep -m1 -E '\S' "$1" 2>/dev/null | sed -E 's/^#+ *//; s/ +$//' | cu
     echo "# SWI-Prolog reference manual - topic index"
     echo
     echo "Version **$ver** (matches the installed \`swipl\`). Generated from"
-    echo "\`$doc/{Manual,packages}/*.html\` by \`docs/reference/build-swi-manual.sh\`."
+    echo "\`${doc/#"$HOME"\//\~/}/{Manual,packages}/*.html\` by \`docs/reference/build-swi-manual.sh\`."
     echo "Grep across this directory to find a predicate; open a topic file to read it."
     echo
     echo "## Core manual"
