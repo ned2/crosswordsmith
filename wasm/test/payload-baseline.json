@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "recorded": "2026-12-25T14:44:48.765Z",
+  "recorded": "2026-12-26T04:23:55.606Z",
   "machine": {
     "platform": "linux 7.3.8-070308-generic",
     "cpu": "AMD Ryzen 7 7730U with Radeon Graphics",
@@ -12,7 +12,7 @@
     }
   },
   "build": {
-    "buildId": "3f31aef9ebbf165f987e6b25e17c9fd12280ff79a16daad91cf7a2a49739a557",
+    "buildId": "acd7850994dd92bfd29fbce9b6254f13bdb8f23f41ee648b23d1308f3265b942",
     "swiplCommit": "abff34da40e95cd99d8d6fc71ee53bf4d1af62eb",
     "packages": [
       "packages/clib",
@@ -30,26 +30,26 @@
     "worker.js": {
       "file": "worker.js",
       "raw": 25616,
-      "gzip": 9545,
-      "brotli": 8241
+      "gzip": 9542,
+      "brotli": 8246
     },
     "build-manifest.json": {
       "file": "build-manifest.json",
       "raw": 1876,
-      "gzip": 961,
-      "brotli": 856
+      "gzip": 960,
+      "brotli": 853
     },
     "swipl-web.js": {
-      "file": "swipl-web.724670b4cea1.js",
-      "raw": 126659,
-      "gzip": 34157,
-      "brotli": 30072
+      "file": "swipl-web.285edfc38dbd.js",
+      "raw": 126548,
+      "gzip": 34131,
+      "brotli": 30070
     },
     "swipl-web.wasm": {
-      "file": "swipl-web.189acb44e1c6.wasm",
-      "raw": 965871,
-      "gzip": 380717,
-      "brotli": 313392
+      "file": "swipl-web.7ecd90e20a27.wasm",
+      "raw": 965819,
+      "gzip": 380759,
+      "brotli": 313547
     },
     "swipl-web.data": {
       "file": "swipl-web.0aa6c91cc968.data",
@@ -58,39 +58,39 @@
       "brotli": 1606
     },
     "crosswordsmith.prc": {
-      "file": "crosswordsmith.6bef7f527e97.prc",
-      "raw": 445636,
-      "gzip": 179605,
-      "brotli": 146614
+      "file": "crosswordsmith.8795dbfcba8f.prc",
+      "raw": 440826,
+      "gzip": 179106,
+      "brotli": 146577
     },
     "swipl-web.deferred.wasm": {
-      "file": "swipl-web.56303ff94d02.wasm",
+      "file": "swipl-web.69e595c09def.wasm",
       "raw": 436148,
-      "gzip": 195735,
-      "brotli": 164810
+      "gzip": 195745,
+      "brotli": 164925
     },
     "worker (hashed)": {
-      "file": "worker.024b1b7d04bd.js",
+      "file": "worker.4a3916a00bf9.js",
       "raw": 9993,
-      "gzip": 3369,
-      "brotli": 2997
+      "gzip": 3368,
+      "brotli": 2995
     }
   },
   "aggregates": {
     "startUp": {
-      "raw": 1574995,
-      "gzip": 605810,
-      "brotli": 499925
+      "raw": 1570022,
+      "gzip": 605324,
+      "brotli": 500046
     },
     "engineTrio": {
-      "raw": 1103743,
-      "gzip": 416660,
-      "brotli": 345070
+      "raw": 1103580,
+      "gzip": 416676,
+      "brotli": 345223
     },
     "shippedSet": {
-      "raw": 2013019,
-      "gzip": 802506,
-      "brotli": 665591
+      "raw": 2008046,
+      "gzip": 802029,
+      "brotli": 665824
     }
   },
   "scenarios": {
@@ -100,12 +100,12 @@
         "/sdk/crosswordsmith.mjs": 1,
         "/favicon.ico": 1,
         "/client/worker.js": 2,
-        "/client/swipl-web.189acb44e1c6.wasm": 2,
-        "/client/swipl-web.724670b4cea1.js": 2,
-        "/client/crosswordsmith.6bef7f527e97.prc": 2,
+        "/client/swipl-web.7ecd90e20a27.wasm": 2,
+        "/client/swipl-web.285edfc38dbd.js": 2,
+        "/client/crosswordsmith.8795dbfcba8f.prc": 2,
         "/client/swipl-web.0aa6c91cc968.data": 2
       },
-      "modeledColdBrotli": 999850
+      "modeledColdBrotli": 1000092
     },
     "sdk-eager/immutable": {
       "requests": {
@@ -113,12 +113,12 @@
         "/sdk/crosswordsmith.mjs": 1,
         "/favicon.ico": 1,
         "/client/worker.js": 2,
-        "/client/swipl-web.189acb44e1c6.wasm": 1,
-        "/client/swipl-web.724670b4cea1.js": 1,
-        "/client/crosswordsmith.6bef7f527e97.prc": 1,
+        "/client/swipl-web.7ecd90e20a27.wasm": 1,
+        "/client/swipl-web.285edfc38dbd.js": 1,
+        "/client/crosswordsmith.8795dbfcba8f.prc": 1,
         "/client/swipl-web.0aa6c91cc968.data": 1
       },
-      "modeledColdBrotli": 508166
+      "modeledColdBrotli": 508292
     },
     "raw-single/no-cache-headers": {
       "requests": {
@@ -126,12 +126,12 @@
         "/sdk/crosswordsmith.mjs": 1,
         "/favicon.ico": 1,
         "/client/worker.js": 1,
-        "/client/swipl-web.189acb44e1c6.wasm": 1,
-        "/client/swipl-web.724670b4cea1.js": 1,
-        "/client/crosswordsmith.6bef7f527e97.prc": 1,
+        "/client/swipl-web.7ecd90e20a27.wasm": 1,
+        "/client/swipl-web.285edfc38dbd.js": 1,
+        "/client/crosswordsmith.8795dbfcba8f.prc": 1,
         "/client/swipl-web.0aa6c91cc968.data": 1
       },
-      "modeledColdBrotli": 499925
+      "modeledColdBrotli": 500046
     },
     "raw-single/immutable": {
       "requests": {
@@ -139,12 +139,12 @@
         "/sdk/crosswordsmith.mjs": 1,
         "/favicon.ico": 1,
         "/client/worker.js": 1,
-        "/client/swipl-web.189acb44e1c6.wasm": 1,
-        "/client/swipl-web.724670b4cea1.js": 1,
-        "/client/crosswordsmith.6bef7f527e97.prc": 1,
+        "/client/swipl-web.7ecd90e20a27.wasm": 1,
+        "/client/swipl-web.285edfc38dbd.js": 1,
+        "/client/crosswordsmith.8795dbfcba8f.prc": 1,
         "/client/swipl-web.0aa6c91cc968.data": 1
       },
-      "modeledColdBrotli": 499925
+      "modeledColdBrotli": 500046
     }
   },
   "timing": {
@@ -154,37 +154,37 @@
     "sdkEager": {
       "readinessMs": {
         "n": 10,
-        "median": 91.5,
-        "mean": 92.3,
+        "median": 95.2,
+        "mean": 95.2,
         "min": 88.7,
-        "max": 102.8,
-        "p95": 102.8
+        "max": 101.3,
+        "p95": 101.3
       },
       "firstArrangeMs": {
         "n": 10,
-        "median": 12.3,
-        "mean": 12.7,
-        "min": 11.7,
-        "max": 15.2,
-        "p95": 15.2
+        "median": 13.6,
+        "mean": 14.2,
+        "min": 12.5,
+        "max": 16.9,
+        "p95": 16.9
       }
     },
     "rawSingleWorker": {
       "readinessMs": {
         "n": 10,
-        "median": 91.3,
-        "mean": 91.3,
-        "min": 88.1,
-        "max": 93.1,
-        "p95": 93.1
+        "median": 94.4,
+        "mean": 94.5,
+        "min": 89.7,
+        "max": 98.4,
+        "p95": 98.4
       },
       "firstArrangeMs": {
         "n": 10,
-        "median": 11.5,
-        "mean": 11.6,
-        "min": 11.3,
-        "max": 12,
-        "p95": 12
+        "median": 12.3,
+        "mean": 12.5,
+        "min": 11.9,
+        "max": 13.9,
+        "p95": 13.9
       }
     }
   },
@@ -192,9 +192,9 @@
     "note": "page JS heap after first arrange (sdk mode); quantized, EXCLUDES worker wasm heaps - informational only",
     "usedJsHeapBytes": {
       "n": 10,
-      "median": 1245025,
-      "mean": 1245031,
-      "min": 1245025,
+      "median": 1245001,
+      "mean": 1245005.8,
+      "min": 1244953,
       "max": 1245049,
       "p95": 1245049
     }
