@@ -212,6 +212,41 @@ It's idempotent-ish (skips already-staged deps) and drops all outputs into
 artifact names (`wasm/build/stamp-manifest.sh` — provenance + CDN cache
 safety).
 
+**Same files everywhere.** The same source gives byte-identical published
+files whichever folder or machine they are built on, and none of them contains
+the builder's folder names. Before this, the state, the `.js` and the `.wasm`
+all carried absolute paths, so building in another checkout changed the hashed
+names and made visitors download an unchanged engine again. What it takes:
+
+- *C code:* `-fmacro-prefix-map` for `__FILE__`, a fixed
+  `CMAKE_INSTALL_PREFIX` (SWI-Prolog compiles it in; nothing is installed),
+  and `SOURCE_DATE_EPOCH` from the pinned commit, for the build date.
+- *The `.js`:* the profile link writes to a relative path, because Emscripten's
+  file packager copies that path into the file.
+- *The state:* `build/state-neutral.py` replaces the paths in the finished
+  state with `/swipl-build/...` and `/crosswordsmith/...`, and zeroes the file
+  times. It edits SWI-Prolog's binary format, so it fails the build on anything
+  it does not recognise. `state-replay.mjs` compares the result with an
+  unedited state.
+- *Prolog build steps:* they run under `stable_node` (`build/stable-env.sh`),
+  because SWI-Prolog saves traces of `HOME`, the language and a start in `/`.
+  Its boot file and library `.qlf` files are rebuilt from scratch every time:
+  an incremental rebuild can order their tables differently.
+
+Step 6 fails the build if a published file contains the path of the
+SWI-Prolog source, this repository, `WASM_HOME` or the home folder. It cannot
+see other differences, so **after a pin bump** also build in a second folder
+and compare the `buildId` in the two `build-manifest.json` files:
+
+```bash
+git worktree add /some/other/folder
+SWIPL_SRC=/some/other/swipl-devel /some/other/folder/wasm/build/build-wasm.sh
+```
+
+If `state-neutral.py` fails after a bump, compare the format in its header
+with `src/pl-qlf.c`. Build in a folder with a plain ASCII path. SWI-Prolog's
+version string comes from `git describe`, so its checkout needs its tags.
+
 **The crosswordsmith-web profile (payload plan Phases 2+3):** what ships is
 NOT SWI's default full-library, 13-package image.
 
