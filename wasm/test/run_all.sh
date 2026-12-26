@@ -46,6 +46,9 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 CLIENT="$ROOT/wasm/client"
 cd "$ROOT"
+# stable_node: node without the builder's own environment
+# shellcheck disable=SC1091
+source "$ROOT/wasm/build/stable-env.sh"
 
 RUN_YIELD=0
 for arg in "$@"; do
@@ -121,7 +124,7 @@ if [ -n "$stale" ]; then
   echo "  qcompile -> crosswordsmith.qlf ($stale; wasm swipl - qlf is word-size-specific)"
   # qcompile writes the .qlf ALONGSIDE ITS SOURCE (basename from the source,
   # independent of CWD) - rename it in place, as build-wasm.sh step 4 does.
-  node "$WASM_SWIPL" \
+  stable_node "$WASM_SWIPL" \
     -g "qcompile('$CLIENT/solve_browser.pl', [include(user)]), halt" \
     -t 'halt(1)'
   mv "$CLIENT/solve_browser.qlf" "$QLF"

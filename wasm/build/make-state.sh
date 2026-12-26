@@ -43,6 +43,13 @@
 # that starts using such a predicate) rerun with --update-drop, which rewrites
 # the list, and review its diff.
 #
+# A NEUTRAL state: state-neutral.py then replaces the paths of the folders it
+# was built in with fixed ones and zeroes the file times, so the same source
+# gives the same bytes in every checkout. The image tree must not be called
+# /swipl, the browser's home: that changes which code start-up runs. Only the
+# trimmed state is rewritten, so the replay below also proves that the
+# rewrite changes no answer.
+#
 # Then it smoke-tests the state the way the browser runs it: --home pointed at
 # DATA_HOME, a tree holding only what the .data ships, and browser_selftest;
 # and state-replay.mjs boots it through ENGINE_DIR's swipl-web.{js,wasm} (the
@@ -57,11 +64,17 @@ if [ $# -ne 6 ]; then
   echo "usage: make-state.sh [--update-drop] SWIPL_JS PRELOAD_HOME APP_QLF OUT DATA_HOME ENGINE_DIR" >&2
   exit 2
 fi
-SWIPL_JS="$1" PRELOAD_HOME="$2" APP_QLF="$3" OUT="$4" DATA_HOME="$5" ENGINE_DIR="$6"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-SWIPL_SRC="$(cd "$(dirname "$SWIPL_JS")/../.." && pwd)"
-FULL_LIB="$(cd "$(dirname "$SWIPL_JS")/.." && pwd)/home/library"
+# Real paths, with symbolic links resolved: SWI-Prolog saves those.
+real() { python3 -I -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1"; }
+SWIPL_JS="$(real "$1")" PRELOAD_HOME="$(real "$2")" APP_QLF="$(real "$3")"
+OUT="$(real "$4")" DATA_HOME="$(real "$5")" ENGINE_DIR="$(real "$6")"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd -P)"
+SWIPL_SRC="$(cd "$(dirname "$SWIPL_JS")/../.." && pwd -P)"
+SWIPL_HOME="$(cd "$(dirname "$SWIPL_JS")/.." && pwd -P)/home"
+FULL_LIB="$SWIPL_HOME/library"
+# shellcheck disable=SC1091
+source "$SCRIPT_DIR/stable-env.sh"
 for f in "$SWIPL_JS" "$PRELOAD_HOME/boot.prc" "$APP_QLF" "$FULL_LIB/qsave.pl" \
          "$ENGINE_DIR/swipl-web.js" "$ENGINE_DIR/swipl-web.wasm"; do
   [ -e "$f" ] || { echo "make-state FAILED: missing $f" >&2; exit 1; }
@@ -72,10 +85,7 @@ TMP_STATE="$OUT.tmp" FULL_STATE="$OUT.untrimmed"
 rm -f "$TMP_STATE" "$FULL_STATE"
 # The patched qsave.pl lives at a FIXED path next to the output, not a mktemp
 # directory: the state records the path of every loaded source file, qsave's
-# included, so a random directory name gave every rebuild different bytes and
-# a new content-hashed .prc name (a needless cache miss on every redeploy).
-# It records each file's modification time too, so the patched copy takes the
-# pinned original's (touch -r below).
+# included, and state-neutral.py has to know it.
 QSAVE_DIR="$OUT.qsave-lean"
 rm -rf "$QSAVE_DIR"
 mkdir "$QSAVE_DIR"
@@ -88,7 +98,6 @@ patch --fuzz=0 --no-backup-if-mismatch -s -d "$QSAVE_DIR" -p1 \
   exit 1
 }
 cat "$SCRIPT_DIR/state-trim.pl" >> "$QSAVE_DIR/qsave.pl"
-touch -r "$FULL_LIB/qsave.pl" "$QSAVE_DIR/qsave.pl"
 python3 -I "$SCRIPT_DIR/state-names.py" "$SWIPL_SRC" "$SWIPL_SRC/src/wasm/prolog.js" "$ENGINE_DIR/swipl-web.js" \
   "$REPO_ROOT/wasm/client/worker.src.js" "$REPO_ROOT/wasm/sdk/crosswordsmith.mjs" \
   > "$QSAVE_DIR/names.pl"
@@ -96,7 +105,7 @@ python3 -I "$SCRIPT_DIR/state-names.py" "$SWIPL_SRC" "$SWIPL_SRC/src/wasm/prolog
 # qsave's own imports (zip, ...) resolve from the full library only AFTER the
 # app is loaded (assertz: appended, so nothing the app loads comes from there).
 save_state() {
-  node "$SWIPL_JS" --home="$PRELOAD_HOME" -q -f none -F none --no-packs \
+  stable_node "$SWIPL_JS" --home="$PRELOAD_HOME" -q -f none -F none --no-packs \
     -g "use_module(library(wasm)),
         load_files('$APP_QLF', [silent(true)]),
         assertz(user:file_search_path(library, '$FULL_LIB')),
@@ -113,6 +122,9 @@ save_state() {
 }
 save_state "$FULL_STATE" true
 save_state "$TMP_STATE" "qsave:trim_load('$QSAVE_DIR/names.pl', '$SCRIPT_DIR/state-drop.txt', $TRIM_MODE)"
+python3 -I "$SCRIPT_DIR/state-neutral.py" "$TMP_STATE" \
+  "$PRELOAD_HOME=/swipl-build/image" "$SWIPL_HOME=/swipl-build/full" \
+  "$QSAVE_DIR=/swipl-build/qsave" "$SWIPL_SRC=/swipl-build/src" "$REPO_ROOT=/crosswordsmith"
 
 # smoke test against the .data's own tree, plus the lean checks (the patch
 # took effect: a silently unpatched qsave would still produce a working state)

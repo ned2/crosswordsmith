@@ -1,7 +1,7 @@
 # SWI-Prolog reference manual - topic index
 
 Version **11.1.2** (matches the installed `swipl`). Generated from
-`/home/ned/opt/swipl-devel/lib/swipl/doc/{Manual,packages}/*.html` by `docs/reference/build-swi-manual.sh`.
+`~/opt/swipl-devel/lib/swipl/doc/{Manual,packages}/*.html` by `docs/reference/build-swi-manual.sh`.
 Grep across this directory to find a predicate; open a topic file to read it.
 
 ## Core manual

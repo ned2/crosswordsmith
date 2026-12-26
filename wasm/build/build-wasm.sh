@@ -50,6 +50,9 @@ log() { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 # build. See docs/plans/wasm-supply-chain-hardening.md.
 # shellcheck disable=SC1091
 source "$SCRIPT_DIR/verify-pin.sh"
+# stable_node: node without the builder's own environment
+# shellcheck disable=SC1091
+source "$SCRIPT_DIR/stable-env.sh"
 
 # --- 0. toolchain: emsdk -----------------------------------------------------
 log "0. emsdk $EMSDK_VERSION"
@@ -104,6 +107,22 @@ verify_superproject_pin "$SWIPL_SRC" "$SWIPL_COMMIT"
 verify_clean_tree "$SWIPL_SRC"
 verify_submodules "$SWIPL_SRC"
 mkdir -p "$BUILD_DIR" && cd "$BUILD_DIR"
+# The same source must give the same files in every checkout and on every
+# machine, and none may carry the builder's folder names (README, "Same files
+# everywhere"). For the C side:
+#  - SWI-Prolog compiles the build date and time in: take the pinned commit's.
+#  - __FILE__ names the source folder: -fmacro-prefix-map gives it a fixed name.
+#  - the install prefix is compiled in too, although nothing is installed.
+# For SWI-Prolog's boot file and library .qlf files, made by ninja below: start
+# without the ones of an earlier build. The order of some of their tables
+# follows what was loaded before, so an incremental rebuild gives other bytes.
+SOURCE_DATE_EPOCH="$(git -C "$SWIPL_SRC" log -1 --format=%ct "$SWIPL_COMMIT")"
+export SOURCE_DATE_EPOCH TZ=UTC LANG=en_US.UTF-8
+unset LC_ALL LC_CTYPE LC_TIME LC_COLLATE LC_MESSAGES LC_NUMERIC LC_MONETARY LANGUAGE
+if [ -d "$BUILD_DIR/home" ]; then
+  find "$BUILD_DIR/home" -name '*.qlf' -type f -delete
+  rm -f "$BUILD_DIR/home/boot.prc"
+fi
 # Direct emcmake instead of upstream's `../scripts/configure -y wasm`: the
 # flags below ARE that preset (Release, find-root, USE_GMP=OFF, no docs/src;
 # emcmake supplies the Emscripten toolchain file; the wasm binary
@@ -118,6 +137,8 @@ mkdir -p "$BUILD_DIR" && cd "$BUILD_DIR"
 emcmake cmake -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_FIND_ROOT_PATH="$WASM_HOME" -DUSE_GMP=OFF \
   -DINSTALL_DOCUMENTATION=OFF -DINSTALL_PROLOG_SRC=OFF \
+  -DCMAKE_C_FLAGS="-fmacro-prefix-map=$SWIPL_SRC=/swipl-build/src" \
+  -DCMAKE_INSTALL_PREFIX=/swipl-build/install \
   -DSWIPL_PACKAGE_LIST="$WASM_PACKAGE_LIST" -G Ninja ..
 ninja swipl-web
 
@@ -139,9 +160,8 @@ ninja swipl-web
 #      src/libswipl.a, so the linker never pulls the archive's full-registry
 #      member; every plugin archive not in the keep-list is dropped from the
 #      link inputs (their only referent was that registry)  [Phase 3, .wasm]
-#   c. output: -o into the profile dir (fixed name: the only path-sensitive
-#      bytes are the PACKAGE_NAME literal, so a constant dir keeps replays
-#      byte-identical — verified by double-link)
+#   c. output: -o into the profile dir, RELATIVE to $BUILD_DIR: the file
+#      packager writes this path into the .js (PACKAGE_NAME)
 # plus one addition:
 #   d. --emit-symbol-map: the release wasm has no name section, so a profile
 #      shows only wasm-function[N]. The map (swipl-web.js.symbols: N:name per
@@ -311,7 +331,7 @@ fi
 LINK_CMD="${LINK_CMD/--preload-file $PRELOAD_SRC@swipl/--preload-file $PRELOAD_DATA@swipl}"
 # (c) + (d). The flag rides on the -o token: ninja's command ends in "&& :",
 # so anything appended to the whole string would go to ":", not to emcc.
-LINK_CMD="${LINK_CMD/-o src\/swipl-web.js/-o $PROFILE_OUT/swipl-web.js --emit-symbol-map -Oz}"
+LINK_CMD="${LINK_CMD/-o src\/swipl-web.js/-o ${PROFILE_OUT#"$BUILD_DIR/"}/swipl-web.js --emit-symbol-map -Oz}"
 LINK_CMD="${LINK_CMD/ src\/libswipl.a/ $PROFILE_INC/pl-load.c.o $PROFILE_INC/web-stubs.c.o $PROFILE_INC/web-alloc.c.o src/libswipl.a}"
 # (g) the trimmed export list
 EXPORTS_TOKEN="EXPORTED_FUNCTIONS=@$SWIPL_SRC/src/wasm/exports.json"
@@ -394,7 +414,7 @@ cp "$PROFILE_OUT/swipl-web.data" "$CLIENT_DIR/"
 # (basename from the source, independent of CWD) — so rename it in place. (Earlier
 # recipes cp'd from $BUILD_DIR/src, which never existed; caught by a clean rebuild.)
 log "4. qcompile -> $CLIENT_DIR/crosswordsmith.qlf"
-node "$BUILD_DIR/src/swipl.js" \
+stable_node "$BUILD_DIR/src/swipl.js" \
   -g "qcompile('$CLIENT_DIR/solve_browser.pl', [include(user)]), halt" \
   -t 'halt(1)'
 mv "$CLIENT_DIR/solve_browser.qlf" "$CLIENT_DIR/crosswordsmith.qlf"
@@ -424,5 +444,19 @@ WASM_HOME="$WASM_HOME" python3 -I "$SCRIPT_DIR/split-wasm.py" "$PROFILE_OUT" "$C
 log "5. provenance -> $CLIENT_DIR/build-manifest.json"
 CLIENT_DIR="$CLIENT_DIR" SWIPL_SRC="$SWIPL_SRC" PRELOAD_PROFILE=crosswordsmith-web \
   "$SCRIPT_DIR/stamp-manifest.sh"
+
+# --- 6. nothing published names this machine's folders ------------------------
+log "6. no build paths in the published files"
+for p in "$SWIPL_SRC" "$REPO_ROOT" "$WASM_HOME" "$(cd "$SWIPL_SRC" && pwd -P)" \
+         "$(cd "$REPO_ROOT" && pwd -P)" "$(cd "$WASM_HOME" && pwd -P)" "${HOME%/}/"; do
+  if [ "$p" = / ]; then continue; fi          # no home folder to look for
+  if grep -alF -- "$p" "$CLIENT_DIR"/build-manifest.json "$CLIENT_DIR"/worker.js \
+       "$CLIENT_DIR"/worker.[0-9a-f]*.js "$CLIENT_DIR"/swipl-web.[0-9a-f]*.{js,wasm,data} \
+       "$CLIENT_DIR"/crosswordsmith.[0-9a-f]*.prc "$CLIENT_DIR"/THIRD_PARTY_NOTICES.md; then
+    echo "build FAILED: the files above contain the build path $p" >&2
+    exit 1
+  fi
+done
+echo "  none"
 
 log "done — serve wasm/client/ (see wasm/README.md) and open the page."
