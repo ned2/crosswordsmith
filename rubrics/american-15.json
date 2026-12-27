@@ -1,0 +1,14 @@
+{
+  "name": "american-15",
+  "size": 15,
+  "rules": { "checking": "full", "minLength": 3, "minSlots": 68, "maxSlots": 78, "maxBlocks": 42 },
+  "score": [
+    { "feature": "weakLinks",           "weight": -30 },
+    { "feature": "slots",               "weight": -5,  "minLength": 3, "maxLength": 3, "above": 12 },
+    { "feature": "slots",               "weight": -5,  "minLength": 11 },
+    { "feature": "slots",               "weight": -5,  "target": 76 },
+    { "feature": "blocks",              "weight": -5,  "target": 38 },
+    { "feature": "largestBlockGroup",   "weight": -10, "above": 4 }
+  ],
+  "variety": { "minCellDifference": 12, "maxSameLengths": 1 }
+}

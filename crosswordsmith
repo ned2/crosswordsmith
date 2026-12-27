@@ -49,6 +49,7 @@ negatable with --no-; see `crosswordsmith ~w --help`)~n", [Verb, Bad, Verb]),
 cli([arrange|Args]) :- !, arrange_cli(Args).
 cli([lint|Args])    :- !, lint_cli(Args).
 cli([export|Args])  :- !, export_cli(Args).
+cli([grids|Args])   :- !, grids_cli(Args).
 cli([fill|Args])    :- !, fill_cli(Args).
 cli([Verb|_]) :-
     format(user_error, "crosswordsmith: unknown verb `~w`~n~n", [Verb]),
@@ -56,7 +57,7 @@ cli([Verb|_]) :-
 
 help_flag('--help'). help_flag('-h'). help_flag(help).
 
-verb(arrange). verb(lint). verb(export). verb(fill).
+verb(arrange). verb(lint). verb(export). verb(grids). verb(fill).
 
 % optparse auto-negates every boolean flag (--no-strict, --no-allow-asymmetry,
 % ...), but those flag NAMES are undocumented and a footgun (--no-strict reads as
@@ -78,13 +79,16 @@ Verbs that build a grid - two ways in, chosen by what you already have:~n~n\c
 Verbs that work on a grid - arrange and fill each produce a layout:~n~n\c
 ~w~n\c
 ~w~n~n\c
+And to get blank grids for fill:~n~n\c
+~w~n~n\c
 Run `crosswordsmith <verb> --help` for a verb's options.~n",
     % Verb lines are ~w atoms so their 4-space indent survives: an inline
     % `~n\c` continuation would otherwise swallow the next line's leading space.
     [ '    arrange   Have the words, need a grid?   Interlock them into one.',
       '    fill      Have the grid, need the words? Fill it from a dictionary.',
       '    lint      Validate a layout against a house-style rule profile.',
-      '    export    Convert a layout to a shareable format (ipuz or Exolve).' ]).
+      '    export    Convert a layout to a shareable format (ipuz or Exolve).',
+      '    grids     Generate blank grids and keep the best by your own scoring.' ]).
 
 
 % --- the `arrange` verb -----------------------------------------------------
@@ -288,6 +292,7 @@ cli_error(X)  :- fail_with('crosswordsmith arrange', X).
 lint_err(X)   :- fail_with('crosswordsmith lint', X).
 export_err(X) :- fail_with('crosswordsmith export', X).
 fill_err(X)   :- fail_with('crosswordsmith fill', X).
+grids_err(X)  :- fail_with('crosswordsmith grids', X).
 
 
 % --- the `lint` verb (design-spec §8.1) -------------------------------------
@@ -394,6 +399,77 @@ resolve_export_format(ipuz, ipuz) :- !.
 resolve_export_format(exolve, exolve) :- !.
 resolve_export_format(F, _) :-
     export_err('unknown format ~w; choose ipuz or exolve'-[F]).
+
+
+% --- the `grids` verb (design-spec §8.3a) -----------------------------------
+
+grids_opts_spec(
+    [ [opt(help),   type(boolean), default(false),
+       shortflags([h]), longflags([help]),  help('show these grids options')],
+      [opt(rubric), type(atom),    default(''), meta('FILE'),
+       longflags([rubric]),                  help('REQUIRED: the scoring rubric (JSON): size, hard rules, scoring terms and variety. Start from a copy of one in rubrics/')],
+      [opt(count),  type(integer), default(10), meta('K'),
+       longflags([count]),                   help('how many grids to return, best first')],
+      [opt(pool),   type(integer), default(1000), meta('M'),
+       longflags([pool]),                    help('how many different legal grids to generate and score before choosing. More takes longer and finds better grids')],
+      [opt(budget), type(integer), default(-1), meta('N'),
+       longflags([budget]),                  help('inference budget for the search (default 3,000,000,000). If it ends first, the grids found so far are scored')],
+      [opt(seed),   type(integer), default(-1), meta('N'),
+       longflags([seed]),                    help('generate a different set, reproducibly, from RNG seed N (>=0). The default is seed 1')],
+      [opt(shuffle), type(boolean), default(false),
+       longflags([shuffle]),                 help('use a FRESH random seed each run; the output records it. Mutually exclusive with --seed')],
+      [opt(verbose), type(boolean), default(false),
+       longflags([verbose]),                 help('report the success summary on stderr; failures and shortfalls print regardless')],
+      [opt(out),    type(atom),    default(''), meta('FILE'),
+       longflags([out]),                     help('write output to FILE instead of stdout')]
+    ]).
+
+grids_cli(Args) :-
+    grids_opts_spec(Spec),
+    catch(opt_parse(Spec, Args, Opts, Positional),
+          _Err,
+          (grids_err('could not parse options'), fail)),
+    (   memberchk(help(true), Opts)
+    ->  grids_usage(user_output)
+    ;   Positional \== []
+    ->  grids_err('takes only flags (got ~w)'-[Positional])
+    ;   grids_dispatch(Opts)
+    ).
+
+grids_usage(S) :-
+    grids_opts_spec(Spec),
+    opt_help(Spec, Help),
+    format(S,
+"Usage: crosswordsmith grids --rubric <rubric.json> [--count K] [--pool M]~n\c
+                           [--budget N] [--seed N | --shuffle]~n~n\c
+Generates legal blank grids, scores them against your rubric, and returns the~n\c
+best ones that are not too alike. Each grid can be saved to its own file and~n\c
+given to `fill --grid`.~n~n~w", [Help]).
+
+grids_dispatch(Opts) :-
+    memberchk(rubric(Rubric), Opts),
+    ( Rubric \== '' -> true ; grids_err('requires --rubric FILE (see rubrics/)') ),
+    memberchk(count(K), Opts), grids_validate_min('--count', K, 1),
+    memberchk(pool(M), Opts),  grids_validate_min('--pool', M, 1),
+    ( M >= K -> true ; grids_err('--pool must be at least --count (got ~w and ~w)'-[M, K]) ),
+    memberchk(budget(Budget), Opts),
+    ( Budget == -1 -> true ; grids_validate_min('--budget', Budget, 1) ),
+    memberchk(seed(SeedOpt), Opts),
+    ( SeedOpt == -1 -> true ; grids_validate_min('--seed', SeedOpt, 0) ),
+    memberchk(shuffle(Shuffle), Opts),
+    (   Shuffle == false -> Seed = SeedOpt
+    ;   SeedOpt == -1 -> set_shuffle_seed(Seed)
+    ;   grids_err('--seed and --shuffle are mutually exclusive')
+    ),
+    memberchk(verbose(Verbose), Opts),
+    set_verbose(Verbose),
+    memberchk(out(OutFile), Opts),
+    with_output(OutFile,
+                gridgen_solve(Rubric, [count(K), pool(M), budget(Budget), seed(Seed)])).
+
+grids_validate_min(_, N, Min) :- integer(N), N >= Min, !.
+grids_validate_min(Flag, N, Min) :-
+    grids_err('~w must be a whole number, ~w or more (got ~w)'-[Flag, Min, N]).
 
 
 % --- the `fill` verb (design-spec §8.4) -------------------------------------

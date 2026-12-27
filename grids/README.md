@@ -1,8 +1,9 @@
 # Stock-grid library
 
 A small, curated set of **pre-validated legal blocked grid templates**
-(design-spec §8.3). These are bundled assets — not generated — that feed the
-`lint` profiles and, later, the `fill` engine. There is no CLI verb.
+(design-spec §8.3). These are bundled assets that feed the `lint` profiles and
+the `fill` engine. To generate new grids in the same format, use
+`crosswordsmith grids` (design-spec §8.3a).
 
 ## Schema (OD-5: a black-square mask is the single source of truth)
 

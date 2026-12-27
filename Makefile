@@ -109,6 +109,9 @@ golden:
 	@diff -u tests/golden/fill_3_rng_seed7.json \
 		<(./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt --seed 7 2>/dev/null) \
 		&& echo "golden (fill --seed 7): OK"
+	@diff -u tests/golden/grids_cryptic_15.json \
+		<(./crosswordsmith grids --rubric rubrics/cryptic-15.json 2>/dev/null) \
+		&& echo "golden (grids cryptic-15): OK"
 	@diff -u tests/golden/fill_scored.json \
 		<(./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/dict_scored_sample.txt 2>/dev/null) \
 		&& echo "golden (fill scored, default prune): OK"
@@ -139,6 +142,8 @@ update-golden:
 	./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt --seed 7 2>/dev/null > tests/golden/fill_3_rng_seed7.json
 	./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/dict_scored_sample.txt 2>/dev/null > tests/golden/fill_scored.json
 	./crosswordsmith fill --grid fixtures/fill_grid_3.json --dict fixtures/dict_scored_sample.txt --min-score 50 --report-json tests/golden/fill_scored_min50_report.json 2>/dev/null > tests/golden/fill_scored_min50.json
+	./crosswordsmith grids --rubric rubrics/cryptic-15.json 2>/dev/null > tests/golden/grids_cryptic_15.json
+	./crosswordsmith grids --rubric rubrics/american-15.json 2>/dev/null > tests/golden/grids_american_15.json
 	./crosswordsmith fill --grid fixtures/fill_grid_15a.json --dict fixtures/dict/enable1.txt 2>/dev/null > tests/golden/fill_15_bench.json
 	./crosswordsmith fill --grid grids/amer11.json --dict dicts/cwl50.dict 2>/dev/null > tests/golden/fill_cwl_amer11.json
 	@echo "Regenerated golden files (arrange fixed/max/fragment/candidates + lint toc + export ipuz/exolve + export titled/styled ipuz/exolve + fill plain/seeded/scored/15-bench/cwl-amer11)"

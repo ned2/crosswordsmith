@@ -20,6 +20,7 @@ run_suite :-
     consult('tests/lint.plt'),
     consult('tests/export.plt'),
     consult('tests/stockgrid.plt'),
+    consult('tests/gridgen.plt'),
     consult('tests/fill.plt'),
     consult('tests/browser.plt'),
     consult('tests/benchmarks.plt'),

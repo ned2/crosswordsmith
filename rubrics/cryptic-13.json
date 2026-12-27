@@ -1,0 +1,17 @@
+{
+  "name": "cryptic-13",
+  "size": 13,
+  "rules": { "checking": "half", "minLength": 3, "minSlots": 20, "maxSlots": 28 },
+  "score": [
+    { "feature": "weakLinks",           "weight": -30 },
+    { "feature": "slots",               "weight": -15, "minLength": 3, "maxLength": 3 },
+    { "feature": "slots",               "weight": -10, "minLength": 12 },
+    { "feature": "slots",               "weight": 5,   "minLength": 5, "maxLength": 9 },
+    { "feature": "slots",               "weight": -10, "target": 24 },
+    { "feature": "distinctLengths",     "weight": 20 },
+    { "feature": "mostOfOneLength",     "weight": -5,  "above": 5 },
+    { "feature": "blocks",              "weight": -2,  "above": 50 },
+    { "feature": "largestBlockGroup",   "weight": -10, "above": 5 }
+  ],
+  "variety": { "minCellDifference": 12, "maxSameLengths": 1 }
+}

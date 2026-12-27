@@ -180,6 +180,17 @@ check_golden "fill 15 bench" \
 check_golden "fill cwl50 amer11 (bundled pairing)" \
     tests/golden/fill_cwl_amer11.json \
     "$CLI" fill --grid grids/amer11.json --dict dicts/cwl50.dict
+# The grid generator on a shipped rubric with every default (§8.3a, AC-GRID-2).
+check_golden "grids cryptic-15" \
+    tests/golden/grids_cryptic_15.json \
+    "$CLI" grids --rubric rubrics/cryptic-15.json
+# american-15 is the slow rubric (~25s), so it runs once, not again on the
+# saved state. It covers AC-GRID-8 for that rubric.
+if ! $cli_only; then
+    check_golden "grids american-15" \
+        tests/golden/grids_american_15.json \
+        "$CLI" grids --rubric rubrics/american-15.json
+fi
 
 echo
 echo "=== CLI exit-code contract (AC-LINT-2) ==="
@@ -223,6 +234,21 @@ check_exit "fill --shuffle with --index rejected" 1 \
 check_exit "fill --seed + --budget composes" 0 \
     "$CLI" fill --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt --seed 7 --budget 1000000
 rm -f "$seed_idx"
+# grids (§8.3a): a generated grid goes straight into fill (AC-GRID-5); usage
+# errors, a bad rubric (AC-GRID-7) and finding nothing (AC-GRID-6) all exit 1.
+one_grid="$(mktemp)"
+python3 -I -c 'import json,sys; json.dump(json.load(open(sys.argv[1]))["grids"][0], open(sys.argv[2],"w"))' \
+    tests/golden/grids_cryptic_15.json "$one_grid"
+check_exit "grids output -> fill --grid" 0 \
+    "$CLI" fill --grid "$one_grid" --dict fixtures/dict/enable1.txt
+rm -f "$one_grid"
+check_exit "grids without --rubric rejected" 1 "$CLI" grids
+check_exit "grids --seed + --shuffle rejected" 1 \
+    "$CLI" grids --rubric rubrics/cryptic-13.json --seed 3 --shuffle
+check_exit "grids --pool below --count rejected" 1 \
+    "$CLI" grids --rubric rubrics/cryptic-13.json --count 5 --pool 4
+check_exit "grids finds nothing -> nonzero" 1 \
+    "$CLI" grids --rubric rubrics/cryptic-13.json --budget 1
 
 # check_stderr <name> <grep-pattern> <want: present|absent> <command...>: run
 # the command (stdout discarded) and assert whether its stderr matches.
@@ -286,6 +312,20 @@ check_stderr "fill --shuffle quiet by default" "shuffle seed" absent \
     "$CLI" fill --shuffle --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt
 check_stderr "fill --shuffle --verbose reports seed" "fill: shuffle seed" present \
     "$CLI" fill --shuffle --verbose --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt
+# grids: quiet on success, summary under --verbose; a shortfall is always
+# reported, with its cause, and a bad rubric is named (AC-GRID-6/7).
+check_stderr "grids quiet by default" "." absent \
+    "$CLI" grids --rubric rubrics/cryptic-13.json --count 2 --pool 5
+check_stderr "grids --verbose summary" "2 chosen from 5 legal grids (seed 1)" present \
+    "$CLI" grids --rubric rubrics/cryptic-13.json --count 2 --pool 5 --verbose
+check_stderr "grids budget shortfall" "found 0 of 10 grids; the budget ended" present \
+    "$CLI" grids --rubric rubrics/cryptic-13.json --budget 1
+check_stderr "grids variety shortfall" "of 60 grids; the rest of the pool of 60 was too similar" present \
+    "$CLI" grids --rubric rubrics/cryptic-13.json --count 60 --pool 60
+check_stderr "grids bad rubric named" "unknown key mask" present \
+    "$CLI" grids --rubric grids/amer11.json
+check_stdout "grids writes nothing when it finds nothing" "." absent \
+    "$CLI" grids --rubric rubrics/cryptic-13.json --budget 1
 
 # The same checks on the saved state. It is rebuilt first, so a stale one is
 # never what gets tested.

@@ -3,15 +3,15 @@ crosswordsmith
 
 A CLI-first crossword **layout, validation, and fill** toolkit in SWI-Prolog. It
 covers the setter's grid workflow end to end — arrange a closed set of words into
-a layout, validate a grid against house-style rules, fill a blocked grid from a
-dictionary, and export to standard interchange formats — emitting deterministic,
+a layout, validate a grid against house-style rules, generate blank grids, fill a
+blocked grid from a dictionary, and export to standard interchange formats — emitting deterministic,
 diffable output throughout. It feeds clue-writing tools; it is not one (no
 auto-cluing). The full product vision and acceptance criteria live in
 [`docs/design-spec.md`](docs/design-spec.md).
 
 Everything is **deterministic by default**: identical input and flags always
-produce byte-identical output — no randomness, no shuffle. (`arrange` and
-`fill` take opt-in `--seed N` / `--shuffle` flags for a reproducible or fresh
+produce byte-identical output — no fresh randomness. (`arrange`,
+`grids` and `fill` take opt-in `--seed N` / `--shuffle` flags for a reproducible or fresh
 pseudo-random result; neither ever touches the default deterministic path —
 see below.) One CLI, one verb per capability:
 
@@ -23,10 +23,12 @@ see below.) One CLI, one verb per capability:
   `american`, `barred-ximenean`): PASS / WARN / FAIL per rule, per word.
 - **`fill`** — take a legal blocked grid and fill every slot from a dictionary,
   your own words pinned as seeds (*Flavour B* — grid-first, open-dictionary).
+- **`grids`** — generate blank blocked grids, score them against a rubric you
+  supply, and return the best ones that are not too alike, ready for `fill`.
 - **`export`** — convert a layout to ipuz v2 or Exolve (onward to `.puz`/`.jpz`/
   PDF via off-the-shelf [kotwords](https://github.com/jpd236/kotwords)).
 
-The four verbs are glued together by one **canonical layout JSON**: `arrange`
+Four of the verbs are glued together by one **canonical layout JSON**: `arrange`
 and `fill` emit it, `lint` and `export` consume it, and it round-trips back in
 as a seed/fragment. A small bundled **stock-grid library** (`grids/`) of
 lint-validated blocked templates feeds `lint` and `fill`. The core is portable
@@ -41,7 +43,7 @@ semantically compares native/ipuz/Exolve/`.xd` layouts and read-only binary
 `.puz` inputs; see
 [`docs/xword-spec.md`](docs/xword-spec.md). The same engine also runs
 **client-side in the browser** (SWI-Prolog compiled
-to WASM, in a Web Worker) behind a typed JS SDK — all four verbs (`arrange`,
+to WASM, in a Web Worker) behind a typed JS SDK — every verb but `grids` (`arrange`,
 `lint`, `fill`, and `export`), value-locked against the CLI's output. See
 [`wasm/README.md`](wasm/README.md). The measured plan to reduce its browser
 payload and startup cost is
@@ -211,6 +213,39 @@ clue exports an empty clue. (Spec-valid ingestion by a third party — kotwords
 for ipuz, Exet for Exolve — is the intended consumer; that round-trip is a
 manual verification step.)
 
+### `grids` — generate and score blank grids
+
+Makes legal blank blocked grids, scores each against a **rubric** (a JSON file of
+hard rules and weighted features) and returns the best, skipping near-copies. No
+words are involved.
+
+    # The best 10 of 1,000 generated British 15x15 grids:
+    $ ./crosswordsmith grids --rubric rubrics/cryptic-15.json --out grids.json
+
+    # Save the best one on its own and fill it:
+    $ jq '.grids[0]' grids.json > grid.json
+    $ ./crosswordsmith fill --grid grid.json --dict UKACD18.txt
+
+`rubrics/` has `cryptic-15`, `cryptic-13` and `american-15`. To set your own
+taste, copy one and change it: every rule and scoring feature is listed in
+[design-spec §8.3a](docs/design-spec.md), and each grid in the output shows the
+points it got for each term. The output format is
+[json-output-spec §6.7](docs/json-output-spec.md).
+
+| flag | meaning |
+| --- | --- |
+| `--rubric <file>` | **required** — size, hard rules, scoring terms and variety. |
+| `--count <K>` | how many grids to return (default `10`). |
+| `--pool <M>` | how many legal grids to generate and score first (default `1000`). A bigger pool takes longer and gives better grids. |
+| `--budget <N>` | inference budget for the search (default 3,000,000,000). If it ends first, the grids found so far are used. |
+| `--seed <N>` / `--shuffle` | a different set, reproducible or fresh; the output records the seed (default `1`). Mutually exclusive. |
+| `--verbose` | report the success summary on stderr. |
+| `--out <file>` | write to a file instead of stdout. |
+
+If fewer than `--count` grids turn up, you get those, with the reason on stderr.
+If there are none, the exit code is 1 and nothing is written.
+
+
 ### `fill` — grid-first auto-fill
 
 `fill` takes a **legal blocked grid** (a stock-grid mask under `grids/`, or your
@@ -361,12 +396,13 @@ benchmarks go through it):
 | `prolog/crosswordsmith/lint.pl` | **Flavour B** — the profile-driven grid validator (consumes the canonical layout, reuses the metric predicates). |
 | `prolog/crosswordsmith/export.pl` | **Flavour B** — ipuz v2 / Exolve transforms of the canonical layout. |
 | `prolog/crosswordsmith/stockgrid.pl` + `grids/` | **Flavour B** — the bundled stock-grid library: black-square masks, slots derived on load, each validated by `lint --profile blocked-uk`. |
+| `prolog/crosswordsmith/gridgen.pl` + `rubrics/` | **Flavour B** — the scored blank-grid generator: random row-by-row search under 180° symmetry, scored by a rubric file (design-spec §8.3a). |
 | `prolog/crosswordsmith/fill.pl` | **Flavour B** — grid-first auto-fill: each white cell a shared logical variable, MAC + dom/wdeg + restarts over bitmask domains (design-spec §8.4c), seeds pinned. |
 | `load.pl` | loads the implementation in the known-good order; defines the `crosswordsmith` file-search alias. |
-| `crosswordsmith` | the CLI: verb dispatch (`arrange`/`lint`/`export`/`fill`). |
+| `crosswordsmith` | the CLI: verb dispatch (`arrange`/`lint`/`export`/`grids`/`fill`). |
 
 The rest of this section describes the shared substrate and the `arrange`
-engine; the `lint`/`export`/`fill` sections above describe their own behaviour.
+engine; the `lint`/`export`/`grids`/`fill` sections above describe their own behaviour.
 
 ### Data structures
 
@@ -562,8 +598,11 @@ The full schema and design rationale live in
   spec-valid ipuz v2 / Exolve by construction, but actual ingestion by kotwords
   (ipuz) or Exet (Exolve) is verified by hand, not in CI.
 - **The stock-grid library is a curated starter set.** A handful of
-  lint-validated blocked grids under `grids/`, not a grid *generator*; it grows
-  by adding more validated masks.
+  lint-validated blocked grids under `grids/`. Use the `grids` verb to make more.
+- **`grids` does not look at words.** It does not check that a grid can be filled
+  or match your words to grids. British grids come only from the usual
+  alternating pattern, and American ones are slow (about 25 s for the default
+  pool at 15×15, minutes at 21×21).
 - **No barred bar/edge model.** The `barred-ximenean` lint profile applies the
   Ximenean per-length checking math to a canonical (blocked-shaped) layout's
   words; a dedicated barred-grid representation is out of scope.

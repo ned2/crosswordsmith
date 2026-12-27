@@ -16,7 +16,8 @@
 % feed `lint` profiles and `fill`. There is no CLI verb.
 %
 % Exports: fill uses stockgrid_load/2, stockgrid_dict/2, mask_white_cells/3 and
-% grid_run/4; the validate/report trio is deliberate library API. Internals
+% grid_run/4, and gridgen adds stockgrid_validate/4; the validate/report trio is
+% deliberate library API. Internals
 % are reached by tests as crosswordsmith_stockgrid:Pred(...).
 
 :- module(crosswordsmith_stockgrid,
@@ -25,6 +26,7 @@
             mask_white_cells/3,
             grid_run/4,
             stockgrid_validate/3,
+            stockgrid_validate/4,
             stockgrid_validate_file/3,
             stockgrid_report/1
           ]).
@@ -167,12 +169,19 @@ light_cell_set(Lights, Set) :-
 %   isolated white cell forces 'FAIL'). A grid is legal iff Verdict \==
 %   'FAIL'. Fails lists the blocking reasons as fail(Rule, NumOrGrid,
 %   CellsOrNone) terms.
-stockgrid_validate(grid(_Name, Size, Mask), Verdict, Fails) :-
+stockgrid_validate(Grid, Verdict, Fails) :-
+    stockgrid_validate(Grid, 'blocked-uk', Verdict, Fails).
+
+%!  stockgrid_validate(+Grid, +Profile:atom, -Verdict:atom, -Fails:list) is det.
+%
+%   stockgrid_validate/3 under any lint profile (gridgen.pl's legality gate).
+%   Throws domain_error(lint_profile, Profile) on an unknown one.
+stockgrid_validate(grid(_Name, Size, Mask), Profile, Verdict, Fails) :-
     mask_white_cells(Mask, Size, WhiteSet),
     grid_lights(Size, WhiteSet, Words),
     light_cell_set(Words, LightCells),
     ord_subtract(WhiteSet, LightCells, Isolated),       % white cells in no light
-    lint_run(Words, Size, 'blocked-uk', false, Report),
+    lint_run(Words, Size, Profile, false, Report),
     get_dict(verdict, Report, V),
     ( Isolated == [] -> Verdict = V ; Verdict = 'FAIL' ),
     % lint_run reports words in input order, so pair each report entry back to

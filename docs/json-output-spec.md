@@ -349,6 +349,40 @@ Rules, mirroring §6.5's read discipline:
   `colortext`) has no native encoding and stays a structural failure at the
   conversion boundary.
 
+### 6.7 `grids` output (blank grids)
+
+`crosswordsmith grids` (design-spec §8.3a) does not emit a layout. Its output is
+a list of blank grids, best first:
+
+```json
+{
+  "rubric": "cryptic-15",
+  "seed": 1,
+  "pool": 1000,
+  "grids": [
+    {
+      "name": "cryptic-15-s1-001",
+      "size": 15,
+      "symmetry": "rot180",
+      "mask": [".........#.....", "..."],
+      "score": 260,
+      "features": [
+        { "feature": "slots", "weight": -10, "target": 30, "value": 30, "points": 0 }
+      ]
+    }
+  ]
+}
+```
+
+- `pool` is how many legal grids were generated and scored, which is less than
+  `--pool` if the budget ended first.
+- `name`, `size`, `symmetry` and `mask` are the stock-grid schema
+  ([`grids/README.md`](../grids/README.md)), so one entry saved to its own file is
+  a valid `fill --grid` input; the extra keys are ignored.
+- `features` repeats the rubric's `score` terms in order, adding `value` and
+  `points`. The points sum to `score`.
+- When no grid is found, nothing is written and the exit code is 1 (§6.3).
+
 ## 7. Mapping from the current format
 
 | Current | New |
