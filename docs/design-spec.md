@@ -37,7 +37,7 @@ crosswordsmith is a **free, cross-platform, scriptable, open-format, CLI-first c
 It is delivered as **one CLI with two product surfaces** ("flavours"), sharing a common substrate but **not** a common placement engine:
 
 - **Flavour A — `arrange`.** "Arrange *these specific* words into a nice crossword-shaped layout." Closed word set; aesthetic interlock; does **not** aspire to authentic cryptic legality (no symmetry guarantee, no ≥50%-checking guarantee). This is the program's genuine niche — no Exet/Crossword-Compiler equivalent exists.
-- **Flavour B — cryptic setting workflow tools.** Validation (`lint`), standard-format interchange (`export`), stock-grid libraries/profiles, and — the one heavy piece — a grid-first, open-dictionary auto-`fill` engine. Flavour B is *grid-first* (legality is designed into the black-square pattern up front), the opposite inversion from Flavour A's closed set.
+- **Flavour B — cryptic setting workflow tools.** Validation (`lint`), standard-format interchange (`export`), stock-grid libraries/profiles, a grid generator (`grids`), and — the one heavy piece — a grid-first, open-dictionary auto-`fill` engine. Flavour B is *grid-first* (legality is designed into the black-square pattern up front), the opposite inversion from Flavour A's closed set.
 
 **Why two engines and not one with flags:** the legality cores are structurally incompatible. Flavour A is closed-set-emergent (the grid emerges from how the supplied words interlock); Flavour B `fill` is grid-first-open-dictionary (a pre-validated grid, words drawn from a ~270k lexicon). Forcing one engine to serve both is the trap. (See research doc, "The closed-set vs. authentic-layout tension".) **Share the substrate, not the solver.**
 
@@ -55,6 +55,7 @@ Sequence: **A → B-`lint`/`export` (cheap shared wins) → B-`fill` (blocked) �
 | `lint` | §8.1 | LOCKED | toc/blocked-uk/american + barred-ximenean (OD-7 resolved: Ximenean band) |
 | `export` (ipuz/Exolve) | §8.2 | LOCKED | transformations of canonical JSON |
 | Stock-grid library / profiles | §8.3 | LOCKED | mask schema (OD-5) + grid set (OD-6) resolved; ships 3 lint-validated grids |
+| `grids` (grid generator) | §8.3a | LOCKED | DP-12; scored by a user-supplied rubric; not built yet |
 | `fill` (Flavour B engine) | §8.4 | LOCKED | OD-1…4 resolved (DP-1/DP-2); blocked-only, in-memory index, stock-grid profiles |
 | Backlog features | §8.5 | unspec'd | each needs its own decision pass |
 
@@ -99,7 +100,7 @@ The discipline: **one substrate, two solver tops.**
 - `prolog/crosswordsmith/core.pl` (`crosswordsmith_core`) — shared substrate: input, grid model, legality core for the free-canvas case, clue numbering, emit.
 - `prolog/crosswordsmith/metrics.pl` (`crosswordsmith_metrics`) — the shared metric predicates (`crossing_count`/`placed_bbox`/`word_meets_half`, checked-cell/unch-run helpers); today's `quality.pl` renamed, minus the greedy constructor. Metrics remain a **separate module** — they are *not* lifted into core (supersedes earlier language here): `lint` depends only on the JSON contract plus metrics, never on the solver substrate, and that boundary is deliberate and preserved.
 - `prolog/crosswordsmith/arrange.pl` (`crosswordsmith_arrange`) — Flavour-A engine, **including the greedy constructor** (moved from `quality.pl`): its only consumer is arrange, and its project dependencies are core's search primitives, not the metrics.
-- Flavour-B modules — `prolog/crosswordsmith/{lint,export,stockgrid,fill}.pl` (`crosswordsmith_lint`/`_export`/`_stockgrid`/`_fill`).
+- Flavour-B modules — `prolog/crosswordsmith/{lint,export,stockgrid,fill}.pl` (`crosswordsmith_lint`/`_export`/`_stockgrid`/`_fill`), plus `gridgen.pl` (`crosswordsmith_gridgen`) for the §8.3a generator.
 - Root `load.pl` — search-path alias + single owner of load order; the CLI driver, tests, and benchmarks load the project through it.
 - `quality.pl` — retired by the rename to `metrics.pl` (the stale `--quality`-era name goes away; the metric layer itself stays).
 
@@ -122,6 +123,9 @@ crosswordsmith arrange [--strict | --best-effort] [--size N | --max-size N]
                        [--verbose] --input words.json [--out file.json]
 crosswordsmith lint    --profile <name> [--allow-asymmetry] layout.json     # Flavour B
 crosswordsmith export  --to ipuz|exolve  layout.json [--out file]           # Flavour B / shared
+crosswordsmith grids   --rubric rubric.json [--count K] [--pool M]          # Flavour B
+                       [--budget N] [--seed N | --shuffle]       # §8.3a (DP-12)
+                       [--verbose] [--out file.json]
 crosswordsmith fill    --grid template.json [--seeds seeds.json]            # Flavour B
                        [--dict words | --index idx | --save-index idx]
                        [--min-score N] [--report-json file]      # §8.4a
@@ -322,13 +326,78 @@ Transformations of the canonical JSON (§6.5), not new emitters.
 **AC-EXP-3** Export preserves enumerations and `meta`-borne clue text where the target format has a field for them; no data invented.
 
 ### 8.3 Stock-grid library + house-style profiles  **[LOCKED]**
-A **bundled, curated** set of pre-validated legal grid templates (black-square patterns / slot lists), **not** a generator — real publications curate only dozens (Times 64, Guardian ~72), so this is a small static asset. Realistic presets for the *current block-only* world: **15×15** (primary), **13×13** (quick), **23×23** (jumbo) — all blocked, all odd. The `~12×12 barred` cluster and rectangular/thematic shapes are out of scope (need the barred engine / are different products).
+A **bundled, curated** set of pre-validated legal grid templates (black-square patterns / slot lists). Real publications curate only dozens (Times 64, Guardian ~72), so this is a small static asset. Making new grids is the job of the `grids` verb (§8.3a), which DP-12 added; this section covers only the bundled files and their format. Realistic presets for the *current block-only* world: **15×15** (primary), **13×13** (quick), **23×23** (jumbo) — all blocked, all odd. The `~12×12 barred` cluster and rectangular/thematic shapes are out of scope (need the barred engine / are different products).
 - Templates double as `lint` profile inputs and (later) `fill` inputs.
 - Validated once at design time with the shared metric predicates repurposed as **template validators**.
 
 **Template schema (OD-5, resolved by DP-1): a black-square mask is the single source of truth** — required fields `{name, size, mask:["#.....", ...]}` (one string per row; `#` = block, any other char = light). An optional `symmetry` annotation MAY appear (the shipped grids carry `"rot180"`) but is **not** trusted or required — the validator re-derives symmetry from the mask, so a declared value is descriptive only (revamp-audit R10). Slots are *derived* on load by the existing run-scanning / clue-numbering, not stored — no redundant slot list. Each shipped grid is **validated at design time by `lint --profile blocked-uk`** (the metric predicates as template validators).
 
 **OD-6 (resolved): the v1 library ships three original, `lint`-validated, license-clean grids** — `blocked_13a`, `blocked_13b` (13×13), `blocked_15a` (15×15), all 180°-rotational, all PASS under `lint --profile blocked-uk`. A small starter set, as intended (real publications curate only dozens); it grows by adding more validated masks under `grids/`. Loaded + validated by `stockgrid.pl` (the mask → lights derivation + the blocked-uk validator); the set's legality is a CI regression (`tests/stockgrid.plt`).
+
+### 8.3a `grids` — scored grid generator  **[LOCKED — DP-12]**
+Makes new legal blocked grids and returns the best-scoring ones, judged by a **rubric** the user supplies. It works only on the pattern of black and white squares: no words are involved, it reads no dictionary and tries no fill. A **slot** below is a run of white squares that will later hold one answer. Output grids use the §8.3 mask schema, so they go straight into `fill --grid`.
+
+**Steps.** (1) Search for legal grids until the pool holds `M` distinct ones or the budget ends. (2) Score each. (3) Take the best `K`, skipping any too similar to one already taken.
+
+**Rubric file.** One JSON object. This is the `cryptic-15` rubric:
+
+```json
+{
+  "name": "cryptic-15",
+  "size": 15,
+  "rules": { "checking": "half", "minLength": 3, "minSlots": 26, "maxSlots": 34 },
+  "score": [
+    { "feature": "weakLinks",       "weight": -30 },
+    { "feature": "slots",           "weight": -15, "minLength": 3, "maxLength": 3 },
+    { "feature": "slots",           "weight": -10, "minLength": 13 },
+    { "feature": "slots",           "weight": -10, "target": 30 },
+    { "feature": "distinctLengths", "weight": 20 },
+    { "feature": "mostOfOneLength", "weight": -5, "above": 6 }
+  ],
+  "variety": { "minCellDifference": 12, "maxSameLengths": 1 }
+}
+```
+
+- **`size`** — odd, 9 to 23. It lives in the rubric because good slot counts depend on it.
+- **`rules`** — hard limits; a grid that breaks one is never scored.
+  - `checking` (required): `full` (every cell crossed, American style), `half` (at least `ceil(L/2)`, the `blocked-uk` rule) or `half-rounded-down` (at least `floor(L/2)`).
+  - `minLength` (default 3, never lower), and optional `minSlots`, `maxSlots`, `maxBlocks`.
+  - Always on, with no key: 180° symmetry, one connected grid, no isolated cells, no run of 3 or more unchecked cells.
+- **`score`** — a list of terms, summed; higher is better. A term adds `weight × value`; with `target: t` it adds `weight × |value − t|`; with `above: t`, `weight × max(0, value − t)`. `target` and `above` cannot be combined. All numbers are integers, so a score is the same on every platform.
+
+| Feature | Value |
+|---|---|
+| `slots` | Number of slots; optional `minLength` / `maxLength` count only slots in that range |
+| `blocks` | Number of black squares |
+| `largestBlockGroup` | Size of the largest group of black squares joined edge to edge |
+| `distinctLengths` | Number of different slot lengths |
+| `mostOfOneLength` | Number of slots of the commonest length |
+| `weakLinks` | Number of slots whose removal would split the remaining slots into groups that do not cross |
+
+- **`variety`** — optional. `minCellDifference`: chosen grids differ from each other, and from each other's transpose, in at least this many cells. `maxSameLengths`: at most this many chosen grids share the same list of slot lengths.
+
+Unknown keys, features or values are errors naming the key, never ignored.
+
+**Rubrics shipped** under `rubrics/`: `cryptic-15`, `cryptic-13`, `american-15`. They use the same format as a user's own and are meant to be copied and edited. No generated grids are bundled (DP-12).
+
+**Search.** Row by row from the top to the middle row, with the lower half following by symmetry. A branch is dropped as soon as a slot closes at an illegal length or with too few crossings, or a limit is passed. Row patterns MUST be produced on demand, not listed in advance: the full list exhausts a 1 GB stack at 21×21 American. After each find the search restarts from a new random row, because neighbouring solutions are near-copies.
+
+For the two `half` settings the search covers grids built on an **alternating pattern**: every second cell of every second row is black. A grid and its transpose count as one, which leaves three starting patterns, tried in turn. This is deliberately not every legal British grid.
+
+**Flags.** `--count` (default 10), `--pool` (default 1000), `--budget` (inferences, as in §8.4b). Without `--seed`, a pinned constant seeds the engine's own PRNG, so the default is deterministic (INV-2). `--shuffle` draws a fresh seed. The seed used is always in the output.
+
+**Output.** `{ "rubric": <name>, "seed": N, "pool": <grids scored>, "grids": [...] }`, best first. Each grid has the §8.3 keys (`name`, `size`, `symmetry`, `mask`) plus `score` and `features`, which holds the value behind each term, so a user can see why a grid ranked where it did.
+
+**Out of scope for v1:** barred grids (§3), other symmetries, even sizes, matching a user's words to grids, checking that a grid can be filled, and a browser/SDK operation. The engine entry point MUST still be file-free (rubric dict in, result dict out) so that a browser operation can be added without reworking it.
+
+**AC-GRID-1** Every emitted grid obeys its rubric's `rules`, and has no FAIL under `lint`'s `american` profile (`full`) or `blocked-uk` profile (`half`). For `half-rounded-down` the only permitted FAIL is `checked_half`.
+**AC-GRID-2** The same rubric, flags and seed give byte-identical output; omitting `--seed` is equally repeatable.
+**AC-GRID-3** Each `score` equals the sum of the rubric's terms over the reported `features`, and `grids` is in descending score order with a fixed tiebreak.
+**AC-GRID-4** No two emitted grids are identical or transposes of each other, and every pair satisfies `variety`.
+**AC-GRID-5** Any `grids` entry saved unchanged to its own file is accepted by `fill --grid`.
+**AC-GRID-6** If fewer than `K` grids are found, those found are emitted, the shortfall and its cause (budget, pool or variety) are reported on stderr, and the exit code is 0. If none is found, nothing is written to stdout and the exit code is non-zero.
+**AC-GRID-7** A malformed rubric is rejected before any search, naming the offending key, with a non-zero exit.
+**AC-GRID-8** Each shipped rubric yields its default 10 grids from the default pool within the default budget.
 
 ### 8.4 `fill` — grid-first, open-dictionary auto-fill  **[LOCKED]**
 The path to *authentic* cryptic layout: take a pre-validated legal blocked grid (a §8.3 stock template or a user grid), fill its slots from an open dictionary subject to crossing constraints, with the user's words pinned as **seeds** (via the fragment primitive). It is a **separate engine** from `arrange` — it shares the substrate/metric/emit layers, not the legality core (black squares delimit runs explicitly).
@@ -593,6 +662,7 @@ The **only** sanctioned places where scope is still undecided. A component canno
 
 ### Decision passes
 
+- **DP-12 (2026-12-28).** Adopts a scored grid generator, the `grids` verb (§8.3a), and removes §8.3's "not a generator" clause. *Why the old reasoning no longer holds:* a few dozen grids are enough for a newspaper, whose setters fit words to its grids. The use now in view is the reverse, finding a grid for words a setter already has ([`research/setter-grid-start-2026.md`](research/setter-grid-start-2026.md)), and there the choice of grids decides whether the words fit. No collection we could bundle was found either: GNOME Crosswords' 149 British 15×15 grids sit in a GPL-3.0 project with no stated origin, and the Words Up library states no licence (INV-4). *Evidence that scoring matters* (throwaway Python, 148 grids a side, random lists of British words of 4–11 letters): some grid held all of an 8-word list for 40/40 lists with top-scored grids, 35/40 with GNOME's and 36/40 with unscored legal grids; for 10 words, 25/30, 15/30 and 13/30. All 148 top-scored grids passed `blocked-uk` without a FAIL and filled from a 63k-word list (median 237 ms). *Evidence that the search is cheap* (throwaway Prolog on the engine's PRNG, 1,000 distinct grids each): 15×15 British took 2–5 s depending on the starting pattern, with 96–99% passing `lint`; 13×13 took 1.4 s; 15×15 American 0.9 s, 99.7% passing; 21×21 British 77 s. `lint` adds 3–6 ms a grid up to 15×15 and 13.5 ms at 21×21. Blind random placement had managed about 1.5% legal. *Choices:* (1) the user's rubric is data, with a fixed set of features rather than an expression language; (2) British grids come only from the alternating pattern, which covers 144 of GNOME's 149 but none of our three `blocked_*` grids; (3) `half-rounded-down` exists because 27 of the 149 meet that level and not `half`; (4) integer scores and the engine's own PRNG keep results equal between native and browser builds. *Deferred:* choosing a generated set to ship, until an app needs one. *Not measured:* whether setters like the look of the results, `half-rounded-down` search, 23×23, and the weights for `cryptic-13` and `american-15`, which the build must calibrate and record here.
 - **DP-11 (2026-12-25).** Reopens DP-10's declined segmented index build: the concrete need arrived. *Grounding:* the browser worker caps the Prolog stack at 256 MB on purpose, so a runaway search ends as a clean error rather than a killed tab. Under it a 172,823-word list (`enable1`) failed on every grid tried, although the loaded data is only about 100 MB; the peak was garbage from indexing every letter of every word at once. *Resolution:* (1) `build_index/2` indexes one word length at a time; (2) a fill passes its grid's slot lengths to the loader (AC-FILL-17), which filters after the dedupe, prune, shuffle and ordering so that results are unchanged. The filter is an explicit loader option that defaults to every length, because the artifact builder and `load_dict/3` do not know the grid. *Measured (smallest working stack, native):* `enable1` on 13a 857 → 302 MB, `cwl50` on `amer11` 658 → 279 MB. In Chrome at 256 MB, `enable1` now fills 13a, 17a, 21a and `amer11`; a 12-length grid is at the limit and fits only sometimes. The two do not compare directly: native can need more than Chrome for the same fill. *Not solved:* `cwl50` on `amer11` still exceeds 256 MB in Chrome. The worker's total memory grew with each large fill until fills failed; that was a separate leak in how SWI-Prolog's stacks are freed under Emscripten, fixed the same day in the WASM build (`wasm/build/web-alloc.c`), which also took these fills from about 720 to 500 MB. A hard grid that used to fail fast on memory now searches until its budget ends. *Rejected for now:* keeping words as strings until they are indexed. It saves more on short-slot grids, but adds 4–6% to every full load (over the `load_inf` ratchet) and needs a second word representation in the scored path.
 - **DP-10 (2026-07-16).** The §8.5 capacity-robustness row's decision pass, deliberately scoped to the **cheap slice**: make both measured stack-overflow modes fail *cleanly*; change nothing about the envelope itself. *Grounding (same day):* both crashes already exit 1 — the top-level CLI catch maps them — so the defect is purely the report: SWI's `resource_error(stack)` rendering is a multi-line raw dump (stack stats + a backtrace that includes kilobyte-scale bignum mask spew on the search mode), indistinguishable from an engine bug, with no remedy named. That violates the spirit of §5.1's failure-report contract (INV-3: report, don't dump). *Resolution:* **adopt AC-FILL-15** (§8.4) — `fill.pl` guards its two phases (dictionary load/index: `load_dict`/`fill_load_index`/`fill_save_index`; search+emit: `fill_place_and_emit`) with a `resource_error(stack)` catch that emits the house one-line failure (phase + configured `stack_limit` + remedies) and fails, exactly the budget-exhaustion report shape; every other exception rethrows untouched. The remedy line can name a **working** escape hatch with zero new CLI surface: `swipl --stack-limit=<size> ./crosswordsmith …` was verified to run the shebang launcher normally (the runtime `set_prolog_flag(stack_limit, N)` path per the local manual, cmdline §2.4.3). *Declined, explicitly:* raising the default stack limit (moves the cliff, changes memory behavior for every user); a streamed/segmented index build (no measured need — the bundled lexicon and every documented workflow sit inside the envelope; reopen on a concrete user need); a new `--stack-limit` CLI flag (§5 surface for something the swipl invocation already provides). *Boundary notes:* the browser/wasm path inherits the same guard (a capacity overflow becomes the ordinary clean failure instead of an unhandled error; the wasm build's own stack configuration is out of scope), and failure-path-only changes mean goldens, `fill_identity.sha256`, and both ratchets are untouched by construction. Verification: white-box plunit on the guard mapping (+ a real-overflow test under a lowered per-thread `stack_limit` if it proves stable), full `make test`/`make fuzz`.
 - **DP-9 (2026-07-16).** The §8.5 CWL-bundling row's decision pass (the "decision pass pending" left by DP-6's naming note): **GO — bundle the clean-floor derivative as an opt-in asset; defaults untouched.** *License (INV-4):* re-verified at source this pass, not taken from the research doc — the [Collaborative Word List](https://github.com/Crossword-Nexus/collaborative-word-list) repo carries SPDX **MIT** (LICENSE © 2021 Crossword-Nexus, verbatim copy fetched), is not archived, and its `xwordlist.dict` was last changed **2023-02-12** (pinned: commit `2efe76e11ef3`, raw sha256 recorded in `dicts/README.md`). *Evidence* (all in [`../benchmarks/fill_quality/`](../benchmarks/fill_quality/README.md), "CWL on the §8.4c engine"): quality — native `--min-score 50` with CWL **beats ingrid_core on all five completable masks** (means 78.1–83.1 vs 77.0–78.8, report-json gate passing); capacity — the full 566k list crashes `build_index` at the default 1GB stack and the ≥30 band (437k) crashes §8.4c MAC propagation on full-13 grids, both as raw overflows, so **the `score ≥ 50` subset (252,200 entries) is the largest floor measured inside both engine envelopes** — and it coincides with the documented clean-floor convention; hygiene — the digit-bearing entries the 2026-07-15 measurement flagged (992 lines, the eager-`MPJS` artifact) are filtered from the shipped derivative. *Resolution, three decisions:* (1) **Distribution — bundle + pinned fetch script.** `dicts/cwl50.dict` ships in-repo (3.7MB, ~1.1MB packed — priced against the repo's 4.7MB pack and accepted) with the MIT text + provenance/regeneration record in `dicts/`; `scripts/fetch-cwl.sh` re-materialises the bundled artifact **byte-identically** (sha256-gated against the pinned upstream commit — an *unpinned* fetch was rejected as breaking the determinism claims) and can emit other floors (`≥30` loads but is documented as outside the search envelope on full-13 grids; the full list cannot load). Doc-only and fetch-only were rejected: the row exists because users can't see the §8.4a/§8.4c wins without a scored list in hand. (2) **Default semantics — unchanged.** `--dict` still defaults to the bundled tiny sample; CWL is opt-in. Changing the default would re-run the DP-8-class churn (goldens, `fill_identity.sha256`, ratchet, wasm payload/parity) for demo convenience only, and CWL's American-style register is the wrong default for a UK/cryptics-oriented toolkit (§8.4a's default-lexicon posture stays LOCKED; no §5 change — no new flags). (3) **`--min-score` guidance — the 50-convention ports.** CWL is 0–100 and 50-compatible in practice (85.9k entries at exactly 50; floor 0/1 = misspellings + flagged-sensitive), but band *meanings* are observed, not documented — docs say so. The bundled `cwl50` needs no flag at all (floor pre-applied; the DP-5 default `≥ 1` prune is a no-op on it); `--min-score 75`/`90` are the stricter in-file bands. *Adjacent adoption:* `amer11` — the benchmark's authored American 11×11, original and in-repo — is promoted to `grids/amer11.json` under OD-6's "set grows" clause (mask PASSes `stockgrid_report`; its `cwl50` fill PASSes `lint --profile blocked-uk`, 222 checks) so the bundled list has a shipped grid it demonstrably fills (6.4s end-to-end, mean 78.1, 0 below-clean). *Honesty pins:* staleness (frozen 2023-02-12) is documented at the point of use, not hidden; **no loadable CWL floor fills `blocked_13a`** (@50 defeats both engines exactly as with STW — clean 3m57s not-proven exit; @30 is the capacity crash) — the DP-8 reference-row completion is STW-specific and the docs must not pair the CWL bundle with the UK stock grids as a demo; the two capacity overflows are recorded as a NEW §8.5 engine-robustness row (raw crash ≠ the §5.1 failure contract), deliberately **not** built in this pass (data distribution only — DP-8/§8.4c is not reopened).
