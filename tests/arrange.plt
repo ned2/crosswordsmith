@@ -23,6 +23,8 @@
 
 arrange_bundled(Words) :- load_clues('fixtures/bundled_17_clues.pl', Words).
 arrange_toc(Words)     :- load_clues('fixtures/toc_demo.pl', Words).
+ladder_08w(Words)      :- load_clues('fixtures/ladder_09x09_08w.pl', Words).
+ladder_16w(Words)      :- load_clues('fixtures/ladder_09x09_16w.pl', Words).
 
 % statistics(inferences) delta around a deterministically-succeeding goal
 % (once/1-pinned so measuring can never leave the goal's choicepoint behind).
@@ -117,6 +119,35 @@ test(reward_ge_single_search) :-
     search_layout(Words, First, 17, inf, false, placed(P0), _Nodes),
     crosswordsmith_arrange:layout_reward(5, 1, P0, R0),
     RBest >= R0.
+
+% The default also compares the greedy layouts that place every word (issue
+% #10). Here the search alone finds 79 and the greedy layout scores 91, which is
+% the proven best (benchmarks/optimality/).
+test(strict_compares_greedy_layouts, [true([Search, Best] == [79, 91])]) :-
+    ladder_08w(Words),
+    crosswordsmith_arrange:best_layout(Words, 9, 100_000_000, false, _, Search, placed),
+    crosswordsmith_arrange:arrange_best_layout(Words, 9, _, Best, placed).
+
+% A greedy layout that drops a word never replaces a complete one: greedy drops
+% one of these on 9x9, but the default still places all 16.
+test(strict_ignores_greedy_layouts_with_drops) :-
+    ladder_16w(Words),
+    crosswordsmith_arrange:arrange_greedy(Words, 9, _, GreedyReward, 15, [_]),
+    crosswordsmith_arrange:arrange_best_layout(Words, 9, Numbered, Reward, placed),
+    length(Numbered, 16),
+    Reward < GreedyReward.
+
+% Seeded requests leave the greedy layouts out, or most seeds would give the
+% same one.
+test(seeded_strict_ignores_greedy_layouts, [forall(member(Seed, [0, 1, 2]))]) :-
+    ladder_08w(Words),
+    setup_call_cleanup(
+        set_search_seed(Seed),
+        ( crosswordsmith_arrange:arrange_best_layout(Words, 9, Seeded, _, placed),
+          set_search_seed(Seed),
+          crosswordsmith_arrange:best_layout(Words, 9, 100_000_000, false, Alone, _, placed) ),
+        set_search_seed(-1)),
+    Seeded == Alone.
 
 % AC-ARR-1 outcome (b): too-small grid -> infeasible, no stdout layout.
 test(strict_grid_too_small_infeasible) :-

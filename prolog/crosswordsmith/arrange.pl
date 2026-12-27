@@ -236,8 +236,9 @@ cap_status_note(Placed, Note) :-
 % Strict layout: search, compare a few, emit, with size framing.
 %
 % layout_search.pl looks for one layout of every word, starting from a chosen
-% first word. This driver restarts it from different first words, scores the
-% layouts it gets with layout_reward/4 and emits the best.
+% first word. This driver restarts it from different first words, adds the greedy
+% layouts that place every word, scores them all with layout_reward/4 and emits
+% the best.
 % ---------------------------------------------------------------------------
 
 % Inference budget for one whole request, shared by every restart.
@@ -269,7 +270,8 @@ arrange_best_layout(Words, GridLen, Numbered, Reward, Outcome) :-
 %!                      -Outcome:oneof([placed,not_proven,infeasible])) is det.
 %
 %   The best-scoring complete layout found, at the top-left of the grid (ties
-%   go to the first found). Budget is one inference budget for the whole
+%   go to the first found, and searched layouts come before greedy ones).
+%   Budget is one inference budget for the whole
 %   request; the internal /5 reads the shipped default from arrange_budget/1.
 %   Always succeeds exactly once. Without a layout, Numbered = [], Reward = -1
 %   and Outcome is not_proven (the budget ran out) or infeasible (the search
@@ -286,11 +288,15 @@ arrange_best_layout(Words, GridLen, Budget, Numbered, Reward, Outcome) :-
     % Top-level search entry: one memo reset per request (core.pl
     % reset_search_memos/0, C1/C48). The restarts share the memos.
     reset_search_memos,
-    best_layout(Words, GridLen, Budget, Numbered, Reward, Outcome).
+    % Not under --seed/--shuffle: the greedy layouts don't depend on the seed, so
+    % one of them would often win and every seed would give the same layout.
+    ( current_search_seed(_) -> Greedy = false ; Greedy = true ),
+    best_layout(Words, GridLen, Budget, Greedy, Numbered, Reward, Outcome).
 
-% arrange_best_layout/6 without the reset, for best-effort, which has done it.
-best_layout([], _GridLen, _Budget, [], 0, placed).
-best_layout(Words, GridLen, Budget, Numbered, Reward, Outcome) :-
+% arrange_best_layout/6 without the reset. Greedy = true compares the greedy
+% layouts too; best-effort passes false, as it has already tried them.
+best_layout([], _GridLen, _Budget, _Greedy, [], 0, placed).
+best_layout(Words, GridLen, Budget, Greedy, Numbered, Reward, Outcome) :-
     Words = [_|_],
     first_words(Words, Firsts),
     layouts_to_compare(Words, Wanted),
@@ -300,7 +306,8 @@ best_layout(Words, GridLen, Budget, Numbered, Reward, Outcome) :-
     % No catch/3: call_with_inference_limit/3 reports the budget itself, so an
     % exception here is a real bug and must surface.
     call_with_inference_limit(
-        search_rounds(Rounds, Firsts, Words, GridLen, Wanted, Best, End),
+        search_with_greedy(Greedy, Rounds, Firsts, Words, GridLen, Wanted, Best,
+                           End),
         Budget, Limit),
     Best = best(Reward, BestPlaced, _),
     (   BestPlaced \== none
@@ -320,6 +327,31 @@ first_words(Words, Firsts) :-
     ->  seeded_permutation(Words, Firsts)
     ;   words_longest_first(Words, Firsts)
     ).
+
+% The greedy layouts come after the first round, so they also save the longer
+% rounds when that round found nothing.
+search_with_greedy(false, Rounds, Firsts, Words, GridLen, Wanted, Best, End) :-
+    search_rounds(Rounds, Firsts, Words, GridLen, Wanted, Best, End).
+search_with_greedy(true, [Round|Rounds], Firsts, Words, GridLen, Wanted, Best,
+                   End) :-
+    search_rounds([Round], Firsts, Words, GridLen, Wanted, Best, End0),
+    (   End0 == exhausted
+    ->  End = exhausted
+    ;   note_greedy_layouts(Words, GridLen, Best),
+        arg(3, Best, Found),
+        (   Found > 0
+        ->  End = placed
+        ;   search_rounds(Rounds, Firsts, Words, GridLen, Wanted, Best, End)
+        )
+    ).
+
+% Note the greedy layout from each seed word, if it drops nothing. Transposes
+% score the same, so they are left out.
+note_greedy_layouts(Words, GridLen, Best) :-
+    seed_candidates(Words, Seeds),
+    forall(( member(Seed, Seeds),
+             greedy_construct(Words, GridLen, Seed, Placed, []) ),
+           note_layout(placed(Placed), Best)).
 
 % Stop after the first round that found a layout, or as soon as a search is
 % exhausted without one: it has then covered every layout there is.
@@ -434,7 +466,7 @@ arrange_best_effort(Words, GridLen, Numbered, Reward, NumPlaced, Dropped) :-
     arrange_greedy(Words, GridLen, Numbered0, Reward0, NumPlaced0, Dropped0),
     (   Dropped0 = [_|_],
         best_effort_strict_budget(Budget),
-        best_layout(Words, GridLen, Budget, Numbered1, Reward1, placed)
+        best_layout(Words, GridLen, Budget, false, Numbered1, Reward1, placed)
     ->  Numbered = Numbered1,
         Reward = Reward1,
         length(Numbered, NumPlaced),

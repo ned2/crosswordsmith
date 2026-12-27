@@ -5,7 +5,7 @@ layout can have, or an upper limit on it. Nothing here ships, and the engine doe
 
 ## Results
 
-Trial run on 2026-12-27 with the engine at `85df2d3`, OR-Tools 10.0.0, eight threads of a 16-thread
+Trial run on 2026-12-27 with the engine at `85df2d3`, OR-Tools 10.0.0rc1, eight threads of a 16-thread
 machine. "Seeds" is the best of `--seed 0` to `--seed 299`. The engine confirmed every layout the
 solver found, with the same reward. No solve was given a known layout or score to start from, except
 the `real_13x13_12w` proof, which asked for 169 or more.
@@ -26,6 +26,10 @@ the `real_13x13_12w` proof, which asked for 169 or more.
 Bold means proven best. The machine was swapping during the 17- and 28-word runs and while 168 was
 found, so don't rely on those times. Swapping wasn't measured during the 58-minute proof. Layouts worth keeping are in `layouts/`.
 
+The "Default" column is from before the default also scored the greedy layouts (A-F3 in
+`docs/experiments.md`). It is now 91, 139 and 320 for `ladder_09x09_08w`, `ladder_15x15_12w` and
+`ladder_15x15_28w`, and unchanged for the others.
+
 - **Up to 12 words, the answer is exact.** Real words are harder than the generated `ladder` lists,
   because longer words can cross in more ways.
 - **At 16-17 words on 9×9, the limits are weak.** Simply capping each word's crossings gives 215 and
@@ -39,7 +43,7 @@ Work outside the repo, on disk (`/tmp` is a ramdisk on some machines):
 
 ```console
 $ export OUT=/var/tmp/crosswordsmith-optimality && mkdir -p $OUT
-$ uv venv $OUT/venv && uv pip install --python $OUT/venv/bin/python ortools==10.0.0
+$ uv venv $OUT/venv && uv pip install --python $OUT/venv/bin/python ortools==10.0.0rc1
 $ benchmarks/optimality/solve.sh ladder_15x15_12w 15 600
 ```
 

@@ -418,7 +418,8 @@ The substrate uses two structures (see the comments at the top of
 A search that finishes without a layout proves there isn't one. Because an
 unlucky first word can make the search very slow, `arrange` runs short searches
 from several first words (longest first) before a full one. It scores up to
-four of the layouts it finds and emits the best. All of this shares one
+four of the layouts it finds, along with the `--best-effort` constructor's
+layouts that place every word, and emits the best. All of this shares one
 inference budget, and by default the output is stable and shuffle-free.
 
 The layout rules live in the shared **legality core**

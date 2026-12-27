@@ -1609,6 +1609,51 @@ search paths are identical on the 897 tasks of the Mercury spike's oracle (branc
 | ladder_15x15_40w, seed 10 | 898 s | 0.26 s, same output |
 | the other 7 stuck requests | over 30 s | 0.25-1.0 s |
 
+## A-F3 — score the greedy layouts too (2026-12-27, SWI 11.1.2) — ADOPTED
+
+**Problem (issue #10).** The strict default kept the best of one to four searched
+layouts, and better ones were easy to find: `--best-effort` alone beat it on several
+fixtures with every word placed.
+
+**Change.** After the first round of searches, `note_greedy_layouts/3` builds the greedy
+layout from each seed word and scores those that drop nothing. A greedy layout has to
+score higher than every searched one to win. Seeded requests leave it out: the greedy
+layouts don't depend on the seed, so one of them would win for many seeds. Best-effort
+is unchanged.
+
+**Default reward and cost, before -> after.** Random lists are English words of 4-10
+letters; the reward is averaged over the lists the default places, and the medians are
+over the same lists.
+
+| lists | placed | improved | reward | median inferences (M) |
+| --- | ---: | ---: | ---: | ---: |
+| 80 x 6 words, 13x13 | 80 | 27 | +6.9% | 0.04 -> 0.14 |
+| 80 x 10 words, 13x13 | 80 | 3 | +0.4% | 1.13 -> 1.51 |
+| 80 x 15 words, 17x17 | 80 | 32 | +4.7% | 1.19 -> 2.34 |
+| 60 x 25 words, 21x21 | 50 | 18 | +2.9% | 2.56 -> 5.05 |
+
+No list got worse. Of 30 lists of 40 words on 25x25 the default places 5, and greedy
+places every word on none. Among the fixtures, `ladder_15x15_28w` went from 294 to 320 and
+`ladder_21x21_82w` from 892 to 946, for 0.3 -> 1.5M and 3.7 -> 12.6M inferences. Greedy never
+placed a list that the search couldn't.
+
+**Against the true best.** For the 80 six-word lists, CP-SAT (`benchmarks/optimality/`)
+proved the best reward. The default now reaches it on 29 instead of 15, and averages
+89.5% of it instead of 84.2%.
+
+**Size.** On the fixtures and the lists of 6-15 words, where the layout changed, its bounding box was 3-15% smaller on average. The
+`--max-size` square got bigger on 2 of the 80 six-word lists and smaller on 16.
+
+**Browser** (Chrome, warm engine): five words 12 -> 17 ms, 36 words 190 -> 420 ms.
+
+**Tried, not adopted.** Searching from every first word at 200 nodes each. On its own it
+gained less than greedy at 6, 15 and 25 words and the same at 10, for more inferences on all
+but the shortest lists. On top of greedy it added 0.2-1.4%, for 144M inferences on
+`ladder_21x21_82w`.
+
+**Not explored.** Comparing many random orders (`--tries N`), which is where most of the
+remaining gap could be closed.
+
 ## Appendix: full experiment-time writeups (landed 2026-07-06 from record branches)
 
 The close-out entries above summarize E-H8/E-H10/E-H10b; the sections below are
