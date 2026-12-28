@@ -5,8 +5,8 @@
 % Sunday). This is the product bench's single source of truth (run_arrange.pl reads
 % only this file), deliberately separate from benchmarks/fixtures.pl (the strategy-
 % research matrix) so a research knob can never leak into the product numbers (plan
-% §6). No strategy column exists here - arrange always runs its production mrv_inc
-% strict search (layout_search.pl).
+% §6). No strategy column exists here - arrange always runs its production strict
+% default (design-spec §7.3).
 %
 % WHY A LADDER (the hill-climbing charter): arrange search inference counts are
 % stable regression signals under the SWI version recorded in baseline.json.

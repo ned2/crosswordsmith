@@ -392,7 +392,10 @@ benchmarks go through it):
 | --- | --- |
 | `prolog/crosswordsmith/core.pl` | **shared substrate** — grid model, the free-canvas legality core, clue numbering, JSON emit + input loading. |
 | `prolog/crosswordsmith/metrics.pl` | shared **metric predicates** (checked cells, unchecked runs, bbox) consumed by `arrange` as optimizer signals and by `lint` as validators. |
-| `prolog/crosswordsmith/arrange.pl` | **Flavour A** — the deterministic MRV-first layout engine: construct + rescore + emit, with fragment seeding, diverse candidates, and the greedy density constructor. |
+| `prolog/crosswordsmith/arrange.pl` | **Flavour A** — the layout engine's driver: construct + improve + rescore + emit, with fragment seeding, diverse candidates, and the greedy density constructor. |
+| `prolog/crosswordsmith/layout_improve.pl` | **Flavour A** — improves a layout by re-placing a few words at a time, and places words it lacks. |
+| `prolog/crosswordsmith/layout_proof.pl` | **Flavour A** — decides whether a list has a layout at all. |
+| `prolog/crosswordsmith/layout_search.pl` | **Flavour A** — the search from a first word, behind seeded requests, `--best-effort` and `--enumerate`. |
 | `prolog/crosswordsmith/lint.pl` | **Flavour B** — the profile-driven grid validator (consumes the canonical layout, reuses the metric predicates). |
 | `prolog/crosswordsmith/export.pl` | **Flavour B** — ipuz v2 / Exolve transforms of the canonical layout. |
 | `prolog/crosswordsmith/stockgrid.pl` + `grids/` | **Flavour B** — the bundled stock-grid library: black-square masks, slots derived on load, each validated by `lint --profile blocked-uk`. |
@@ -430,8 +433,37 @@ The substrate uses two structures (see the comments at the top of
 
 ### The algorithm
 
-`arrange --strict` looks for a layout that places every word
-(`prolog/crosswordsmith/layout_search.pl`):
+`arrange --strict` builds a layout quickly, improves it, and falls back on an
+exhaustive search only if words are still missing:
+
+1. **Start.** The `--best-effort` constructor builds a layout around the longest
+   word. It may leave words out.
+2. **Quick check.** If it did, a list of up to 15 words gets a short search for
+   any complete layout, or for a proof that there is none
+   (`layout_proof.pl`). For longer lists only one test is made: do the words
+   share enough letters to be connected at all?
+3. **Improve** (`layout_improve.pl`). Each step takes out one word or two, and
+   any that they held in place, and tries other ways to put them back. A better
+   layout is kept, and so is an equally good one not seen before. After the
+   first layout come those built around the other words. The number of steps is
+   fixed: up to 100, fewer for short lists, and 900 more while no layout has
+   every word.
+4. **Search to the end.** If words are still missing, `layout_proof.pl` searches
+   without a limit of its own. It finds a layout, which is then improved, or
+   proves that there is none.
+
+Step 4 stops when the request's inference budget runs out. The answer is then
+"not proven". The other steps count their own work, so the same words give the
+same layout everywhere, and by default nothing is random.
+
+`layout_proof.pl` numbers every position each word could take, and holds sets of
+positions as the bits of large integers. Every layout must use at least one
+position from certain sets: one per word, one that connects each group of words
+to the rest, and so on. The search always branches on the smallest of these
+sets, and a set that has become empty ends the branch.
+
+**The search from the first word** (`layout_search.pl`) was the default before
+and still serves `--seed`, `--shuffle`, `--best-effort` and `--enumerate`:
 
 1. The first word goes across in the middle of an oversized canvas. Only the
    words' *relative* positions matter, so the search never chooses a start
@@ -452,20 +484,19 @@ The substrate uses two structures (see the comments at the top of
    branch, so no layout is visited twice.
 
 A search that finishes without a layout proves there isn't one. Because an
-unlucky first word can make the search very slow, `arrange` runs short searches
-from several first words (longest first) before a full one. It scores up to
-four of the layouts it finds, along with the `--best-effort` constructor's
-layouts that place every word, and emits the best. All of this shares one
-inference budget, and by default the output is stable and shuffle-free.
+unlucky first word can make this search very slow, seeded requests run short
+searches from several first words before a full one, score up to four of the
+layouts found and emit the best. All of this shares one inference budget too.
 
 The layout rules live in the shared **legality core**
 (`prolog/crosswordsmith/core.pl`). The older `assign_words/8` driver there,
 which starts from a named grid corner, remains only for the strategy research
 matrix.
 
-For variety, two opt-in flags perturb only the branch **ordering** of the same
-search (the order of first words, and the order of equally constrained words, so
-it stays complete):
+For variety, two opt-in flags use the search from the first word and perturb
+only its branch **ordering** (the order of first words, and the order of equally
+constrained words, so it stays complete). They don't improve the layout they
+find, so it often scores lower than the default one:
 
 - **`arrange --seed N`** (N ≥ 0) — a *reproducible* pseudo-random layout: a
   given `N` always reproduces the same grid.
@@ -543,8 +574,8 @@ The full schema and design rationale live in
   failure and exits non-zero rather than silently mangling the layout; under
   `--best-effort` the unplaceable words are dropped and recorded in the
   output's `diagnostics`.
-- **Best-within-budget, not proven-optimal.** `arrange` constructs a strong
-  layout and rescores it; it does not exhaustively prove the optimum (the
+- **Best found, not proven-optimal.** `arrange` constructs a layout and improves
+  it for a limited number of steps; it does not prove the optimum (the
   search superstructure was descoped after measurement — see
   [`docs/arrange-implementation-plan.md`](docs/arrange-implementation-plan.md)).
 - **`--enumerate` is expensive.** It visits every layout, and their number grows

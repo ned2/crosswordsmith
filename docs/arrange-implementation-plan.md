@@ -165,7 +165,7 @@ Implemented in `arrange.pl` (the `layout_reward/4` oracle + a minimal incumbent-
 
 *(Original B&B design retained below for the record; per the Phase-1.5 result the continue-past-first search loop, `upper_bound`, and `placement_delta` are NOT built. Strict mode = the first MRV-inc complete placement, rescored by `layout_reward/4`; place-all-or-fail with the budget-aware 3-outcome semantics.)*
 
-*(Superseded 2026-12-25: the search is now `layout_search.pl`; see design-spec §7.3.)*
+*(Superseded 2026-12-25 and again 2026-12-28: see design-spec §7.3 for the current engine.)*
 
 **BUILT (2026-06-30).** `arrange.pl` now implements Phases 2–3: `arrange_strict_solve/3` constructs the best of the four start-corner MRV-inc placements (`construct_one/7` under an inference budget), rescores with `layout_reward/4`, and emits via `emit_arrange/4`. Outcomes: `placed` | `infeasible` (names words with no possible crossing via `unplaceable_words/2`, else "grid too small") | `not_proven` (budget hit). Phase-3 framing: `fixed` → `emit_json/3` (exact N×N); `max` → `emit_cropped/6` (tight enclosing **square**, side `max(H,W)`, anchored at the bbox top-left — keeps the single-`gridLength` square schema, design-spec §6.1). Validated: valid+self-consistent JSON, all words placed, reward ≥ single first-solution, byte-identical across runs, both failure outcomes correct, existing 81/81 + golden still green. *(Formal plunit/golden tests for `arrange` are deferred to Phase 7, which owns `run_tests.sh`/golden updates.)*
 

@@ -33,7 +33,8 @@
             word_checked_count/3,
             word_letters/3,
             placed_bbox/4,
-            word_cells/5
+            word_cells/5,
+            crossing_count/6
           ]).
 
 % All library imports carry explicit import lists so a
@@ -210,3 +211,24 @@ word_perp_bits(W, Placed, Bits) :-
     pw_cells(W, Cells), pw_dir(W, Dir),
     other_dir(Dir, OD), dir_cells(Placed, OD, ODCells),
     checked_bits(Cells, ODCells, Bits).
+
+%!  crossing_count(+Letters:list, +Start:integer, +Dir:oneof([across,down]),
+%!                 +GridLen:integer, +Grid, -Count:integer) is semidet.
+%
+%   How many cells of the run already hold its letter. Grid is the letter grid
+%   of a gs/2 bundle. Fails if Start is below 1.
+crossing_count(Letters, Start, Dir, GridLen, Grid, Count) :-
+    % Keep the scorer safe as a standalone pure predicate even though the greedy
+    % path now legality-filters underflow starts before calling it. With Start >=
+    % 1 and a fitted run, every cell index stays >= 1 (greedy-path only).
+    Start >= 1,
+    cc_(Letters, Start, Dir, GridLen, Grid, 0, Count).
+cc_([], _, _, _, _, A, A).
+cc_([L|Ls], Num, Dir, GridLen, Grid, A0, Count) :-
+    % A crossing = the cell already holds this exact letter. `==` is a pure test
+    % (never binds), so scoring a candidate leaves the grid untouched; an empty
+    % (unbound) cell is never == an atom, so it counts as no crossing.
+    arg(Num, Grid, Cell),
+    ( Cell == L -> A1 is A0 + 1 ; A1 = A0 ),
+    next_cell(Dir, Num, GridLen, Num2),
+    cc_(Ls, Num2, Dir, GridLen, Grid, A1, Count).

@@ -68,14 +68,14 @@ test(check_target_override_only_lowers, [true(T =:= 3)]) :-
     setup_call_cleanup(set_check_target(10),
                        crosswordsmith_arrange:check_target(6, T),                 % min(ceil(6/2)=3, 10) = 3
                        set_check_target(-1)).
-% End to end: bundled_17's cap is inert by default (cap_binding_count 0); with
+% End to end: toc_demo's cap is inert by default (cap_binding_count 0); with
 % the target lowered to 1, every interlocking placed word reaches it.
 test(check_target_makes_cap_bind) :-
-    arrange_bundled(Words),
-    crosswordsmith_arrange:arrange_best_layout(Words, 17, Numbered0, _R0, placed),
+    arrange_toc(Words),
+    crosswordsmith_arrange:arrange_best_layout(Words, 25, Numbered0, _R0, placed),
     crosswordsmith_arrange:cap_binding_count(Numbered0, CB0), CB0 =:= 0,
     setup_call_cleanup(set_check_target(1),
-                       ( crosswordsmith_arrange:arrange_best_layout(Words, 17, Numbered1, _R1, placed),
+                       ( crosswordsmith_arrange:arrange_best_layout(Words, 25, Numbered1, _R1, placed),
                          crosswordsmith_arrange:cap_binding_count(Numbered1, CB1) ),
                        set_check_target(-1)),
     CB1 > 0.
@@ -89,15 +89,15 @@ test(layout_reward_matches_after_numbering) :-
     crosswordsmith_arrange:layout_reward(5, 1, Numbered, R2),
     R =:= R2.
 
-% Regression pin: bundled_17 on grid 17 places all 6, reward 72 (cap inert
-% here, so reward == 6*Sum-checked). Update deliberately if construction
+% Regression pin: bundled_17 on grid 17 places all 6, reward 72 (no word is
+% checked beyond its target, so reward == 6*Sum-checked). Update deliberately if construction
 % changes (mirror the golden update).
 test(bundled_strict_reward, [true(R =:= 72)]) :-
     arrange_bundled(Words),
     crosswordsmith_arrange:arrange_best_layout(Words, 17, _Numbered, R, placed).
 
-% cap_binding_count on bundled_17 is 0 (the reachability caveat in miniature).
-test(bundled_cap_binding_zero, [true(CB =:= 0)]) :-
+% One word of bundled_17 reaches its checking target: FLOW, crossed twice.
+test(bundled_cap_binding_one, [true(CB =:= 1)]) :-
     arrange_bundled(Words),
     crosswordsmith_arrange:arrange_best_layout(Words, 17, Numbered, _R, placed),
     crosswordsmith_arrange:cap_binding_count(Numbered, CB).
@@ -133,9 +133,25 @@ test(strict_compares_greedy_layouts, [true([Search, Best] == [79, 91])]) :-
 test(strict_ignores_greedy_layouts_with_drops) :-
     ladder_16w(Words),
     crosswordsmith_arrange:arrange_greedy(Words, 9, _, GreedyReward, 15, [_]),
-    crosswordsmith_arrange:arrange_best_layout(Words, 9, Numbered, Reward, placed),
-    length(Numbered, 16),
-    Reward < GreedyReward.
+    crosswordsmith_arrange:best_layout(Words, 9, 100_000_000, false, _, Search, placed),
+    Search < GreedyReward,
+    crosswordsmith_arrange:arrange_best_layout(Words, 9, Numbered, _, placed),
+    length(Numbered, 16).
+
+% Here the first search round finds nothing and every greedy layout drops a
+% word, so the default completes the fullest one.
+test(strict_completes_a_greedy_layout) :-
+    maplist([A,[A]]>>true,
+            ['RATTER', 'SOBERSIDED', 'CLITORISES', 'TRIBUTARY', 'DESORB', 'DEXTRAN',
+             'MITICIDAL', 'SLURPS', 'WOMANIZED', 'SLIPCOVERS', 'GRINNER', 'VENDIBLE',
+             'ACETONES', 'FLAVORING', 'HEIRLOOMS', 'ALUMINIZES', 'WOOLIER', 'ESCROWS',
+             'ARBOURED', 'JINRIKISHA', 'PEONIES', 'ELUVIATION', 'COCKFIGHT', 'LOCUTORY',
+             'DIAPHRAGM'], Words),
+    \+ ( crosswordsmith_arrange:seed_candidates(Words, Seeds),
+         member(Seed, Seeds),
+         crosswordsmith_arrange:greedy_construct(Words, 21, Seed, _, []) ),
+    crosswordsmith_arrange:arrange_best_layout(Words, 21, 20_000_000, Numbered, _, placed),
+    length(Numbered, 25).
 
 % Seeded requests leave the greedy layouts out, or most seeds would give the
 % same one.
@@ -174,10 +190,10 @@ test(strict_budget_not_proven_is_not_infeasible) :-
     crosswordsmith_arrange:arrange_best_layout(Words, 17, _N, _R, Outcome),
     Outcome == placed.
 
-% R7 (revamp audit): every restart shares ONE inference budget, so a HARD input
+% R7 (revamp audit): everything a request tries shares ONE inference budget, so a HARD input
 % (toc_demo at size 15 - the finding's repro, which the full budget cannot
-% finish) costs ~Budget in total, not Budget per restart.
-test(arrange_budget_shared_across_restarts) :-
+% finish) costs ~Budget in total.
+test(arrange_budget_shared_by_the_whole_request) :-
     arrange_toc(Words),
     B = 5_000_000,
     statistics(inferences, I0),
@@ -191,6 +207,36 @@ test(arrange_budget_shared_across_restarts) :-
 test(strict_isolated_words_infeasible) :-
     crosswordsmith_arrange:arrange_best_layout([['ABC'], ['DEF']], 9, _N, _R, Outcome),
     Outcome == infeasible.
+
+% The lists at the edges: no words, one, and words longer than the grid (which
+% greedy_construct/5 can't start from).
+test(strict_edge_lists,
+     [ forall(member(Answers-N-Want,
+                     [ []-5-placed, ['CAT']-3-placed, ['CAT']-2-infeasible,
+                       ['CAT','TIGER']-4-infeasible, ['CAT','DAD']-3-placed,
+                       ['TIGER','ELEPHANT']-7-infeasible ])),
+       true(Outcome-Count == Want-WantCount) ]) :-
+    maplist([A,[A]]>>true, Answers, Words),
+    ( Want == placed -> length(Answers, WantCount) ; WantCount = 0 ),
+    crosswordsmith_arrange:arrange_best_layout(Words, N, Numbered, _, Outcome),
+    length(Numbered, Count).
+
+% Words that nothing connects are recognised at once, however many there are.
+test(strict_unconnected_words_need_no_search, [true(Outcome == infeasible)]) :-
+    arrange_toc(Words0),
+    crosswordsmith_arrange:arrange_best_layout([['ZZZ']|Words0], 25, 2_000_000, _, _, Outcome).
+
+% An impossible list of up to 15 words is settled by the quick check, before
+% any step is spent on improving.
+test(strict_impossible_list_is_settled_first, [true(Outcome == infeasible)]) :-
+    maplist([A,[A]]>>true, ['CD','CDE','DBB','BDF'], Words),
+    crosswordsmith_arrange:quick_check([['CD']], Words, 3, exhausted),
+    crosswordsmith_arrange:arrange_best_layout(Words, 3, 50_000, _, _, Outcome).
+
+test(steps_grow_with_the_list,
+     [true(Limits == [10, 10, 18, 70, 100, 100])]) :-
+    findall(Limit, ( member(Count, [1, 4, 6, 10, 12, 40]),
+                     crosswordsmith_arrange:improve_steps(Count, Limit, _) ), Limits).
 
 % Regression for P2: arrange_best_layout/6 must NOT swallow a genuine error
 % from the search and report it as a normal outcome. Running out of budget is

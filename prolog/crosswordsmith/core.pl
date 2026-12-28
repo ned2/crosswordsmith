@@ -150,7 +150,7 @@
 %
 %   All of them are the RESEARCH surface: they solve from one named start
 %   corner (start_locs/1), so they miss layouts with no word there, and no CLI
-%   verb runs them. `arrange` searches with layout_search.pl. Of the pieces
+%   verb runs them. `arrange` has its own layout_*.pl modules. Of the pieces
 %   here, only the mrv_inc branch step is used in production, by the fragment
 %   path (assign_words_inc/9). Live consumers: `make bench-matrix`
 %   (benchmarks/run_matrix.pl), benchmarks/start_sensitivity.pl, and

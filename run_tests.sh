@@ -287,19 +287,19 @@ echo "=== stderr contract (design-spec §5.1: quiet success, --verbose summaries
 check_stderr "arrange quiet by default" "placed" absent \
     "$CLI" arrange --size 17 --input fixtures/bundled_17_clues.pl
 check_stderr "cap-inert off stderr" "cap inert" absent \
-    "$CLI" arrange --size 17 --input fixtures/bundled_17_clues.pl
+    "$CLI" arrange --max-size 25 --input fixtures/toc_demo.pl
 # ...the cap-inert compromise is reported in the payload instead (§7.2, INV-3,
 # json-output-spec §6.4), alongside the dropped set.
 check_stdout "capInert in diagnostics" '"capInert":true' present \
-    "$CLI" arrange --size 17 --input fixtures/bundled_17_clues.pl
+    "$CLI" arrange --max-size 25 --input fixtures/toc_demo.pl
 check_stdout "dropped set in diagnostics" '"OMEGA POINT"' present \
     "$CLI" arrange --best-effort --size 5 --input fixtures/bundled_17_clues.pl
 # fill's payload must NOT grow arrange diagnostics.
 check_stdout "fill payload has no diagnostics" '"diagnostics"' absent \
     "$CLI" fill --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt
 # --verbose opts into the summary (cap-status note included).
-check_stderr "arrange --verbose summary" "placed 6, reward 72 (cap inert" present \
-    "$CLI" arrange --verbose --size 17 --input fixtures/bundled_17_clues.pl
+check_stderr "arrange --verbose summary" "placed 16, reward 228 (cap inert" present \
+    "$CLI" arrange --verbose --max-size 25 --input fixtures/toc_demo.pl
 # fill: quiet by default, summary under --verbose.
 check_stderr "fill quiet by default" "filled" absent \
     "$CLI" fill --grid fixtures/fill_grid_3.json --dict fixtures/wordlist_sample.txt

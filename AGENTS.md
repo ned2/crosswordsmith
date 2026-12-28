@@ -26,14 +26,16 @@ the README.
 - `crosswordsmith` is the CLI entry point (verbs: `arrange`, `lint`, `export`,
   `grids`, `fill`). The implementation lives under `prolog/crosswordsmith/`, one module
   per file (`crosswordsmith_core` etc.) with explicit export lists; root
-  `load.pl` loads all nine modules (the CLI, tests, and benchmarks all go
+  `load.pl` loads all twelve modules (the CLI, tests, and benchmarks all go
   through it) and defines the `crosswordsmith` file-search alias.
 - Export lists carry only the real inter-module/CLI/benchmark API. White-box
   tests call module internals as `Module:Pred(...)` — never add an export
   for a test.
 - `prolog/crosswordsmith/core.pl` is the shared substrate (grid model,
   free-canvas legality core, clue numbering, emit, input).
-- The engines are `arrange.pl` (Flavour A, including the greedy constructor)
+- The engines are `arrange.pl` (Flavour A, including the greedy constructor;
+  it drives `layout_improve.pl` and `layout_proof.pl` for the strict default,
+  and `layout_search.pl` for seeded requests, best-effort and `--enumerate`)
   and `fill.pl` / `lint.pl` / `export.pl` / `stockgrid.pl` / `gridgen.pl`
   (Flavour B);
   `metrics.pl` holds the shared metric predicates (all under

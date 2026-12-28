@@ -23,7 +23,7 @@
 #                  the stamped hashed-name load path
 #   3. battery     autoload_closure.pl (the trimmed autoload index still
 #                  resolves every autoload the app can make),
-#                  value_golden.sh (21 checks), golden_type_check.mjs (4
+#                  value_golden.sh (28 checks), golden_type_check.mjs (4
 #                  goldens), stack_free.mjs (requests free their stacks),
 #                  then a self-managed static server on a free port
 #                  for headless.mjs (16 scenarios) + error_probe.mjs (4 cases).

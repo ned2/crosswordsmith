@@ -606,7 +606,6 @@ exportProcedureSource___LD
 f_ensureStackSpace___LD
 f_is_prolog_atom_start
 f_is_prolog_identifier_continue
-f_is_prolog_solo
 f_is_prolog_symbol
 fcntl
 fetchInt64
@@ -1114,6 +1113,7 @@ pl_tbl_local_variant_table1_va
 pl_tbl_pop_worklist2_va
 pl_tbl_set_delay_list1_va
 pl_tbl_variant_table6_va
+pl_term_hash2_va
 pl_term_to_atom2_va
 pl_thread_self
 pl_throw1_va
@@ -1150,6 +1150,7 @@ pow5mult
 preDestroyAtom
 prepareSignal
 prepare_sub_format
+primitiveHashValue___LD
 printf_core
 prologToplevel
 prolog_listen___LD
@@ -1327,6 +1328,7 @@ stack_free
 stack_malloc
 stack_realloc
 startCritical___LD
+start_term___LD
 stat
 stepDynPC
 store_string
@@ -1488,7 +1490,6 @@ writeText
 writeTopTerm
 write_chars
 write_stream_ref
-write_trie_ref
 x_chars___LD
 zacquire
 zopen64_mem

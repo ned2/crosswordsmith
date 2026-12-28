@@ -1,4 +1,6 @@
-% layout_search.pl - the search for layouts that place EVERY word.
+% layout_search.pl - a search for layouts that place EVERY word, from a given
+% first word. Seeded requests, best-effort and --enumerate use it. The strict
+% default has layout_improve.pl and layout_proof.pl instead.
 %
 % A layout is a set of relative positions: sliding it around the grid gives
 % the same crossword. This search therefore never picks a start cell. The
@@ -36,7 +38,9 @@
             floating_seed/6,
             frame_window/4,
             crossing_placement/7,
-            layout_on_grid/4
+            layout_on_grid/4,
+            % the test of a finished layout, shared with layout_proof.pl
+            has_legal_order/4
           ]).
 
 % All library imports carry explicit import lists so a
@@ -358,7 +362,7 @@ close_ring(Words, Placed, Win, LS, Out) :-
     Words = [_,_|_],                    % a ring needs two words
     place_loosely(Words, [], Placed, Win, LS, Out),
     LS = ls(_, W, _, _, _, Limit, _),
-    has_legal_order(Out, W, Limit).
+    has_legal_order(Out, W, Limit, _).
 
 place_loosely([], [], Placed, _Win, _LS, Placed).
 place_loosely([T|Ts], [], Placed, Win, LS, Out) :-
@@ -484,14 +488,21 @@ fill_cells_([L|Ls], [Cell|Cells], LGrid) :-
     arg(Cell, LGrid, L),
     fill_cells_(Ls, Cells, LGrid).
 
-% True if the words of a layout can be placed one by one, each crossing an
-% earlier one and each legal when placed. comes_apart/1 is not needed for a
-% correct answer, but it is what keeps this fast: without it, proving that a
-% layout of 40 words has no legal order could take many minutes.
-has_legal_order(Placed, W, Limit) :-
+%!  has_legal_order(+Placed:list, +W:integer, +Limit, -Ordered:list) is semidet.
+%
+%   True if the words of a layout on a grid of side W can be placed one by one,
+%   each crossing an earlier one and each legal when placed. Ordered has them in
+%   such an order, newest first. The layout must leave the outermost rows and
+%   columns empty. Limit is limit(nodes(Count), Max): each dead end adds one to
+%   Count, in place, and throws layout_node_limit when it would pass Max.
+%
+%   comes_apart/1 is not needed for a correct answer, but it is what keeps this
+%   fast: without it, proving that a layout of 40 words has no legal order could
+%   take many minutes.
+has_legal_order(Placed, W, Limit, Ordered) :-
     comes_apart(Placed),
     init_gs(W, GS),
-    once(legal_order(Placed, first, W, GS, Limit, seen([]))).
+    once(legal_order(Placed, first, W, GS, Limit, seen([]), [], Ordered)).
 
 % True if the words can be taken away until none is left, each being one that
 % may have been placed last. Every legal order read backwards does this, so
@@ -535,8 +546,8 @@ repeated([Cell|Cells], Crossed) :-
 
 % Seen holds the sets of words left over that are known not to work. Each one
 % counts as a node, so that this search too stops at the node limit.
-legal_order([], _, _, _, _, _).
-legal_order([PW|PWs], Which, W, GS, Limit, Seen) :-
+legal_order([], _, _, _, _, _, Ordered, Ordered).
+legal_order([PW|PWs], Which, W, GS, Limit, Seen, Ordered0, Ordered) :-
     Left = [PW|PWs],
     maplist(pw_answer, Left, Key),
     arg(1, Seen, Dead),
@@ -545,7 +556,7 @@ legal_order([PW|PWs], Which, W, GS, Limit, Seen) :-
         Next = pw(Answer, Letters, Cells, Dir, Len, Start, _, _),
         ( Which == first -> true ; crosses(Cells, GS) ),
         assign_word(Answer, Letters, Len, Start, Dir, W, GS, _, GS),
-        legal_order(Left1, later, W, GS, Limit, Seen)
+        legal_order(Left1, later, W, GS, Limit, Seen, [Next|Ordered0], Ordered)
     ->  true
     ;   count_node(Limit),
         arg(1, Seen, Dead1),

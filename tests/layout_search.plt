@@ -130,7 +130,7 @@ test(order_search_obeys_node_limit, throws(layout_node_limit)) :-
 order_search(Placed, W, Max) :-
     crosswordsmith_core:init_gs(W, GS),
     crosswordsmith_layout_search:legal_order(Placed, first, W, GS,
-                                             limit(nodes(0), Max), seen([])).
+                                             limit(nodes(0), Max), seen([]), [], _).
 
 % These spent many minutes on the order of a layout's words: that search did not
 % count towards the node limit, and used few inferences for its running time.
