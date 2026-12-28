@@ -450,10 +450,11 @@ exhaustive search only if words are still missing:
    every word.
 4. **Search to the end.** If words are still missing, `layout_proof.pl` searches
    without a limit of its own. It finds a layout, which is then improved, or
-   proves that there is none.
+   proves that there is none. Very long lists skip this step (above 20,000
+   possible positions: 40 words on 25×25 have about 38,000).
 
 Step 4 stops when the request's inference budget runs out. The answer is then
-"not proven". The other steps count their own work, so the same words give the
+"not proven", as it is when the step was skipped. The other steps count their own work, so the same words give the
 same layout everywhere, and by default nothing is random.
 
 `layout_proof.pl` numbers every position each word could take, and holds sets of

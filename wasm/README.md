@@ -669,6 +669,11 @@ node ~/src/swipl-devel/build.wasm/src/swipl.js -q wasm/test/inference_parity.pl 
 diff /tmp/nat.csv /tmp/wasm.csv && echo "parity OK"     # (drop --heavy for just the 7 core rungs)
 ```
 
+*Since the default improves its layouts (2026-12-28), WASM counts are 0.9-1.5%
+lower on the nine core rungs. The layouts are the same: the limits inside the
+engine count steps and nodes, not inferences (docs/experiments.md, A-F4). What
+follows was measured before that.*
+
 *Status at the 11.1.2 pin (`abff34da4`, 2026-12-19; unchanged from the 11.1.1
 pin `2ecdb58d4`, 2026-12-13, and the 11.1.0 pin `6429d4aca`, 2026-11-28): near,
 not exact.* All 14 rungs place the same

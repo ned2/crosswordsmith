@@ -1726,6 +1726,65 @@ lowered from 60,000 to 20,000 after that, on other lists and before any result w
    most 5 ms above `main`'s. The margin is there because lists of 3 to 5 words took 2-5 ms
    instead of 0-3 ms on the tuning lists.
 
+**Result.** Rules 1, 2, 3 and 5 met. Rule 4 missed for 12 and 15 words.
+
+| lists | placed, `main` | placed | reward | median CPU, `main` | median CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 6 words, 13x13 | 60 | 60 | +6.7% | 25 ms | 26 ms |
+| 8 words, 13x13 | 60 | 60 | +8.1% | 67 ms | 63 ms |
+| 10 words, 13x13 | 60 | 60 | +5.4% | 204 ms | 166 ms |
+| 12 words, 15x15 | 60 | 60 | +10.4% | 239 ms | 269 ms |
+| 15 words, 17x17 | 60 | 60 | +13.1% | 357 ms | 286 ms |
+| 20 words, 19x19 | 58 | 60 | +12.7% | 597 ms | 263 ms |
+| 25 words, 21x21 | 51 | 60 | +11.3% | 760 ms | 280 ms |
+| 25 words, 19x19 | 5 | 44 | +15.6% | 82.4 s | 712 ms |
+| 30 words, 23x23 | 51 | 60 | +11.6% | 524 ms | 354 ms |
+| 40 words, 25x25 | 16 | 59 | +9.0% | 88.7 s | 511 ms |
+
+The reward is the average change on the lists both place. Of the 481 lists compared, 35 got a
+lower one, 11 of them with 10 words. The two engines ran one after the other on a shared machine,
+so only large differences in time mean anything here.
+
+| crowded lists | placed / infeasible, `main` | placed / infeasible | median for infeasible, `main` | median |
+| --- | ---: | ---: | ---: | ---: |
+| 4 words, 6x6 | 14 / 46 | 14 / 46 | 0.5 ms | 1.8 ms |
+| 5 words, 7x7 | 7 / 53 | 7 / 53 | 2.0 ms | 3.4 ms |
+| 6 words, 8x8 | 5 / 55 | 5 / 55 | 8.0 ms | 5.4 ms |
+| 7 words, 9x9 | 5 / 55 | 5 / 55 | 121 ms | 9.0 ms |
+| 8 words, 9x9 | 0 / 60 | 0 / 60 | 418 ms | 10 ms |
+| 9 words, 10x10 | 0 / 60 | 0 / 60 | 1,669 ms | 19 ms |
+| 10 words, 11x11 | 2 / 57 | 2 / 58 | - | - |
+| 12 words, 12x12 | 5 / 0 | 10 / 50 | - | - |
+
+These times are from a separate run with nothing else of ours running. The last two kinds were left
+out of it, as `main` needs over 10 s or never answers.
+
+| Chrome, median | `main` | A-F4 | change |
+| --- | ---: | ---: | ---: |
+| 6 words, 13x13 | 51 ms | 88 ms | +37 ms |
+| 8 words, 13x13 | 117 ms | 163 ms | +46 ms |
+| 10 words, 13x13 | 294 ms | 270 ms | -24 ms |
+| 12 words, 15x15 | 260 ms | 441 ms | **+181 ms** |
+| 15 words, 17x17 | 476 ms | 603 ms | **+127 ms** |
+
+The miss was foreseeable: a run on the tuning lists had shown +216 and +275 ms at 12 and 15 words,
+and was only read after the rules were set. The number of steps was left alone, because fewer cost
+reward (tuning lists, against `main`):
+
+| lists | 30 steps | 60 steps | 100 steps |
+| --- | ---: | ---: | ---: |
+| 12 words, 15x15 | +5.7%, 0.82M | +10.3%, 1.42M | +12.1%, 2.11M |
+| 15 words, 17x17 | +2.8%, 1.00M | +7.1%, 1.74M | +10.3%, 2.68M |
+
+(Median inferences; `main` needs 1.70M and 2.35M.) A limit of 60 in `improve_steps/3` should bring the
+time close to `main`'s.
+
+**Same layouts in the browser.** The browser's build, run under node, gave the native outcome and
+layout on all 540 final lists of nine kinds.
+
+**Not explored.** On long loose lists `layout_proof.pl` sometimes finds a layout within a few dozen
+nodes, so the quick check might be worth running above 15 words too.
+
 ## Appendix: full experiment-time writeups (landed 2026-07-06 from record branches)
 
 The close-out entries above summarize E-H8/E-H10/E-H10b; the sections below are
