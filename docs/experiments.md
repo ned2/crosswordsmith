@@ -1654,6 +1654,65 @@ but the shortest lists. On top of greedy it added 0.2-1.4%, for 144M inferences 
 **Not explored.** Comparing many random orders (`--tries N`), which is where most of the
 remaining gap could be closed.
 
+## A-F4 — improve the layouts, and settle hard lists first (2026-12-28, SWI 11.1.2)
+
+**Problem.** The strict default scored one to four searched layouts and the greedy ones,
+and never changed any of them. Nearly every layout could be bettered by moving a word or two.
+On long lists it often spent the whole budget and placed nothing, and on small crowded lists it
+could take seconds to find that there was no layout.
+
+**Change** (design-spec §7.3). The default no longer uses `layout_search.pl`:
+
+1. a greedy layout from the longest word;
+2. if words are missing, a quick check with the new `layout_proof.pl`: 2,000 nodes up to 15
+   words, and above that only a test that the words share enough letters;
+3. `layout_improve.pl`: a fixed number of steps, each re-placing one or two words;
+4. if words are still missing, `layout_proof.pl` within what is left of the budget.
+
+Seeded requests, best-effort, candidates, fragments and `--enumerate` are unchanged.
+
+**Choices made on tuning lists** (random English words of 4-10 letters, seeds 1-6, 70 and 71).
+
+- *Steps.* At most `min(100, max(10, n(n - 3)))` for n words, plus 900 while words are missing.
+  Reward against `main` by number of steps, and what the rule gives:
+
+  | lists | 10 | 20 | 40 | 100 | rule |
+  | --- | ---: | ---: | ---: | ---: | --- |
+  | 6 words, 13x13 | +2.9% | +7.3% | +9.1% | +11.7% | 18 steps |
+  | 5 words, 13x13 | +8.4% | | | | 10 steps |
+
+  Three words gain nothing. From 12 words on the rule gives the full 100 steps.
+- *Proof memory.* The search keeps three integers for each position it has used, each as wide as
+  there are positions. Without a limit, 40 words on 25x25 reached 168 MB of stack after 100M
+  inferences. The tables now hold 32 MB. When they are full they are emptied and filled again,
+  which costs time but doesn't change the search. Above 60,000 positions the search gives up
+  at once (`not_proven`): there the tables would be emptied so often that it would take many
+  minutes to spend the budget. 82 words on 21x21 have 55,000 positions.
+- *Counting.* The quick check counts nodes and the improver steps, never inferences, so native
+  and browser layouts are the same.
+
+**A trap.** Without GMP, as in the browser, SWI-Prolog gets `\\X` wrong for some large integers.
+An early version said "no layout" for lists that have one. The code writes `X xor (X /\\ Y)`, and
+the "crowded" request in `wasm/test/value_golden.sh` fails if the complement comes back.
+
+**Rules for the final test**, written before its lists were drawn. It compares this branch with
+`main` (c2c7bc6) at the shipped budget, on new lists (seed 7), 60 of each kind:
+
+- *open*: 6, 8 and 10 words on 13x13, 12 on 15x15, 15 on 17x17, 20 on 19x19, 25 on 21x21;
+- *long*: 25 on 19x19, 30 on 23x23, 40 on 25x25;
+- *crowded*: 4 on 6x6, 5 on 7x7, 6 on 8x8, 7 on 9x9, 8 on 9x9, 9 on 10x10, 10 on 11x11,
+  12 on 12x12.
+
+1. Every layout is legal, complete and has the reward claimed, and no list is `infeasible` for
+   one engine and placed by the other.
+2. For every kind, at least as many lists are placed.
+3. For every open kind, the average reward is higher, on the lists both place.
+4. In Chrome, on the first 20 lists of each open kind of up to 15 words, the median time is at
+   most 50 ms above `main`'s.
+5. For every crowded kind, on the lists both call `infeasible`, the median time (native CPU) is at
+   most 5 ms above `main`'s. The margin is there because lists of 3 to 5 words took 2-5 ms
+   instead of 0-3 ms on the tuning lists.
+
 ## Appendix: full experiment-time writeups (landed 2026-07-06 from record branches)
 
 The close-out entries above summarize E-H8/E-H10/E-H10b; the sections below are
