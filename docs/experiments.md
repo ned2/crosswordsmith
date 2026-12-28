@@ -1785,6 +1785,55 @@ layout on all 540 final lists of nine kinds.
 **Not explored.** On long loose lists `layout_proof.pl` sometimes finds a layout within a few dozen
 nodes, so the quick check might be worth running above 15 words too.
 
+## A-F5 — improve seeded layouts too (2026-12-29, SWI 11.1.2)
+
+**Problem.** A-F4 left `--seed` and `--shuffle` on the old search, whose layouts score 7-15% lower
+than the default's. Improving them as the default does makes most seeds of a short list end at the
+same few layouts, and variety is what seeds are for.
+
+**Change** (design-spec §7.6).
+
+1. The search from random first words, first round only, and only until it finds one layout. `main`
+   kept the best of up to four.
+2. `layout_improve.pl`, with the seed shuffling the order of the steps.
+3. If the search finds nothing, what the default does, from the greedy layouts of random first words.
+
+**Choices made on tuning lists** (random English words, 12 lists of each length with 60 seeds
+each, and six words from a real page with 300 seeds). *Distinct* is the number of different layouts
+as a share of the seeds; reward is against the unseeded default.
+
+| lists | `main` | 5 steps | 10 | 20 | 35 | 100 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| real 6 words, 13x13: reward | -15.0% | -8.0% | -4.4% | -1.5% | -0.5% | 0.0% |
+| distinct | 36% | 50% | 36% | 22% | 11% | 6% |
+| 6 words, 13x13: reward | -12.7% | -6.4% | -3.2% | -0.6% | +0.9% | +1.9% |
+| distinct | 68% | 74% | 62% | 45% | 35% | 26% |
+| 8 words, 13x13: reward | -12.0% | -10.0% | -6.7% | -3.6% | -1.6% | +0.9% |
+| distinct | 79% | 90% | 87% | 79% | 72% | 55% |
+| 10 words, 13x13: reward | -7.1% | -7.8% | -6.4% | -4.9% | -3.6% | -0.7% |
+| distinct | 81% | 87% | 86% | 88% | 87% | 82% |
+
+(The 10-word rows cover only the seeds whose first round finds a layout.) So lists of fewer than ten
+words get half of A-F4's steps: 9 for six words, 20 for eight. Longer ones get all of them. With
+the steps in fixed order the real list had 18% distinct after ten steps, against 34% shuffled, from
+the same starts. Shuffling the single words and the pairs separately made no clear difference.
+
+**Rules for the final test**, written before its lists were drawn. `main` (1c47b88) against this
+branch, on new lists (seed 8), 30 of each kind with seeds 1-20, both within 100M inferences:
+
+- *open*: 6, 8 and 10 words on 13x13, 12 on 15x15, 15 on 17x17, 25 on 21x21;
+- *long*: 40 on 25x25 (10 lists, 5 seeds);
+- *crowded*: 6 on 8x8, 8 on 9x9 (5 seeds).
+
+1. Every layout is legal, complete and has the reward claimed. No list is `infeasible` for one
+   engine and placed by the other.
+2. For every kind, at least as many requests are placed.
+3. For every open kind, the average reward is higher, on the requests both place.
+4. For every open kind, and for the real list with seeds 1001-1300, there are at least 0.9 times
+   as many distinct layouts, on the lists where both place every seed.
+5. In Chrome, on the first 20 lists of each open kind of up to 15 words, one seed each, the median
+   time is at most 50 ms above `main`'s.
+
 ## Appendix: full experiment-time writeups (landed 2026-07-06 from record branches)
 
 The close-out entries above summarize E-H8/E-H10/E-H10b; the sections below are
