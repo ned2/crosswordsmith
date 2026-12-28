@@ -1,7 +1,7 @@
 % benchmarks/workloads.pl - the PRODUCT / performance-tracking manifest for arrange.
 %
-% A "cost ladder" of mesh puzzles whose gated arrange search cost climbs from
-% ~0.05M to ~5M inferences across THREE realistic grid sizes (9x9 mini, 15x15 daily, 21x21
+% A "cost ladder" of mesh puzzles whose gated arrange cost climbs from ~0.5M to
+% ~13M inferences (baseline.json has each rung's) across THREE realistic grid sizes (9x9 mini, 15x15 daily, 21x21
 % Sunday). This is the product bench's single source of truth (run_arrange.pl reads
 % only this file), deliberately separate from benchmarks/fixtures.pl (the strategy-
 % research matrix) so a research knob can never leak into the product numbers (plan
@@ -92,25 +92,25 @@
 % warmed the process before the warmup-0 rungs are measured.
 
 % -- core: fast, run by default (one light rung per size + the 15x15 mid-ladder) --
-arrange_workload('fixtures/ladder_09x09_08w.pl', 9,  size, 20, 3, placed, core, inf,  2_000_000_000, 8).  % 9x9  light,  ~0.025M inf
-arrange_workload('fixtures/ladder_15x15_12w.pl', 15, size, 20, 3, placed, core, inf,  2_000_000_000, 12). % 15x15 light,  ~0.095M inf
-arrange_workload('fixtures/ladder_21x21_25w.pl', 21, size, 20, 3, placed, core, inf,  2_000_000_000, 25). % 21x21 light,  ~0.28M inf
-arrange_workload('fixtures/ladder_15x15_28w.pl', 15, size, 15, 3, placed, core, inf,  2_000_000_000, 28). % 15x15 mid,    ~0.34M inf
-arrange_workload('fixtures/ladder_15x15_32w.pl', 15, size, 10, 3, placed, core, inf,  2_000_000_000, 32). % 15x15 mid,    ~0.93M inf
+arrange_workload('fixtures/ladder_09x09_08w.pl', 9,  size, 20, 3, placed, core, inf,  2_000_000_000, 8).  % 9x9  light
+arrange_workload('fixtures/ladder_15x15_12w.pl', 15, size, 20, 3, placed, core, inf,  2_000_000_000, 12). % 15x15 light
+arrange_workload('fixtures/ladder_21x21_25w.pl', 21, size, 20, 3, placed, core, inf,  2_000_000_000, 25). % 21x21 light
+arrange_workload('fixtures/ladder_15x15_28w.pl', 15, size, 15, 3, placed, core, inf,  2_000_000_000, 28). % 15x15 mid
+arrange_workload('fixtures/ladder_15x15_32w.pl', 15, size, 10, 3, placed, core, inf,  2_000_000_000, 32). % 15x15 mid
 
 % -- core: real-word realism anchors (gen_real_fixture.py G N enable1 4 9 11) ---
-arrange_workload('fixtures/real_13x13_12w.pl',   13, size,  5, 2, placed, core, inf,  2_000_000_000, 12). % 13x13 real,   ~3.55M inf, moderate anchor
-arrange_workload('fixtures/real_15x15_18w.pl',   15, size, 20, 3, placed, core, inf,  2_000_000_000, 18). % 15x15 real,   ~0.25M inf, dense-light anchor
+arrange_workload('fixtures/real_13x13_12w.pl',   13, size,  5, 2, placed, core, inf,  2_000_000_000, 12). % 13x13 real, moderate anchor
+arrange_workload('fixtures/real_15x15_18w.pl',   15, size, 20, 3, placed, core, inf,  2_000_000_000, 18). % 15x15 real, dense-light anchor
 
 % -- core: witnesses that start mid-grid, 26 letters (see SPREAD RUNGS above) -----
 arrange_workload('fixtures/spread_09x09_10w.pl', 9,  size, 20, 3, placed, core, inf,  2_000_000_000, 10).
 arrange_workload('fixtures/spread_11x11_16w.pl', 11, size,  5, 2, placed, core, inf,  2_000_000_000, 16).
 
 % -- heavy: the hard tail per size; opt in with --heavy -------------------------
-arrange_workload('fixtures/ladder_09x09_16w.pl', 9,  size,  3, 2, placed, heavy, inf, 2_000_000_000, 16). % 9x9  hard,   ~0.66M inf (near its cliff)
-arrange_workload('fixtures/ladder_21x21_80w.pl', 21, size,  2, 1, placed, heavy, inf, 2_000_000_000, 80). % 21x21 hard, ~4.25M inf
-arrange_workload('fixtures/ladder_15x15_34w.pl', 15, size,  1, 0, placed, heavy, inf, 2_000_000_000, 34). % 15x15 hard, ~13.6M inf
-arrange_workload('fixtures/ladder_15x15_36w.pl', 15, size,  1, 0, placed, heavy, inf, 2_000_000_000, 36). % 15x15 xhard, ~38.2M inf
+arrange_workload('fixtures/ladder_09x09_16w.pl', 9,  size,  3, 2, placed, heavy, inf, 2_000_000_000, 16). % 9x9  hard
+arrange_workload('fixtures/ladder_21x21_80w.pl', 21, size,  2, 1, placed, heavy, inf, 2_000_000_000, 80). % 21x21 hard
+arrange_workload('fixtures/ladder_15x15_34w.pl', 15, size,  1, 0, placed, heavy, inf, 2_000_000_000, 34). % 15x15 hard
+arrange_workload('fixtures/ladder_15x15_36w.pl', 15, size,  1, 0, placed, heavy, inf, 2_000_000_000, 36). % 15x15 xhard
 
 % -- heavy: post-campaign envelope guards (P2 probe, 2026-07-04). One rung per
 % size just past the PRE-campaign cliff, all completing with large headroom
@@ -119,9 +119,9 @@ arrange_workload('fixtures/ladder_15x15_36w.pl', 15, size,  1, 0, placed, heavy,
 % near-cliff regime beyond these is instance-noisy + search-bound (see
 % benchmarks/results/2026-07-04-p2-envelope-probe.md) - do NOT promote
 % marginal ~5e8 instances to rungs; they would flip on any solver change.
-arrange_workload('fixtures/ladder_09x09_17w.pl', 9,  size,  1, 0, placed, heavy, inf, 2_000_000_000, 17). % 9x9 xhard, past the old cliff, ~38.5M inf
-arrange_workload('fixtures/ladder_15x15_40w.pl', 15, size,  2, 1, placed, heavy, inf, 2_000_000_000, 40). % 15x15 density sentinel, ~10.3M inf
-arrange_workload('fixtures/ladder_21x21_82w.pl', 21, size,  2, 1, placed, heavy, inf, 2_000_000_000, 82). % 21x21 past the old "hard-for-all" line, ~6.56M inf
+arrange_workload('fixtures/ladder_09x09_17w.pl', 9,  size,  1, 0, placed, heavy, inf, 2_000_000_000, 17). % 9x9 xhard, past the old cliff
+arrange_workload('fixtures/ladder_15x15_40w.pl', 15, size,  2, 1, placed, heavy, inf, 2_000_000_000, 40). % 15x15 density sentinel
+arrange_workload('fixtures/ladder_21x21_82w.pl', 21, size,  2, 1, placed, heavy, inf, 2_000_000_000, 82). % 21x21 past the old "hard-for-all" line
 
 % -- heavy: 16 words of one hub-and-spoke shape; the latency probe before A-F1
 arrange_workload('fixtures/benchmark_16_dense_words.pl', 17, size, 2, 1, placed, heavy, inf, 2_000_000_000, 16). % 17x17

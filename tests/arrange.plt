@@ -233,6 +233,22 @@ test(strict_impossible_list_is_settled_first, [true(Outcome == infeasible)]) :-
     crosswordsmith_arrange:quick_check([['CD']], Words, 3, exhausted),
     crosswordsmith_arrange:arrange_best_layout(Words, 3, 50_000, _, _, Outcome).
 
+% Only the search at the end places these: the quick check is too short for them,
+% and no number of steps allowed here completes a greedy layout.
+test(strict_searches_to_the_end) :-
+    maplist([A,[A]]>>true,
+            ['BLABBY','TIMEWORN','KNELLS','SECEDERS','KYAR','LEGAL','PENTSTEMON',
+             'COCKSURELY','TINAMOUS','PREORDAINS','PARTY','TENSE'], Words),
+    crosswordsmith_arrange:words_longest_first(Words, [Longest|Seeds]),
+    once(crosswordsmith_arrange:greedy_construct(Words, 12, Longest, Placed, Dropped)),
+    crosswordsmith_arrange:quick_check(Dropped, Words, 12, node_limit),
+    Best = best(-1, none, 0, none),
+    crosswordsmith_arrange:improve_layouts([greedy(Placed, Dropped), seeds(Seeds)],
+                                           Words, 12, Best),
+    Best == best(-1, none, 0, none),
+    crosswordsmith_arrange:arrange_best_layout(Words, 12, 100_000_000, Numbered, _, placed),
+    length(Numbered, 12).
+
 test(steps_grow_with_the_list,
      [true(Limits == [10, 10, 18, 70, 100, 100])]) :-
     findall(Limit, ( member(Count, [1, 4, 6, 10, 12, 40]),

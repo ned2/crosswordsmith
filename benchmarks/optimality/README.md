@@ -26,9 +26,10 @@ the `real_13x13_12w` proof, which asked for 169 or more.
 Bold means proven best. The machine was swapping during the 17- and 28-word runs and while 168 was
 found, so don't rely on those times. Swapping wasn't measured during the 58-minute proof. Layouts worth keeping are in `layouts/`.
 
-The "Default" column is from before the default also scored the greedy layouts (A-F3 in
-`docs/experiments.md`). It is now 91, 139 and 320 for `ladder_09x09_08w`, `ladder_15x15_12w` and
-`ladder_15x15_28w`, and unchanged for the others.
+The "Default" column is from the engine of that day. Since A-F4 (`docs/experiments.md`) the default gets
+91 for `ladder_09x09_08w`, 139 for `ladder_15x15_12w`, 156 for `real_13x13_12w`, 177 for `ladder_09x09_16w`,
+203 for `ladder_09x09_17w`, 228 for `real_15x15_18w` and 330 for `ladder_15x15_28w`. `bundled_17_clues`
+and `spread_09x09_10w` are unchanged, and the first list was not run again.
 
 - **Up to 12 words, the answer is exact.** Real words are harder than the generated `ladder` lists,
   because longer words can cross in more ways.

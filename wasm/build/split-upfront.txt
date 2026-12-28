@@ -554,11 +554,9 @@ delayedDestroyDefinition
 deleteActiveClauseFromIndexes
 deleteHTable___LD
 deleteIndexes
-delete_child
 destroyAtom
 destroyDefinition
 destroyHTable
-destroy_answer_trie
 dict_functor
 dict_lookup_ptr___LD
 dict_order___LD
@@ -593,6 +591,7 @@ emscripten_builtin_realloc
 emscripten_stack_get_current
 emscripten_stack_get_end
 emscripten_stack_init
+enableSpareStack
 enableSpareStacks
 endCritical___LD
 end_sub_format
@@ -741,7 +740,6 @@ get_stream_ref
 get_string_text___LD
 get_token___LD
 get_trie
-get_trie_from_node
 get_trie_noex
 get_vmi_state
 getenv
@@ -1163,7 +1161,6 @@ promoted_atom
 protectProcedure___LD
 protected_predicate___LD
 proven_int
-prune_node
 ptr_to_location
 ptr_to_pos
 pushForMark
@@ -1359,7 +1356,6 @@ sweep_global_mark___LD
 sweep_new_arguments___LD
 symbol_thread_handle
 table_complete_all___LD
-table_discard_all___LD
 takeWord
 take_table_value
 tbl_add_answer_found___LD
@@ -1385,7 +1381,6 @@ tolower
 topOfSegStack
 trapUndefined___LD
 trie_create
-trie_delete
 trie_destroy
 trie_discard_clause
 trie_discard_nodes

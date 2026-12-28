@@ -109,6 +109,11 @@ for (const [name, list] of Object.entries({
   polish: ['ŁÓDŹ', 'łódź', 'ŻÓŁW'], arabic: ['كتاب', 'باب'], hebrew: ['שלום', 'לום'], cjk: ['日本', '本日'], hangul: ['한국', '국한'], combining: ['CAFE\u0301', 'e\u0301TE'],
   astral: ['𝐀𝐁', '🐈A'], phrases: ["O'BRIEN", 'ICE-CREAM', 'NEW YORK', 'naïve'], digits: ['B2B', '2000'], punctuation: ['A.B', 'A/B', 'A&B'], blanks: [' ', '\t', 'A B'],
 })) for (const bestEffort of [false, true]) arrange(`${name} ${bestEffort}`, { clues: withMeta(clues(list)), size: 11, bestEffort });
+// crowded lists, for the search with large integers (layout_proof.pl): one it places, one it soon rules out, and two that need it without a limit
+for (const [size, ...list] of [[8, 'ADOWN', 'VESICAL', 'SOLENOID', 'SHOOKS', 'CALLABLE', 'RESULTS'], [4, 'CD', 'CDE', 'DBB', 'BDF'],
+                               [10, 'BIOPSIC', 'WINESHOP', 'ALERTING', 'ROVINGLY', 'FLUSTERED', 'ESTRINS', 'DIPPERS', 'BURIAL'],
+                               [12, 'BLABBY', 'TIMEWORN', 'KNELLS', 'SECEDERS', 'KYAR', 'LEGAL', 'PENTSTEMON', 'COCKSURELY', 'TINAMOUS', 'PREORDAINS', 'PARTY', 'TENSE']])
+  arrange(`crowded ${list[0]}`, { clues: clues(list), size });
 arrange('one letter', { clues: clues(['A']), size: 1 });
 arrange('long', { clues: clues(['A'.repeat(40), 'AB']), size: 41 });
 for (const limit of [131072, 150000, 200000, 250000, 500000]) arrange(`heavy cap ${limit}`, { clues: HEAVY, size: 15 }, { limit });

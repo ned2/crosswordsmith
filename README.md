@@ -736,7 +736,7 @@ on a legal witness layout by `benchmarks/gen_real_fixture.py`):
 
 For each workload it reports three layers over the same word set: `cmd_wall`
 (end-to-end `crosswordsmith arrange` process latency), `search` (the in-process
-two-representative strict search alone), and `rest` (the CLI-wrapper overhead
+strict search alone), and `rest` (the CLI-wrapper overhead
 between them, `cmd_wall - search`). Core workloads run by default; the heavy
 tail — the hard ladder rungs (subsecond to a few seconds each) plus one
 budget-saturating **latency probe**
@@ -748,7 +748,7 @@ budget constant, so it is reported latency-only and never gates) — is opt-in:
 
 `rss` is the whole-process peak footprint, not a search-memory metric. Note that
 `arrange` latency is bimodal: most inputs take ~0.1-1 s, but a word list that is
-very tight for its grid can use the whole inference budget (~30-45 s) and end as
+very tight for its grid can use the whole inference budget (~35 s) and end as
 "not proven" — the latency probe exists to keep that cliff visible.
 
 The tracked metric is **search inferences**. `benchmarks/baseline.json` records
@@ -804,7 +804,8 @@ each on its manifest grid:
     $ make bench-matrix BENCH_STRATEGIES="baseline mrv_capped"
 
 The matrix measures the single-corner search directly, so its per-fixture numbers
-are not comparable with the product command, which uses `layout_search.pl`.
+are not comparable with the product command, which uses other engines (see
+[The algorithm](#the-algorithm)).
 The companion start-position sweep runs every named start for its retained
 strategy subset:
 

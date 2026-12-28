@@ -36,7 +36,7 @@
 
 % All library imports carry explicit import lists so a
 % qsave_program(..., [autoload(false)]) build resolves them (P11/C5).
-:- use_module(library(apply), [exclude/3, foldl/4, maplist/2, maplist/3, partition/4]).
+:- use_module(library(apply), [exclude/3, foldl/4, include/3, maplist/2, maplist/3]).
 :- use_module(library(lists),
               [ member/2, nth0/3, numlist/3, selectchk/3, sum_list/2 ]).
 :- use_module(library(ordsets), [ord_disjoint/2, ord_union/2]).
@@ -112,10 +112,10 @@ entry_word(Entry, word(Answer, Letters, Len)) :-
 
 minus_len(word(_, _, Len), Minus) :- Minus is -Len.
 
-% The time of a node grows with the number of positions. Give up at once on lists
-% that have more than this, such as 80 words on 30 x 30: a search for one would
-% take many minutes to use up a request's inference budget.
-max_positions(100_000).
+% With more positions than this the tables below no longer hold what the search
+% keeps coming back to, and it slows down many times over. 82 words on 21 x 21
+% have 55,000, 60 words on 30 x 30 have 83,000.
+max_positions(60_000).
 
 % The words must form one group when those that share a letter are joined.
 % Otherwise no layout can connect them, on any grid.
@@ -127,8 +127,9 @@ word_letter_set(word(_, Letters, _), Set) :- sort(Letters, Set).
 
 letters_connect([], _).
 letters_connect([Set|Sets], Reached0) :-
-    partition(ord_disjoint(Reached0), [Set|Sets], Apart, Joined),
+    exclude(ord_disjoint(Reached0), [Set|Sets], Joined),
     Joined = [_|_],
+    include(ord_disjoint(Reached0), [Set|Sets], Apart),
     ord_union([Reached0|Joined], Reached),
     letters_connect(Apart, Reached).
 
@@ -369,9 +370,10 @@ search(Is, Open, Used, Groups, Needs0, S, Out) :-
     (   Is == [], Needs == [], Groups = [_]
     ->  Out = Used
     ;   arg(5, S, WordMasks),
-        fewest_word(Is, WordMasks, Open, none, 0, Count1, Set1),
-        fewest(Needs, Open, Count1, Set1, Count2, Set2),
-        fewest(Groups, Open, Count2, Set2, _, Set),
+        fewest_word(Is, WordMasks, Open, none, 0, Count1, Need1),
+        fewest(Needs, Open, Count1, Need1, Count2, Need2),
+        fewest(Groups, Open, Count2, Need2, _, Need),
+        Set is Need /\ Open,
         try(Set, Is, Open, Used, Groups, Needs, S, Out)
     ).
 
@@ -385,29 +387,29 @@ count_node(limit(Counter, Max)) :-
 
 met(Used, Need) :- Used /\ Need =\= 0.
 
-% The smallest set of open positions, for the words and then the other needs.
-% They fail if a set is empty.
-fewest_word([], _, _, C, S, C, S).
-fewest_word([I|Is], WordMasks, Open, C0, S0, C, S) :-
+% The need with the fewest open positions, first among the words and then among
+% the others. They fail if a need has none.
+fewest_word([], _, _, C, Need, C, Need).
+fewest_word([I|Is], WordMasks, Open, C0, Need0, C, Need) :-
     arg(I, WordMasks, Mask),
-    fewer(Mask, Open, C0, S0, C1, S1),
-    fewest_word(Is, WordMasks, Open, C1, S1, C, S).
+    fewer(Mask, Open, C0, Need0, C1, Need1),
+    fewest_word(Is, WordMasks, Open, C1, Need1, C, Need).
 
-fewest([], _, C, S, C, S).
-fewest([Mask|Masks], Open, C0, S0, C, S) :-
-    fewer(Mask, Open, C0, S0, C1, S1),
-    fewest(Masks, Open, C1, S1, C, S).
+fewest([], _, C, Need, C, Need).
+fewest([Mask|Masks], Open, C0, Need0, C, Need) :-
+    fewer(Mask, Open, C0, Need0, C1, Need1),
+    fewest(Masks, Open, C1, Need1, C, Need).
 
-% none comes after every number
-fewer(Mask, Open, Count0, Set0, Count, Set) :-
-    Set1 is Mask /\ Open,
-    Set1 =\= 0,
-    Count1 is popcount(Set1),
+% Mask /\ Open is not bound to a variable, as that would put a large integer on
+% the stack for every need. none comes after every number.
+fewer(Mask, Open, Count0, Need0, Count, Need) :-
+    Count1 is popcount(Mask /\ Open),
+    Count1 > 0,
     (   Count1 @< Count0
     ->  Count = Count1,
-        Set = Set1
+        Need = Mask
     ;   Count = Count0,
-        Set = Set0
+        Need = Need0
     ).
 
 % Two branches per position: use it, or close it and go on.
