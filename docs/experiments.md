@@ -1657,7 +1657,7 @@ remaining gap could be closed.
 ## A-F4 — improve the layouts, and settle hard lists first (2026-12-28, SWI 11.1.2)
 
 **Problem.** The strict default scored one to four searched layouts and the greedy ones,
-and never changed any of them. Nearly every layout could be bettered by moving a word or two.
+and never changed any of them. Re-placing a word or two at a time betters most: 343 of 481 in the test below.
 On long lists it often spent the whole budget and placed nothing, and on small crowded lists it
 could take seconds to find that there was no layout.
 
