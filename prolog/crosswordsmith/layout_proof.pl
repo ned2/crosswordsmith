@@ -112,10 +112,11 @@ entry_word(Entry, word(Answer, Letters, Len)) :-
 
 minus_len(word(_, _, Len), Minus) :- Minus is -Len.
 
-% With more positions than this the tables below no longer hold what the search
-% keeps coming back to, and it slows down many times over. 82 words on 21 x 21
-% have 55,000, 60 words on 30 x 30 have 83,000.
-max_positions(60_000).
+% Give up at once on lists with more positions than this, such as 40 words on
+% 25 x 25. The search hardly ever settles one that the improver has left open, and
+% it takes several times longer to spend the budget. In the browser its stacks
+% could grow until memory ran out (docs/experiments.md, A-F4).
+max_positions(20_000).
 
 % The words must form one group when those that share a letter are joined.
 % Otherwise no layout can connect them, on any grid.

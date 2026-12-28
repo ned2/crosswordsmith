@@ -320,7 +320,7 @@ NOT SWI's default full-library, 13-package image.
   browser build can call: SWI library ones listed in `build/state-drop.txt`,
   and the app's own CLI-only code (file loading, reports), found by the same
   proof but not listed, so refactoring the app never touches the list. At the
-  11.1.2 pin that is 294 + 123 predicates, −48 KB raw / −15 KB brotli-11,
+  11.1.2 pin that is 294 + 152 predicates, −48 KB raw / −15 KB brotli-11,
   and about −15 ms of readiness on a cold, emulated 4G load.
   `build/state-trim.pl` proves it at every save, from the clauses being
   saved: any predicate named anywhere in reachable code, SWI's C sources,
@@ -347,8 +347,8 @@ NOT SWI's default full-library, 13-package image.
 - *Split wasm:* step 4c (`build/split-wasm.py`, Binaryen's `wasm-split`) keeps
   the functions listed in `build/split-upfront.txt` in `swipl-web.wasm` and
   moves the rest to `swipl-web.deferred.wasm`. At the
-  11.1.2 pin that turns a 448,750 B download (brotli-11) into 314,163 B up
-  front and 164,893 B later. The list is
+  11.1.2 pin that turns a 448,750 B download (brotli-11) into 313,788 B up
+  front and 164,647 B later. The list is
   what the requests in `build/engine-requests.mjs` ran (every verb, lint
   profile, export form and error kind, stack exhaustion, many scripts, sizes and
   dictionaries), each on a fresh engine and in shuffled runs, under a clock and
@@ -640,7 +640,7 @@ node wasm/test/error_probe.mjs
 # PASS failure:infeasible-strict   — {status:failure, reason:unplaceable_words}
 # PASS heavy-default-completes     — 36-word search under the 256MB cap → 36 words
 # PASS heavy-capped-recoverable    — 300KB cap → {error.type:resource_exhausted}
-#      (the cap is derived from a measured ~750KB search peak — see the
+#      (the cap is derived from a measured ~1MB search peak — see the
 #       HEAVY_STACK_CAP comment in error_probe.mjs)
 ```
 

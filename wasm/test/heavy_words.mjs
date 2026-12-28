@@ -2,8 +2,8 @@
 // from the native benchmark's fixtures at import time (not checked-in copies), so
 // they cannot drift from what the ratchet and the parity check run on.
 //
-//   HEAVY   36 words, 15x15: a large layout, found in ~2.9M inferences.
-//   DENSE   16 words, 17x17: a dense rung that completes, ~6.0M inferences.
+//   HEAVY   36 words, 15x15: a large layout, found in ~3.7M inferences.
+//   DENSE   16 words, 17x17: a dense rung that completes, ~3.5M inferences.
 //   ENDLESS 16 words, 15x15: runs until the 500M budget is spent (tens of
 //           seconds). For cancellation: it is still running whenever a probe
 //           aborts it. If a better search ever places it, the probes that abort

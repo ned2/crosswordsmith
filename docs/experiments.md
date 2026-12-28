@@ -1671,7 +1671,7 @@ could take seconds to find that there was no layout.
 
 Seeded requests, best-effort, candidates, fragments and `--enumerate` are unchanged.
 
-**Choices made on tuning lists** (random English words of 4-10 letters, seeds 1-6, 70 and 71).
+**Choices made on tuning lists** (random English words of 4-10 letters, seeds 1-6 and 70-78).
 
 - *Steps.* At most `min(100, max(10, n(n - 3)))` for n words, plus 900 while words are missing.
   Reward against `main` by number of steps, and what the rule gives:
@@ -1685,17 +1685,30 @@ Seeded requests, best-effort, candidates, fragments and `--enumerate` are unchan
 - *Proof memory.* The search keeps three integers for each position it has used, each as wide as
   there are positions. Without a limit, 40 words on 25x25 reached 168 MB of stack after 100M
   inferences. The tables now hold 32 MB. When they are full they are emptied and filled again,
-  which costs time but doesn't change the search. Above 60,000 positions the search gives up
-  at once (`not_proven`): there the tables would be emptied so often that it would take many
-  minutes to spend the budget. 82 words on 21x21 have 55,000 positions.
+  which costs time but doesn't change the search. With 8 MB, lists of 33 and 39
+  words needed three to four times as many inferences for the same nodes; 16 MB didn't lower the
+  peak.
+- *Very long lists.* Step 4 is skipped above 20,000 positions (40 words on 25x25 have about
+  38,000). On 80 words, 21x21, it used up the browser's 2 GB of memory, although the stacks
+  are limited to 256 MB, and natively took 155 s to spend the budget, against `main`'s 41 s. Step 3
+  left 59 of 100 lists of 35-50 words open, and step 4 settled none of them in 150-200M inferences.
+  Between 12,000 and 20,000 positions it found one more layout in 40 lists.
 - *Counting.* The quick check counts nodes and the improver steps, never inferences, so native
   and browser layouts are the same.
 
-**A trap.** Without GMP, as in the browser, SWI-Prolog gets `\\X` wrong for some large integers.
-An early version said "no layout" for lists that have one. The code writes `X xor (X /\\ Y)`, and
+  Spending the whole budget just under 20,000 positions, in the browser's build under node:
+
+  | list | `main` | A-F4 | peak memory |
+  | --- | ---: | ---: | ---: |
+  | 39 words, 19x19 | 203 s | 307 s | 350 MB |
+  | 33 words, 21x21 | 199 s | 337 s | 231 MB |
+
+**A trap.** Without GMP, as in the browser, SWI-Prolog gets `\X` wrong for some large integers.
+An early version said "no layout" for lists that have one. The code writes `X xor (X /\ Y)`, and
 the "crowded" request in `wasm/test/value_golden.sh` fails if the complement comes back.
 
-**Rules for the final test**, written before its lists were drawn. It compares this branch with
+**Rules for the final test**, written before its lists were drawn. The limit on positions was
+lowered from 60,000 to 20,000 after that, on other lists and before any result was looked at. The test compares this branch with
 `main` (c2c7bc6) at the shipped budget, on new lists (seed 7), 60 of each kind:
 
 - *open*: 6, 8 and 10 words on 13x13, 12 on 15x15, 15 on 17x17, 20 on 19x19, 25 on 21x21;

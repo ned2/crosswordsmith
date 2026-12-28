@@ -82,7 +82,6 @@
                 add_word_cells/3,
                 cell_coord/3,
                 init_gs/2,
-                next_cell/4,
                 fits_on_grid/4,
                 assign_word/9,
                 check_word_fits/5,

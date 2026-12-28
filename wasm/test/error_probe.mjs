@@ -79,13 +79,13 @@ const req = (params, extra = {}) =>
 // heavy-capped's stack cap, sized from measurement (2026-07-06, stack_limit
 // threshold probe: set_prolog_flag(stack_limit, L) then browser_dispatch of
 // the HEAVY request under `node build.wasm/src/swipl.js`, bisecting L):
-//   - the HEAVY search completes at L=750000 and throws resource_error(stack)
-//     at L=720000 -> its true peak is ~730-750KB;
+//   - the HEAVY search completes at L=1000000 and throws resource_error(stack)
+//     at L=950000 (measured again on 2026-12-28, without the dispatch);
 //   - the dispatch machinery end-to-end (JSON parse -> resolvers -> a toy
 //     solve -> envelope emit) fits under L=180000.
 // 300000 sits ~1.7x ABOVE that machinery floor (so the error cannot fire
 // before the search proper - the failure would be a pass for the wrong
-// reason) and ~2.4x BELOW the measured peak (so the search reliably trips it,
+// reason) and ~3x BELOW the measured peak (so the search reliably trips it,
 // with headroom for ratchet-driven peak drops). If heavy-capped starts
 // failing after an arrange perf win, re-run the bisection and re-derive.
 const HEAVY_STACK_CAP = 300000;
@@ -109,7 +109,7 @@ const cases = [
     ok: ({ reply, alive }) => reply.status === 'success'
       && reply.result.words.length === 36 && recoverable(alive) },
 
-  { name: 'heavy-capped-recoverable',   // cap « the measured ~750KB peak (see HEAVY_STACK_CAP)
+  { name: 'heavy-capped-recoverable',   // cap « the measured ~1MB peak (see HEAVY_STACK_CAP)
     msg: req({ clues: clues(HEAVY), size: 15 }, { stackLimit: HEAVY_STACK_CAP }),
     ok: ({ reply, alive }) => reply.status === 'error'
       && reply.error.type === 'resource_exhausted' && recoverable(alive) },

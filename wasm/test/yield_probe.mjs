@@ -19,7 +19,7 @@ import { chromium } from 'playwright';
 import { DENSE, ENDLESS } from './heavy_words.mjs';
 
 const URL = process.env.URL || 'http://127.0.0.1:8080/client/harness.html?noauto=1';
-const SEARCH_INF = 4670166;   // DENSE (benchmarks/baseline.json)
+const SEARCH_INF = 3528860;   // DENSE (benchmarks/baseline.json)
 // Responsiveness gate: gate #1 measured 0ms main-thread drift (the Worker isolates
 // the UI). Anything near the search's own wall time would mean the main thread
 // was blocked; 200ms is a generous margin that still catches that regression.
