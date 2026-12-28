@@ -4,15 +4,16 @@
 % from the rest, and searches the ways to put them back. The words that stay
 % keep their places. A better layout is accepted, and so is an equally good one
 % not seen before: moving between equals is what finds most of the better ones.
-% The steps go round in a fixed order, and stop when a round changes nothing.
+% The steps go round in one order, and stop when a round changes nothing.
 %
 % The starting layout may lack words. They are tried in every step. It proves
 % nothing: only layout_proof.pl can show that a list has no layout.
 %
-% The work is limited by a number of steps, not by inferences, and nothing is
-% random. The result depends only on the input, in native and WASM builds alike.
+% The work is limited by a number of steps, not by inferences. The result depends
+% only on the input, and on the seed if the order of the steps is shuffled, in
+% native and WASM builds alike.
 
-:- module(crosswordsmith_layout_improve, [ improve_layout/6 ]).
+:- module(crosswordsmith_layout_improve, [ improve_layout/7 ]).
 
 % All library imports carry explicit import lists so a
 % qsave_program(..., [autoload(false)]) build resolves them (P11/C5).
@@ -21,13 +22,14 @@
               [ append/3, member/2, nth1/3, reverse/2, selectchk/3 ]).
 :- use_module(crosswordsmith(core),
               [ init_gs/2, assign_word/9, check_word_fits/5, entry_letters/2,
+                seeded_permutation/2,
                 pw_answer/2, pw_letters/2, pw_dir/2, pw_len/2, pw_start/2 ]).
 :- use_module(crosswordsmith(metrics),
               [ crossing_count/6 ]).
 :- use_module(crosswordsmith(layout_search),
               [ frame_window/4, crossing_placement/7, layout_on_grid/4 ]).
 
-:- meta_predicate improve_layout(+, +, +, +, 3, 3).
+:- meta_predicate improve_layout(+, +, +, +, +, 3, 3).
 
 % Take out at most this many words in a step, counting those that are cut off.
 max_free(8).
@@ -35,7 +37,7 @@ max_free(8).
 patch_nodes(30).
 
 %!  improve_layout(+Placed0:list, +Missing0:list, +N:integer, +Steps:compound,
-%!                 :Score, :Note) is det.
+%!                 +Shuffle:boolean, :Score, :Note) is det.
 %
 %   Improve the layout Placed0 on the N x N grid: a non-empty list of pw/8
 %   records, newest first, in an order in which the words can be placed.
@@ -44,8 +46,10 @@ patch_nodes(30).
 %   standard order). call(Note, Layout, Reward, Tie) is called for each
 %   layout of every word that is better than all before it, on the N x N grid.
 %   Steps is steps(Done, Limit, More): it stops when Done reaches Limit, or
-%   Limit + More while words are missing. Done is updated in place.
-improve_layout(Placed0, Missing0, N, Steps, Score, Note) :-
+%   Limit + More while words are missing. Done is updated in place. With Shuffle
+%   the steps come in an order drawn from the search seed, which must be set, so
+%   that seeds that start from similar layouts still end at different ones.
+improve_layout(Placed0, Missing0, N, Steps, Shuffle, Score, Note) :-
     W is 2*N + 1,
     init_gs(W, GS),
     reverse(Placed0, Oldest),
@@ -57,7 +61,8 @@ improve_layout(Placed0, Missing0, N, Steps, Score, Note) :-
             As0),
     msort(As0, As),
     length(As, Count),
-    findall(Set, answer_set(Count, As, Set), Sets),
+    findall(Set, answer_set(Count, As, Set), Sets0),
+    ( Shuffle == true -> seeded_permutation(Sets0, Sets) ; Sets = Sets0 ),
     no_layouts(Visited),
     Out = out(Score, Note, N, W, none),
     Ctx = ctx(N, W, GS, search(0, none), Out),

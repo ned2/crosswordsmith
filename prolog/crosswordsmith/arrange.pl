@@ -113,7 +113,7 @@
                 crossing_placement/7,
                 layout_on_grid/4
               ]).
-:- use_module(crosswordsmith(layout_improve), [ improve_layout/6 ]).
+:- use_module(crosswordsmith(layout_improve), [ improve_layout/7 ]).
 :- use_module(crosswordsmith(layout_proof), [ prove_layout/5 ]).
 
 
@@ -244,9 +244,11 @@ cap_status_note(Placed, Note) :-
 % By default this driver starts from greedy layouts and improves them step by
 % step (layout_improve.pl), which also places the words they lack.
 % layout_proof.pl decides whether there is a layout at all: briefly for a short
-% list that looks difficult, and to the end if nothing else finds one. Seeded
-% requests run layout_search.pl from different first words instead, so that they
-% vary, and best-effort uses that search too.
+% list that looks difficult, and to the end if nothing else finds one.
+%
+% Seeded requests must vary, so they start from a layout that layout_search.pl
+% finds from a random first word, and improve it for fewer steps. Best-effort
+% uses that search alone.
 % ---------------------------------------------------------------------------
 
 % Inference budget for one whole request, shared by everything it tries.
@@ -297,15 +299,13 @@ arrange_best_layout(Words, GridLen, Budget, Numbered, Reward, Outcome) :-
     % reset_search_memos/0, C1/C48). Everything the request tries
     % shares the memos.
     reset_search_memos,
-    % Not under --seed/--shuffle: nothing in the default depends on the seed, so
-    % every seed would give the same layout.
-    ( current_search_seed(_) -> Improve = false ; Improve = true ),
-    best_layout(Words, GridLen, Budget, Improve, Numbered, Reward, Outcome).
+    ( current_search_seed(_) -> Method = seeded ; Method = improve ),
+    best_layout(Words, GridLen, Budget, Method, Numbered, Reward, Outcome).
 
-% arrange_best_layout/6 without the reset. Improve = false runs the search of
-% seeded requests, which best-effort uses too.
-best_layout([], _GridLen, _Budget, _Improve, [], 0, placed).
-best_layout(Words, GridLen, Budget, Improve, Numbered, Reward, Outcome) :-
+% arrange_best_layout/6 without the reset. Method is improve (the default),
+% seeded, or search: layout_search.pl alone, which best-effort uses.
+best_layout([], _GridLen, _Budget, _Method, [], 0, placed).
+best_layout(Words, GridLen, Budget, Method, Numbered, Reward, Outcome) :-
     Words = [_|_],
     % best(Reward, Layout, Found, Tie), updated in place, so it survives running
     % out of budget. Found counts the layouts noted.
@@ -313,7 +313,7 @@ best_layout(Words, GridLen, Budget, Improve, Numbered, Reward, Outcome) :-
     % No catch/3: call_with_inference_limit/3 reports the budget itself, so an
     % exception here is a real bug and must surface.
     call_with_inference_limit(
-        find_layouts(Improve, Words, GridLen, Best, End),
+        find_layouts(Method, Words, GridLen, Best, End),
         Budget, Limit),
     Best = best(Reward, BestPlaced, _, _),
     (   BestPlaced \== none
@@ -327,18 +327,42 @@ best_layout(Words, GridLen, Budget, Improve, Numbered, Reward, Outcome) :-
     ).
 
 % End is exhausted if there is no layout. Otherwise it says nothing: Best tells.
-find_layouts(false, Words, GridLen, Best, End) :-
-    first_words(Words, Firsts),
+find_layouts(search, Words, GridLen, Best, End) :-
+    words_longest_first(Words, Firsts),
     layouts_to_compare(Words, Wanted),
     findall(round(Count, MaxNodes), search_round(Count, MaxNodes), Rounds),
     search_rounds(Rounds, Firsts, Words, GridLen, Wanted, Best, End).
-find_layouts(true, Words, GridLen, Best, End) :-
-    words_longest_first(Words, [Longest|Seeds]),
-    (   once(greedy_construct(Words, GridLen, Longest, Placed, Dropped))
+find_layouts(improve, Words, GridLen, Best, End) :-
+    words_longest_first(Words, Firsts),
+    improve_greedy(Firsts, Words, GridLen, Best, End).
+find_layouts(seeded, Words, GridLen, Best, End) :-
+    seeded_start(Words, GridLen, Firsts, Start, End0),
+    Start = best(_, Placed, _, _),
+    (   Placed \== none
+    ->  improve_layouts([placed(Placed)], Words, GridLen, Best),
+        End = placed
+    ;   End0 == exhausted
+    ->  End = exhausted
+    ;   improve_greedy(Firsts, Words, GridLen, Best, End)
+    ).
+
+% The words in random order, and the layout that a seeded request starts from. Only
+% the first round is searched: if it finds nothing, improving a layout that lacks
+% words finds one sooner than a longer search does.
+seeded_start(Words, GridLen, Firsts, Start, End) :-
+    seeded_permutation(Words, Firsts),
+    once(search_round(Count, MaxNodes)),
+    Start = best(-1, none, 0, none),
+    search_rounds([round(Count, MaxNodes)], Firsts, Words, GridLen, 1, Start, End).
+
+% Improve the greedy layouts from each of Firsts, in that order, or find that
+% there is no layout.
+improve_greedy([First|Firsts], Words, GridLen, Best, End) :-
+    (   once(greedy_construct(Words, GridLen, First, Placed, Dropped))
     ->  quick_check(Dropped, Words, GridLen, Checked),
         (   Checked == exhausted
         ->  End = exhausted
-        ;   improve_layouts([Checked, greedy(Placed, Dropped), seeds(Seeds)],
+        ;   improve_layouts([Checked, greedy(Placed, Dropped), seeds(Firsts)],
                             Words, GridLen, Best),
             arg(3, Best, Found),
             (   Found > 0
@@ -348,7 +372,7 @@ find_layouts(true, Words, GridLen, Best, End) :-
                 End = Result
             )
         )
-    ;   End = exhausted                 % the longest word is longer than the grid
+    ;   End = exhausted                 % the word is longer than the grid
     ).
 
 % ---------------------------------------------------------------------------
@@ -369,9 +393,15 @@ quick_check([_|_], Words, GridLen, Result) :-
 % improve_steps(Count, Limit, More): how many steps to spend on the layouts of a
 % list of Count words, and how many more while none has every word. A short list
 % has fewer layouts to find, and its users would notice the time most (measured
-% in docs/experiments.md, A-F4).
+% in docs/experiments.md, A-F4). With a seed, lists of fewer than ten words get half
+% as many: with more, most seeds end at the same few layouts (A-F5).
 improve_steps(Count, Limit, 900) :-
-    Limit is min(100, max(10, Count*(Count - 3))).
+    Steps is Count*(Count - 3),
+    (   current_search_seed(_),
+        Count < 10
+    ->  Limit is max(5, Steps // 2)
+    ;   Limit is min(100, max(10, Steps))
+    ).
 
 % Improve each layout that Sources give, in that order, until the steps run out.
 % A layout is left when a round of steps changes nothing.
@@ -379,9 +409,10 @@ improve_layouts(Sources, Words, GridLen, Best) :-
     length(Words, Count),
     improve_steps(Count, Limit, More0),
     Steps = steps(0, Limit, More0),
+    ( current_search_seed(_) -> Shuffle = true ; Shuffle = false ),
     forall(( member(Source, Sources),
              source_layout(Source, Words, GridLen, Steps, Best, Placed, Dropped) ),
-           improve_layout(Placed, Dropped, GridLen, Steps, layout_quality,
+           improve_layout(Placed, Dropped, GridLen, Steps, Shuffle, layout_quality,
                           note_improved(Best))).
 
 % A layout to start from, and the entries it lacks. The seed words come last, as
@@ -439,16 +470,8 @@ unchecked_faults(Bits, Faults) :-
     Faults is Long + Start + End.
 
 % ---------------------------------------------------------------------------
-% Seeded requests and best-effort: search from different first words
+% Search from different first words (seeded requests and best-effort)
 % ---------------------------------------------------------------------------
-
-% The order in which words are tried first: longest first, ties in input
-% order. Under --seed/--shuffle any order (§7.6).
-first_words(Words, Firsts) :-
-    (   current_search_seed(_)
-    ->  seeded_permutation(Words, Firsts)
-    ;   words_longest_first(Words, Firsts)
-    ).
 
 % Stop after the first round that found a layout, or as soon as a search is
 % exhausted without one: it has then covered every layout there is.
@@ -563,7 +586,7 @@ arrange_best_effort(Words, GridLen, Numbered, Reward, NumPlaced, Dropped) :-
     arrange_greedy(Words, GridLen, Numbered0, Reward0, NumPlaced0, Dropped0),
     (   Dropped0 = [_|_],
         best_effort_strict_budget(Budget),
-        best_layout(Words, GridLen, Budget, false, Numbered1, Reward1, placed)
+        best_layout(Words, GridLen, Budget, search, Numbered1, Reward1, placed)
     ->  Numbered = Numbered1,
         Reward = Reward1,
         length(Numbered, NumPlaced),

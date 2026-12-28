@@ -16,7 +16,7 @@ li_file('fixtures/ladder_15x15_40w.pl', 15).
 % The first layout the search finds, on the grid.
 li_start(File, N, Words, Placed) :-
     load_clues(File, Words),
-    crosswordsmith_arrange:first_words(Words, Firsts),
+    crosswordsmith_arrange:words_longest_first(Words, Firsts),
     member(First, Firsts),
     crosswordsmith_layout_search:search_layout(Words, First, N, 5000, false,
                                                placed(Placed), _),
@@ -26,7 +26,7 @@ li_start(File, N, Words, Placed) :-
 li_improve(Placed0, Missing0, N, Limit, Placed, Key) :-
     Best = best(none, none),
     crosswordsmith_layout_improve:improve_layout(
-        Placed0, Missing0, N, steps(0, Limit, 0),
+        Placed0, Missing0, N, steps(0, Limit, 0), false,
         crosswordsmith_arrange:layout_quality, plunit_layout_improve:li_note(Best)),
     Best = best(Placed, Key).
 

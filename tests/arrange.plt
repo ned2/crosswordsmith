@@ -23,6 +23,9 @@
 
 arrange_bundled(Words) :- load_clues('fixtures/bundled_17_clues.pl', Words).
 arrange_toc(Words)     :- load_clues('fixtures/toc_demo.pl', Words).
+arrange_nav(Words)     :-
+    maplist([A,[A]]>>true,
+            ['ABOUT', 'CREATIONS', 'PUBLICATIONS', 'BLOG', 'CROSSWORD', 'GITHUB'], Words).
 ladder_08w(Words)      :- load_clues('fixtures/ladder_09x09_08w.pl', Words).
 ladder_16w(Words)      :- load_clues('fixtures/ladder_09x09_16w.pl', Words).
 
@@ -125,7 +128,7 @@ test(reward_ge_single_search) :-
 % the proven best (benchmarks/optimality/).
 test(strict_compares_greedy_layouts, [true([Search, Best] == [79, 91])]) :-
     ladder_08w(Words),
-    crosswordsmith_arrange:best_layout(Words, 9, 100_000_000, false, _, Search, placed),
+    crosswordsmith_arrange:best_layout(Words, 9, 100_000_000, search, _, Search, placed),
     crosswordsmith_arrange:arrange_best_layout(Words, 9, _, Best, placed).
 
 % A greedy layout that drops a word never replaces a complete one: greedy drops
@@ -133,7 +136,7 @@ test(strict_compares_greedy_layouts, [true([Search, Best] == [79, 91])]) :-
 test(strict_ignores_greedy_layouts_with_drops) :-
     ladder_16w(Words),
     crosswordsmith_arrange:arrange_greedy(Words, 9, _, GreedyReward, 15, [_]),
-    crosswordsmith_arrange:best_layout(Words, 9, 100_000_000, false, _, Search, placed),
+    crosswordsmith_arrange:best_layout(Words, 9, 100_000_000, search, _, Search, placed),
     Search < GreedyReward,
     crosswordsmith_arrange:arrange_best_layout(Words, 9, Numbered, _, placed),
     length(Numbered, 16).
@@ -153,17 +156,53 @@ test(strict_completes_a_greedy_layout) :-
     crosswordsmith_arrange:arrange_best_layout(Words, 21, 20_000_000, Numbered, _, placed),
     length(Numbered, 25).
 
-% Seeded requests leave the greedy layouts out, or most seeds would give the
-% same one.
-test(seeded_strict_ignores_greedy_layouts, [forall(member(Seed, [0, 1, 2]))]) :-
-    ladder_08w(Words),
+% Seeded requests are improved too, but not until most seeds give the same
+% layout: this list has only a few with the best reward.
+test(seeded_layouts_are_improved_and_vary) :-
+    arrange_nav(Words),
+    findall(R0-R-Sig,
+            ( between(1, 40, Seed),
+              setup_call_cleanup(
+                  set_search_seed(Seed),
+                  ( crosswordsmith_arrange:seeded_start(Words, 13, _, Start, _),
+                    set_search_seed(Seed),
+                    crosswordsmith_arrange:arrange_best_layout(Words, 13, Numbered, R, placed) ),
+                  set_search_seed(-1)),
+              Start = best(R0, _, _, _),
+              length(Numbered, 6),
+              layout_sig(Numbered, Sig) ),
+            Runs),
+    length(Runs, 40),
+    forall(member(R0-R-_, Runs), R >= R0),
+    aggregate_all(count, ( member(R0-R-_, Runs), R > R0 ), Better),
+    Better >= 20,
+    findall(Sig, member(_-_-Sig, Runs), Sigs),
+    sort(Sigs, Distinct),
+    length(Distinct, Kinds),
+    Kinds >= 20.
+
+% The first round of the search finds no layout of this list with any of these
+% seeds, so it is found by improving greedy ones that lack words.
+test(seeded_requests_complete_a_greedy_layout, [forall(member(Seed, [1, 2, 3]))]) :-
+    maplist([A,[A]]>>true,
+            ['SAUCH', 'TUCKAHOE', 'FOREDOING', 'AMBULANCES', 'HEPTAGONS', 'GLUNCHING',
+             'PREACHIEST', 'GARDENING', 'RINGBARKED', 'COPYBOOK'], Words),
     setup_call_cleanup(
         set_search_seed(Seed),
-        ( crosswordsmith_arrange:arrange_best_layout(Words, 9, Seeded, _, placed),
-          set_search_seed(Seed),
-          crosswordsmith_arrange:best_layout(Words, 9, 100_000_000, false, Alone, _, placed) ),
+        ( crosswordsmith_arrange:seeded_start(Words, 13, _, Start, _),
+          arg(2, Start, none),
+          crosswordsmith_arrange:arrange_best_layout(Words, 13, Numbered, _, placed) ),
         set_search_seed(-1)),
-    Seeded == Alone.
+    length(Numbered, 10).
+
+% With a seed too, a list without a layout is reported as such.
+test(seeded_infeasible, [forall(member(Seed-Words-N, [1-[['ABC'], ['DEF']]-9,
+                                                     2-[['ABCDEF'], ['FAB']]-5])),
+                         true(Outcome == infeasible)]) :-
+    setup_call_cleanup(
+        set_search_seed(Seed),
+        crosswordsmith_arrange:arrange_best_layout(Words, N, _, _, Outcome),
+        set_search_seed(-1)).
 
 % AC-ARR-1 outcome (b): too-small grid -> infeasible, no stdout layout.
 test(strict_grid_too_small_infeasible) :-
