@@ -1834,6 +1834,35 @@ branch, on new lists (seed 8), 30 of each kind with seeds 1-20, both within 100M
 5. In Chrome, on the first 20 lists of each open kind of up to 15 words, one seed each, the median
    time is at most 50 ms above `main`'s.
 
+**Result.** Rules 1 to 4 met. Rule 5 missed for 10, 12 and 15 words.
+
+| lists | requests | placed, `main` | placed | reward | distinct, `main` | distinct |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| real 6 words, 13x13 | 300 | 300 | 300 | +12.7% | 103 of 300 | 104 |
+| 6 words, 13x13 | 600 | 600 | 600 | +11.4% | 519 of 600 | 498 |
+| 8 words, 13x13 | 600 | 600 | 600 | +9.4% | 541 of 600 | 543 |
+| 10 words, 13x13 | 600 | 600 | 600 | +6.0% | 517 of 600 | 481 |
+| 12 words, 15x15 | 600 | 596 | 600 | +12.9% | 565 of 580 | 551 |
+| 15 words, 17x17 | 600 | 600 | 600 | +14.8% | 600 of 600 | 592 |
+| 25 words, 21x21 | 600 | 488 | 600 | +12.8% | 320 of 320 | 320 |
+| 40 words, 25x25 | 50 | 14 | 50 | +12.7% | 10 of 10 | 10 |
+| 6 words, 8x8 | 150 | 15 | 15 | 0% | | |
+| 8 words, 9x9 | 150 | 5 | 5 | 0% | | |
+
+The unplaced requests of the last two kinds are `infeasible` in both engines; the others that `main`
+missed were `not_proven`.
+| Chrome, 20 lists | median, `main` | median | change | 90% within, `main` | 90% within |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| real 6 words, 13x13 | 42 ms | 81 ms | +39 ms | 52 ms | 124 ms |
+| 6 words, 13x13 | 43 ms | 73 ms | +30 ms | 49 ms | 90 ms |
+| 8 words, 13x13 | 56 ms | 99 ms | +43 ms | 130 ms | 140 ms |
+| 10 words, 13x13 | 347 ms | 429 ms | **+82 ms** | 1,442 ms | 615 ms |
+| 12 words, 15x15 | 307 ms | 458 ms | **+151 ms** | 915 ms | 726 ms |
+| 15 words, 17x17 | 326 ms | 562 ms | **+236 ms** | 1,067 ms | 895 ms |
+
+The machine was busy with other work, so the times are only good for comparing the two columns. The
+median rose but the slow requests got faster, as short searches no longer run on when they are stuck.
+
 ## Appendix: full experiment-time writeups (landed 2026-07-06 from record branches)
 
 The close-out entries above summarize E-H8/E-H10/E-H10b; the sections below are

@@ -35,7 +35,8 @@ the README.
   free-canvas legality core, clue numbering, emit, input).
 - The engines are `arrange.pl` (Flavour A, including the greedy constructor;
   it drives `layout_improve.pl` and `layout_proof.pl` for the strict default,
-  and `layout_search.pl` for seeded requests, best-effort and `--enumerate`)
+  and `layout_search.pl` for best-effort, `--enumerate` and the layouts that
+  seeded requests start from)
   and `fill.pl` / `lint.pl` / `export.pl` / `stockgrid.pl` / `gridgen.pl`
   (Flavour B);
   `metrics.pl` holds the shared metric predicates (all under

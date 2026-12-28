@@ -395,7 +395,7 @@ benchmarks go through it):
 | `prolog/crosswordsmith/arrange.pl` | **Flavour A** — the layout engine's driver: construct + improve + rescore + emit, with fragment seeding, diverse candidates, and the greedy density constructor. |
 | `prolog/crosswordsmith/layout_improve.pl` | **Flavour A** — improves a layout by re-placing a few words at a time, and places words it lacks. |
 | `prolog/crosswordsmith/layout_proof.pl` | **Flavour A** — decides whether a list has a layout at all. |
-| `prolog/crosswordsmith/layout_search.pl` | **Flavour A** — the search from a first word, behind seeded requests, `--best-effort` and `--enumerate`. |
+| `prolog/crosswordsmith/layout_search.pl` | **Flavour A** — the search from a first word, behind `--best-effort`, `--enumerate` and the start of seeded requests. |
 | `prolog/crosswordsmith/lint.pl` | **Flavour B** — the profile-driven grid validator (consumes the canonical layout, reuses the metric predicates). |
 | `prolog/crosswordsmith/export.pl` | **Flavour B** — ipuz v2 / Exolve transforms of the canonical layout. |
 | `prolog/crosswordsmith/stockgrid.pl` + `grids/` | **Flavour B** — the bundled stock-grid library: black-square masks, slots derived on load, each validated by `lint --profile blocked-uk`. |
@@ -463,8 +463,9 @@ position from certain sets: one per word, one that connects each group of words
 to the rest, and so on. The search always branches on the smallest of these
 sets, and a set that has become empty ends the branch.
 
-**The search from the first word** (`layout_search.pl`) was the default before
-and still serves `--seed`, `--shuffle`, `--best-effort` and `--enumerate`:
+**The search from the first word** (`layout_search.pl`) was the default before. It
+still serves `--best-effort` and `--enumerate`, and finds the layouts that
+`--seed` and `--shuffle` start from:
 
 1. The first word goes across in the middle of an oversized canvas. Only the
    words' *relative* positions matter, so the search never chooses a start
@@ -485,19 +486,23 @@ and still serves `--seed`, `--shuffle`, `--best-effort` and `--enumerate`:
    branch, so no layout is visited twice.
 
 A search that finishes without a layout proves there isn't one. Because an
-unlucky first word can make this search very slow, seeded requests run short
-searches from several first words before a full one, score up to four of the
-layouts found and emit the best. All of this shares one inference budget too.
+unlucky first word can make this search very slow, `--best-effort` runs short
+searches from several first words before a full one, scores up to four of the
+layouts found and emits the best. All of this shares one inference budget too.
 
 The layout rules live in the shared **legality core**
 (`prolog/crosswordsmith/core.pl`). The older `assign_words/8` driver there,
 which starts from a named grid corner, remains only for the strategy research
 matrix.
 
-For variety, two opt-in flags use the search from the first word and perturb
-only its branch **ordering** (the order of first words, and the order of equally
-constrained words, so it stays complete). They don't improve the layout they
-find, so it often scores lower than the default one:
+For variety, two opt-in flags start from a different layout and improve it. Short
+searches from up to eight first words, in random order and with equally
+constrained words in random order, stop at the first layout they find. The steps
+above then improve it, also in random order. If the searches find nothing, the
+request goes on as the default does, from the greedy layouts of random first
+words. Lists of fewer than ten words get half as many steps, because with more,
+most seeds would end at the same few layouts. So a short list's seeded layout
+often scores a little lower than the default one:
 
 - **`arrange --seed N`** (N ≥ 0) — a *reproducible* pseudo-random layout: a
   given `N` always reproduces the same grid.

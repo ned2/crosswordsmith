@@ -1,6 +1,7 @@
 % layout_search.pl - a search for layouts that place EVERY word, from a given
-% first word. Seeded requests, best-effort and --enumerate use it. The strict
-% default has layout_improve.pl and layout_proof.pl instead.
+% first word. Best-effort and --enumerate use it, and seeded requests take the
+% layout they start from. The strict default has layout_improve.pl and
+% layout_proof.pl instead.
 %
 % A layout is a set of relative positions: sliding it around the grid gives
 % the same crossword. This search therefore never picks a start cell. The
