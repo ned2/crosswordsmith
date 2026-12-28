@@ -281,8 +281,9 @@ arrange_best_layout(Words, GridLen, Numbered, Reward, Outcome) :-
 %   is one inference budget for the whole request; the internal /5 reads the
 %   shipped default from arrange_budget/1.
 %   Always succeeds exactly once. Without a layout, Numbered = [], Reward = -1
-%   and Outcome is not_proven (the budget ran out) or infeasible (the search
-%   ran to the end). If the budget runs out after a layout was found, that
+%   and Outcome is not_proven (the budget ran out, or the list was too long for
+%   the search to the end; see layout_proof.pl) or infeasible (that search
+%   finished). If the budget runs out after a layout was found, that
 %   layout is the answer. An empty word list has the empty layout.
 %
 %   Exported for the benchmark search sampler (benchmarks/subjects.pl),
