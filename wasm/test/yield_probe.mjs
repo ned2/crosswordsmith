@@ -134,7 +134,7 @@ const t3 = await page.evaluate(async ({ HELPERS, ENDLESS }) => {
     if (ev.data.type === 'response' && resultPhase === null)
       resultPhase = terminated ? 'after' : 'before';
   };
-  w.postMessage(requestMsg(payload(ENDLESS, { size: 15, best: false }), 50000));
+  w.postMessage(requestMsg(payload(ENDLESS, { size: 14, best: false }), 50000));
   await new Promise(r => setTimeout(r, 800));
   const t0 = performance.now(); w.terminate(); terminated = true; killMs = Math.round(performance.now() - t0);
   await new Promise(r => setTimeout(r, 3000));   // the search would go on far longer than this

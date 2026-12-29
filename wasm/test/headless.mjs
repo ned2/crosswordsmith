@@ -75,7 +75,7 @@ const r = await page.evaluate(async ({ HEAVY, ENDLESS }) => {
     size: 5, ...extra,
   });
   const heavy = { clues: HEAVY.map(a => ({ answer: a })), size: 15 };
-  const endless = { clues: ENDLESS.map(a => ({ answer: a })), size: 15 };
+  const endless = { clues: ENDLESS.map(a => ({ answer: a })), size: 14 };
   const fillInput = {
     grid: { name: 'fill-3', size: 3, mask: ['...', '...', '...'] },
     dictionary: 'CAT\nCOW\nORE\nARE\nWED\nTED\nDOG\nEAR\nEAT\nTEA\nATE\nTOE\nOWE\nOWL\nROW\nRAW\nWAR\nART\nRAT\nTAR\nERA\nORB\nSUN\nRUN\nICE\nACE\nAGE\nEGG\nELF\nEVE\nEYE\n',

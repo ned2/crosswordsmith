@@ -230,8 +230,8 @@ test(strict_budget_not_proven_is_not_infeasible) :-
     Outcome == placed.
 
 % R7 (revamp audit): everything a request tries shares ONE inference budget, so a HARD input
-% (toc_demo at size 15 - the finding's repro, which the full budget cannot
-% finish) costs ~Budget in total.
+% (toc_demo at size 15 - the finding's repro, which needs ~350M) costs ~Budget
+% in total.
 test(arrange_budget_shared_by_the_whole_request) :-
     arrange_toc(Words),
     B = 5_000_000,

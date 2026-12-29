@@ -49,13 +49,14 @@
 % called the 9x9 one infeasible and needed over 60M inferences to place the
 % 11x11 one.
 %
-% LATENCY PROBE: toc_demo at 15x15 saturates the SHIPPED 500M budget (its count
+% LATENCY PROBE: toc_demo at 14x14 saturates the SHIPPED 500M budget (its count
 % pins to the budget constant) - degenerate as an inference signal, but it IS the
 % user-felt worst case the README documents. It runs as gate=latency: wall
 % reported, search_inf info-only, never ratchet-gated. Expected is `infeasible`,
-% which both layers accept for "nothing placed"; the outcome is not_proven, and a
-% full layout is known to exist (docs/experiments.md, A-F1). benchmark_16_dense
-% was the probe until A-F1; it now places in a few million and is a normal rung.
+% which both layers accept for "nothing placed"; the outcome is not_proven. The
+% probe was benchmark_16_dense until A-F1, which places it in a few million, and
+% then toc_demo at 15x15 until arithmetic was compiled in line (load.pl), which
+% places that in 352M.
 %
 % arrange_workload(Fixture, Size, Mode, Iterations, Warmup, Expected, Tier, Gate,
 %                  Budget, Words)
@@ -127,4 +128,4 @@ arrange_workload('fixtures/ladder_21x21_82w.pl', 21, size,  2, 1, placed, heavy,
 arrange_workload('fixtures/benchmark_16_dense_words.pl', 17, size, 2, 1, placed, heavy, inf, 2_000_000_000, 16). % 17x17
 
 % -- heavy: the budget-saturation latency probe (see LATENCY PROBE note above) --
-arrange_workload('fixtures/toc_demo.pl', 15, size, 1, 0, infeasible, heavy, latency, 500_000_000, 16). % ~30-45 s/layer, wall-latency signal only
+arrange_workload('fixtures/toc_demo.pl', 14, size, 1, 0, infeasible, heavy, latency, 500_000_000, 16). % ~30-45 s/layer, wall-latency signal only

@@ -4,10 +4,10 @@
 //
 //   HEAVY   36 words, 15x15: a large layout, found in ~3.7M inferences.
 //   DENSE   16 words, 17x17: a dense rung that completes, ~3.5M inferences.
-//   ENDLESS 16 words, 15x15: runs until the 500M budget is spent (tens of
+//   ENDLESS 16 words, 14x14: runs until the 500M budget is spent (tens of
 //           seconds). For cancellation: it is still running whenever a probe
 //           aborts it. If a better search ever places it, the probes that abort
-//           it fail; pick another unproven list then (docs/experiments.md, A-F1).
+//           it fail; pick another unproven list then.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

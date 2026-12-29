@@ -92,6 +92,9 @@ apply_macros:maplist_expansion/1.
 assoc:del_assoc/4.
 assoc:del_max_assoc/4.
 assoc:del_min_assoc/4.
+assoc:gen_assoc/3.
+assoc:gen_assoc_/3.
+assoc:gen_assoc_/6.
 assoc:map_assoc/2.
 assoc:map_assoc/3.
 assoc:map_assoc_/2.

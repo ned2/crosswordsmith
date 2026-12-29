@@ -2601,3 +2601,22 @@ p1-backtrack-instrumentation.patch).
   `benchmarks/results/2026-12-19-swi-member-upstream-fix.md` and
   `benchmarks/results/2026-12-19-swi-11.1.2-member-ab.md`; reasoning in
   `docs/research/swi-member-1660.md` §7.
+
+### Arithmetic compiled in line (`optimise`) — KEPT
+
+- **Change:** `load.pl` and `wasm/client/solve_browser.pl` set the file-scoped
+  flag `optimise`, so `is/2`, `</2` and the like compile to VM instructions
+  instead of calls. No engine code changes. Setting it in the files, rather than
+  with `swipl -O`, covers the script, the precompiled CLI, the tests, the
+  benchmarks and the browser build alike, and leaves the tests' own
+  `assertion/1` calls in. `swipl -O` gives the same counts.
+- **Result, native:** every arrange rung gives the same layout with 20–33% fewer
+  inferences and about 25% less time. Fill searches use 43–48% fewer inferences,
+  dictionary loading 6%.
+- **Budgets go further:** they are counted in inferences, and in-line arithmetic
+  costs none. A search that uses its whole budget takes about as long as before
+  (30 s then, 33 s now) but gets through more of the search. `toc_demo` at 15x15
+  is now placed, after 352M inferences and 25 s; before, it ended as not proven
+  at 500M, and needed 552M to find that same layout. It was the benchmark's
+  latency probe, and the browser tests' endless request; both now use 14x14.
+

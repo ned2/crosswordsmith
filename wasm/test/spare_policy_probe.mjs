@@ -74,7 +74,7 @@ for (const policy of ['eager', 'idle', 'lazy']) {
               { answer: 'RAT' }, { answer: 'TAR' }],
       size: 5, bestEffort: true,
     };
-    const heavy = { clues: ENDLESS.map(a => ({ answer: a })), size: 15 };
+    const heavy = { clues: ENDLESS.map(a => ({ answer: a })), size: 14 };
     const cw = window.cw;
     const out = {};
 
@@ -103,7 +103,7 @@ for (const policy of ['eager', 'idle', 'lazy']) {
   // --- lazy drain: cancel with an empty queue leaves zero workers -------------
   if (policy === 'lazy') {
     const drained = await page.evaluate(async ({ ENDLESS }) => {
-      const heavy = { clues: ENDLESS.map(a => ({ answer: a })), size: 15 };
+      const heavy = { clues: ENDLESS.map(a => ({ answer: a })), size: 14 };
       const ac = new AbortController();
       const p = window.cw.arrange(heavy, { signal: ac.signal });
       await new Promise(r => setTimeout(r, 300));

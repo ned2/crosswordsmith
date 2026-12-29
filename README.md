@@ -702,7 +702,11 @@ strategy research, and fill quality. The three product runners share
 `benchmarks/bench_core.pl` (warmup, iterate, summarize; one median definition).
 Wall time and RSS are machine-specific and reporting-only. Inference counts are
 SWI-version-locked regression signals: compare a row only with a baseline
-recorded by the same SWI-Prolog version. Native/WASM inference parity is a
+recorded by the same SWI-Prolog version. They also depend on the `optimise`
+flag, which `load.pl` and `wasm/client/solve_browser.pl` set for every module:
+it compiles arithmetic in line, which then costs no inferences. The search
+budgets are counted in inferences too, so both files must use the same setting,
+or the CLI and the browser would give up at different points. Native/WASM inference parity is a
 separate empirical gate, not an assumption made by the ratchets.
 
 The persisted `swi_prolog` partition is the semantic `Major.Minor.Patch` value.
@@ -746,7 +750,7 @@ strict search alone), and `rest` (the CLI-wrapper overhead
 between them, `cmd_wall - search`). Core workloads run by default; the heavy
 tail — the hard ladder rungs (subsecond to a few seconds each) plus one
 budget-saturating **latency probe**
-(`toc_demo` at 15×15, ~30–45 s per layer; its inference count pins to the
+(`toc_demo` at 14×14, ~30–45 s per layer; its inference count pins to the
 budget constant, so it is reported latency-only and never gates) — is opt-in:
 
     $ make bench BENCH_ARGS=--heavy

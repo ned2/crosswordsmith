@@ -2,7 +2,7 @@
 # the requests in engine-requests.mjs run. split-wasm.py keeps them in
 # swipl-web.wasm and moves the rest to swipl-web.deferred.wasm. Written by
 # split-wasm.py --update-upfront: do not edit by hand.
-# functions: 3295, sha256 f3089aa912e5c308c512792ce9cc9274fdb46e438d5dc675e3881432756787df
+# functions: 3295, sha256 8050852aa0d1d559ed9e951066129cbe7125b37453e4ba618c7675d35b5dc4ad
 AbsoluteFile
 AccessFile
 Balloc
@@ -330,7 +330,6 @@ agc_handler
 alertSignal
 aliasThread
 alias_locale
-allocChoiceVar
 allocCodes
 allocGlobalNoShift___LD
 allocGlobal___LD
@@ -433,7 +432,7 @@ build_op_term___LD
 build_term___LD_1170
 bump_local_references___LD
 callCleanupHandler___LD
-callEventHook_554
+callEventHook_616
 callPortray
 callProlog
 call_complete_table___LD
@@ -591,7 +590,6 @@ emscripten_builtin_realloc
 emscripten_stack_get_current
 emscripten_stack_get_end
 emscripten_stack_init
-enableSpareStack
 enableSpareStacks
 endCritical___LD
 end_sub_format
@@ -727,6 +725,7 @@ get_int_expression
 get_key_arg_ex___LD
 get_module
 get_module___LD
+get_mpz_from_code
 get_name_ex___LD
 get_optval___LD
 get_positive_integer_or_unbound___LD
@@ -895,8 +894,10 @@ modify_op___LD
 mp_alloc
 mp_divnorm
 mp_free
+mp_mul
 mp_mul_basecase
 mp_realloc
+mp_recip
 mpz_export
 mpz_from_digits
 mpz_get_str
@@ -1009,7 +1010,6 @@ pl_dict_pairs___LD
 pl_dict_sort_indexes___LD
 pl_dlength2_va
 pl_dstream_property2_va
-pl_eq2_va
 pl_equal2_va
 pl_erase1_va
 pl_exists_directory1_va
@@ -1023,7 +1023,6 @@ pl_format3_va
 pl_functor3_va
 pl_garbage_collect_atoms
 pl_garbage_collect_clauses
-pl_geq2_va
 pl_get_code22_va
 pl_get_dict
 pl_get_dict3_va
@@ -1032,22 +1031,18 @@ pl_get_predicate_attribute3_va
 pl_get_time1_va
 pl_getenv2_va
 pl_ground1_va
-pl_gt2_va
 pl_idg_set_current2_va
 pl_import1_va
 pl_import2_va
 pl_inc_message_count1_va
 pl_inference_limit_except3_va
-pl_is2_va
 pl_is_dict1_va
 pl_is_dict2_va
 pl_is_list1_va
 pl_is_most_general_term1_va
 pl_keysort2_va
-pl_leq2_va
 pl_line_count2_va
 pl_line_position2_va
-pl_lt2_va
 pl_meta_predicate1_va
 pl_module_property2_va
 pl_msort2_va
@@ -1056,9 +1051,7 @@ pl_nb_current2_va
 pl_nb_delete1_va
 pl_nb_setarg3_va
 pl_nb_setval2_va
-pl_neq2_va
 pl_new_findall_bag0_va
-pl_nonequal2_va
 pl_not_unify2_va
 pl_notrace2_va
 pl_number_string2_va
@@ -1070,7 +1063,6 @@ pl_pop_input_context0_va
 pl_predefine_foreign1_va
 pl_print
 pl_print2
-pl_prolog_current_choice1_va
 pl_prolog_flag5___LD
 pl_prolog_listen2_va
 pl_prompt2_va
@@ -1098,7 +1090,6 @@ pl_statistics2_va
 pl_std_gt2_va
 pl_std_lt2_va
 pl_stream_pair3_va
-pl_string1_va
 pl_string_chars2_va
 pl_string_codes2_va
 pl_string_length2_va
@@ -1132,7 +1123,6 @@ points_at_decimal
 pool_add_reclaimable
 pool_sub_reclaimable
 popArgvArithStack___LD
-popForMark
 popForMark_2012
 popOutputContext___LD
 popPathTranslation
@@ -1143,7 +1133,6 @@ popTopOfSegStack_
 popXrIdTable
 pop_arg
 pop_input_context
-pop_var_tables
 pow5mult
 preDestroyAtom
 prepareSignal
@@ -1163,7 +1152,7 @@ protected_predicate___LD
 proven_int
 ptr_to_location
 ptr_to_pos
-pushForMark
+pushArithStack___LD
 pushForMark_2011
 pushOutputContext___LD
 pushPathTranslation

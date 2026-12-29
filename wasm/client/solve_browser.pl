@@ -55,6 +55,9 @@
    ;   assertz(user:file_search_path(crosswordsmith, LibDir))
    ).
 
+% In-line arithmetic for every module below, as in load.pl (which says why).
+:- set_prolog_flag(optimise, true).
+
 % Exactly the browser surface: the shared substrate, metrics, all four product
 % verbs' engines, and the dispatch spine.
 :- use_module(crosswordsmith(core)).
