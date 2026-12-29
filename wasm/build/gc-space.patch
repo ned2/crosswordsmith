@@ -1,0 +1,35 @@
+gc-space.patch: reserve enough local stack for a garbage collection.
+
+build-wasm.sh step 2.6 applies this to a copy of the pinned src/pl-gc.c and
+links the result before src/libswipl.a, in place of that member. Nothing in the
+pinned SWI tree changes.
+
+gcEnsureSpace() left out two amounts: the frame gvars_to_term_refs() always
+opens, and the MINFOREIGNSIZE term references PL_open_foreign_frame() wants
+free. With just the wrong amount of local stack left, a collection wrote its
+roots through address 0, and the engine died with "memory access out of bounds"
+or hung (wasm/test/gc_space.mjs). Reported with this fix as
+https://github.com/SWI-Prolog/swipl-devel/issues/1693. Drop this file, and its
+part of step 2.6, once the pin has the fix.
+
+--- a/src/pl-gc.c
++++ b/src/pl-gc.c
+@@ -5051,12 +5051,14 @@ given vm-state.
+ static boolex_t
+ gcEnsureSpace(DECL_LD vm_state *state)
+ { boolex_t rc = true;
+-  size_t lneeded = 0;
++  size_t lneeded;
+ 
+-  if ( LD->gvar.grefs )
+-    lneeded += sizeof(struct fliFrame) + LD->gvar.grefs*sizeof(word);
++					/* PL_open_foreign_frame() wants this */
++  lneeded = MINFOREIGNSIZE*sizeof(word);
++					/* gvars_to_term_refs() */
++  lneeded += sizeof(struct fliFrame) + LD->gvar.grefs*sizeof(word);
+   if ( LD->frozen_bar )
+-    lneeded += sizeof(Word);
++    lneeded += sizeof(gc_wordptr);
+   if ( LD->gc.young_base > gBase )
+     lneeded += sizeof(struct fliFrame) + gen_scan_roots(false)*sizeof(word);
+   if ( state->save_argp )

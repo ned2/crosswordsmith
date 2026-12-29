@@ -25,6 +25,7 @@
 #                  resolves every autoload the app can make),
 #                  value_golden.sh (28 checks), golden_type_check.mjs (4
 #                  goldens), stack_free.mjs (requests free their stacks),
+#                  gc_space.mjs (a collection has the stack it needs),
 #                  then a self-managed static server on a free port
 #                  for headless.mjs (16 scenarios) + error_probe.mjs (4 cases).
 #                  yield_probe.mjs (gate #1, ~60s) is opt-in via --yield.
@@ -227,6 +228,7 @@ step "value golden (wasm deep-equals CLI; saved state == source)" \
   env VALUE_GOLDEN_STATE="$STATE" VALUE_GOLDEN_STATE_HOME="$STATE_DATA" wasm/test/value_golden.sh
 step "golden type lock (goldens satisfy the .d.ts)" node wasm/test/golden_type_check.mjs
 step "stack memory (freed when a request ends)" node wasm/test/stack_free.mjs "$CLIENT"
+step "garbage collection (enough local stack)" node wasm/test/gc_space.mjs "$CLIENT"
 
 # Static server for the browser probes, on an OS-assigned free port. -u: python
 # block-buffers the "Serving HTTP on ... port N" line into a pipe, and we need

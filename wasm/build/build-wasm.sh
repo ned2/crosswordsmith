@@ -180,10 +180,12 @@ ninja swipl-web
 #      is a dead-code root, and most of the 231 are never called from JS.
 #   h. -Oz for the LINK only (wasm-opt + libc_optz); the objects stay -Os,
 #      so this is not the parked -Oz recompile (X11).
-# and one fix:
+# and two fixes, both listed BEFORE src/libswipl.a like (b) and (f):
 #   i. web-alloc.c, SWI's pl-alloc.c compiled to keep its stacks in malloc()
-#      memory, listed BEFORE src/libswipl.a like (b) and (f). Emscripten cannot
-#      free the mmap()ed ones once they have been trimmed.
+#      memory. Emscripten cannot free the mmap()ed ones once they have been
+#      trimmed.
+#   j. web-gc.c, a copy of SWI's pl-gc.c with gc-space.patch applied: a garbage
+#      collection could run out of local stack and corrupt memory.
 # The full-registry node swipl.js is untouched: library qlfmake and the value
 # goldens still get every plugin there.
 log "2.6 profile image: crosswordsmith-web (preload keep-list + static extensions: $WASM_STATIC_EXTENSIONS)"
@@ -304,6 +306,26 @@ rm -f "$PROFILE_INC/web-alloc.c.o"
 ( cd "$BUILD_DIR" && bash -c "$ALLOC_CMD" )
 [ -f "$PROFILE_INC/web-alloc.c.o" ] || { echo "profile image FAILED: no web-alloc.c.o" >&2; exit 1; }
 
+# j. compile a copy of pl-gc.c with gc-space.patch applied (the file says why)
+# with pl-gc.c's exact flags. No fuzz: a pin whose pl-gc.c differs here fails.
+GC_COPY="$PROFILE_INC/web-gc.c"
+cp "$SWIPL_SRC/src/pl-gc.c" "$GC_COPY"
+chmod u+w "$GC_COPY"
+patch --fuzz=0 --no-backup-if-mismatch -s "$GC_COPY" < "$SCRIPT_DIR/gc-space.patch" || {
+  echo "profile image FAILED: gc-space.patch does not apply to $SWIPL_SRC/src/pl-gc.c (pin bump? it may have the fix)" >&2
+  exit 1
+}
+GC_CMD="$(cd "$BUILD_DIR" && ninja -t commands src/CMakeFiles/swiplobjs.dir/pl-gc.c.o | tail -n1)"
+case "$GC_CMD" in
+  *" -I"*" $SWIPL_SRC/src/pl-gc.c"*) ;;
+  *) echo "profile image FAILED: the pl-gc.c compile command does not name $SWIPL_SRC/src/pl-gc.c" >&2; exit 1 ;;
+esac
+GC_CMD="${GC_CMD/ -I/ -I$SWIPL_SRC/src -I}"
+GC_CMD="${GC_CMD//src\/CMakeFiles\/swiplobjs.dir\/pl-gc.c.o/$PROFILE_INC/web-gc.c.o}"
+GC_CMD="${GC_CMD/ $SWIPL_SRC\/src\/pl-gc.c/ $GC_COPY}"
+( cd "$BUILD_DIR" && bash -c "$GC_CMD" )
+[ -f "$PROFILE_INC/web-gc.c.o" ] || { echo "profile image FAILED: no web-gc.c.o" >&2; exit 1; }
+
 # g1. the trimmed export list: the exports.json entries named (as _X, 'X' or
 # X) by prolog.js, the worker or the SDK, plus PL_initialise
 python3 -I - "$SWIPL_SRC/src/wasm/exports.json" "$PROFILE_INC/exports-web.json" \
@@ -332,7 +354,7 @@ LINK_CMD="${LINK_CMD/--preload-file $PRELOAD_SRC@swipl/--preload-file $PRELOAD_D
 # (c) + (d). The flag rides on the -o token: ninja's command ends in "&& :",
 # so anything appended to the whole string would go to ":", not to emcc.
 LINK_CMD="${LINK_CMD/-o src\/swipl-web.js/-o ${PROFILE_OUT#"$BUILD_DIR/"}/swipl-web.js --emit-symbol-map -Oz}"
-LINK_CMD="${LINK_CMD/ src\/libswipl.a/ $PROFILE_INC/pl-load.c.o $PROFILE_INC/web-stubs.c.o $PROFILE_INC/web-alloc.c.o src/libswipl.a}"
+LINK_CMD="${LINK_CMD/ src\/libswipl.a/ $PROFILE_INC/pl-load.c.o $PROFILE_INC/web-stubs.c.o $PROFILE_INC/web-alloc.c.o $PROFILE_INC/web-gc.c.o src/libswipl.a}"
 # (g) the trimmed export list
 EXPORTS_TOKEN="EXPORTED_FUNCTIONS=@$SWIPL_SRC/src/wasm/exports.json"
 case " $LINK_CMD " in

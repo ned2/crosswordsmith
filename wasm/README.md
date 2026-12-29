@@ -11,8 +11,8 @@ VM cost model: [`docs/research/swi-vm-wasm-performance.md`](../docs/research/swi
 > verbs run off the main thread and drive the **same engines** as the CLI,
 > including in-memory `fill` parity against the committed CLI golden. Gates
 > cleared: **#2**
-> inference parity (native↔wasm; exact at 10.1.10, within 0.3% at the 11.1.0,
-> 11.1.1 and 11.1.2 pins, see the Test section) and **#1** a large search
+> inference parity (native↔wasm; exact at 10.1.10, now within 2%, see the Test
+> section) and **#1** a large search
 > completing in-browser with the UI responsive and a prompt `terminate()`
 > cancel. The spike's `Module:Pred` reaches are gone: the Prolog side is the
 > exported `browser_dispatch/3` spine (`prolog/crosswordsmith/browser.pl`).
@@ -435,6 +435,17 @@ NOT SWI's default full-library, 13-package image.
   - **`malloc()` stacks, for the lower peak:** `web-alloc.c` stays, without its
     own `tmp_free()` and `stack_free()`.
 
+- *Garbage collection:* the same link lists a copy of the pinned `pl-gc.c` with
+  `build/gc-space.patch` applied. SWI reserved too little local stack for a
+  collection, so with just the wrong amount free it corrupted memory: the
+  request failed with `memory access out of bounds`, or never answered. It was
+  rare, and which requests hit it changed with every build. Reported with this fix as
+  [#1693](https://github.com/SWI-Prolog/swipl-devel/issues/1693); drop the patch
+  and its part of step 2.6 once the pin has it (`patch --fuzz=0` fails the build
+  then). `test/gc_space.mjs` checks 2,001 sizes. A native `swipl` 11.1.2 has the
+  same bug, where it stops the process with `Assertion failed: t`; we can't fix
+  that from here.
+
 The pinned SWI tree is never patched and its own `wasm-preload/` staging is
 never touched (its files are ninja outputs — in-place pruning would be
 silently reverted mid-graph); the link/compile commands are extracted from
@@ -620,6 +631,13 @@ must stop growing (it guards `build/web-alloc.c`):
 node wasm/test/stack_free.mjs
 ```
 
+**Garbage collection** — a small program at 2,001 stack sizes under node, some
+of which corrupt memory without `build/gc-space.patch`:
+
+```bash
+node wasm/test/gc_space.mjs
+```
+
 **Headless browser (SDK end-to-end)** — drives `client/harness.html` through
 the real facade: smoke render, envelope echo + typed validation, seed
 determinism, overlapping-call concurrency (id routing), queued + in-flight
@@ -669,8 +687,9 @@ node ~/src/swipl-devel/build.wasm/src/swipl.js -q wasm/test/inference_parity.pl 
 diff /tmp/nat.csv /tmp/wasm.csv && echo "parity OK"     # (drop --heavy for just the 7 core rungs)
 ```
 
-*Since the default improves its layouts (2026-12-28), WASM counts are 0.9-1.5%
-lower on the nine core rungs. The layouts are the same: the limits inside the
+*Since the default improves its layouts (2026-12-28), WASM counts are 0.8-2%
+lower. Compiling our arithmetic in line changed both by the same amount and left
+the gap as it was. The layouts are the same: the limits inside the
 engine count steps and nodes, not inferences (docs/experiments.md, A-F4). What
 follows was measured before that.*
 
