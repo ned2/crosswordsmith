@@ -1863,6 +1863,36 @@ missed were `not_proven`.
 The machine was busy with other work, so the times are only good for comparing the two columns. The
 median rose but the slow requests got faster, as short searches no longer run on when they are stuck.
 
+## A-O1 — short lists against the proven best (2026-12-30, SWI 11.1.2) — MEASURED, no change
+
+**Question.** A-F3 measured the default against the true best on 80 six-word lists. How close do the
+default (A-F4) and seeded layouts (A-F5) get now?
+
+**Method.** `benchmarks/optimality/gap.py` at `be6552c`. CP-SAT proved the best reward of every list, and
+the engine confirmed each layout it found. Random words of 4-10 letters on 13x13: A-F3's 80 lists, and 80
+new ones each of six and eight words (draw seed 9). Seeds 1-50 on each list, and 1001-1300 on the six
+words from a real page.
+
+| lists | default is the best | default, average | one seed is the best | one seed, average |
+| --- | ---: | ---: | ---: | ---: |
+| 6 words, A-F3's, at A-F3 | 29 of 80 | 89.5% | | |
+| 6 words, A-F3's | 52 of 80 | 94.8% | 53% | 92.4% |
+| 6 words, new | 57 of 80 | 95.8% | 56% | 92.8% |
+| 8 words, new | 30 of 80 | 92.2% | 26% | 90.1% |
+| real 6 words | yes | 100% | 78% | 96.3% |
+
+Averages are shares of the best reward. An ordinary crossing is worth 12. The default misses by 12 on every six-word
+list where it misses, and at eight words by 12 on 43 lists and by 24 on 7.
+
+| best of the first seeds | 1-4 | 1-10 | 1-50 |
+| --- | ---: | ---: | ---: |
+| 6 words, new | 69 of 80, 98.0% | 75, 99.1% | 80, 100% |
+| 8 words, new | 40 of 80, 94.4% | 64, 97.8% | 78, 99.7% |
+
+**Reading.** At six words little is left to gain. At eight the default is usually one crossing short, and
+trying ten seeds finds most of those crossings. Lists of ten or more words weren't tested: on five
+ten-word lists CP-SAT had no proof after a minute.
+
 ## Appendix: full experiment-time writeups (landed 2026-07-06 from record branches)
 
 The close-out entries above summarize E-H8/E-H10/E-H10b; the sections below are

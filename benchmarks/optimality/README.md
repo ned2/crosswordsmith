@@ -29,7 +29,7 @@ found, so don't rely on those times. Swapping wasn't measured during the 58-minu
 The "Default" column is from the engine of that day. Since A-F4 (`docs/experiments.md`) the default gets
 91 for `ladder_09x09_08w`, 139 for `ladder_15x15_12w`, 156 for `real_13x13_12w`, 177 for `ladder_09x09_16w`,
 203 for `ladder_09x09_17w`, 228 for `real_15x15_18w` and 330 for `ladder_15x15_28w`. `bundled_17_clues`
-and `spread_09x09_10w` are unchanged, and the first list was not run again.
+and `spread_09x09_10w` are unchanged, and ned.sh's words now get 72.
 
 - **Up to 12 words, the answer is exact.** Real words are harder than the generated `ladder` lists,
   because longer words can cross in more ways.
@@ -56,6 +56,18 @@ $ $OUT/venv/bin/python benchmarks/optimality/split.py $OUT/in_real_13x13_12w.jso
 
 It fixes which words go down, 2,048 ways for 12 words, and each extra word doubles that. Try
 `--sample 48` first to estimate the time.
+
+To compare the default and seeded layouts with the best on many short lists (results in
+`docs/experiments.md`, A-O1):
+
+```console
+$ cd benchmarks/optimality
+$ $OUT/venv/bin/python gap.py draw 9 80 8:13 > $OUT/new8.json
+$ $OUT/venv/bin/python gap.py run $OUT/new8.json 1 50 --time 300
+```
+
+80 lists of six words take about 15 seconds and of eight words about 4 minutes, six at a time.
+`lists/a-f3-six-words.json` has the 80 lists from A-F3.
 
 ## The model
 
