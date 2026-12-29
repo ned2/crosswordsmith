@@ -1,0 +1,18 @@
+[project]
+name = "setter-tui-spike"
+version = "0"
+requires-python = ">=3.11"
+dependencies = ["textual==8.2.8", "xword"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=1"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+xword = { path = "../../xword", editable = true }
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
