@@ -9,6 +9,8 @@
 % Looks are hard limits as well as preferences:
 %   touching   side-by-side pairs of black squares, at most `touch` in a grid
 %   2x2        a solid 2x2 of black is never made (unless blocks(true))
+% Slots of 3 or 4 are only discouraged, since a wanted word of 10 or 11 letters often
+% leaves room for nothing else beside it on a 15-wide line.
 % A grid that cannot hold every word within those limits leaves words out instead.
 %
 % Names used throughout: D is across|down; a line pair is numbered V = 0..Mid by
@@ -43,7 +45,8 @@
 %   Counts          [SlotCount-Patterns, ..] ascending
 % Edge is for the outermost line, which has a lattice on one side only.
 
-%   joint_tables(+N, +Options, -Tables): touch_cost(C), blocks(Bool), checking(K).
+%   joint_tables(+N, +Options, -Tables): touch_cost(C), short_cost(C), blocks(Bool),
+%   checking(K).
 joint_tables(N, Options, tables(N, T0, T1)) :-
     line_table(N, 0, Options, T0),
     line_table(N, 1, Options, T1).
@@ -51,7 +54,7 @@ joint_tables(N, Options, tables(N, T0, T1)) :-
 line_table(N, Dead, Options, tab(PatsT, SegsT, UseT, MirT, CovT, BlkT, HvyT, Full, Pal,
                                  k(LookE, LookI), k(TouchE, TouchI), Counts)) :-
     option(checking(Chk), Options, half),
-    option(touch_cost(TC), Options, 5),
+    option(touch_cost(TC), Options, 5), option(short_cost(SC), Options, 16),
     option(blocks(Blocks), Options, false),
     MaxBlack is N // 3,
     findall(P, line_pattern(N, Dead, Chk, MaxBlack, 0, 0, P), Ps0), sort(Ps0, Ps),
@@ -65,8 +68,8 @@ line_table(N, Dead, Options, tab(PatsT, SegsT, UseT, MirT, CovT, BlkT, HvyT, Ful
     ;   maplist(mask_where(heavy_at(N, Dead), Ps), Qs, Hvy) ),
     length(Ps, NP), Full is (1 << NP) - 1,
     mask_where(palindrome, Ps, N, Pal),
-    maplist(look(N, Dead, 1, TC), Ps, LE), LookE =.. [w|LE],
-    maplist(look(N, Dead, 2, TC), Ps, LI), LookI =.. [w|LI],
+    maplist(look(N, Dead, 1, TC, SC), Ps, LE), LookE =.. [w|LE],
+    maplist(look(N, Dead, 2, TC, SC), Ps, LI), LookI =.. [w|LI],
     maplist(pattern_touching(N, Dead, 1), Ps, TE), by_value(TE, TouchE),
     maplist(pattern_touching(N, Dead, 2), Ps, TI), by_value(TI, TouchI),
     maplist(length, Ps, Ls), by_value(Ls, Counts),
@@ -108,15 +111,17 @@ pattern_touching(N, Dead, Sides, P, T) :-
     aggregate_all(count, ( member(Q, Bs), Q mod 2 =:= Dead ), DeadBlacks),
     T is Inner + Sides * DeadBlacks.
 
-% The parts of the rubric that add up line by line, and a charge for touching.
-look(N, Dead, Sides, TC, P, W) :-
+% The parts of the rubric that add up line by line, and charges for touching blacks
+% and for slots of 3 or 4.
+look(N, Dead, Sides, TC, SC, P, W) :-
     length(P, C),
     aggregate_all(count, member(_-3, P), Threes),
+    aggregate_all(count, ( member(_-L, P), L =< 4 ), Shorts),
     aggregate_all(count, ( member(_-L, P), L >= 13 ), Longs),
     aggregate_all(count, ( member(_-L, P), L >= 5, L =< 10 ), Good),
     aggregate_all(sum(L), member(_-L, P), White),
     pattern_touching(N, Dead, Sides, P, T),
-    W is 5*Good - 15*Threes - 10*Longs - 8*abs(C - 1.9) - 10*(N - White - C + 1) - TC*T.
+    W is 5*Good - 15*Threes - 10*Longs - 8*abs(C - 1.9) - 10*(N - White - C + 1) - TC*T - SC*Shorts.
 
 % --- state -------------------------------------------------------------------
 % st(N, DR, DC, RowTab, ColTab, RowDoms, ColDoms, RowWords, ColWords, DM, Lim)
@@ -425,8 +430,8 @@ search_all(Dict, DM0, Tables, Texts, Options, Grids, Stats) :-
     Stats = stats(Tries, NF, First, Used).
 
 %   choose_grids(+Rubric, +Found, +Want, +Shown, -Count, -Grids) is det.
-%   The best Want of the found/6 terms: most words, then least touching, then the
-%   rubric's score. Each differs from the ones before it, and from the masks in
+%   The best Want of the found/6 terms: most words, then fewest touching pairs
+%   and short answers (see blemishes/3), then the rubric's score. Each differs from the ones before it, and from the masks in
 %   Shown, by as much as the rubric asks. Count is the number of found/6 terms.
 choose_grids(rubric(_, N, rules(Chk, _, _, _, _), Terms, Variety), Found, Want, Shown, Count, Grids) :-
     length(Found, Count),
@@ -515,8 +520,13 @@ attempt(Tables, DM, Lim, Words, Run, Found) :-
     maplist(lock(St), Placed, Locks),
     warm_fill(Dict, Mask, Locks, [budget(5_000_000)], filled, Fill),
     aggregate_all(count, ( member(word(_, _, _, X), Fill), memberchk(X, Texts) ), Held),  % the fill may add one
-    touching(N, Mask, T), Scored = scored(Neg, _, _, _),
-    Found = found(k(LessHeld, T, Neg), Scored, Held, T, Mask, Fill), LessHeld is -Held.
+    touching(N, Mask, T), blemishes(T, Fill, B), Scored = scored(Neg, _, _, _),
+    Found = found(k(LessHeld, B, Neg), Scored, Held, T, Mask, Fill), LessHeld is -Held.
+
+%   An answer of 3 or 4 letters counts as much as three touching pairs.
+blemishes(T, Fill, B) :-
+    aggregate_all(count, ( member(word(_, _, _, X), Fill), atom_length(X, L), L =< 4 ), Shorts),
+    B is T + 3*Shorts.
 
 lock(St, wd(T, _, _, _)-o(D, I, S), word(D, R, C, T)) :-
     side(D, St, _, _, Tab, _, _), arg(2, Tab, Segs), arg(S, Segs, Start-_),

@@ -332,7 +332,7 @@ Against GNOME's 149 templates, median (10th to 90th percentile):
 | Ours, 3 words, 24 s | 18 (12-20) | 63 (63-67) | 32 (30-34) | 0 (0-2) | 6 (2-8) |
 | Ours, 8 words, 24 s | 22 (16-32) | 67 (63-71) | 32 (32-34) | 2 (0-6) | 8 (4-12) |
 
-The gap is short answers. Each "more grids" request also needs a new seed, or it repeats itself.
+The gap is short answers (measured before `short_cost` and `blemishes/3`; see the README). Each "more grids" request also needs a new seed, or it repeats itself.
 
 ## When not everything fits
 

@@ -25,14 +25,16 @@ with open(sys.argv[2], "w") as out:
             grids = e["grids"]; first = first or time.perf_counter() - start
         assert e["event"] == "done", e
         held = [len(g["placed"]) for g in grids]
-        rows[n].append((held.count(n), len(grids), max(held, default=0), first or 99, time.perf_counter() - start))
+        short = [sum(len(w["text"]) <= 4 for w in g["fill"]) for g in grids]
+        rows[n].append((held.count(n), len(grids), max(held, default=0), first or 99, time.perf_counter() - start,
+                        st.median(short or [0]), st.median(g["touching"] for g in grids) if grids else 0))
         for g, h in zip(grids, held):
             fill = " ".join(f"{w['dir']}:{w['row']}:{w['col']}:{w['text']}" for w in g["fill"])
             print(n, i, sep="/", end="|", file=out)
             print(h, "filled", g["score"], "/".join(g["mask"]), fill, sep="|", file=out)
-print("words lists | full grid | 5+ full | full, median | offered, min | most held | first s, median (max) | all done s, max")
+print("words lists | full grid | 5+ full | full, median | offered, min | most held | first s, median (max) | all done s, max | short answers, median | touching, median")
 for n, r in sorted(rows.items()):
-    full, offered, best, first, done = zip(*r)
+    full, offered, best, first, done, short, touch = zip(*r)
     print(f"{n:5} {len(r):5} | {sum(f > 0 for f in full):9} | {sum(f > 4 for f in full):7} | {st.median(full):12} | {min(offered):12} | "
-          f"{st.median(best)} ({min(best)}-{max(best)}) | {st.median(first):.2f} ({max(first):.2f}) | {max(done):.1f}")
+          f"{st.median(best)} ({min(best)}-{max(best)}) | {st.median(first):.2f} ({max(first):.2f}) | {max(done):.1f} | {st.median(short)} | {st.median(touch)}")
 engine.close()
