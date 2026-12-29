@@ -2611,11 +2611,16 @@ p1-backtrack-instrumentation.patch).
   benchmarks and the browser build alike, and leaves the tests' own
   `assertion/1` calls in. `swipl -O` gives the same counts.
 - **Result, native:** every arrange rung gives the same layout with 20–33% fewer
-  inferences and about 25% less time. Fill searches use 43–48% fewer inferences,
-  dictionary loading 6%.
+  inferences and 19–30% less time (three alternating rounds). Fill searches use
+  43–50% fewer inferences, dictionary loading 6%.
+- **Result, Chrome:** median request time over 20 lists each falls from 51 to
+  35 ms (6 words), 314 to 233 ms (10 words) and 397 to 299 ms (15 words). The
+  start-up download grows by about 2.5 KB (brotli), and start-up measured about
+  5 ms slower.
 - **Budgets go further:** they are counted in inferences, and in-line arithmetic
-  costs none. A search that uses its whole budget takes about as long as before
-  (30 s then, 33 s now) but gets through more of the search. `toc_demo` at 15x15
+  costs none. So a search that uses its whole budget gets through more of the
+  search, and takes 10–16% longer: `toc_demo` at 14x14 took 29–31 s before and
+  takes 34 s now. `toc_demo` at 15x15
   is now placed, after 352M inferences and 25 s; before, it ended as not proven
   at 500M, and needed 552M to find that same layout. It was the benchmark's
   latency probe, and the browser tests' endless request; both now use 14x14.
