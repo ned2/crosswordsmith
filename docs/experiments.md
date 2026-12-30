@@ -1785,6 +1785,27 @@ layout on all 540 final lists of nine kinds.
 **Not explored.** On long loose lists `layout_proof.pl` sometimes finds a layout within a few dozen
 nodes, so the quick check might be worth running above 15 words too.
 
+**What lost.** A spike compared ways to improve or complete a layout before this was built. Its code
+wasn't kept. The ideas came from `docs/research/arrange-related-problems-2026.md`. *Shipped* is an
+early version of `layout_improve.pl`. Improving is the average gain in reward on 231 complete layouts
+of 6, 10, 15 and 25 words; completing is how many of 170 lists of 25 and 40 words, which no greedy
+layout completes, got every word in.
+
+| | improving, 2M inferences | 10M | completing, 1M | 10M | 40M |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| shipped | +8.7% | +11.8% | 84 | 135 | 152 |
+| take out 1-4 random words, put back greedily | +7.2% | +11.9% | 40 | 104 | 123 |
+| the same, words near each other | +6.0% | +10.4% | | | |
+| free connected sets of up to 4 words, accept only better | +4.7% | +5.9% | 53 | 88 | 103 |
+| push words out to fit a missing one in | | | 62 | 104 | 112 |
+
+- *Moving between equally good layouts mattered most.* Without it the shipped method gained 5.3%
+  instead of 8.5% on the tuning lists. While words are missing, a lower reward should be accepted too:
+  44 of 50 tuning lists completed, against 40.
+- *No help:* building a compact core first; steering by the tie-break; more nodes for each step, or
+  sets of three words; leaving a start early to begin from another greedy layout.
+- *Accepting slightly worse layouts* helped random removal, but it stayed behind. Annealing wasn't tried.
+
 ## A-F5 — improve seeded layouts too (2026-12-29, SWI 11.1.2)
 
 **Problem.** A-F4 left `--seed` and `--shuffle` on the old search, whose layouts score 7-15% lower
